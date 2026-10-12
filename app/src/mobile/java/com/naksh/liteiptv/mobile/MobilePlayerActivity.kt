@@ -103,6 +103,7 @@ class MobilePlayerActivity : AppCompatActivity() {
 
         playerView.player = playerEngine.player
         playerView.gestureOverlay = gestureOverlay
+        updatePipParams()
 
         // 3. Load Channels
         repository = ChannelRepository(this)
@@ -180,6 +181,7 @@ class MobilePlayerActivity : AppCompatActivity() {
                     Player.STATE_READY -> {
                         bufferingProgress.visibility = View.GONE
                         updatePlayPauseIcon()
+                        updatePipParams()
                     }
                     Player.STATE_ENDED -> {
                         bufferingProgress.visibility = View.GONE
@@ -192,6 +194,7 @@ class MobilePlayerActivity : AppCompatActivity() {
 
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 updatePlayPauseIcon()
+                updatePipParams()
             }
 
             override fun onPlayerError(error: PlaybackException) {
@@ -317,18 +320,40 @@ class MobilePlayerActivity : AppCompatActivity() {
             .show()
     }
 
+    private fun updatePipParams() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val builder = PictureInPictureParams.Builder()
+                .setAspectRatio(Rational(16, 9))
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                builder.setAutoEnterEnabled(playerEngine.player.playWhenReady)
+            }
+            try {
+                setPictureInPictureParams(builder.build())
+            } catch (_: Exception) {}
+        }
+    }
+
     private fun enterPipMode() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val params = PictureInPictureParams.Builder()
+            val builder = PictureInPictureParams.Builder()
                 .setAspectRatio(Rational(16, 9))
-                .build()
-            enterPictureInPictureMode(params)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                builder.setAutoEnterEnabled(true)
+            }
+            try {
+                val entered = enterPictureInPictureMode(builder.build())
+                android.util.Log.d("MobilePlayerActivity", "enterPictureInPictureMode result: $entered")
+            } catch (e: Exception) {
+                android.util.Log.e("MobilePlayerActivity", "enterPipMode failed", e)
+            }
         }
     }
 
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
-        if (playerEngine.player.isPlaying) {
+        val shouldPip = playerEngine.player.playWhenReady || playerEngine.player.isPlaying
+        android.util.Log.d("MobilePlayerActivity", "onUserLeaveHint fired, shouldPip=$shouldPip")
+        if (shouldPip) {
             enterPipMode()
         }
     }

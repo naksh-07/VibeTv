@@ -36,12 +36,13 @@ class CategoryChipAdapter(
             holder.tvChip.setTextColor(ContextCompat.getColor(holder.itemView.context, R.color.apple_text_secondary))
         }
 
-        holder.itemView.setOnClickListener {
-            val prev = selectedCategory
+        val clickListener = View.OnClickListener {
             selectedCategory = category
             notifyDataSetChanged()
             onCategoryClick(category)
         }
+        holder.itemView.setOnClickListener(clickListener)
+        holder.tvChip.setOnClickListener(clickListener)
     }
 
     override fun getItemCount(): Int = categories.size
