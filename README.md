@@ -1,10 +1,10 @@
-# LiteIPTV 📺⚡
+# VibeTv 📺📱⚡
 
-> **Ultra-Lean, Zero-Bloat Native Android TV Player for 1GB RAM Budget Hardware**
+> **Ultra-Lean, Zero-Bloat Native IPTV Player for Android TV & Mobile**
 
-LiteIPTV is a native Android TV streaming client engineered specifically for severely memory-constrained smart TVs (MediaTek m5621, ARM Cortex-A53, Mali-470 MP GPU, 1GB physical RAM, Android 9 Pie).
-
-Unlike conventional IPTV clients (TiviMate, IPTV Smarters, OTT Navigator) that crash or drop frames by parsing 20,000+ M3U channels and multi-megabyte XMLTV EPG databases into SQLite, **LiteIPTV eliminates the bloat entirely** — keeping total PSS RAM strictly **under 35–40 MB** during live 720p/1080p HLS playback.
+### 📥 Direct APK Downloads
+- 📱 **[VibeTv Mobile v1.0 (release/VibeTv-Mobile-v1.0.apk)](release/VibeTv-Mobile-v1.0.apk)** — **3.52 MB** (Android 8.0+, Touch Gestures, PiP, Sub-ms Search)
+- 📺 **[VibeTv TV v1.0 (release/VibeTv-TV-v1.0.apk)](release/VibeTv-TV-v1.0.apk)** — **6.04 MB** (Android TV / 1GB RAM Clamped, DTH Remote Zapping)
 
 ---
 
