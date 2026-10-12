@@ -42,6 +42,7 @@ class MobilePlayerActivity : AppCompatActivity() {
     private lateinit var tvChannelName: TextView
     private lateinit var tvChannelCategory: TextView
 
+    private lateinit var btnMobileBack: ImageButton
     private lateinit var btnAspectRatio: ImageButton
     private lateinit var btnAudioTracks: ImageButton
     private lateinit var btnPip: ImageButton
@@ -80,6 +81,7 @@ class MobilePlayerActivity : AppCompatActivity() {
         tvChannelName = findViewById(R.id.tvMobileChannelName)
         tvChannelCategory = findViewById(R.id.tvMobileChannelCategory)
 
+        btnMobileBack = findViewById(R.id.btnMobileBack)
         btnAspectRatio = findViewById(R.id.btnAspectRatio)
         btnAudioTracks = findViewById(R.id.btnAudioTracks)
         btnPip = findViewById(R.id.btnPip)
@@ -88,6 +90,10 @@ class MobilePlayerActivity : AppCompatActivity() {
         btnPrevChannel = findViewById(R.id.btnPrevChannel)
         btnPlayPause = findViewById(R.id.btnPlayPause)
         btnNextChannel = findViewById(R.id.btnNextChannel)
+
+        btnMobileBack.setOnClickListener {
+            finish()
+        }
 
         // 2. Initialize Mobile-Tuned PlayerEngine (Fast 350ms playback start)
         playerEngine = PlayerEngine(
@@ -115,10 +121,16 @@ class MobilePlayerActivity : AppCompatActivity() {
             return
         }
 
-        // Restore last played channel index
-        val lastChannelId = getSharedPreferences("vibetv_mobile_prefs", Context.MODE_PRIVATE)
-            .getInt("last_channel_id", channelList.first().id)
-        currentIndex = channelList.indexOfFirst { it.id == lastChannelId }.coerceAtLeast(0)
+        // Select channel from intent if provided, otherwise restore last played channel
+        val intentChannelId = intent.getIntExtra(EXTRA_CHANNEL_ID, -1)
+        if (intentChannelId != -1) {
+            val idx = channelList.indexOfFirst { it.id == intentChannelId }
+            currentIndex = if (idx != -1) idx else 0
+        } else {
+            val lastChannelId = getSharedPreferences("vibetv_mobile_prefs", Context.MODE_PRIVATE)
+                .getInt("last_channel_id", channelList.first().id)
+            currentIndex = channelList.indexOfFirst { it.id == lastChannelId }.coerceAtLeast(0)
+        }
 
         // 4. Setup Gestures & Callbacks
         playerView.onToggleHud = {
@@ -413,8 +425,24 @@ class MobilePlayerActivity : AppCompatActivity() {
         }
     }
 
+    override fun onNewIntent(intent: android.content.Intent?) {
+        super.onNewIntent(intent)
+        intent?.getIntExtra(EXTRA_CHANNEL_ID, -1)?.let { channelId ->
+            if (channelId != -1) {
+                val idx = channelList.indexOfFirst { it.id == channelId }
+                if (idx != -1 && idx != currentIndex) {
+                    tuneToChannel(idx)
+                }
+            }
+        }
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         playerEngine.release()
+    }
+
+    companion object {
+        const val EXTRA_CHANNEL_ID = "extra_channel_id"
     }
 }

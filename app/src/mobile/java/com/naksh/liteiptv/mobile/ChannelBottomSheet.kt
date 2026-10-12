@@ -52,6 +52,7 @@ class ChannelBottomSheet(
         }
         rvCategories.layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
         rvCategories.adapter = categoryAdapter
+        rvCategories.isNestedScrollingEnabled = false
 
         // Setup Channels
         channelAdapter = MobileChannelAdapter(allChannels, currentChannelId) { channel ->
@@ -60,6 +61,7 @@ class ChannelBottomSheet(
         }
         rvChannels.layoutManager = LinearLayoutManager(context)
         rvChannels.adapter = channelAdapter
+        rvChannels.isNestedScrollingEnabled = true
 
         // Setup Search
         etSearch.addTextChangedListener(object : TextWatcher {
@@ -90,5 +92,19 @@ class ChannelBottomSheet(
 
     private fun updateCount(count: Int) {
         tvCount.text = "$count Channels"
+    }
+
+    override fun onStart() {
+        super.onStart()
+        val bottomSheet = findViewById<android.view.View>(com.google.android.material.R.id.design_bottom_sheet)
+        bottomSheet?.let { sheet ->
+            val behavior = com.google.android.material.bottomsheet.BottomSheetBehavior.from(sheet)
+            val targetHeight = (context.resources.displayMetrics.heightPixels * 0.80).toInt()
+            sheet.layoutParams.height = targetHeight
+            behavior.peekHeight = targetHeight
+            behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
+            behavior.skipCollapsed = true
+            sheet.requestLayout()
+        }
     }
 }
