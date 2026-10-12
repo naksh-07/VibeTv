@@ -1,164 +1,794 @@
 [
   {
-    "id": 1,
-    "name": "Animax Asia India",
-    "category": "Animation",
-    "streamUrl": "https://amg02159-kcglobal-amg02159c1-samsung-in-521.playouts.now.amagi.tv/playlist/amg02159-kcglobal-animax-samsungin/playlist.m3u8"
+    "name": "&TV International",
+    "category": "Movies",
+    "streamUrl": "https://3f56f997.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9BbmRUVl9ITFM/playlist.m3u8",
+    "id": 1
   },
   {
-    "id": 2,
-    "name": "DD National HD",
-    "category": "National",
-    "streamUrl": "https://mumbai-edge.smartplaytv.in/DDNational/index.m3u8"
+    "name": "B4U Kadak",
+    "category": "Movies",
+    "streamUrl": "https://streams.tangotv.in/B4UKADAK/ORIGIN/index.m3u8",
+    "id": 2
   },
   {
-    "id": 3,
+    "name": "B4U Movies",
+    "category": "Movies",
+    "streamUrl": "https://streams.tangotv.in/B4UMOVIES/ORIGIN/index.m3u8",
+    "id": 3
+  },
+  {
+    "name": "Bollygold",
+    "category": "Movies",
+    "streamUrl": "https://jmp2.uk/stvp-IN4000600Q",
+    "id": 4
+  },
+  {
+    "name": "Bollywood Classic Romania",
+    "category": "Movies",
+    "streamUrl": "https://flash1.bogulus1.cfd/boly/usergenr9j8s2t.m3u8",
+    "id": 5
+  },
+  {
+    "name": "Bollywood HD Russia",
+    "category": "Movies",
+    "streamUrl": "https://xykt-fix.github.io/cinerama_edge01/hls/BOLLYWOOD_RU/Movie009.m3u8",
+    "id": 6
+  },
+  {
+    "name": "Boogle Bollywood",
+    "category": "Movies",
+    "streamUrl": "https://yuppnimrestreammum.akamaized.net/181224/smil:bogglebollywood.smil/playlist.m3u8?hdnts=st=1735898689~exp=1835898688~acl=*~hmac=f5fe24724fe05481e3841f9eb5ab8efdee0a3dd83645ae9dcf45703f525bab7b",
+    "id": 7
+  },
+  {
+    "name": "Colors Cineplex",
+    "category": "Movies",
+    "streamUrl": "https://raw.githubusercontent.com/amazeyourself/adaptive-streams/refs/heads/main/streams/gb/YuppTV/ColorsCineplexUK.m3u8",
+    "id": 8
+  },
+  {
+    "name": "Goldmines",
+    "category": "Movies",
+    "streamUrl": "https://streams.tangotv.in/GOLDMINES/ORIGIN/index.m3u8",
+    "id": 9
+  },
+  {
+    "name": "Goldmines 2",
+    "category": "Movies",
+    "streamUrl": "https://mumt03.tangotv.in/Dsly5z3HGOLDMINES2/index.m3u8",
+    "id": 10
+  },
+  {
+    "name": "Goldmines Action",
+    "category": "Movies",
+    "streamUrl": "https://mumt03.tangotv.in/Dsly5z3HGOLDMINESACTION/index.m3u8",
+    "id": 11
+  },
+  {
+    "name": "Goldmines Bollywood",
+    "category": "Movies",
+    "streamUrl": "https://mumt03.tangotv.in/Dsly5z3HGOLDMINESBOLLYWOOD/index.m3u8",
+    "id": 12
+  },
+  {
+    "name": "Indywood TV",
+    "category": "Movies",
+    "streamUrl": "https://43wrzjnpqoxe-hls-live.wmncdn.net/indywood/indywoodtv/index.m3u8",
+    "id": 13
+  },
+  {
+    "name": "Kadak",
+    "category": "Movies",
+    "streamUrl": "https://n18syndication.akamaized.net/bpk-tv/Kadak_NW18_MOB/output01/master.m3u8",
+    "id": 14
+  },
+  {
+    "name": "MBC Bollywood",
+    "category": "Movies",
+    "streamUrl": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-bollywood/546eb40d7dcf9a209255dd2496903764/index.m3u8",
+    "id": 15
+  },
+  {
+    "name": "Maha Movie",
+    "category": "Movies",
+    "streamUrl": "https://cdn.pishow.tv/ott/live/10007/master.m3u8",
+    "id": 16
+  },
+  {
+    "name": "NH BollyFlix",
+    "category": "Movies",
+    "streamUrl": "https://jmp2.uk/stvp-IN46000140Q",
+    "id": 17
+  },
+  {
+    "name": "Pocket Films",
+    "category": "Movies",
+    "streamUrl": "https://vglivessai.akamaized.net/sg/v1/manifest/611d79b11b77e2f571934fd80ca1413453772ac7/b8ada260-bb81-472b-b7c1-3a79213a84b8/e02a0ce5-6c42-4cca-bb53-e5cfecff74a9/0.m3u8",
+    "id": 18
+  },
+  {
+    "name": "Raj Digital Plus",
+    "category": "Movies",
+    "streamUrl": "https://livestream.rajtv.tv/hlslive/Admin/px08241087/live/RajTV_Digital_plus/master_1.m3u8",
+    "id": 19
+  },
+  {
+    "name": "Shemaroo Filmi Gaane",
+    "category": "Movies",
+    "streamUrl": "https://prod-runn.cdn.runn.tv/shemaroo/stream/smrfgn/playlist.m3u8",
+    "id": 20
+  },
+  {
+    "name": "Shemaroo Josh",
+    "category": "Movies",
+    "streamUrl": "https://mumt04.tangotv.in/m18aqlK4SHEMAROOJOSH/index.m3u8",
+    "id": 21
+  },
+  {
+    "name": "Sony Max 2",
+    "category": "Movies",
+    "streamUrl": "http://107.167.16.138/sonymax2/index.m3u8?token=test",
+    "id": 22
+  },
+  {
+    "name": "Sony Max HD",
+    "category": "Movies",
+    "streamUrl": "http://103.185.24.134:3001/SonyMAX/index.m3u8",
+    "id": 23
+  },
+  {
+    "name": "Star Cinema",
+    "category": "Movies",
+    "streamUrl": "http://c0.cdn.trinity-tv.net/stream/nh9u54a7sfnc2hwzxr2zwykwkqm43bgyyzsm68ybbbnjei8kytwcgs3zm5gnw5c6efa5gr3fadzqe686w8gj2eaehrj89wvujvqza3kez78dtknwbbmnqf79yygmqqg7e9pnc3i3bpywjkiqrwke94yf.m3u8",
+    "id": 24
+  },
+  {
+    "name": "Star Gold 2 HD",
+    "category": "Movies",
+    "streamUrl": "http://103.151.60.162:2122/play/a01v/index.m3u8?hls",
+    "id": 25
+  },
+  {
+    "name": "Star Gold HD",
+    "category": "Movies",
+    "streamUrl": "http://103.185.24.134:3001/Star-Gold/index.m3u8",
+    "id": 26
+  },
+  {
+    "name": "Star Movies HD",
+    "category": "Movies",
+    "streamUrl": "http://103.185.24.134:3001/Star-Movies/index.m3u8",
+    "id": 27
+  },
+  {
+    "name": "Star Movies Select HD",
+    "category": "Movies",
+    "streamUrl": "http://103.151.60.162:2122/play/a02l/index.m3u8?hls",
+    "id": 28
+  },
+  {
+    "name": "Studio One +",
+    "category": "Movies",
+    "streamUrl": "https://cdn.pishow.tv/ott/live/276/master.m3u8",
+    "id": 29
+  },
+  {
+    "name": "The Movie Club",
+    "category": "Movies",
+    "streamUrl": "https://sis-global.prod.samsungtv.plus/v1/tvpprd/sc-mp2ar4ca425xo.m3u8",
+    "id": 30
+  },
+  {
+    "name": "The Movie Club +2",
+    "category": "Movies",
+    "streamUrl": "https://d3gnyty2vddhsg.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-ytipwjqub3kf8/TMC2_IN.m3u8?ads.ads_cdn=cf&ads.cdn=cf",
+    "id": 31
+  },
+  {
+    "name": "Zee Action",
+    "category": "Movies",
+    "streamUrl": "http://107.167.16.138/zeeaction/index.m3u8?token=test",
+    "id": 32
+  },
+  {
+    "name": "Zee Cinema",
+    "category": "Movies",
+    "streamUrl": "https://d1g8wgjurz8via.cloudfront.net/bpk-tv/NGCHD/default/NGCHD.m3u8",
+    "id": 33
+  },
+  {
+    "name": "Zee Cinema APAC",
+    "category": "Movies",
+    "streamUrl": "https://raw.githubusercontent.com/amazeyourself/adaptive-streams/refs/heads/main/streams/sg/YuppTV/ZeeCinemaAPAC.m3u8",
+    "id": 34
+  },
+  {
+    "name": "Colors",
+    "category": "Entertainment",
+    "streamUrl": "https://raw.githubusercontent.com/amazeyourself/adaptive-streams/refs/heads/main/streams/sg/YuppTV/ColorsAPAC.m3u8",
+    "id": 35
+  },
+  {
+    "name": "Colors Infinity HD",
+    "category": "Entertainment",
+    "streamUrl": "http://103.151.60.162:2122/play/a02r/index.m3u8?hls",
+    "id": 36
+  },
+  {
+    "name": "Colors MENA HD",
+    "category": "Entertainment",
+    "streamUrl": "https://da86m1sqpm3o0.cloudfront.net/28072023/smil:colorsme.smil/playlist.m3u8",
+    "id": 37
+  },
+  {
+    "name": "Colors Rishtey Americas",
+    "category": "Entertainment",
+    "streamUrl": "https://manatv.akamaized.net/090823/smil:ristheyamerica.smil/playlist.m3u8",
+    "id": 38
+  },
+  {
+    "name": "Colors Super",
+    "category": "Entertainment",
+    "streamUrl": "https://d1rc86nwwc9fag.cloudfront.net/260723/smil:colorssuper1.smil/playlist.m3u8?hdnts=st=1735898689~exp=1835898688~acl=*~hmac=f5fe24724fe05481e3841f9eb5ab8efdee0a3dd83645ae9dcf45703f525bab7b",
+    "id": 39
+  },
+  {
+    "name": "DD Bharati",
+    "category": "Entertainment",
+    "streamUrl": "https://cdn.pishow.tv/ott/live/10/master.m3u8",
+    "id": 40
+  },
+  {
+    "name": "DD India",
+    "category": "Entertainment",
+    "streamUrl": "https://mumbai-edge.smartplaytv.in/DDIndia/index.m3u8",
+    "id": 41
+  },
+  {
     "name": "DD Kisan",
-    "category": "Infotainment",
-    "streamUrl": "https://mumbai-edge.smartplaytv.in/DDKisan/index.m3u8"
+    "category": "Entertainment",
+    "streamUrl": "https://mumbai-edge.smartplaytv.in/DDKisan/index.m3u8",
+    "id": 42
   },
   {
-    "id": 4,
-    "name": "DD Sports",
-    "category": "Sports",
-    "streamUrl": "https://d3qs3d2rkhfqrt.cloudfront.net/out/v1/b17adfe543354fdd8d189b110617cddd/index.m3u8"
+    "name": "DD National HD",
+    "category": "Entertainment",
+    "streamUrl": "https://mumbai-edge.smartplaytv.in/DDNational/index.m3u8",
+    "id": 43
   },
   {
-    "id": 5,
-    "name": "Gyandarshan",
-    "category": "Education",
-    "streamUrl": "https://cdn.pishow.tv/ott/live/14/master.m3u8"
+    "name": "Dangal 2",
+    "category": "Entertainment",
+    "streamUrl": "https://live-dangal2.akamaized.net/liveabr/playlist.m3u8",
+    "id": 44
   },
   {
-    "id": 6,
-    "name": "Food Food",
-    "category": "Lifestyle",
-    "streamUrl": "https://mumt03.tangotv.in/Dsly5z3HFOODFOOD/index.m3u8"
+    "name": "Dangal TV",
+    "category": "Entertainment",
+    "streamUrl": "https://live-dangal.akamaized.net/liveabr/playlist.m3u8",
+    "id": 45
   },
   {
-    "id": 7,
-    "name": "History TV18 HD",
-    "category": "Documentary",
-    "streamUrl": "http://103.151.60.162:2122/play/a00y/index.m3u8?hls"
+    "name": "Desi Channel",
+    "category": "Entertainment",
+    "streamUrl": "https://livestream.unlimitedcdn.com/agm-dc/desi-channel/index.m3u8",
+    "id": 46
   },
   {
-    "id": 8,
-    "name": "Sony BBC Earth HD",
-    "category": "Documentary",
-    "streamUrl": "http://103.185.24.134:3001/SONY-BBC/index.m3u8"
+    "name": "E 24",
+    "category": "Entertainment",
+    "streamUrl": "https://mumt04.tangotv.in/m18aqlK4E24/index.m3u8",
+    "id": 47
   },
   {
-    "id": 9,
-    "name": "National Geographic HD",
-    "category": "Documentary",
-    "streamUrl": "http://103.185.24.134:3001/NATGEO-HD/index.m3u8"
+    "name": "Epic Bharat",
+    "category": "Entertainment",
+    "streamUrl": "https://mumt06.tangotv.in/qYyB8fXVEPICTV/index.m3u8",
+    "id": 48
   },
   {
-    "id": 10,
-    "name": "National Geographic Wild HD",
-    "category": "Documentary",
-    "streamUrl": "http://103.185.24.134:3001/NATGEO-WILD-HD/index.m3u8"
+    "name": "Epic Bharat Digital",
+    "category": "Entertainment",
+    "streamUrl": "https://cc-p1izg43bk7sj5.akamaized.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-p1izg43bk7sj5/DIYC/PMSL/IN10/Nazara_IN_B/Nazara_IN_B.m3u8",
+    "id": 49
   },
   {
-    "id": 11,
-    "name": "INFAST",
-    "category": "Lifestyle",
-    "streamUrl": "https://amg00861-terninternation-lifestyle-samsungau-kdlyy.amagi.tv/playlist/amg00861-terninternation-lifestyle-samsungau/playlist.m3u8"
+    "name": "Epic Parivar",
+    "category": "Entertainment",
+    "streamUrl": "http://103.151.60.162:2122/play/a01p/index.m3u8?hls",
+    "id": 50
   },
   {
-    "id": 12,
-    "name": "INWILD",
-    "category": "Documentary",
-    "streamUrl": "https://amg00861-terninternation-inwild-samsunguk-w5wic.amagi.tv/playlist/amg00861-terninternation-inwild-samsunguk/playlist.m3u8"
+    "name": "Epic TV Digital",
+    "category": "Entertainment",
+    "streamUrl": "https://cc-czbq30x55knit.akamaized.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-czbq30x55knit/DIYC/PMSL/IN10/Epic_TV_IN_B/Epic_TV_IN_B.m3u8",
+    "id": 51
   },
   {
-    "id": 13,
-    "name": "InWonder",
-    "category": "Science",
-    "streamUrl": "https://amg00861-terninternation-inwonder-samsungau-1k63k.amagi.tv/playlist/amg00861-terninternation-inwonder-samsungau/playlist.m3u8"
+    "name": "Hindi TV",
+    "category": "Entertainment",
+    "streamUrl": "https://drive.google.com/uc?export=download&id=1fJ46hqkJXL-lJbYegEfuG5XLOU8aEk1b",
+    "id": 52
   },
   {
-    "id": 14,
-    "name": "Travelxp HD",
-    "category": "Travel",
-    "streamUrl": "http://103.151.60.162:2122/play/a01s/index.m3u8?hls"
+    "name": "MediBizTV",
+    "category": "Entertainment",
+    "streamUrl": "https://43wrzjnpqoxe-hls-live.wmncdn.net/marinebiztvlive/marinebiztvlive/playlist.m3u8",
+    "id": 53
   },
   {
-    "id": 15,
-    "name": "NDTV Good Times",
-    "category": "Lifestyle",
-    "streamUrl": "https://amg01448-samsungin-ndtvgoodtimes-samsungin-ad-gp.amagi.tv/playlist/amg01448-samsungin-ndtvgoodtimes-samsungin/playlist.m3u8"
+    "name": "Shemaroo TV",
+    "category": "Entertainment",
+    "streamUrl": "https://airtelapp.shemaroo.com/shemarootv/smil:shemarootvadp.smil/playlist.m3u8",
+    "id": 54
   },
   {
-    "id": 16,
+    "name": "Shemaroo Umang",
+    "category": "Entertainment",
+    "streamUrl": "https://airtelapp.shemaroo.com/shemarooumang/smil:shemarooumangadp.smil/playlist.m3u8",
+    "id": 55
+  },
+  {
+    "name": "Sony KAL Hindi",
+    "category": "Entertainment",
+    "streamUrl": "https://wurlsonypicturestv.global.transmit.live/hls/68deeb1c0238cda82df543dd/v1/spt_sonykal_1/lg_us/latest/main/hls/playlist.m3u8",
+    "id": 56
+  },
+  {
+    "name": "Sony SAB",
+    "category": "Entertainment",
+    "streamUrl": "http://103.151.60.162:2122/play/a01q/index.m3u8?hls",
+    "id": 57
+  },
+  {
+    "name": "Star Bharat",
+    "category": "Entertainment",
+    "streamUrl": "https://raw.githubusercontent.com/amazeyourself/adaptive-streams/refs/heads/main/streams/gb/YuppTV/UtsavBharat.m3u8",
+    "id": 58
+  },
+  {
+    "name": "Star Family",
+    "category": "Entertainment",
+    "streamUrl": "http://c0.cdn.trinity-tv.net/stream/zfmjgma9zn46fa797ez9fgkw7msh9mj4tppspg23gey6mmx5fqiy7ky3jqx4uhgsfsrd8r76si8ykb2anw9442g4qkq5fzpdvwdqf5te24ixu9zrx3aesm9fzt59q5y2s8qwgbqhvf6d3z5bjy3qb2t4.m3u8",
+    "id": 59
+  },
+  {
+    "name": "StarPlus UK",
+    "category": "Entertainment",
+    "streamUrl": "https://d1rc86nwwc9fag.cloudfront.net/260723/starplusuk_2500/chunks.m3u8",
+    "id": 60
+  },
+  {
+    "name": "TV BRICS English",
+    "category": "Entertainment",
+    "streamUrl": "https://engbrics.mediacdn.ru/cdn/brics/english/playlist.m3u8",
+    "id": 61
+  },
+  {
+    "name": "Utsav Bharat",
+    "category": "Entertainment",
+    "streamUrl": "https://d1taaads3ztvmu.cloudfront.net/120723/smil:lifeokuk.smil/playlist.m3u8?hdnts=st=1735898689~exp=1835898688~acl=*~hmac=f5fe24724fe05481e3841f9eb5ab8efdee0a3dd83645ae9dcf45703f525bab7b",
+    "id": 62
+  },
+  {
+    "name": "Utsav Plus",
+    "category": "Entertainment",
+    "streamUrl": "https://raw.githubusercontent.com/amazeyourself/adaptive-streams/refs/heads/main/streams/gb/YuppTV/UtsavPlus.m3u8",
+    "id": 63
+  },
+  {
+    "name": "Zee Cine Classic",
+    "category": "Entertainment",
+    "streamUrl": "https://amg00862-amg00862c8-amgplt0173.playout.now3.amagi.tv/playlist/amg00862-amg00862c8-amgplt0173/playlist.m3u8",
+    "id": 64
+  },
+  {
+    "name": "Zee Classic",
+    "category": "Entertainment",
+    "streamUrl": "http://107.167.16.138/zeeclassic/index.m3u8?token=test",
+    "id": 65
+  },
+  {
     "name": "Zee Comedy Nation",
     "category": "Entertainment",
-    "streamUrl": "https://amg00862-amg00862c5-amgplt0173.playout.now3.amagi.tv/playlist/amg00862-amg00862c5-amgplt0173/playlist.m3u8"
+    "streamUrl": "https://amg00862-amg00862c5-amgplt0173.playout.now3.amagi.tv/playlist/amg00862-amg00862c5-amgplt0173/playlist.m3u8",
+    "id": 66
   },
   {
-    "id": 17,
-    "name": "The Pet Collective India",
+    "name": "Zee Dil Se",
     "category": "Entertainment",
-    "streamUrl": "https://the-pet-collective-international-in.samsung.wurl.tv/playlist.m3u8"
+    "streamUrl": "https://amg00862-amg00862c6-amgplt0173.playout.now3.amagi.tv/playlist/amg00862-amg00862c6-amgplt0173/playlist.m3u8",
+    "id": 67
   },
   {
-    "id": 18,
-    "name": "WeatherSpy (India)",
-    "category": "Infotainment",
-    "streamUrl": "https://jukin-weatherspy-2-in.samsung.wurl.tv/playlist.m3u8"
+    "name": "Zee Horror Nights",
+    "category": "Entertainment",
+    "streamUrl": "https://amg00862-amg00862c7-amgplt0173.playout.now3.amagi.tv/playlist/amg00862-amg00862c7-amgplt0173/playlist.m3u8",
+    "id": 68
   },
   {
-    "id": 19,
-    "name": "MediBizTV",
-    "category": "Education",
-    "streamUrl": "https://43wrzjnpqoxe-hls-live.wmncdn.net/marinebiztvlive/marinebiztvlive/playlist.m3u8"
+    "name": "Zee TV",
+    "category": "Entertainment",
+    "streamUrl": "http://103.151.60.162:2122/play/a01u/index.m3u8?hls",
+    "id": 69
   },
   {
-    "id": 20,
-    "name": "TV BRICS English",
-    "category": "General",
-    "streamUrl": "https://engbrics.mediacdn.ru/cdn/brics/english/playlist.m3u8"
+    "name": "Zindagi TV",
+    "category": "Entertainment",
+    "streamUrl": "https://5ad386ff92705.streamlock.net/live_transcoder/ngrp:zindagitv.stream_all/chunklist.m3u",
+    "id": 70
   },
   {
-    "id": 21,
-    "name": "Aaj Tak HD",
-    "category": "News",
-    "streamUrl": "https://feeds.intoday.in/aajtak/api/aajtakhd/master.m3u8"
+    "name": "DD Sports",
+    "category": "Sports",
+    "streamUrl": "https://d3qs3d2rkhfqrt.cloudfront.net/out/v1/b17adfe543354fdd8d189b110617cddd/index.m3u8",
+    "id": 71
   },
   {
-    "id": 22,
-    "name": "ABP News",
-    "category": "News",
-    "streamUrl": "https://d1rc86nwwc9fag.cloudfront.net/vglive-sk-472500/abpnews/master.m3u8"
+    "name": "Sony Sports Ten 1 HD",
+    "category": "Sports",
+    "streamUrl": "http://103.185.24.134:3001/SonyTenSports1/index.m3u8",
+    "id": 72
   },
   {
-    "id": 23,
-    "name": "India TV",
-    "category": "News",
-    "streamUrl": "https://pl-indiatvnews.akamaized.net/out/v1/db79179b608641ceaa5a4d0dd0dca8da/index.m3u8"
+    "name": "Star Sports 2",
+    "category": "Sports",
+    "streamUrl": "http://103.151.60.162:2122/play/a00v/index.m3u8?hls",
+    "id": 73
   },
   {
-    "id": 24,
+    "name": "Star Sports Select 1 HD",
+    "category": "Sports",
+    "streamUrl": "http://103.151.60.162:2122/play/a026/index.m3u8?hls",
+    "id": 74
+  },
+  {
+    "name": "Star Sports Select 2 HD",
+    "category": "Sports",
+    "streamUrl": "http://103.151.60.162:2122/play/a027/index.m3u8?hls",
+    "id": 75
+  },
+  {
+    "name": "Ten Cricket",
+    "category": "Sports",
+    "streamUrl": "http://103.151.60.162:2122/play/a0fj/index.m3u8?hls",
+    "id": 76
+  },
+  {
+    "name": "Animax Asia India",
+    "category": "Kids & Animation",
+    "streamUrl": "https://amg02159-kcglobal-amg02159c1-samsung-in-521.playouts.now.amagi.tv/playlist/amg02159-kcglobal-animax-samsungin/playlist.m3u8",
+    "id": 77
+  },
+  {
+    "name": "Disney International HD",
+    "category": "Kids & Animation",
+    "streamUrl": "http://103.151.60.162:2122/play/a018/index.m3u8?hls",
+    "id": 78
+  },
+  {
+    "name": "Disney Junior",
+    "category": "Kids & Animation",
+    "streamUrl": "http://103.151.60.162:2122/play/a016/index.m3u8?hls",
+    "id": 79
+  },
+  {
+    "name": "Epic Kids Digital",
+    "category": "Kids & Animation",
+    "streamUrl": "https://cc-t8lqe1o99pszu.akamaized.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-t8lqe1o99pszu/playlist.m3u8",
+    "id": 80
+  },
+  {
+    "name": "Hungama TV",
+    "category": "Kids & Animation",
+    "streamUrl": "http://103.185.24.134:3001/HUNGAMA/index.m3u8",
+    "id": 81
+  },
+  {
+    "name": "Mr Bean Animated",
+    "category": "Kids & Animation",
+    "streamUrl": "https://amg00627-amg00627c23-samsung-au-4110.playouts.now.amagi.tv/playlist.m3u8",
+    "id": 82
+  },
+  {
+    "name": "Nick Jr",
+    "category": "Kids & Animation",
+    "streamUrl": "http://103.185.24.134:3001/NICK-JR/index.m3u8",
+    "id": 83
+  },
+  {
+    "name": "Nickelodeon",
+    "category": "Kids & Animation",
+    "streamUrl": "http://103.185.24.134:3001/NICK/index.m3u8",
+    "id": 84
+  },
+  {
+    "name": "Sonic",
+    "category": "Kids & Animation",
+    "streamUrl": "http://103.185.24.134:3001/SONIC/index.m3u8",
+    "id": 85
+  },
+  {
+    "name": "Super Hungama",
+    "category": "Kids & Animation",
+    "streamUrl": "http://103.185.24.134:3001/SUPER-HUNGAMA/index.m3u8",
+    "id": 86
+  },
+  {
+    "name": "The Jungle Book",
+    "category": "Kids & Animation",
+    "streamUrl": "https://cc-4bhi5osabejc9.akamaized.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-4bhi5osabejc9/junglebook.m3u8",
+    "id": 87
+  },
+  {
+    "name": "Unique TV",
+    "category": "Kids & Animation",
+    "streamUrl": "https://mumt05.tangotv.in/87NeALx2UNIQUETV/index.m3u8",
+    "id": 88
+  },
+  {
+    "name": "WOW Kidz",
+    "category": "Kids & Animation",
+    "streamUrl": "https://yuppparoriglin.akamaized.net/181224/smil:wowkidzhindi.smil/playlist.m3u8?hdnts=st=1735898689~exp=1835898688~acl=*~hmac=f5fe24724fe05481e3841f9eb5ab8efdee0a3dd83645ae9dcf45703f525bab7b",
+    "id": 89
+  },
+  {
+    "name": "ZB Cartoon",
+    "category": "Kids & Animation",
+    "streamUrl": "https://server.zillarbarta.com/zbcatun/video.m3u8",
+    "id": 90
+  },
+  {
+    "name": "Discovery Investigation",
+    "category": "Documentary & Wildlife",
+    "streamUrl": "http://168.205.87.198:8555/live/adriana/123456/36.m3u8",
+    "id": 91
+  },
+  {
+    "name": "DocuBay TV",
+    "category": "Documentary & Wildlife",
+    "streamUrl": "https://cc-mgr91yrk4pehy.akamaized.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-mgr91yrk4pehy/playlist.m3u8",
+    "id": 92
+  },
+  {
+    "name": "Epic Crimes",
+    "category": "Documentary & Wildlife",
+    "streamUrl": "https://cc-wsuyg2uxeak04.akamaized.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-wsuyg2uxeak04/master.m3u8",
+    "id": 93
+  },
+  {
+    "name": "History TV18 HD",
+    "category": "Documentary & Wildlife",
+    "streamUrl": "http://103.151.60.162:2122/play/a00y/index.m3u8?hls",
+    "id": 94
+  },
+  {
+    "name": "INWILD",
+    "category": "Documentary & Wildlife",
+    "streamUrl": "https://amg00861-terninternation-inwild-samsunguk-w5wic.amagi.tv/playlist/amg00861-terninternation-inwild-samsunguk/playlist.m3u8",
+    "id": 95
+  },
+  {
+    "name": "InWonder",
+    "category": "Documentary & Wildlife",
+    "streamUrl": "https://amg00861-terninternation-inwonder-samsungau-1k63k.amagi.tv/playlist/amg00861-terninternation-inwonder-samsungau/playlist.m3u8",
+    "id": 96
+  },
+  {
+    "name": "National Geographic HD",
+    "category": "Documentary & Wildlife",
+    "streamUrl": "http://103.185.24.134:3001/NATGEO-HD/index.m3u8",
+    "id": 97
+  },
+  {
+    "name": "National Geographic Wild HD",
+    "category": "Documentary & Wildlife",
+    "streamUrl": "http://103.185.24.134:3001/NATGEO-WILD-HD/index.m3u8",
+    "id": 98
+  },
+  {
+    "name": "WeatherSpy",
+    "category": "Documentary & Wildlife",
+    "streamUrl": "https://jukin-weatherspy-2-in.samsung.wurl.tv/playlist.m3u8",
+    "id": 99
+  },
+  {
+    "name": "7S Music",
+    "category": "Music",
+    "streamUrl": "https://cdn.pishow.tv/ott/live/1257/master.m3u8",
+    "id": 100
+  },
+  {
     "name": "9X Jalwa",
     "category": "Music",
-    "streamUrl": "https://wiselp.wiseplayout.com/9X_Jalwa/master.m3u8"
+    "streamUrl": "https://wiselp.wiseplayout.com/9X_Jalwa/master.m3u8",
+    "id": 101
   },
   {
-    "id": 25,
+    "name": "9X Jhakaas",
+    "category": "Music",
+    "streamUrl": "https://amg01281-9xmediapvtltd-9xjhakaas-samsungin-ci2cs.amagi.tv/playlist/amg01281-9xmediapvtltd-9xjhakaas-samsungin/playlist.m3u8",
+    "id": 102
+  },
+  {
+    "name": "9X Tashan",
+    "category": "Music",
+    "streamUrl": "https://amg01281-9xmediapvtltd-9xtashan-samsungin-xz1sd.amagi.tv/playlist/amg01281-9xmediapvtltd-9xtashan-samsungin/playlist.m3u8",
+    "id": 103
+  },
+  {
+    "name": "Aaryaa TV",
+    "category": "Music",
+    "streamUrl": "https://stream.ottlive.co.in/aryatvtamil/index.m3u8",
+    "id": 104
+  },
+  {
     "name": "B4U Music",
     "category": "Music",
-    "streamUrl": "https://amg01408-amg01408c5-amgplt0747.playout.now3.amagi.tv/b4um001/playlist.m3u8"
+    "streamUrl": "https://amg01408-amg01408c5-amgplt0747.playout.now3.amagi.tv/b4um001/playlist.m3u8",
+    "id": 105
   },
   {
-    "id": 26,
+    "name": "Deewana HD",
+    "category": "Music",
+    "streamUrl": "https://live20.bozztv.com/giatvplayout7/giatv-209592/index.m3u8",
+    "id": 106
+  },
+  {
+    "name": "Dhamaal",
+    "category": "Music",
+    "streamUrl": "http://107.167.16.138/dhamaal/index.m3u8?token=test",
+    "id": 107
+  },
+  {
+    "name": "Epic Music",
+    "category": "Music",
+    "streamUrl": "https://mumt04.tangotv.in/m18aqlK4EPICMUSIC/index.m3u8",
+    "id": 108
+  },
+  {
+    "name": "Epic Music Digital",
+    "category": "Music",
+    "streamUrl": "https://cc-3cyxq80qusspd.akamaized.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-3cyxq80qusspd/playlist.m3u8",
+    "id": 109
+  },
+  {
+    "name": "Insync",
+    "category": "Music",
+    "streamUrl": "https://mumt04.tangotv.in/m18aqlK4INSYNC/index.m3u8",
+    "id": 110
+  },
+  {
     "name": "Mastiii",
     "category": "Music",
-    "streamUrl": "https://mumbai-edge.smartplaytv.in/MastiMusic/index.m3u8"
+    "streamUrl": "https://mumbai-edge.smartplaytv.in/MastiMusic/index.m3u8",
+    "id": 111
   },
   {
-    "id": 27,
-    "name": "Sansad TV 1 HD",
-    "category": "Legislative",
-    "streamUrl": "https://d2lk5u59tns74c.cloudfront.net/out/v1/fff8f20221d5456e8922e689d71dedc3/index.m3u8"
+    "name": "Mh 1 Music",
+    "category": "Music",
+    "streamUrl": "https://livestream.jswk.online/playlisttest/live/playlist.m3u8",
+    "id": 112
+  },
+  {
+    "name": "Music India",
+    "category": "Music",
+    "streamUrl": "https://streams.tangotv.in/MUSICINDIA/ORIGIN/index.m3u8",
+    "id": 113
+  },
+  {
+    "name": "NH BollyRaga",
+    "category": "Music",
+    "streamUrl": "https://jmp2.uk/stvp-IN460001373",
+    "id": 114
+  },
+  {
+    "name": "Qello Concerts by Stingray",
+    "category": "Music",
+    "streamUrl": "https://lotus.stingray.com/manifest/qello-qello001-montreal/samsungtvplus/master.m3u8",
+    "id": 115
+  },
+  {
+    "name": "Songdew TV",
+    "category": "Music",
+    "streamUrl": "https://yuppnimrestreammum.akamaized.net/181224/smil:songdewtv.smil/playlist.m3u8?hdnts=st=1735898689~exp=1835898688~acl=*~hmac=f5fe24724fe05481e3841f9eb5ab8efdee0a3dd83645ae9dcf45703f525bab7b",
+    "id": 116
+  },
+  {
+    "name": "Steelbird Music",
+    "category": "Music",
+    "streamUrl": "http://cdn25.live247stream.com/steelbirdmusic/tv/playlist.m3u8",
+    "id": 117
+  },
+  {
+    "name": "Stingray Classic Rock",
+    "category": "Music",
+    "streamUrl": "https://lotus.stingray.com/manifest/ose-101ads-montreal/samsungtvplus/master.m3u8",
+    "id": 118
+  },
+  {
+    "name": "Stingray DJAZZ",
+    "category": "Music",
+    "streamUrl": "https://lotus.stingray.com/manifest/djazz-djaads-montreal/samsungtvplus/master.m3u8",
+    "id": 119
+  },
+  {
+    "name": "Stingray Easy Listening",
+    "category": "Music",
+    "streamUrl": "https://lotus.stingray.com/manifest/ose-137ads-montreal/samsungtvplus/master.m3u8",
+    "id": 120
+  },
+  {
+    "name": "Stingray Naturescape",
+    "category": "Music",
+    "streamUrl": "https://lotus.stingray.com/manifest/naturescape-a003-montreal/samsungtvplus/master.m3u8",
+    "id": 121
+  },
+  {
+    "name": "Stingray The Spa",
+    "category": "Music",
+    "streamUrl": "https://lotus.stingray.com/manifest/ose-122ads-montreal/samsungtvplus/master.m3u8",
+    "id": 122
+  },
+  {
+    "name": "Stingray Today's K-Pop",
+    "category": "Music",
+    "streamUrl": "https://lotus.stingray.com/manifest/ose-317ads-montreal/samsungtvplus/master.m3u8",
+    "id": 123
+  },
+  {
+    "name": "Ultimate TV",
+    "category": "Music",
+    "streamUrl": "https://stream.ottlive.co.in/utvtamil/index.m3u8",
+    "id": 124
+  },
+  {
+    "name": "YRF Music",
+    "category": "Music",
+    "streamUrl": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01412-xiaomiasia-yrfmusic-xiaomi/playlist.m3u8",
+    "id": 125
+  },
+  {
+    "name": "Zing!",
+    "category": "Music",
+    "streamUrl": "http://107.167.16.138/zing/index.m3u8?token=test",
+    "id": 126
+  },
+  {
+    "name": "Zoom",
+    "category": "Music",
+    "streamUrl": "https://dai.google.com/linear/hls/event/JCAm25qkRXiKcK1AJMlvKQ/master.m3u8",
+    "id": 127
+  },
+  {
+    "name": "Food Food",
+    "category": "Lifestyle & Food",
+    "streamUrl": "https://mumt03.tangotv.in/Dsly5z3HFOODFOOD/index.m3u8",
+    "id": 128
+  },
+  {
+    "name": "INFAST",
+    "category": "Lifestyle & Food",
+    "streamUrl": "https://amg00861-terninternation-lifestyle-samsungau-kdlyy.amagi.tv/playlist/amg00861-terninternation-lifestyle-samsungau/playlist.m3u8",
+    "id": 129
+  },
+  {
+    "name": "The Pet Collective India",
+    "category": "Lifestyle & Food",
+    "streamUrl": "https://the-pet-collective-international-in.samsung.wurl.tv/playlist.m3u8",
+    "id": 130
+  },
+  {
+    "name": "Travelxp 4K HDR",
+    "category": "Lifestyle & Food",
+    "streamUrl": "https://deltatesttatasky.akamaized.net/out/i/968284.m3u8",
+    "id": 131
+  },
+  {
+    "name": "Travelxp HD",
+    "category": "Lifestyle & Food",
+    "streamUrl": "http://103.151.60.162:2122/play/a01s/index.m3u8?hls",
+    "id": 132
   }
 ]
