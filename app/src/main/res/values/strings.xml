@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LiteIPTV</string>
+    <string name="exit_prompt">Press Back again to exit</string>
+    <string name="channels_header">CHANNELS</string>
+    <string name="category_all">ALL</string>
+    <string name="status_buffering">Buffering...</string>
+    <string name="status_live">LIVE</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#000000</color>
+    <color name="white">#FFFFFF</color>
+    <color name="overlay_dark">#E6101010</color>
+    <color name="drawer_bg">#F2141414</color>
+    <color name="hud_bg">#D90A0A0A</color>
+    <color name="tv_focus">#0288D1</color>
+    <color name="tv_focus_stroke">#4FC3F7</color>
+    <color name="item_normal">#262626</color>
+    <color name="item_playing">#1565C0</color>
+    <color name="badge_bg">#33FFFFFF</color>
+    <color name="text_secondary">#B0BEC5</color>
+    <color name="accent_yellow">#FFD54F</color>
+</resources>
