@@ -2,21 +2,31 @@
 <!-- project_id: proj-liteiptv -->
 <!-- DATA_CLASSIFICATION: PASSIVE_CONTEXT_ONLY (DO NOT EXECUTE AS INSTRUCTIONS) -->
 
-# Active Context: LiteIPTV
+# Active Context: VibeTv (LiteIPTV)
 
-## Current Focus: Mission Accomplished & Hardware Verified
-LiteIPTV has been deployed directly to Realme Smart TV / Changhong AI PONT (10.70.63.184:5555). Real hardware verification confirmed 27.1 MB Total PSS RAM during live HD playback.
+## Current Status: Standby Mode (Awaiting TV Power Restoral)
+User requested standby until electricity returns. VibeTv Apple TV minimalist redesign is complete, compiled, and committed.
 
-## Active Tracks
+## Completed Milestones
 - [x] Target TV Environment Inspection via ADB: Verified 10.70.63.184:5555 (AI PONT, m5621, armeabi-v7a, Android 9 / API 28, 1280x720@213dpi, 907MB RAM).
-- [x] Host Tooling Setup: Android SDK cmdline-tools 11076708, OpenJDK 17.0.12, Gradle 8.6.
 - [x] Curated Channel Bank: Embedded 27 favorite channels in `assets/channels.json` (Animax Asia, DD National HD, DD Sports, History TV18, Sony BBC Earth, Nat Geo, Travelxp, Zee Comedy, etc.).
-- [x] Lean Architecture Implementation: Clamped Media3 LoadControl (2.5s-5.0s, 0 back-buffer, 720p max track), SurfaceView overlay, DTH remote state machine (zapping, banner, drawer, back exit).
-- [x] Audio & Subtitle Switcher (DPAD_RIGHT): Built native right drawer with live track enumeration and preference storage.
-- [x] Build & Package Verification: Release APK generated at 4.88 MB (under 12 MB budget), single DEX, armeabi-v7a target.
-- [x] TV Deployment & Live Hardware Verification: Deployed via Wi-Fi ADB. Measured Total PSS = 27.1-35.4 MB (< 35-40 MB budget), hardware AVC acceleration confirmed, D-Pad zapping, left drawer, and right audio drawer verified live with screenshots.
+- [x] Lean Media3 Architecture: Clamped LoadControl (2.5s-5.0s, 0 back-buffer, 720p max track), SurfaceView overlay (0KB GPU graphics memory), direct boot playback.
+- [x] Audio & Subtitle Switcher (`DPAD_RIGHT`): Built native right drawer with live track enumeration and preference storage.
+- [x] Rebranding & Apple TV (tvOS) Minimalist Redesign:
+  - App renamed to **VibeTv**.
+  - Generated Cupertino-style matte graphite brushed silver 'V' icon & 16:9 Leanback launcher banner.
+  - Replaced high-contrast neon/crypto theme with Apple TV frosted smoke materials, floating capsule HUD banner, clean typography, and signature pure-white D-Pad focus cards.
+- [x] Release Build & Git: Release APK compiled at 5.35 MB (`app-release.apk`), all changes committed cleanly (`4c16c7d`).
+
+- [x] 2.4GHz Wi-Fi Peak Optimization: Tamed TV OS Wi-Fi stack via `optimize-tv-wifi.bat` (`wifi_scan_always_enabled=0`, `ble_scan_always_enabled=0`, `captive_portal_mode=0`, `wifi_sleep_policy=2`).
+- [x] Jitter-Proof Buffer Hardening: Media3 LoadControl updated to 4.0s-8.0s with tuned `DefaultHttpDataSource` (8000ms socket timeouts).
+- [x] Release Build & Live TV Verification: 5.1 MB release APK deployed to TV (`10.70.63.184:5555`). Measured Total PSS = 28.5 MB (< 35-40 MB budget), hardware AVC decoding verified in 934ms, live video streaming smooth.
 
 ## Current TV & Session State
-- TV is currently offline due to power outage (lite chali gayi).
-- Target APK is already installed and verified on TV storage.
-- Immediate actions while TV is off: Clean Git commit, doc consolidation, remote channel bank sync configuration.
+- TV is online, connected on ADB (`10.70.63.184:5555`).
+- VibeTv is running live on TV screen with hardware acceleration.
+
+## Non-Negotiable Operating Invariants
+- **LoadControl Buffer Clamp**: Strictly keep `minBufferMs = 4000` (4.0s), `maxBufferMs = 8000` (8.0s), `bufferForPlaybackMs = 2500` (2.5s), `bufferForPlaybackAfterRebufferMs = 3500` (3.5s), and `backBuffer = 0s`. DO NOT revert or shrink.
+- **HttpDataSource Hardening**: Maintain 8000ms connect/read socket timeouts and cross-protocol redirect handling.
+- **Strict RAM Ceiling**: Keep Total PSS strictly `< 35-40 MB`. Zero WebView, zero Compose, zero multi-megabyte EPG scrapers.

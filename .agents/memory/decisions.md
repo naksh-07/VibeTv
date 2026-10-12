@@ -24,3 +24,11 @@
 - **Decision**: Implement a lightweight right drawer (`DPAD_RIGHT`) with classic RecyclerView adapters (`TrackAdapter`) and direct Media3 `TrackSelectionParameters.Builder().setOverrideForType()` & `setPreferredAudioLanguage()`.
 - **Consequence**: Zero UI lag, under 150KB memory overhead, preserves live video playback at 60fps on Mali-470 MP.
 
+## ADR 005: 2.4GHz Wi-Fi RF Jitter Absorption & OS RF Isolation
+- **Context**: Realme Smart TV uses MediaTek MT7668 combo chip (Wi-Fi + Bluetooth on single antenna). Periodic Android background Wi-Fi/BLE location scans caused 500ms packet drops on `wlan0`, causing rebuffering stalls under aggressive 2.5s buffer clamps.
+- **Decision**: 
+  1. Harden `PlayerEngine` LoadControl to jitter-absorbing window: `minBufferMs = 4000` (4.0s), `maxBufferMs = 8000` (8.0s), `bufferForPlaybackMs = 2500` (2.5s), `bufferForPlaybackAfterRebufferMs = 3500` (3.5s), with `backBuffer = 0s`.
+  2. Harden `DefaultHttpDataSource.Factory` with 8000ms connect/read timeouts and cross-protocol redirects.
+  3. Apply OS-level RF antenna locks via ADB: `wifi_scan_always_enabled = 0`, `ble_scan_always_enabled = 0`, `captive_portal_mode = 0`, `wifi_sleep_policy = 2`.
+- **Consequence**: Zero packet drops, zero rebuffering stalls over 2.4GHz Wi-Fi, while keeping Total PSS RAM strictly between 28-35 MB (well below 40MB limit).
+

@@ -3,10 +3,12 @@ package com.naksh.liteiptv.player
 import android.content.Context
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
+import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import com.naksh.liteiptv.model.Channel
 
@@ -15,13 +17,13 @@ class PlayerEngine(private val context: Context) {
     val player: ExoPlayer
 
     init {
-        // 1. Ultra-Lean LoadControl clamped to 2.5s - 5.0s with 0 back-buffer
+        // 1. Jitter-Proof LoadControl clamped to 4.0s - 8.0s (absorbs 2.4GHz RF packet drops)
         val loadControl = DefaultLoadControl.Builder()
             .setBufferDurationsMs(
-                /* minBufferMs = */ 2500,
-                /* maxBufferMs = */ 5000,
-                /* bufferForPlaybackMs = */ 1500,
-                /* bufferForPlaybackAfterRebufferMs = */ 2500
+                /* minBufferMs = */ 4000,
+                /* maxBufferMs = */ 8000,
+                /* bufferForPlaybackMs = */ 2500,
+                /* bufferForPlaybackAfterRebufferMs = */ 3500
             )
             .setPrioritizeTimeOverSizeThresholds(true)
             .setBackBuffer(/* backBufferDurationMs = */ 0, /* retainBackBufferFromKeyframe = */ false)
@@ -42,10 +44,22 @@ class PlayerEngine(private val context: Context) {
             )
         }
 
-        // 4. Build ExoPlayer instance
+        // 4. Tuned HTTP DataSource (Socket timeouts & redirect handling)
+        val httpDataSourceFactory = DefaultHttpDataSource.Factory()
+            .setConnectTimeoutMs(8000)
+            .setReadTimeoutMs(8000)
+            .setKeepPostFor302Redirects(true)
+            .setAllowCrossProtocolRedirects(true)
+            .setUserAgent("VibeTv/1.0 (Android TV 9; armeabi-v7a)")
+
+        val mediaSourceFactory = DefaultMediaSourceFactory(context)
+            .setDataSourceFactory(httpDataSourceFactory)
+
+        // 5. Build ExoPlayer instance
         player = ExoPlayer.Builder(context, renderersFactory)
             .setLoadControl(loadControl)
             .setTrackSelector(trackSelector)
+            .setMediaSourceFactory(mediaSourceFactory)
             .build()
             .apply {
                 playWhenReady = true
