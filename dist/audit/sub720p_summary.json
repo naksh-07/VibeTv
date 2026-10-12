@@ -1,0 +1,41 @@
+{
+  "total_sub_720p": 445,
+  "potato_count": 73,
+  "premium_sd_count": 24,
+  "obscure_sd_count": 348,
+  "by_resolution": {
+    "480p": 59,
+    "576p": 283,
+    "396p": 16,
+    "504p": 16,
+    "400p": 4,
+    "360p": 36,
+    "240p": 7,
+    "478p": 1,
+    "540p": 11,
+    "288p": 1,
+    "582p": 1,
+    "472p": 1,
+    "270p": 1,
+    "432p": 2,
+    "410p": 1,
+    "616p": 1,
+    "614p": 1,
+    "412p": 1,
+    "406p": 2
+  },
+  "by_category": {
+    "Movies": 48,
+    "Entertainment": 217,
+    "Sports": 17,
+    "Kids": 19,
+    "Wildlife": 3,
+    "Music": 18,
+    "News": 114,
+    "Lifestyle": 9
+  },
+  "by_language": {
+    "Hindi": 253,
+    "English": 192
+  }
+}

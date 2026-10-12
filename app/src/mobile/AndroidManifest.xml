@@ -24,7 +24,7 @@
         <!-- Video Player Activity -->
         <activity
             android:name=".mobile.MobilePlayerActivity"
-            android:exported="false"
+            android:exported="true"
             android:launchMode="singleTask"
             android:supportsPictureInPicture="true"
             android:resizeableActivity="true"

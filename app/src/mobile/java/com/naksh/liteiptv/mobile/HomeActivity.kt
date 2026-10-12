@@ -12,30 +12,42 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.naksh.liteiptv.R
 import com.naksh.liteiptv.data.ChannelRepository
+import com.naksh.liteiptv.data.EpgRepository
 import com.naksh.liteiptv.model.Channel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class HomeActivity : AppCompatActivity() {
 
     private lateinit var repository: ChannelRepository
+    private val epgRepository = EpgRepository()
     private var allChannels: List<Channel> = emptyList()
 
     private lateinit var tvHomeTotalCount: TextView
+    private lateinit var ivHomeSync: ImageView
     private lateinit var etHomeSearch: EditText
     private lateinit var ivHomeClearSearch: ImageView
+    private lateinit var rvHomePillars: RecyclerView
     private lateinit var rvHomeCategories: RecyclerView
     private lateinit var cardResumeLastWatched: LinearLayout
     private lateinit var tvResumeChannelName: TextView
+    private lateinit var swipeHomeRefresh: SwipeRefreshLayout
     private lateinit var llHomeEmptyState: LinearLayout
     private lateinit var rvHomeChannels: RecyclerView
 
     private lateinit var channelAdapter: HomeChannelAdapter
+    private lateinit var pillarAdapter: PillarChipAdapter
     private lateinit var categoryAdapter: CategoryChipAdapter
 
+    private var activePillar: String = "hindi" // Default to Hindi as per core invariant
     private var activeCategory: String = "All"
     private var searchQuery: String = ""
     private var lastWatchedChannel: Channel? = null
@@ -46,15 +58,33 @@ class HomeActivity : AppCompatActivity() {
 
         // 1. Initialize Views
         tvHomeTotalCount = findViewById(R.id.tvHomeTotalCount)
+        ivHomeSync = findViewById(R.id.ivHomeSync)
         etHomeSearch = findViewById(R.id.etHomeSearch)
         ivHomeClearSearch = findViewById(R.id.ivHomeClearSearch)
+        rvHomePillars = findViewById(R.id.rvHomePillars)
         rvHomeCategories = findViewById(R.id.rvHomeCategories)
         cardResumeLastWatched = findViewById(R.id.cardResumeLastWatched)
         tvResumeChannelName = findViewById(R.id.tvResumeChannelName)
+        swipeHomeRefresh = findViewById(R.id.swipeHomeRefresh)
         llHomeEmptyState = findViewById(R.id.llHomeEmptyState)
         rvHomeChannels = findViewById(R.id.rvHomeChannels)
 
-        // 2. Load Channels
+        // Setup SwipeRefreshLayout colors
+        swipeHomeRefresh.setColorSchemeResources(
+            R.color.apple_blue,
+            R.color.apple_live_red
+        )
+        swipeHomeRefresh.setOnRefreshListener {
+            syncChannelsFromCloud(showToast = true)
+        }
+
+        ivHomeSync.setOnClickListener {
+            ivHomeSync.animate().rotationBy(360f).setDuration(600).start()
+            swipeHomeRefresh.isRefreshing = true
+            syncChannelsFromCloud(showToast = true)
+        }
+
+        // 2. Load Channels (Local Cache / Bundled Assets)
         repository = ChannelRepository(this)
         allChannels = repository.loadChannels()
 
@@ -64,18 +94,22 @@ class HomeActivity : AppCompatActivity() {
             return
         }
 
-        // 3. Setup Category Chips (Horizontal)
-        val categories = mutableListOf("All")
-        categories.addAll(allChannels.map { it.category }.distinct().sorted())
-        categoryAdapter = CategoryChipAdapter(categories) { selectedCategory ->
-            activeCategory = selectedCategory
+        // 3. Setup Linguistic Pillars Bar
+        val pillars = buildPillarList()
+        pillarAdapter = PillarChipAdapter(pillars, selectedKey = activePillar) { selectedPillar ->
+            activePillar = selectedPillar.key
+            activeCategory = "All"
+            rebuildCategoryChips()
             filterChannels()
         }
-        rvHomeCategories.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
-        rvHomeCategories.adapter = categoryAdapter
+        rvHomePillars.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+        rvHomePillars.adapter = pillarAdapter
 
-        // 4. Setup Channel Grid (2 Columns, Vertical)
-        channelAdapter = HomeChannelAdapter(allChannels) { channel ->
+        // 4. Setup Category Chips
+        rebuildCategoryChips()
+
+        // 5. Setup Channel Grid (2 Columns, Vertical)
+        channelAdapter = HomeChannelAdapter(emptyList()) { channel ->
             openPlayer(channel.id)
         }
         rvHomeChannels.layoutManager = GridLayoutManager(this, 2)
@@ -83,7 +117,7 @@ class HomeActivity : AppCompatActivity() {
         rvHomeChannels.setHasFixedSize(true)
         rvHomeChannels.isNestedScrollingEnabled = true
 
-        // 5. Setup Search Filter
+        // 6. Setup Search Filter
         etHomeSearch.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
@@ -98,14 +132,129 @@ class HomeActivity : AppCompatActivity() {
             etHomeSearch.setText("")
         }
 
-        // 6. Resume Last Watched Card Click
+        // 7. Resume Last Watched Card Click
         cardResumeLastWatched.setOnClickListener {
             lastWatchedChannel?.let { channel ->
                 openPlayer(channel.id)
             }
         }
 
-        updateCount(allChannels.size)
+        // Apply initial filter (Hindi channels by default)
+        filterChannels()
+        loadEpgSchedules()
+
+        // 8. Stale-While-Revalidate Cloud Playlist Sync
+        syncChannelsFromCloud(showToast = false)
+    }
+
+    private fun buildPillarList(): List<PillarItem> {
+        var hindiCount = 0
+        var englishCount = 0
+        var subtitledCount = 0
+
+        for (c in allChannels) {
+            if (isHindiChannel(c)) hindiCount++
+            if (isEnglishChannel(c)) englishCount++
+            if (c.isSubtitled) subtitledCount++
+        }
+
+        return listOf(
+            PillarItem("hindi", "🇮🇳 Hindi", hindiCount),
+            PillarItem("english", "🌍 English", englishCount),
+            PillarItem("subtitled", "💬 Subtitled", subtitledCount),
+            PillarItem("all", "🌟 All", allChannels.size)
+        )
+    }
+
+    private fun isHindiChannel(channel: Channel): Boolean {
+        return channel.language == "hin" ||
+                channel.target_lang.equals("Hindi", ignoreCase = true) ||
+                channel.country.equals("IN", ignoreCase = true)
+    }
+
+    private fun isEnglishChannel(channel: Channel): Boolean {
+        return channel.language == "eng" ||
+                channel.target_lang.equals("English", ignoreCase = true) ||
+                channel.country in setOf("US", "UK", "GB", "CA", "AU", "NZ")
+    }
+
+    private fun getChannelsForActivePillar(): List<Channel> {
+        return when (activePillar) {
+            "hindi" -> allChannels.filter { isHindiChannel(it) }
+            "english" -> allChannels.filter { isEnglishChannel(it) }
+            "subtitled" -> allChannels.filter { it.isSubtitled }
+            else -> allChannels
+        }
+    }
+
+    private fun rebuildCategoryChips() {
+        val pillarChannels = getChannelsForActivePillar()
+        val categories = mutableListOf("All")
+        categories.addAll(pillarChannels.map { it.category }.distinct().sorted())
+
+        categoryAdapter = CategoryChipAdapter(categories, selectedCategory = activeCategory) { selectedCategory ->
+            activeCategory = selectedCategory
+            filterChannels()
+        }
+        rvHomeCategories.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+        rvHomeCategories.adapter = categoryAdapter
+    }
+
+    private fun syncChannelsFromCloud(showToast: Boolean = false) {
+        lifecycleScope.launch(Dispatchers.IO) {
+            val result = repository.syncRemoteChannels()
+            withContext(Dispatchers.Main) {
+                swipeHomeRefresh.isRefreshing = false
+            }
+            result.onSuccess { updatedList ->
+                withContext(Dispatchers.Main) {
+                    if (updatedList.size != allChannels.size || updatedList != allChannels) {
+                        allChannels = updatedList
+                        pillarAdapter.updatePillars(buildPillarList(), activePillar)
+                        rebuildCategoryChips()
+                        filterChannels()
+
+                        if (showToast) {
+                            Toast.makeText(
+                                this@HomeActivity,
+                                "Synced ${allChannels.size} channels from cloud!",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                        loadEpgSchedules()
+                    } else if (showToast) {
+                        Toast.makeText(
+                            this@HomeActivity,
+                            "Playlist is up to date (${allChannels.size} channels)",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+            }.onFailure { err ->
+                if (showToast) {
+                    withContext(Dispatchers.Main) {
+                        Toast.makeText(this@HomeActivity, "Sync failed: ${err.message}", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        }
+    }
+
+    private fun loadEpgSchedules() {
+        lifecycleScope.launch(Dispatchers.IO) {
+            val channelsWithEpg = allChannels.filter { it.jioId != null }
+            for (ch in channelsWithEpg) {
+                val jioId = ch.jioId ?: continue
+                val schedule = epgRepository.getSchedule(jioId)
+                val currentShow = schedule?.currentShow
+                if (currentShow != null) {
+                    val label = "[LIVE] ${currentShow.title} (${currentShow.endsInMinutes}m left)"
+                    withContext(Dispatchers.Main) {
+                        channelAdapter.setLiveShow(jioId, label)
+                    }
+                }
+            }
+        }
     }
 
     override fun onResume() {
@@ -133,7 +282,9 @@ class HomeActivity : AppCompatActivity() {
     }
 
     private fun filterChannels() {
-        val filtered = allChannels.filter { channel ->
+        val pillarChannels = getChannelsForActivePillar()
+
+        val filtered = pillarChannels.filter { channel ->
             val matchesCategory = (activeCategory == "All" || channel.category.equals(activeCategory, ignoreCase = true))
             val matchesQuery = (searchQuery.isEmpty() ||
                     channel.name.contains(searchQuery, ignoreCase = true) ||
@@ -154,7 +305,7 @@ class HomeActivity : AppCompatActivity() {
         }
 
         // Hide resume card when actively filtering or searching
-        if (searchQuery.isNotEmpty() || activeCategory != "All") {
+        if (searchQuery.isNotEmpty() || activeCategory != "All" || activePillar != "hindi") {
             cardResumeLastWatched.visibility = View.GONE
         } else {
             updateResumeCard()

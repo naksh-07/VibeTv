@@ -1,0 +1,36 @@
+{
+  "total_channels": 2435,
+  "category_counts": {
+    "Movies": 237,
+    "Entertainment": 1229,
+    "Sports": 134,
+    "Kids": 136,
+    "Wildlife": 82,
+    "Music": 193,
+    "Lifestyle": 104,
+    "News": 320
+  },
+  "country_counts": {
+    "IN": 517,
+    "US": 922,
+    "UK": 104,
+    "CA": 92,
+    "DE": 58,
+    "AU": 42,
+    "SE": 159,
+    "FR": 26,
+    "NG": 20,
+    "SG": 16,
+    "JP": 16
+  },
+  "playback_strategies": {
+    "DIRECT": 1918,
+    "DIRECT_WITH_BROWSER_UA": 198,
+    "PROXY_RECOMMENDED": 319
+  },
+  "protocols": {
+    ".m3u8": 2331,
+    "OTHER": 73,
+    ".mpd": 31
+  }
+}

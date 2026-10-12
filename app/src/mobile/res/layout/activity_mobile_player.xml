@@ -82,6 +82,46 @@
                 android:textColor="@color/apple_text_secondary"
                 android:textSize="12sp"
                 android:layout_marginTop="2dp" />
+
+            <!-- Current Live Show Title -->
+            <TextView
+                android:id="@+id/tvPlayerCurrentShow"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Live Show"
+                android:textColor="@color/apple_blue"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:visibility="gone"
+                android:layout_marginTop="3dp" />
+
+            <!-- Horizontal Mini Progress Bar -->
+            <ProgressBar
+                android:id="@+id/pbPlayerShowProgress"
+                style="@android:style/Widget.ProgressBar.Horizontal"
+                android:layout_width="160dp"
+                android:layout_height="3dp"
+                android:max="100"
+                android:progress="50"
+                android:progressTint="@color/apple_blue"
+                android:progressBackgroundTint="#44FFFFFF"
+                android:visibility="gone"
+                android:layout_marginTop="3dp" />
+
+            <!-- Up Next Preview -->
+            <TextView
+                android:id="@+id/tvPlayerNextShow"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="UP NEXT: Next Show @ 00:00"
+                android:textColor="#B3FFFFFF"
+                android:textSize="10sp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:visibility="gone"
+                android:layout_marginTop="2dp" />
         </LinearLayout>
 
         <!-- Aspect Ratio Button -->
@@ -169,6 +209,109 @@
             android:contentDescription="Next Channel"
             android:layout_marginStart="16dp" />
 
+    </LinearLayout>
+
+    <!-- 6. Floating Healing HUD Pill (Self-Healing Multi-Mirror Progress) -->
+    <LinearLayout
+        android:id="@+id/healingHudPill"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="84dp"
+        android:background="@drawable/bg_glass_pill"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="14dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        android:visibility="gone">
+
+        <ProgressBar
+            android:id="@+id/pbHealingSpinner"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:indeterminate="true"
+            android:indeterminateTint="@color/apple_blue"
+            android:layout_marginEnd="10dp" />
+
+        <TextView
+            android:id="@+id/tvHealingStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Switching to Backup Mirror 1..."
+            android:textColor="@color/white"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- 7. Unrecoverable Stream Overlay Card -->
+    <LinearLayout
+        android:id="@+id/unrecoverableOverlay"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:background="@drawable/bg_glass_pill"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:paddingTop="20dp"
+        android:paddingBottom="20dp"
+        android:layout_margin="32dp"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="⚠️"
+            android:textSize="32sp" />
+
+        <TextView
+            android:id="@+id/tvUnrecoverableTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Broadcast Currently Offline"
+            android:textColor="@color/white"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:layout_marginTop="8dp" />
+
+        <TextView
+            android:id="@+id/tvUnrecoverableSub"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="All CDN mirrors and edge proxies are unreachable."
+            android:textColor="@color/apple_text_secondary"
+            android:textSize="12sp"
+            android:gravity="center"
+            android:layout_marginTop="4dp" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="16dp">
+
+            <Button
+                android:id="@+id/btnRetryStream"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:text="Retry"
+                android:textSize="12sp"
+                android:textColor="@color/white"
+                android:background="@drawable/bg_chip_unselected"
+                android:layout_marginEnd="8dp" />
+
+            <Button
+                android:id="@+id/btnZapNextGenre"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:text="Next Channel"
+                android:textSize="12sp"
+                android:textColor="@color/black"
+                android:background="@drawable/bg_chip_selected" />
+        </LinearLayout>
     </LinearLayout>
 
 </FrameLayout>

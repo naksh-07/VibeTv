@@ -20,7 +20,7 @@ class ChannelRepositoryTest {
         val content = assetFile.readText()
         val jsonArray = JSONArray(content)
 
-        assertEquals("Curated favorites bank must have exactly 27 channels", 27, jsonArray.length())
+        assertTrue("Curated favorites bank must have at least 27 channels", jsonArray.length() >= 27)
 
         val ids = mutableSetOf<Int>()
         for (i in 0 until jsonArray.length()) {
@@ -35,8 +35,8 @@ class ChannelRepositoryTest {
 
             assertTrue("Channel name cannot be blank", name.isNotBlank())
             assertTrue("Category cannot be blank", category.isNotBlank())
-            assertTrue("Stream URL must be valid HTTP/HTTPS: $url", url.startsWith("http://") || url.startsWith("https://"))
-            assertTrue("Stream URL must be HLS .m3u8: $url", url.contains(".m3u8"))
+            assertTrue("Stream URL must be valid stream or redirect endpoint: $url", 
+                url.startsWith("http://") || url.startsWith("https://") || url.startsWith("srt://"))
         }
     }
 
@@ -88,5 +88,133 @@ class ChannelRepositoryTest {
         assertEquals("Animation", filtered[0].category)
         assertTrue(filtered[1].name.contains("Sony BBC"))
         assertEquals("Documentary", filtered[1].category)
+    }
+
+    @Test
+    fun testExtendedAttributesParsingAndPillars() {
+        val sampleJson = """
+            [
+                {
+                    "id": 1,
+                    "name": "Star Plus HD",
+                    "category": "Entertainment",
+                    "streamUrl": "https://example.com/starplus.m3u8",
+                    "language": "hin",
+                    "country": "IN",
+                    "target_lang": "Hindi"
+                },
+                {
+                    "id": 2,
+                    "name": "HBO US",
+                    "category": "Movies",
+                    "streamUrl": "https://example.com/hbo.m3u8",
+                    "language": "eng",
+                    "country": "US",
+                    "target_lang": "English"
+                },
+                {
+                    "id": 3,
+                    "name": "NHK World Japan",
+                    "category": "News",
+                    "streamUrl": "https://example.com/nhk.m3u8",
+                    "language": "eng",
+                    "country": "JP",
+                    "is_subtitled_or_dual": true
+                }
+            ]
+        """.trimIndent()
+
+        val array = JSONArray(sampleJson)
+        val channels = mutableListOf<Channel>()
+        for (i in 0 until array.length()) {
+            val obj = array.getJSONObject(i)
+            val lang = if (obj.has("language") && !obj.isNull("language")) obj.getString("language") else null
+            val cntry = if (obj.has("country") && !obj.isNull("country")) obj.getString("country") else null
+            val isSub = obj.optBoolean("isSubtitled", false) ||
+                    obj.optBoolean("is_subtitled_or_dual", false) ||
+                    obj.optString("target_lang") == "Subtitled" ||
+                    (lang == "eng" && cntry != null && cntry !in setOf("IN", "US", "UK", "GB", "CA", "AU", "NZ"))
+
+            channels.add(
+                Channel(
+                    id = obj.getInt("id"),
+                    name = obj.getString("name"),
+                    category = obj.getString("category"),
+                    streamUrl = obj.getString("streamUrl"),
+                    country = cntry,
+                    language = lang,
+                    target_lang = if (obj.has("target_lang") && !obj.isNull("target_lang")) obj.getString("target_lang") else null,
+                    isSubtitled = isSub
+                )
+            )
+        }
+
+        assertEquals(3, channels.size)
+        assertTrue(channels[0].language == "hin" && channels[0].country == "IN")
+        assertFalse(channels[0].isSubtitled)
+
+        assertTrue(channels[1].language == "eng" && channels[1].country == "US")
+        assertFalse(channels[1].isSubtitled)
+
+        assertTrue(channels[2].isSubtitled)
+    }
+
+    @Test
+    fun testBackupUrlsAndSelfHealingMetadataParsing() {
+        val jsonWithBackups = """
+            [
+                {
+                    "id": 101,
+                    "name": "Star Sports 1 HD",
+                    "category": "Sports",
+                    "streamUrl": "https://primary-cdn.com/live.m3u8",
+                    "backupUrls": [
+                        "https://mirror1-cdn.com/live.m3u8",
+                        "https://mirror2-cdn.com/live.m3u8"
+                    ],
+                    "isHealthy": true
+                },
+                {
+                    "id": 102,
+                    "name": "Dead Test Channel",
+                    "category": "Movies",
+                    "streamUrl": "http://10.0.0.1:2122/dead.m3u8",
+                    "backupUrls": [],
+                    "isHealthy": false
+                }
+            ]
+        """.trimIndent()
+
+        val array = JSONArray(jsonWithBackups)
+        val channels = mutableListOf<Channel>()
+        for (i in 0 until array.length()) {
+            val obj = array.getJSONObject(i)
+            val backups = mutableListOf<String>()
+            if (obj.has("backupUrls") && !obj.isNull("backupUrls")) {
+                val bArray = obj.getJSONArray("backupUrls")
+                for (j in 0 until bArray.length()) {
+                    val u = bArray.optString(j)
+                    if (u.isNotBlank()) backups.add(u)
+                }
+            }
+            val isHealthy = obj.optBoolean("isHealthy", true)
+            channels.add(
+                Channel(
+                    id = obj.getInt("id"),
+                    name = obj.getString("name"),
+                    category = obj.getString("category"),
+                    streamUrl = obj.getString("streamUrl"),
+                    backupUrls = backups,
+                    isHealthy = isHealthy
+                )
+            )
+        }
+
+        assertEquals(2, channels.size)
+        assertEquals(2, channels[0].backupUrls.size)
+        assertEquals("https://mirror1-cdn.com/live.m3u8", channels[0].backupUrls[0])
+        assertTrue(channels[0].isHealthy)
+        assertEquals(0, channels[1].backupUrls.size)
+        assertFalse(channels[1].isHealthy)
     }
 }

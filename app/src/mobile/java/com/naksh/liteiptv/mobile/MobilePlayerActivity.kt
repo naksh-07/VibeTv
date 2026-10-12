@@ -19,18 +19,28 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.ui.AspectRatioFrameLayout
 import com.naksh.liteiptv.R
 import com.naksh.liteiptv.data.ChannelRepository
+import com.naksh.liteiptv.data.EpgRepository
 import com.naksh.liteiptv.model.Channel
+import com.naksh.liteiptv.model.ChannelSchedule
 import com.naksh.liteiptv.player.PlayerEngine
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 
 class MobilePlayerActivity : AppCompatActivity() {
 
     private lateinit var playerEngine: PlayerEngine
     private lateinit var repository: ChannelRepository
+    private val epgRepository = EpgRepository()
+    private var epgTickerJob: Job? = null
+    private var activeSchedule: ChannelSchedule? = null
 
     private lateinit var playerView: CustomPlayerView
     private lateinit var gestureOverlay: GestureOverlayView
@@ -41,6 +51,9 @@ class MobilePlayerActivity : AppCompatActivity() {
     private lateinit var bottomControlsHud: LinearLayout
     private lateinit var tvChannelName: TextView
     private lateinit var tvChannelCategory: TextView
+    private lateinit var tvPlayerCurrentShow: TextView
+    private lateinit var pbPlayerShowProgress: ProgressBar
+    private lateinit var tvPlayerNextShow: TextView
 
     private lateinit var btnMobileBack: ImageButton
     private lateinit var btnAspectRatio: ImageButton
@@ -51,6 +64,15 @@ class MobilePlayerActivity : AppCompatActivity() {
     private lateinit var btnPrevChannel: ImageButton
     private lateinit var btnPlayPause: ImageButton
     private lateinit var btnNextChannel: ImageButton
+
+    // Self-Healing & Unrecoverable Stream Overlay
+    private lateinit var healingHudPill: LinearLayout
+    private lateinit var tvHealingStatus: TextView
+    private lateinit var unrecoverableOverlay: LinearLayout
+    private lateinit var tvUnrecoverableTitle: TextView
+    private lateinit var tvUnrecoverableSub: TextView
+    private lateinit var btnRetryStream: View
+    private lateinit var btnZapNextGenre: View
 
     private var channelList: List<Channel> = emptyList()
     private var currentIndex: Int = 0
@@ -80,6 +102,9 @@ class MobilePlayerActivity : AppCompatActivity() {
         bottomControlsHud = findViewById(R.id.bottomControlsHud)
         tvChannelName = findViewById(R.id.tvMobileChannelName)
         tvChannelCategory = findViewById(R.id.tvMobileChannelCategory)
+        tvPlayerCurrentShow = findViewById(R.id.tvPlayerCurrentShow)
+        pbPlayerShowProgress = findViewById(R.id.pbPlayerShowProgress)
+        tvPlayerNextShow = findViewById(R.id.tvPlayerNextShow)
 
         btnMobileBack = findViewById(R.id.btnMobileBack)
         btnAspectRatio = findViewById(R.id.btnAspectRatio)
@@ -90,6 +115,25 @@ class MobilePlayerActivity : AppCompatActivity() {
         btnPrevChannel = findViewById(R.id.btnPrevChannel)
         btnPlayPause = findViewById(R.id.btnPlayPause)
         btnNextChannel = findViewById(R.id.btnNextChannel)
+
+        // Self-Healing Views
+        healingHudPill = findViewById(R.id.healingHudPill)
+        tvHealingStatus = findViewById(R.id.tvHealingStatus)
+        unrecoverableOverlay = findViewById(R.id.unrecoverableOverlay)
+        tvUnrecoverableTitle = findViewById(R.id.tvUnrecoverableTitle)
+        tvUnrecoverableSub = findViewById(R.id.tvUnrecoverableSub)
+        btnRetryStream = findViewById(R.id.btnRetryStream)
+        btnZapNextGenre = findViewById(R.id.btnZapNextGenre)
+
+        btnRetryStream.setOnClickListener {
+            unrecoverableOverlay.visibility = View.GONE
+            tuneToChannel(currentIndex)
+        }
+
+        btnZapNextGenre.setOnClickListener {
+            unrecoverableOverlay.visibility = View.GONE
+            tuneDelta(1)
+        }
 
         btnMobileBack.setOnClickListener {
             finish()
@@ -104,7 +148,7 @@ class MobilePlayerActivity : AppCompatActivity() {
             bufferForPlaybackAfterRebufferMs = 1000,
             maxVideoWidth = 1920,
             maxVideoHeight = 1080,
-            userAgent = "VibeTv/1.0 (Android Mobile; arm64-v8a)"
+            userAgent = com.naksh.liteiptv.data.NetworkConfig.USER_AGENT
         )
 
         playerView.player = playerEngine.player
@@ -209,15 +253,55 @@ class MobilePlayerActivity : AppCompatActivity() {
                 updatePipParams()
             }
 
-            override fun onPlayerError(error: PlaybackException) {
-                bufferingProgress.visibility = View.GONE
-                Toast.makeText(
-                    this@MobilePlayerActivity,
-                    "Playback error on ${channelList[currentIndex].name}: ${error.errorCodeName}",
-                    Toast.LENGTH_SHORT
-                ).show()
+            override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
+                val current = channelList.getOrNull(currentIndex)
+                if (current != null && current.isSubtitled) {
+                    playerEngine.autoSelectSubtitlesIfAvailable()
+                }
             }
         })
+
+        // Self-Healing Multi-Mirror & Edge Shield Callbacks
+        playerEngine.onHealingProgress = { channel, stageDesc, attempt, total ->
+            runOnUiThread {
+                unrecoverableOverlay.visibility = View.GONE
+                if (attempt > 1) {
+                    tvHealingStatus.text = "$stageDesc ($attempt/$total)"
+                    healingHudPill.visibility = View.VISIBLE
+                }
+            }
+        }
+
+        playerEngine.onStreamPlaybackReady = { channel, isProxied ->
+            runOnUiThread {
+                healingHudPill.visibility = View.GONE
+                unrecoverableOverlay.visibility = View.GONE
+                val shieldBadge = if (isProxied) " • 🛡️ EDGE SHIELD" else ""
+                tvChannelCategory.text = "${channel.category} • LIVE$shieldBadge"
+            }
+        }
+
+        playerEngine.onProxyFallbackActivated = { channel, _ ->
+            runOnUiThread {
+                tvChannelCategory.text = "${channel.category} • 🛡️ PROXY SHIELD"
+            }
+        }
+
+        playerEngine.onStreamUnrecoverable = { channel, error ->
+            runOnUiThread {
+                bufferingProgress.visibility = View.GONE
+                healingHudPill.visibility = View.GONE
+                unrecoverableOverlay.visibility = View.VISIBLE
+                tvUnrecoverableTitle.text = "${channel.name} Offline"
+                tvUnrecoverableSub.text = "Broadcast unreachable across direct mirrors & Cloudflare Edge."
+            }
+        }
+
+        playerEngine.onStreamFailed = { channel, error ->
+            runOnUiThread {
+                bufferingProgress.visibility = View.GONE
+            }
+        }
 
         // 7. Tune to Initial Channel
         tuneToChannel(currentIndex)
@@ -232,14 +316,76 @@ class MobilePlayerActivity : AppCompatActivity() {
         tvChannelName.text = channel.name
         tvChannelCategory.text = "${channel.category} • LIVE"
 
+        // Reset Healing and Unrecoverable overlays
+        healingHudPill.visibility = View.GONE
+        unrecoverableOverlay.visibility = View.GONE
+
+        // Reset previous EPG HUD elements while tuning
+        epgTickerJob?.cancel()
+        tvPlayerCurrentShow.visibility = View.GONE
+        pbPlayerShowProgress.visibility = View.GONE
+        tvPlayerNextShow.visibility = View.GONE
+        activeSchedule = null
+
         gestureOverlay.showChannelZap(channel.id, channel.name)
+        if (channel.isSubtitled) {
+            playerEngine.setPreferredSubtitleLanguage("en")
+        }
         playerEngine.playChannel(channel)
+
+        // Asynchronously load real-time EPG if available
+        val jioId = channel.jioId
+        if (jioId != null) {
+            lifecycleScope.launch {
+                val schedule = epgRepository.getSchedule(jioId)
+                if (currentIndex == index && schedule != null) {
+                    activeSchedule = schedule
+                    renderEpgHud(schedule)
+                    startEpgTicker()
+                }
+            }
+        }
 
         // Save last played channel
         getSharedPreferences("vibetv_mobile_prefs", Context.MODE_PRIVATE)
             .edit()
             .putInt("last_channel_id", channel.id)
             .apply()
+    }
+
+    private fun renderEpgHud(schedule: ChannelSchedule) {
+        val current = schedule.currentShow
+        if (current != null) {
+            tvPlayerCurrentShow.text = "${current.title} (${current.endsInMinutes}m left)"
+            tvPlayerCurrentShow.visibility = View.VISIBLE
+            pbPlayerShowProgress.progress = current.progressPercent
+            pbPlayerShowProgress.visibility = View.VISIBLE
+        } else {
+            tvPlayerCurrentShow.visibility = View.GONE
+            pbPlayerShowProgress.visibility = View.GONE
+        }
+
+        val next = schedule.nextShow
+        if (next != null) {
+            tvPlayerNextShow.text = "UP NEXT: ${next.title} @ ${next.startTimeStr}"
+            tvPlayerNextShow.visibility = View.VISIBLE
+        } else {
+            tvPlayerNextShow.visibility = View.GONE
+        }
+    }
+
+    private fun startEpgTicker() {
+        epgTickerJob?.cancel()
+        epgTickerJob = lifecycleScope.launch {
+            while (isActive) {
+                delay(60000L) // 1 minute ticker
+                val current = activeSchedule?.currentShow
+                if (current != null) {
+                    tvPlayerCurrentShow.text = "${current.title} (${current.endsInMinutes}m left)"
+                    pbPlayerShowProgress.progress = current.progressPercent
+                }
+            }
+        }
     }
 
     private fun tuneDelta(delta: Int) {
@@ -439,6 +585,7 @@ class MobilePlayerActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        epgTickerJob?.cancel()
         playerEngine.release()
     }
 

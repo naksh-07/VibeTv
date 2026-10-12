@@ -4,37 +4,28 @@
 
 # Active Context: VibeTv (LiteIPTV)
 
-## Current Status: Mobile Home Dashboard & Full Channel Scroll Live & Verified; Pushed to Remote
-- Mobile flavor (`com.naksh.liteiptv` on branch `vibetv-mobile`, commit `5dbc81e`) updated with dedicated `HomeActivity`.
-- Release APK `VibeTv-Mobile-v1.0.apk` (3.52 MB) updated on GitHub Release `v1.0.0`.
-- Emulator `Rooted_Pixel7_API34` running live with interactive GUI window on screen.
+## Current Status: Stream Doctor & 4-Tier Self-Healing Player Deployed
+- Stream Doctor Prober: Audited 4,439 candidate stream URLs across catalog with 50 concurrent worker threads (strict HLS `#EXTM3U` & fake 200 rejection).
+- Auto-Healing & Redundancy: Healed 128 dead primary streams, attached up to 3 verified backup URLs in `backupUrls` across 701 channels (29.0%), and flagged unroutable non-standard ports.
+- Cloudflare Edge Proxy: Deployed fast-timeout (3.5s), residential IP spoofing (`X-Forwarded-For`, `CF-Connecting-IP`), origin synthesis, and unroutable port guards (`vibetv-backend.riyasaksena502.workers.dev`).
+- Android 4-Tier Player Healing: Automatic failover cascade (Direct Primary -> Direct Backups -> Edge Proxy Primary -> Edge Proxy Backups -> Graceful Unrecoverable UI).
+- Healing HUD & Recovery UX: Real-time glass HUD pill displaying failover status (`🔄 Routing via Cloudflare Edge Shield...`), centered glass unrecoverable overlay with high-contrast `[NEXT CHANNEL]` single-tap zap.
+- Verified on Emulator: End-to-end verified on `Rooted_Pixel7_API34` emulator with live 1080p stream failover.
 
 ## Completed Milestones
-- [x] Target TV Environment Inspection via ADB: Verified 10.70.63.184:5555 (AI PONT, m5621, armeabi-v7a, Android 9 / API 28, 1280x720@213dpi, 907MB RAM).
-- [x] Curated Channel Bank: Embedded 132 curated Hindi & English channels in `assets/channels.json` (Movies, Entertainment, Sports, Kids, Wildlife, Music, Lifestyle). Zero news/devotional channels.
-- [x] Lean Media3 Architecture: Clamped LoadControl (TV: 4.0s-8.0s; Mobile: 1.5s-3.5s, 350ms playback start), SurfaceView overlay (0KB GPU graphics memory).
-- [x] Product Flavors Architecture (`tv` & `mobile`):
-  - TV: boots directly to fullscreen Set-Top Box mode (`PlayerActivity`). Untouched invariants.
-  - Mobile: boots to modern, responsive `HomeActivity` dashboard.
-- [x] Mobile Home Screen Implementation (`HomeActivity`):
-  - **Brand Header**: VIBE TV LIVE branding with live channel count pill.
-  - **Real-Time Search Bar**: Instant Trie/prefix filter matching channel name, category, or number with one-tap clear button (`X`).
-  - **Category Chips**: Horizontal scrolling pills ("All", "Movies", "Sports", etc.) with active pill state.
-  - **Last Watched / Resume Banner**: Reads `last_channel_id` from preferences; displays "#11 Goldmines Action" with high-contrast "RESUME ▶" pill.
-  - **2-Column Responsive Channel Grid**: Vertical recycling grid cards displaying channel badge (#), live indicator, title, category, and play arrow.
-- [x] Channel BottomSheet Scroll Bug Resolution:
-  - Root Cause Diagnosed: `BottomSheetBehavior.findScrollingChild` was latching onto the first child implementing `NestedScrollingChild` (`rvCategories`), blocking vertical scroll events on `rvBottomSheetChannels`.
-  - Fix: Set `rvCategories.isNestedScrollingEnabled = false`, `rvBottomSheetChannels.isNestedScrollingEnabled = true`, and `behavior.peekHeight = targetHeight` (80% display height). Smooth vertical scrolling fully restored.
-- [x] Verified Navigation:
-  - Tapping any channel tile or Resume banner launches `MobilePlayerActivity` tuning directly to that channel.
-  - Tapping Back arrow (`btnMobileBack`) or device Back gesture cleanly finishes player and returns to `HomeActivity`, instantly updating the Resume card.
-- [x] Git & Release Synchronization: Committed all changes (`5dbc81e`), pushed to `origin/vibetv-mobile`, and updated `VibeTv-Mobile-v1.0.apk` on GitHub Release `v1.0.0`.
+- [x] Full-Scale Global IPTV Mining: Harvested 31,560 channels & 17,931 streams, indexed 2,862 channels into `dist/` and bundled into `app/src/main/assets/channels.json`.
+- [x] Cloudflare Worker Edge Backend: Deployed at `vibetv-backend.riyasaksena502.workers.dev`, 9/9 automated tests passing.
+- [x] Linguistic Pillar Selector: `[ 🇮🇳 Hindi ]`, `[ 🌍 English ]`, `[ 💬 Subtitled ]`, `[ 🌟 All ]` with dynamic category chip updating.
+- [x] Mobile UI High-Fidelity Cards: Coil image loading, origin badge (`IN`, `US`, `UK`), CC subtitle badge, and EPG tickers.
+- [x] Mobile Player Engine Optimization: 350ms playback start, Desktop Chrome UA header check bypass, auto subtitle track selection.
+- [x] Automated Testing & APK Packaging: Unit test suite 100% green; Release APK (4.11 MB) & Debug APK (13.1 MB) generated.
+- [x] Full-Scale Emulator Debugging & Audit: Verified on `Rooted_Pixel7_API34` (Android 14, API 34). All 6 test vectors passed.
+- [x] IPTV Stream Doctor & Self-Healing Engine: Automated multi-mirror harvesting, edge geo-spoofing proxy, and 4-tier client fallback engine.
 
 ## Next Actions
-1. Verify user feedback on mobile app experience.
-2. Plan & scaffold Desktop PC version as requested.
+- Push all changes to `origin/vibetv-mobile` branch.
 
-## Non-Negotiable Operating Invariants
-- **LoadControl Buffer Clamp**: Strictly keep `minBufferMs = 4000` (4.0s), `maxBufferMs = 8000` (8.0s), `bufferForPlaybackMs = 2500` (2.5s) on TV. Mobile buffer: 1.5s-3.5s.
-- **Strict RAM Ceiling**: Keep Total PSS strictly `< 35-40 MB` on TV, `< 30-50 MB` on mobile. Zero WebView, zero Compose.
-- **Flavor Segregation**: TV flavor MUST remain direct-boot STB; Mobile flavor MUST use `HomeActivity`.
+## Non-Negotiable Invariants
+- **Default Startup Pillar**: Hindi (`🇮🇳 Hindi`) is the default active pillar on app launch so domestic viewers get instant access.
+- **Universal UA**: `NetworkConfig.USER_AGENT` must remain Desktop Chrome to bypass Wurl/Amagi/Pluto FAST token blocks.
+- **Buffer Tuning**: Mobile buffer: `minBufferMs = 1500`, `maxBufferMs = 3500`, `bufferForPlaybackMs = 350`.

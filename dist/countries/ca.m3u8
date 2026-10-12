@@ -1,0 +1,185 @@
+#EXTM3U
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="Hindi",Apna Punjab TV
+https://plus.gigabitcdn.net/live-stream/apna-punjab-H3sE/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="Hindi",Hyder TV
+https://cdn.live247stream.com/hyder/tv/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="Hindi",TAG TV
+http://cdn11.live247stream.com/tag/tv/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",Canada One
+http://cdn8.live247stream.com/canadaone/tv/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/1EqQGKS.png" group-title="Entertainment" tvg-country="CA" tvg-language="English",CBC News
+https://d2ny9lo79ujali.cloudfront.net/CBC_News_International.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",CBC Television
+https://cbcrclinear-tor.akamaized.net/hls/live/2042757/CBCRCLINEAR_TOR_3/master5.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/jYSXaga.png" group-title="Entertainment" tvg-country="CA" tvg-language="English",CHCH
+http://152.89.62.111:8080/nXyAiP3DNp/QgOuvocpGv/222841
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",CHCH-DT
+http://185.246.209.113/CHCHHD/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",CHCO-TV
+https://temp4.isilive.ca/live/CHCOTV/live/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",Cottage Life
+http://185.246.209.113/CottageLife/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/AbdFD0S.png" group-title="Entertainment" tvg-country="CA" tvg-language="English",CPAC (EN)
+https://d7z3qjdsxbwoq.cloudfront.net/groupa/live/f9809cea-1e07-47cd-a94d-2ddd3e1351db/live.isml/.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/AbdFD0S.png" group-title="Entertainment" tvg-country="CA" tvg-language="English",CPAC (FR)
+https://bcsecurelivehls-i.akamaihd.net/hls/live/680604/1242843915001_3/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",CTV
+http://stream.cammonitorplus.net/1712/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",CTV 2 Atlantic
+http://stream.cammonitorplus.net/1731/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/T3oBeiX.png" group-title="Entertainment" tvg-country="CA" tvg-language="English",CTV News Ⓨ
+https://www.youtube.com/c/CTVNews/live
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",EET TV
+https://eu.streamjo.com/eetlive/eettv.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",FEVA TV
+https://d3c1w351ahk83d.cloudfront.net/scheduler/scheduleMaster/416.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/IpfmG93.png" group-title="Entertainment" tvg-country="CA" tvg-language="English",Global News
+https://jmp2.uk/plu-62cbef9ebb857100072fc187.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/IpfmG93.png" group-title="Entertainment" tvg-country="CA" tvg-language="English",Global News Saskatoon
+https://jmp2.uk/plu-62cc00359cb58900088dc840.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/IpfmG93.png" group-title="Entertainment" tvg-country="CA" tvg-language="English",Global News Winnipeg
+https://jmp2.uk/plu-62cc0120880c890007191016.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",GTN Canada
+https://streamer12.vdn.dstreamone.net/carishowtime/showtime/chunks.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",HauntTV
+https://jmp2.uk/plu-63934c218ef524000757b122.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",Homeful
+https://amg00090-blueantcanada-amg00090c4-samsung-au-819.playouts.now.amagi.tv/playlist/amg00090-blueantfast-homefulworldwide-samsungau/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",Ici Radio-Canada Tele
+https://rcavlive.akamaized.net/hls/live/704014/cancbaft/master.m3u8
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/ICI_RDI_logo.svg/500px-ICI_RDI_logo.svg.png" group-title="Entertainment" tvg-country="CA" tvg-language="English",ICI RDI
+https://rcavlive.akamaized.net/hls/live/704025/xcanrdi/master.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/HsSi3NV.png" group-title="Entertainment" tvg-country="CA" tvg-language="English",ICI Télé HD Ⓖ
+https://rcavlive.akamaized.net/hls/live/696615/xcancbft/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",Knowledge Network
+https://d1wal6k3d7ssin.cloudfront.net/out/v1/ea91db0906c847a4931b46a9ec36e77b/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",Love Nature
+https://pb-ehs1glsha1juy.akamaized.net/Love_Nature_4K.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",MHZ
+https://mhz-samsung-linear-ca.samsung.wurl.tv/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",NACTV
+https://stream2.pivotalelements.com/memfs/2d2e1038-9eb2-44df-a9b9-109de5752f3b_output_0.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/BL9ziSJ.png" group-title="Entertainment" tvg-country="CA" tvg-language="English",Noovo
+https://pe-ak-lp04a-9c9media.akamaized.net/live/NOOVO/p/dash/00000001/f481c583dbd06b6c/manifest.mpd
+#EXTINF:-1 tvg-logo="https://i.imgur.com/b8W3Aah.png" group-title="Entertainment" tvg-country="CA" tvg-language="English",NTV
+https://protokolldns.xyz/ntv.l.i.v.e5547892023/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",Pamir TV
+http://live.stream.cdn.pamirtv.com/ptv/d0dbe915091d400bd8ee7f27f0791303.sdp/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",Pardesi TV
+http://stream.pardesitv.online/pardesi/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",Prime Asia TV
+http://primeasia.selfip.net/Samsung/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",Sardari TV
+http://158.69.124.9:1935/sardaritv/sardaritv/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/pa4wOVY.png" group-title="Entertainment" tvg-country="CA" tvg-language="English",Savoir Média
+https://hls.savoir.media/live/stream.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",T+E
+http://185.246.209.113/T+E/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",The Cowboy Channel Canada
+https://amg17292-amg17292c1-distrotv-us-4170.playouts.now.amagi.tv/playlist/amg17292-tetonridgellc-tetonridgefast-distrotvus/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",TLN
+https://uni01rtmp.tulix.tv/kqsltv/kqsltv/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",Toronto 360 TV
+http://cdn3.toronto360.tv:8081/toronto360/hd/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",TV 16 Toronto
+http://rtmp.smartstream.video:1935/capco/tv29/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",TVA
+https://tvalive-dai01.akamaized.net/Content/HLS/Live/channel(575b93c5-be31-ee34-6285-14620fd14048)/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/8grBWK9.png" group-title="Entertainment" tvg-country="CA" tvg-language="English",Télé Québec
+https://bcovlive-a.akamaihd.net/575d86160eb143458d51f7ab187a4e68/us-east-1/6101674910001/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",Uvagut TV
+https://hls.uvagut.tv/hls/uvagut/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",Wild TV
+https://dfhsahpa45kk2.cloudfront.net/scheduler/scheduleMaster/476.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",ZenLIFE by Stingray
+https://lotus.stingray.com/manifest/zenlife-zen001-montreal/samsungtvplus/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Sports" tvg-country="CA" tvg-language="English",Fight Network
+https://a-cdn.klowdtv.com/live2/fight_720p/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Sports" tvg-country="CA" tvg-language="English",Game+
+https://a-cdn.klowdtv.com/live2/fntsy_720p/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Sports" tvg-country="CA" tvg-language="English",Hard Knocks
+https://d3uyzhwvmemdyf.cloudfront.net/v1/master/9d062541f2ff39b5c0f48b743c6411d25f62fc25/HardKnocks-PLEX/121.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Sports" tvg-country="CA" tvg-language="English",TSN The Ocho
+https://d3pnbvng3bx2nj.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-rds8g35qfqrnv/TSN_The_Ocho.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Sports" tvg-country="CA" tvg-language="English",TSN4
+http://109.104.153.220:80/TSN-4/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="CA" tvg-language="English",BNN Bloomberg
+https://pe-ak-lp01a-9c9media.akamaized.net/live/News1BNNDigi/p/dash/00000001/1bba52dc66e4c68e/manifest.mpd
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="CA" tvg-language="English",CBC News Network
+https://cbcrclinear-tor.akamaized.net/hls/live/2042769/geo_allow_ca/CBCRCLINEAR_TOR_15/master5.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="CA" tvg-language="English",CityNews Calgary
+https://citynewsregional.akamaized.net/hls/live/1024053/Regional_Live_8/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="CA" tvg-language="English",CityNews Edmonton
+https://citynewsregional.akamaized.net/hls/live/1024053/Regional_Live_8/Video-2Mbps.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="CA" tvg-language="English",CityNews Toronto
+https://citynewsregional.akamaized.net/hls/live/1024052/Regional_Live_7/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="CA" tvg-language="English",CityNews Vancouver
+https://citynewsregional.akamaized.net/hls/live/1024054/Regional_Live_9/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="CA" tvg-language="English",The Weather Network
+https://jmp2.uk/plu-63da370e2e477400081cf8b6.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="CA" tvg-language="English",Kidoodle.TV
+https://amg07653-apmc-amg07653c9-samsung-us-8740.playouts.now.amagi.tv/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="CA" tvg-language="English",TVOKids
+https://fastly.live.brightcove.com/6369851620112/us-east-1/15364602001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoicGZncmlmLmVncmVzcy50N2M3emwiLCJhY2NvdW50X2lkIjoiMTUzNjQ2MDIwMDEiLCJlaG4iOiJmYXN0bHkubGl2ZS5icmlnaHRjb3ZlLmNvbSIsImlzcyI6ImJsaXZlLXBsYXliYWNrLXNvdXJjZS1hcGkiLCJzdWIiOiJwYXRobWFwdG9rZW4iLCJhdWQiOlsiMTUzNjQ2MDIwMDEiXSwianRpIjoiNjM2OTg1MTYyMDExMiJ9.zRE6fD9JwdbNLUIK5zgvlTAvXCQ3HeeE5p0yH0Pd3-Q/playlist-hls.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="CA" tvg-language="English",Love Pets
+https://amg01576-blueskyeenterta-lovepetsemea-samsungse-ctamh.amagi.tv/playlist/amg01576-blueskyeenterta-lovepetsemea-samsungse/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="CA" tvg-language="English",NatureTime
+https://amg00090-blueantllc-lovenature-au-samsungau-wggcn.amagi.tv/playlist/amg00090-blueantllc-lovenature-au-samsungau/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="CA" tvg-language="English",Total Crime
+https://aegis-cloudfront-1.tubi.video/b062c287-a170-47df-99e4-f5dcd441ee59/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="CA" tvg-language="English",Movie Music by Stingray
+https://lotus.stingray.com/manifest/cmusic-cme004-montreal/samsungtvplus/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="CA" tvg-language="English",Qello Concerts by Stingray
+https://d39g1vxj2ef6in.cloudfront.net/v1/master/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod-rakuten-stitched/master.m3u8?ads.xumo_channelId=88883052
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="CA" tvg-language="English",Stingray Cityscapes
+https://aka-live1050.delivery.roku.com/7572d640-7373-4137-8b14-a3afff395349/t2-origin/out/v1/live.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="CA" tvg-language="English",Stingray Classica
+https://lotus.stingray.com/manifest/classica-cla008-montreal/samsungtvplus/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="CA" tvg-language="English",Stingray Cozy Cafe
+https://aka-live1050.delivery.roku.com/372c813e-1fb9-41d4-a4d0-5fbd803659c5/t2-origin/out/v1/live.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="CA" tvg-language="English",Stingray DJAZZ
+https://jmp2.uk/plu-696689d13b9ce349c9be3a18.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="CA" tvg-language="English",Stingray Everything '80s
+https://lotus.stingray.com/manifest/ose-128ads-montreal/samsungtvplus/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="CA" tvg-language="English",Stingray Flashback 70's
+https://lotus.stingray.com/manifest/ose-115ads-montreal/samsungtvplus/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="CA" tvg-language="English",Stingray Greatest Hits
+https://d39g1vxj2ef6in.cloudfront.net/v1/master/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod-rakuten-stitched/master.m3u8?ads.xumo_channelId=88883053
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="CA" tvg-language="English",Stingray Hit List
+https://d39g1vxj2ef6in.cloudfront.net/v1/master/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod-rakuten-stitched/master.m3u8?ads.xumo_channelId=88883054
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="CA" tvg-language="English",Stingray Holiday Hits
+https://lotus.stingray.com/manifest/ose-155ads-montreal/samsungtvplus/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="CA" tvg-language="English",Stingray Holidayscapes
+https://d10cyxntpn0bwm.cloudfront.net/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="CA" tvg-language="English",Stingray Hot Country
+https://lotus.stingray.com/manifest/ose-108ads-montreal/samsungtvplus/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="CA" tvg-language="English",Stingray iConcerts
+https://dash4.antik.sk/live/test_stingray_iconcerts_hd_hevc50/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="CA" tvg-language="English",Stingray Jukebox Oldies
+https://lotus.stingray.com/manifest/ose-021ads-montreal/samsungtvplus/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="CA" tvg-language="English",Stingray Karaoke
+https://lotus.stingray.com/manifest/karaoke-kar000-montreal/samsungtvplus/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="CA" tvg-language="English",Stingray Naturescape
+https://d39g1vxj2ef6in.cloudfront.net/v1/master/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod-rakuten-stitched/master.m3u8?ads.xumo_channelId=88883056
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="CA" tvg-language="English",Stingray Nothin' But 90s
+https://lotus.stingray.com/manifest/ose-142ads-montreal/samsungtvplus/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="CA" tvg-language="English",Stingray Pop Adult
+https://lotus.stingray.com/manifest/ose-104ads-montreal/samsungtvplus/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="CA" tvg-language="English",Stingray Remember the 80s
+https://d39g1vxj2ef6in.cloudfront.net/v1/master/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod-rakuten-stitched/master.m3u8?ads.xumo_channelId=88883071
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="CA" tvg-language="English",Stingray Rock Alternative
+https://lotus.stingray.com/manifest/ose-102ads-montreal/samsungtvplus/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="CA" tvg-language="English",Stingray Romance Latino
+https://lotus.stingray.com/manifest/ose-202ads-montreal/samsungtvplus/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="CA" tvg-language="English",Stingray Smooth Jazz
+https://lotus.stingray.com/manifest/ose-140ads-montreal/samsungtvplus/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="CA" tvg-language="English",Stingray Soul Storm
+https://lotus.stingray.com/manifest/ose-134ads-montreal/samsungtvplus/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="CA" tvg-language="English",Stingray TikTok Radio
+https://d3f4oii5n0oeqi.cloudfront.net/11701/88814594/hls/master.m3u8?ads.xumo_channelId=88814594
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="CA" tvg-language="English",Stingray Today's Latin Pop
+https://lotus.stingray.com/manifest/ose-190ads-montreal/samsungtvplus/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Lifestyle" tvg-country="CA" tvg-language="English",CTV Life Channel
+http://185.246.209.113/ANIMALPLANETHD/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Lifestyle" tvg-country="CA" tvg-language="English",Gusto TV
+https://563f72af.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWV1X0d1c3RvVFZfSExT/playlist.m3u8

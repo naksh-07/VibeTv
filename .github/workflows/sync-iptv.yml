@@ -1,0 +1,39 @@
+name: Auto-Sync Curated IPTV Channels
+
+on:
+  schedule:
+    - cron: '0 */6 * * *' # Runs automatically every 6 hours
+  workflow_dispatch:      # Allows manual trigger anytime from GitHub Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  sync-and-curate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Run Pipeline Unit Tests
+        run: |
+          python -m unittest tools.test_sync_channels
+
+      - name: Run Upstream IPTV Sync & Health Check
+        run: |
+          python tools/sync_channels.py --workers 20 --timeout 3.5
+
+      - name: Commit and Push Updated Channels
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "Auto-sync curated IPTV channels [skip ci]"
+          file_pattern: "dist/channels.json"
+          commit_user_name: "github-actions[bot]"
+          commit_user_email: "github-actions[bot]@users.noreply.github.com"

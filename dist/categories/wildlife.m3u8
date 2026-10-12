@@ -1,0 +1,165 @@
+#EXTM3U
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="IN" tvg-language="English",Discovery Investigation
+http://168.205.87.198:8555/live/adriana/123456/36.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="IN" tvg-language="English",DocuBay TV
+https://cc-mgr91yrk4pehy.akamaized.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-mgr91yrk4pehy/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="IN" tvg-language="English",Epic Crimes
+https://cc-wsuyg2uxeak04.akamaized.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-wsuyg2uxeak04/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="IN" tvg-language="Hindi",History TV18
+https://amg01448-amg01448c16-samsung-in-3495.playouts.now.amagi.tv/playlist/amg01448-samsungindia-historychannelenglish-samsungin/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="IN" tvg-language="English",History TV18 HD
+http://103.151.60.162:2122/play/a00y/index.m3u8?hls
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="IN" tvg-language="English",INWILD
+https://amg00861-terninternation-inwild-samsunguk-w5wic.amagi.tv/playlist/amg00861-terninternation-inwild-samsunguk/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="IN" tvg-language="English",InWonder
+https://amg00861-terninternation-inwonder-samsungau-1k63k.amagi.tv/playlist/amg00861-terninternation-inwonder-samsungau/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="IN" tvg-language="English",National Geographic HD
+http://103.185.24.134:3001/NATGEO-HD/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="IN" tvg-language="Hindi",National Geographic Wild
+http://103.151.60.162:2122/play/a01f/index.m3u8?hls
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="IN" tvg-language="English",National Geographic Wild HD
+http://103.185.24.134:3001/NATGEO-WILD-HD/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="IN" tvg-language="English",WeatherSpy
+https://jukin-weatherspy-2-in.samsung.wurl.tv/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="IN" tvg-language="Hindi",India TV Aap Ki Adalat
+https://amg01550-amg01550c6-samsung-in-4679.playouts.now.amagi.tv/playlist/amg01550-indiatvfast-indiatvakasamsung-samsungin/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="RU" tvg-language="Hindi",RT Documentary
+https://rt-rtd.rttv.com/dvr/rtdoc/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="IN" tvg-language="Hindi",Sony BBC Earth
+http://103.185.24.134:3001/SONY-BBC/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/XVUGLxa.png" group-title="Wildlife" tvg-country="IN" tvg-language="Hindi",Sony BBC Earth HD (1080p)
+http://103.185.24.134:3001/SONY-BBC/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="US" tvg-language="English",American Heroes Channel
+http://23.237.104.106:8080/USA_AMERICAN_HEROES/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="US" tvg-language="English",Animal Planet
+http://23.239.31.26:8989/animalplanet/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="US" tvg-language="English",Backstage
+https://d2ah48mnofquik.cloudfront.net/Backstage.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="UK" tvg-language="English",BBC Earth
+http://88.212.15.29/live/test_bbc_eartch_hevc/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="US" tvg-language="English",Bloomberg Originals
+https://e96a7526.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWV1X0Jsb29tYmVyZ09yaWdpbmFsc19ITFM/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="US" tvg-language="English",BritBox Mysteries
+https://jmp2.uk/plu-60f5d389985a0c0007357304.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="US" tvg-language="English",Court TV
+https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01438-ewscrippscompan-courttv-tablo/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="US" tvg-language="English",Crime 360
+https://jmp2.uk/plu-657880c46e4f6a00087404d0.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="US" tvg-language="English",Danger TV
+https://dk0n7jh428tzj.cloudfront.net/v1/dangertv/samsungheadend_us/latest/main/hls/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="US" tvg-language="English",Dateline 24/7
+https://d1si3n1st4nkgb.cloudfront.net/10502/88896029/hls/master.m3u8?ads.xumo_channelId=88896029
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="US" tvg-language="English",Deadly Women
+https://jmp2.uk/plu-5ca1df0d50be2571e393ad31.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="US" tvg-language="English",Documentary+
+https://1d153317c8db4250b3789601274e2402.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-887-DOCUMENTARYINTERNATIONAL-DOCUMENTARYPLUS/mt/documentaryplus/887/hls/master/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="US" tvg-language="English",FBI Files
+https://jmp2.uk/plu-62bdaa32a1b2fd00076693e8.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="US" tvg-language="English",Get.factual
+https://d1nhni5l2n8hjt.cloudfront.net/gf.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="US" tvg-language="English",History
+http://212.5.144.156:8080/history/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="US" tvg-language="English",History Asia
+https://freem3u.xyz/api/live/play.m3u8?vid=9856
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="UK" tvg-language="English",History Hit
+https://ldsaaaaaa-timeline-samsungau-awedz.amagi.tv/playlist/ldsAAAAAA-timeline-samsungau/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="US" tvg-language="English",Ink Master
+https://jmp2.uk/plu-655f2d713944b60008bc7e90.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="UK" tvg-language="English",Jail
+https://e85541db4ae943d9b5a09477d6b1d8ab.mediatailor.us-east-1.amazonaws.com/v1/master/44f73ba4d03e9607dcd9bebdcb8494d86964f1d8/RakutenTV-eu_Jail/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="US" tvg-language="English",Law & Crime
+https://a-cdn.klowdtv.com/live3/law_720p/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="CA" tvg-language="English",Love Pets
+https://amg01576-blueskyeenterta-lovepetsemea-samsungse-ctamh.amagi.tv/playlist/amg01576-blueskyeenterta-lovepetsemea-samsungse/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="US" tvg-language="English",Lucky Dog
+https://d3j95sejv6mybj.cloudfront.net/Lucky_Dog.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="US" tvg-language="English",MagellanTV Now
+https://amg00376-magellan-amg00376c5-samsung-au-1708.playouts.now.amagi.tv/playlist/amg00376-magellantv-magellantvnowww-samsungau/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="US" tvg-language="English",Military History
+https://frndly.keralive.workers.dev/v1/master/840a24ccd7c75076211d060179b3ad0c64fdc6ca/militaryhistory_live_nr/ab44a8245afe413db1169317ee5cda08/index.m3u8?type=ae2
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="CA" tvg-language="English",NatureTime
+https://amg00090-blueantllc-lovenature-au-samsungau-wggcn.amagi.tv/playlist/amg00090-blueantllc-lovenature-au-samsungau/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="US" tvg-language="English",On The Case
+https://jmp2.uk/plu-62cd971cec90c20007081050.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="US" tvg-language="English",Pluto TV History
+https://jmp2.uk/plu-5a4d35dfa5c02e717a234f86.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="US" tvg-language="English",Reelz
+http://23.237.104.106:8080/USA_REELZ/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="US" tvg-language="English",Sensing Murder
+https://jmp2.uk/plu-5e9ed47c26ebb000074af566.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="US" tvg-language="English",Spike Pluto TV
+https://jmp2.uk/plu-5812bcc8237a6ff45d16c407.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="CA" tvg-language="English",Total Crime
+https://aegis-cloudfront-1.tubi.video/b062c287-a170-47df-99e4-f5dcd441ee59/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="US" tvg-language="English",Unidentified
+https://d3ify425qsio2d.cloudfront.net/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="UK" tvg-language="English",Wonder
+https://lds-wonder-samsungau.amagi.tv/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="DE" tvg-language="English",Adventure Earth
+https://a57e9c69976649b582a8d7604c00e69a.mediatailor.us-east-1.amazonaws.com/v1/master/44f73ba4d03e9607dcd9bebdcb8494d86964f1d8/RlaxxTV-eu_AdventureEarth/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="DE" tvg-language="English",Autentic History
+https://9e754fa707344ccca6d84955c8fcaf36.mediatailor.us-east-1.amazonaws.com/v1/master/44f73ba4d03e9607dcd9bebdcb8494d86964f1d8/RlaxxTV-eu_AutenticHistory/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="PL" tvg-language="English",BTB Info
+https://emisja2.btb.j00r.us/iptv/session/4/hls.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="CN" tvg-language="English",CGTN Documentary
+https://amg00405-rakutentv-cgtndocumentary-rakuten-0ql8j.amagi.tv/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="CN" tvg-language="English",China Travel
+https://fastlive.cctvplus.com/out/v1/ca6f9297b7314a63959435028af287fc/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="SG" tvg-language="English",CNA Originals
+https://amg01082-cna-amg01082c1-rlaxx-us-11304.playouts.now.amagi.tv/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="DE" tvg-language="English",Curiosity NOW
+https://amg00170-amg00170c4-samsung-gb-4232.playouts.now.amagi.tv/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="CN" tvg-language="English",Discovering China
+https://fastlive.cctvplus.com/out/v1/8442c3bfd4c64a3984389328f6087879/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="NL" tvg-language="English",DocuBox
+https://dash3.antik.sk/live/test_docubox_medium_atk/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="TR" tvg-language="English",GZT
+https://gzttv-live.lg.mncdn.com/gzttv/gzttv/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="BG" tvg-language="English",H2
+http://213.91.179.28:8000/play/a03r
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="HU" tvg-language="English",Investigation Discovery
+http://88.212.15.17/live/id_hun/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="NL" tvg-language="English",INWILD
+https://amg00861-terninternation-inwild-samsungau-3qrga.amagi.tv/playlist/amg00861-terninternation-inwild-samsungau/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="NL" tvg-language="English",InWonder
+https://amg00861-terninternation-inwonder-samsungau-1k63k.amagi.tv/playlist/amg00861-terninternation-inwonder-samsungau/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="ES" tvg-language="English",Love The Planet
+https://amg01821-amg01821c12-rlaxx-gb-10461.playouts.now.amagi.tv/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="BG" tvg-language="English",National Geographic
+http://103.185.24.134:3001/NATGEO-HD/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="DE" tvg-language="English",Pluto TV Alien Invasion
+https://jmp2.uk/plu-6462190b7cb4b1000862dd60.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="DE" tvg-language="English",Pluto TV Animals
+https://jmp2.uk/plu-5d767ae7b456c8cf265ce922.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="DE" tvg-language="English",Pluto TV Britain at War
+https://jmp2.uk/plu-625e8cb585ef320007806caf.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="DE" tvg-language="English",Pluto TV Conspiracy
+https://jmp2.uk/plu-5d4ae94ef1a1bbb350ca41bb.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="SE" tvg-language="English",Pluto TV Dokumentar
+https://jmp2.uk/plu-62b30b0060a9ca0007d628b4.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="DE" tvg-language="English",Pluto TV PetrolHeads
+https://jmp2.uk/plu-65a7b0814a10d800085ff2df.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="DE" tvg-language="English",Pluto TV Science
+https://jmp2.uk/plu-5d767b4889bca2ce7b73ef2e.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="DE" tvg-language="English",Pluto TV Space
+https://jmp2.uk/plu-61409f8d6feb30000766b675.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="SE" tvg-language="English",Pluto TV Varldskrigen
+https://jmp2.uk/plu-677d3ad04bd63600082f7c54.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="SE" tvg-language="English",Pluto TV Verdenskrigene
+https://jmp2.uk/plu-677d397b60fbeb00084b0bff.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="SE" tvg-language="English",Smithsonian Channel Selects
+https://jmp2.uk/plu-61fb988e032c0100077d5252.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="DE" tvg-language="English",Terra Mater WILD
+https://amg01775-amg01775c1-amgplt0343.playout.now3.amagi.tv/playlist/amg01775-amg01775c1-amgplt0343/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="TR" tvg-language="English",TRT Belgesel
+https://tv-trtbelgesel.medya.trt.com.tr/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="SE" tvg-language="English",Viasat Explore
+http://315e5a5d.ottrast.com/iptv/8XFKA8883W9M5K/12085/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="SE" tvg-language="English",Viasat History
+http://315e5a5d.ottrast.com/iptv/8XFKA8883W9M5K/12101/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="SE" tvg-language="English",Viasat Nature
+http://315e5a5d.ottrast.com/iptv/8XFKA8883W9M5K/12084/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="CH" tvg-language="English",WaterBear
+https://amg01415-waterbearnetwor-waterbear-samsunguk-1h0y8.amagi.tv/playlist/amg01415-waterbearnetwor-waterbear-samsunguk/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="CH" tvg-language="English",Wedo Big Stories
+https://amg00735-videosolutionsa-wedobigdocs-ono-0urlz.amagi.tv/playlist/amg00735-videosolutionsa-wedobigdocs-ono/playlist.m3u8

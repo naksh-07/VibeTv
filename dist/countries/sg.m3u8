@@ -1,0 +1,33 @@
+#EXTM3U
+#EXTINF:-1 tvg-logo="" group-title="Movies" tvg-country="SG" tvg-language="English",AXN Asia
+https://2x2.me/5aE8sA
+#EXTINF:-1 tvg-logo="" group-title="Movies" tvg-country="SG" tvg-language="English",HBO Asia
+https://2x2.me/yTKXaE
+#EXTINF:-1 tvg-logo="" group-title="Movies" tvg-country="SG" tvg-language="English",HBO Hits Asia
+https://2x2.me/BbwzPx
+#EXTINF:-1 tvg-logo="" group-title="Movies" tvg-country="SG" tvg-language="English",KCM
+https://amg02159-amg02159c7-samsung-in-4001.playouts.now.amagi.tv/playlist/amg02159-kcglobal-kcm-samsungin/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="SG" tvg-language="English",Channel U
+https://cdn.qd.je/163189/chu
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="SG" tvg-language="English",Crime + Investigation Asia
+https://cdn09jtedge.indihometv.com/joss/133/crimeinvestigation/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="SG" tvg-language="English",meWATCH LIVE 1
+https://tglmp04.akamaized.net/out/v1/898b1cbac7c747e3b1f3deb460e9b67e/manifest.mpd
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="SG" tvg-language="English",TechStorm
+https://cdn-telkomsel-01.akamaized.net/Content/HLS/Live/channel(abe4ead2-1a88-4330-9f41-382fcf94bba2)/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="SG" tvg-language="English",Zee TV Asia Pacific
+https://raw.githubusercontent.com/amazeyourself/adaptive-streams/refs/heads/main/streams/sg/YuppTV/ZeeTVHDAPAC.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="SG" tvg-language="English",CNA
+https://d2e1asnsl7br7b.cloudfront.net/7782e205e72f43aeb4a48ec97f66ebbe/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="SG" tvg-language="English",Aniplus Asia
+https://amg18481-amg18481c1-amgplt0352.playout.now3.amagi.tv/playlist/amg18481-amg18481c1-amgplt0352/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="SG" tvg-language="English",Cartoon Network Asia
+https://cdn4.skygo.mn/live/disk1/Cartoon_Network/HLSv3-FTA/Cartoon_Network.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="SG" tvg-language="English",Cartoonito Asia
+http://cdn4.skygo.mn/live/disk1/Boomerang/HLSv3-FTA/Boomerang.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="SG" tvg-language="English",ZooMoo
+https://zoomoo-samsungau.amagi.tv/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="SG" tvg-language="English",CNA Originals
+https://amg01082-cna-amg01082c1-rlaxx-us-11304.playouts.now.amagi.tv/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Lifestyle" tvg-country="SG" tvg-language="English",Asian Food Network
+https://freem3u.xyz/api/live/play.m3u8?vid=215

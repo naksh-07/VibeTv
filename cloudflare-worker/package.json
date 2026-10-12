@@ -1,0 +1,15 @@
+{
+  "name": "vibetv-backend",
+  "version": "1.0.0",
+  "description": "VibeTv Cloudflare Worker Edge Backend (Channels, EPG, Proxy)",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "test": "node test/worker.test.js",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "keywords": ["iptv", "epg", "cloudflare-worker", "vibetv"],
+  "author": "naksh-07",
+  "license": "MIT"
+}

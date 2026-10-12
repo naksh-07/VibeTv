@@ -1,0 +1,30 @@
+[
+  {
+    "id": 2,
+    "name": "&TV (576p)",
+    "quality": "576p",
+    "reason": "SUB_720P_PURGED_BECAUSE_HD_VERSION_EXISTS",
+    "target": "&tv"
+  },
+  {
+    "id": 96,
+    "name": "Star Sports 1 Hindi (576p)",
+    "quality": "576p",
+    "reason": "SUB_720P_PURGED_BECAUSE_HD_VERSION_EXISTS",
+    "target": "star sports 1 hindi"
+  },
+  {
+    "id": 100,
+    "name": "Star Sports 2 Hindi (576p)",
+    "quality": "576p",
+    "reason": "SUB_720P_PURGED_BECAUSE_HD_VERSION_EXISTS",
+    "target": "star sports 2 hindi"
+  },
+  {
+    "id": 185,
+    "name": "Zee Cinemalu",
+    "quality": "720p",
+    "reason": "DUPLICATE_720P_PURGED_IN_FAVOR_OF_1080P",
+    "key": "zeecinemalu"
+  }
+]

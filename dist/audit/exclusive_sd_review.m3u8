@@ -1,0 +1,697 @@
+#EXTM3U
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_COLORS_BANGLA_CINEMA/images/LOGO_HD/image.png" group-title="Movies" tvg-country="IN" tvg-language="Hindi",[576p] Colors Bangla Cinema (576p)
+http://103.151.60.162:2122/play/a02m/index.m3u8?hls
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_9XM/images/LOGO_HD/image.png" group-title="Music" tvg-country="IN" tvg-language="Hindi",[576p] 9XM (576p)
+https://d35j504z0x2vu2.cloudfront.net/v1/manifest/0bc8e8376bd8417a1b6761138aa41c26c7309312/9xm/23886666-8fc5-470f-aab1-bd637ed607b1/3.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/5ORC4tn.png" group-title="Movies" tvg-country="IN" tvg-language="Hindi",[480p] Abzy Dhakad (480p)
+https://d2lk5u59tns74c.cloudfront.net/out/v1/4fe6ab07a13543d6bdb2ec63b3e2df44/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/LnVgKVF.png" group-title="Movies" tvg-country="IN" tvg-language="Hindi",[480p] Abzy Movies (480p)
+https://d3qs3d2rkhfqrt.cloudfront.net/out/v1/db8d4eca72d64748a00d0631debf542d/index.m3u8
+#EXTINF:-1 tvg-logo="https://yt3.googleusercontent.com/U4INXhwmEUOABHoemQBpI6C9t4jb9iBmDvZ3ZT3lAb9Au_jVl32NL8XDpy-9cBjRJ2LP69Ovzg=s900-c-k-c0x00ffffff-no-rj" group-title="Movies" tvg-country="IN" tvg-language="Hindi",[576p] All Time Movies (576p)
+http://103.178.78.151:7505/play/a0pb/index.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_ZEE_ANMOL_CINEMA_2/images/LOGO_HD/LOGO_HD_image.png" group-title="Movies" tvg-country="IN" tvg-language="Hindi",[576p] Anmol Cinema 2 (576p)
+http://110.39.27.47:8001/play/a03w/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Movies" tvg-country="IN" tvg-language="Hindi",[576p] Bflix Movies
+http://103.151.60.162:2122/play/a01e/index.m3u8?hls
+#EXTINF:-1 tvg-logo="https://www.lyngsat.com/logo/tv/dd/dhamaka-movies-b4u-in.png" group-title="Movies" tvg-country="IN" tvg-language="Hindi",[576p] Dhamaka Movies B4U (576p)
+https://cdn-1.pishow.tv/live/235/master.m3u8
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/GNLZZGG0032BVJ8.png?lock=720x540" group-title="Movies" tvg-country="IN" tvg-language="Hindi",[576p] Epic Bhojpuri (576p)
+https://mumt01.tangotv.in/O5aw8Zn3EPICBHOJPURI/index.m3u8
+#EXTINF:-1 tvg-logo="https://dvdh7g0f0hwck.cloudfront.net/assets/images/channel/GoldminesMovies_Transparent_9b7db248-999e-4200-a459-6cc594650f3d.png" group-title="Movies" tvg-country="IN" tvg-language="Hindi",[576p] Goldmines Movies (576p)
+https://cdn-2.pishow.tv/live/1461/master.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_KAIRALI_WE/images/LOGO_HD/image.png" group-title="Movies" tvg-country="IN" tvg-language="Hindi",[576p] Kairali We (576p)
+https://streams.tangotv.in/WETV/ORIGIN/index.m3u8
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/s143303_ld_h15_aa.png?lock=720x540" group-title="Movies" tvg-country="IN" tvg-language="Hindi",[576p] Manoranjan Movies (576p)
+https://mumt04.tangotv.in/m18aqlK4MANORANJANMOVIES/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Movies" tvg-country="IN" tvg-language="Hindi",[576p] MH One Movies
+https://mumt03.tangotv.in/Dsly5z3HMHONEMOVIE/index.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_PUBLIC_MOVIES/images/LOGO_HD/image.png" group-title="Movies" tvg-country="IN" tvg-language="Hindi",[576p] Public Movies (576p)
+https://mumt04.tangotv.in/m18aqlK4PUBLICMOVIES/index.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_SONY_WAH/images/LOGO_HD/image.png" group-title="Movies" tvg-country="IN" tvg-language="Hindi",[576p] Sony Wah (576p)
+http://103.178.78.151:7505/play/a1u5/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/k5QHfH2.png" group-title="Movies" tvg-country="IN" tvg-language="Hindi",[576p] Star Utsav Movies (576p)
+http://103.78.149.54:8000/play/a00m/index.m3u8
+#EXTINF:-1 tvg-logo="https://ltsk-cdn.s3.eu-west-1.amazonaws.com/jumpstart/Temp_Live/cdn/HLS/Channel/transparentImages/Suriyan-tv-logo_2000_X_1125_Transpharent.png" group-title="Movies" tvg-country="IN" tvg-language="Hindi",[576p] Suriyan TV (576p)
+https://stream.sscloud7.com/live/suriyantv/index.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_WOW_CINEMA_ONE/images/LOGO_HD/image.png" group-title="Movies" tvg-country="IN" tvg-language="Hindi",[576p] Wow Cinema One (576p)
+https://cdn-2.pishow.tv/live/231/master.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_ZEE_TALKIES/images/LOGO_HD/LOGO_HD_image.png" group-title="Movies" tvg-country="IN" tvg-language="Hindi",[576p] Zee Talkies (576p)
+http://107.167.16.138/zeetalkies/index.m3u8?token=test
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/s142510_ld_h15_ab.png?lock=720x540" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Aakaash Aath (576p)
+http://tvsen5.aynascope.net/Wm9Lv2RjZGT6/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Andy Haryana
+https://mumt03.tangotv.in/Dsly5z3HANDYHARYANA/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/sh0yFSf.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Anjan TV (576p)
+https://cdn-1.pishow.tv/live/993/master.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_ZEE_ANMOL/images/LOGO_HD/LOGO_HD_image.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Anmol TV (576p)
+http://103.78.149.54:8000/play/a00j/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Aryan TV National
+https://mumt04.tangotv.in/m18aqlK4ARYANTVNATIONAL/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] BVG
+https://mumt05.tangotv.in/87NeALx2BVG/index.m3u8
+#EXTINF:-1 tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/Calvary.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Calvary TV (576p)
+https://cdn.pishow.tv/ott/live/963/master.m3u8
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/GNLZZGG0029CNNM.png?lock=720x540" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Captain (576p)
+https://mumbai-edge.smartplaytv.in/captain/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/4ss0KfA.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[480p] CCV (480p)
+https://5a1178b42cc03.streamlock.net/8212/8212/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/s142774_ld_h15_aa.png?lock=720x540" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Darshana TV (576p)
+https://mumt04.tangotv.in/m18aqlK4DARSHANATV/index.m3u8
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/s142778_ld_h15_aa.png?lock=720x540" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[504p] DD Bangla (504p)
+https://d3qs3d2rkhfqrt.cloudfront.net/out/v1/7ff57cc9046b4c188b51a0d506f36e7f/index.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_DD_CHANDANA/images/LOGO_HD/image.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[504p] DD Chandana (504p)
+https://d2lk5u59tns74c.cloudfront.net/out/v1/0c980455d2fb4b69bcc6235745ee6039/index.m3u8
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/s142782_ld_h15_aa.png?lock=720x540" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[504p] DD Girnar (504p)
+https://d2lk5u59tns74c.cloudfront.net/out/v1/558fdb9aebb54bb5bbbf0ced03686148/index.m3u8
+#EXTINF:-1 tvg-logo="https://ltsk-cdn.s3.eu-west-1.amazonaws.com/jumpstart/Temp_Live/cdn/HLS/Channel/transparentImages/DD-Goa-Logo_2000_X_1125_Transpharent.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[504p] DD Goa (504p)
+https://d3qs3d2rkhfqrt.cloudfront.net/out/v1/e5b9db1cc184406bb97159da2f120f91/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[504p] DD Haryana
+https://d2lk5u59tns74c.cloudfront.net/out/v1/950fc69666474351bde0a32b9600c804/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[504p] DD Himachal Pradesh
+https://d3qs3d2rkhfqrt.cloudfront.net/out/v1/afd2e335b0ba40eb9bdf1096118c6ede/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.postimg.cc/BZjmjJJs/DD-Malayalam.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[504p] DD Malayalam (504p)
+https://d2lk5u59tns74c.cloudfront.net/out/v1/c313674ffced4c9a90f1bba436df2b9b/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[504p] DD Manipur
+https://d2lk5u59tns74c.cloudfront.net/out/v1/8b75afc6576f450e8f554b6c877681d2/index.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_DD_ORIYA/images/LOGO_HD/image.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] DD Odia (576p)
+https://mumbai-edge.smartplaytv.in/ddodiya/index.m3u8
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/s142800_ld_h15_aa.png?lock=720x540" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[504p] DD Punjabi (504p)
+https://d3qs3d2rkhfqrt.cloudfront.net/out/v1/da821c24a59d4e57960497aeaca8fb33/index.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_DD_SAHYADRI/images/LOGO_HD/image.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[504p] DD Sahyadri (504p)
+https://d3qs3d2rkhfqrt.cloudfront.net/out/v1/66dcc3ebe182447ba42837e746cf0c7c/index.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_DD_SAPTAGIRI/images/LOGO_HD/image.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[504p] DD Saptagiri (504p)
+https://d2lk5u59tns74c.cloudfront.net/out/v1/26e915d6d12b4a06822c5e33c088ed56/index.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_DD_TRIPURA/images/LOGO_HD/image.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[504p] DD Tripura (504p)
+https://d3qs3d2rkhfqrt.cloudfront.net/out/v1/52b998e9510d41c29ad2ceca8ea3d849/index.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_DD_YADAGIRI/images/LOGO_HD/image.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] DD Yadagiri (576p)
+https://cdn.pishow.tv/ott/live/21/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] E-Vidya 10
+http://103.72.101.252:8080/live/411.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] E-Vidya 11
+http://103.72.101.252:8080/live/1410.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] E-Vidya 12
+http://103.72.101.252:8080/live/1532.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] E-Vidya 4
+http://103.72.101.252:8080/live/406.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] E-Vidya 5
+http://103.72.101.252:8080/live/407.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] E-Vidya 6
+http://103.72.101.252:8080/live/408.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] E-Vidya 7
+http://103.72.101.252:8080/live/404.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] E-Vidya 8
+http://103.72.101.252:8080/live/409.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] E-Vidya 9
+http://103.72.101.252:8080/live/410.m3u8
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/s143038_ld_h15_aa.png?lock=720x540" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Fakt Marathi (576p)
+https://mumt07.tangotv.in/zHjX9OFlFAKTMARATHI/index.m3u8
+#EXTINF:-1 tvg-logo="https://papaji.freetvindia.com/media/channels/fast1.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Fast1 (576p)
+https://cdn.pishow.tv/ott/live/10008/master.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_JAN_TV/images/LOGO_HD/image.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Jan TV (576p)
+https://cdn-6.pishow.tv/live/10004/master.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_JAYA_PLUS/images/LOGO_HD/image.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Jaya Plus (576p)
+https://mumbai-edge.smartplaytv.in/JayaPLus/index.m3u8
+#EXTINF:-1 tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/Jeevan_TV.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Jeevan TV (576p)
+https://raw.githubusercontent.com/amazeyourself/adaptive-streams/refs/heads/main/streams/in/YuppTV/JeevanTV.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_JONACK/images/LOGO_HD/image.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Jonack (576p)
+https://cdn.pishow.tv/ott/live/10006/master.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/BBEfplL.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Kairali Arabia (576p)
+https://mumt03.tangotv.in/Dsly5z3HKAIRALIARABIA/index.m3u8
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/en/thumb/6/6e/Kairali_TV.svg/500px-Kairali_TV.svg.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Kairali TV (576p)
+https://mumt01.tangotv.in/O5aw8Zn3KAIRALI/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/SWNjyyp.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Kerala Vision (576p)
+https://mumt03.tangotv.in/Dsly5z3HKERALAVISION/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Mango
+https://stmv6.voxtvhd.com.br/cinehindi/cinehindi/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjrGNUi4TMw8UslbIJF1ja-NrA1Ps656h9cxrj6aTfl3Cm-_C2gxtBBAKz-fLdPk7rJ0YrXfNvcQaBSDFTUdPgSYt8sBA0xn4aSMPnl-J2hiKa7P3Ybjd3BlE3XjoAJ0d7HNvhy8mZFDbf1JfAdMVBpdnPBuim3y3x0zMw1D3ryOw3NCoOsPA5fMMplPbU/s500/manoranjan-prime-tv-schedule-on-dd-freedish.jpg" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Manoranjan Prime (576p)
+https://mumt06.tangotv.in/qYyB8fXVMANORANJANPRIME/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/fjgzW20.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Mazhavil Manorama (576p)
+https://mumt03.tangotv.in/Dsly5z3HMAZHAVILMANORAMAINT/index.m3u8
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/s135691_ld_h15_aa.png?lock=720x540" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] MBC TV (576p)
+https://mumbai-edge.smartplaytv.in/MBCTV/index.m3u8
+#EXTINF:-1 tvg-logo="https://www.meialai.in/assets/meialai-DBaBUZTH.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Mei Alai TV (576p)
+https://meialai.iptelevishion.com/meialai/2/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Mh 1 Prime
+https://streams.tangotv.in/MHONE/ORIGIN/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] MH One Dil Se
+https://streams.tangotv.in/MHONEDILSE/ORIGIN/index.m3u8
+#EXTINF:-1 tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/MK_Six.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] MK Six (576p)
+https://mumt06.tangotv.in/qYyB8fXVMKSIX/index.m3u8
+#EXTINF:-1 tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/Nandighosha.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Nandighosha TV (576p)
+https://mumt05.tangotv.in/87NeALx2NANDIGHOSHATV/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/Xr4FjC8.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Nepal 1 (576p)
+https://mumt05.tangotv.in/87NeALx2NEPAL1/index.m3u8
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/GNLZZGG002NFYY1.png?lock=720x540" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Pasand TV (576p)
+https://d1msejlow1t3l4.cloudfront.net/fta/pasand/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_PEARS_TV/images/LOGO_HD/image.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Pear TV (576p)
+https://mumt01.tangotv.in/O5aw8Zn3PEARTV/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Prarthana Bhawan TV
+https://mumt03.tangotv.in/Dsly5z3HPRATHANABHAWAN/index.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_PTC_PUNJABI/images/LOGO_HD/image.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] PTC Punjabi (576p)
+https://streams.tangotv.in/PTCPUNJABI/ORIGIN/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/v5urG30.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Pulari TV (576p)
+https://mumbai-edge.smartplaytv.in/PulariTV/index.m3u8
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/s143693_ld_h15_aa.png?lock=720x540" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Puthuyugam TV (576p)
+https://mumt04.tangotv.in/m18aqlK4PUTHUYUGAMTV/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Q TV
+https://tvsen6.aynaott.com/3PjZZahm/index.m3u8
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/s143717_ld_h15_aa.png?lock=720x540" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Ramdhenu (576p)
+https://mumt01.tangotv.in/O5aw8Zn3RAMDHENU/index.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_RANG/images/LOGO_HD/image.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Rang (576p)
+https://cdn.pishow.tv/ott/live/10017/master.m3u8
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/s143722_ld_h15_aa.png?lock=720x540" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Rengoni (576p)
+https://streams.tangotv.in/RENGONI/ORIGIN/index.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_SAI_TV/images/LOGO_HD/image.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Sai TV (576p)
+https://mumbai-edge.smartplaytv.in/SaiTV/index.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_SANTVANI/images/LOGO_HD/LOGO_HD_image.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Santvani Channel (576p)
+https://cdn-2.pishow.tv/live/475/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Sarv Dharm Sangam
+https://mumt01.tangotv.in/O5aw8Zn3SARAVDHARAMSANGAM/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Sharnam TV
+https://mumt06.tangotv.in/qYyB8fXVSHARNAMTV/index.m3u8
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/s143790_ld_h9_aa.png?lock=720x540" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Siri Kannada (576p)
+https://mumt03.tangotv.in/Dsly5z3HSIRIKANNADA/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/IR0BrEX.jpeg" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Siri Kannada All Time (576p)
+https://mumt07.tangotv.in/zHjX9OFlSIRIKANNADAALLTIME/index.m3u8
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/s143791_ld_h9_aa.png?lock=720x540" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Sirippoli TV (576p)
+https://segment.yuppcdn.net/240122/siripoli/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_SONY_8/images/LOGO_HD/image.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Sony Aath (576p)
+http://103.165.93.31:8095/sonyAath/index.m3u8
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/s157970_ld_h15_aa.png?lock=720x540" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Sony Marathi (576p)
+http://107.167.16.138/sonymarathi/index.m3u8?token=test
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_SONY_PAL/images/LOGO_HD/image.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Sony Pal (576p)
+http://103.178.78.151:7505/play/a1tu/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/IlufzR5.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Star Jalsha (576p)
+http://103.151.60.162:2122/play/a00w/index.m3u8?hls
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/s143820_ld_h15_aa.png?lock=720x540" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Star Kiran (576p)
+http://103.151.60.162:2122/play/a032/index.m3u8?hls
+#EXTINF:-1 tvg-logo="https://i.imgur.com/J3jB7Kr.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[480p] Starnet (480p)
+https://5a1178b42cc03.streamlock.net/8220/8220/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/xWxNy3L.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] StarPlus (576p)
+http://103.167.255.18:8085/play/a0k5/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/BOhgz2T.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Studio Yuva (576p)
+https://mumt01.tangotv.in/O5aw8Zn3STUDIOYUVA/index.m3u8
+#EXTINF:-1 tvg-logo="https://sund-images.sunnxt.com/194396/300x300_SunGemini_194396_22c18c1e-7eb9-4855-9c4e-12e109911559.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Sun Gemini (576p)
+http://ptuf.ridsys.in/riptv/live/GEMINI_TV/index.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_SUN_NEO/images/LOGO_HD/image.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Sun Neo (576p)
+http://103.78.149.54:8000/play/a00y/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Superhitz
+http://103.151.60.162:2122/play/a02f/index.m3u8?hls
+#EXTINF:-1 tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/Tamilan_Television.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Tamilan TV (576p)
+https://mumt04.tangotv.in/m18aqlK4TAMILANTELEVISION/index.m3u8
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/s158791_ld_h15_aa.png?lock=720x540" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Thanthi One (576p)
+https://mumt07.tangotv.in/zHjX9OFlTHANTHIONE/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="Hindi",[576p] The Q India
+http://103.175.73.12:8080/live/25/25_0.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/kQK80gB.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Thendral TV (576p)
+https://hls.thendraltv.in/thendraltv_1210b43d/index.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_TOTAL_TV/images/LOGO_HD/image.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Total TV Haryana (576p)
+https://cdn-2.pishow.tv/live/1522/master.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/Eh4kfwR.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[480p] TV84 (480p)
+https://cdn20.liveonlineservices.com/hls/tv84.m3u8
+#EXTINF:-1 tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/Vanitha.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Vanitha TV (576p)
+https://mumt01.tangotv.in/O5aw8Zn3VANITHA/index.m3u8
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/s144068_ld_h15_aa.png?lock=720x540" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Vasanth TV (576p)
+https://mumt04.tangotv.in/m18aqlK4VASANTHTV/index.m3u8
+#EXTINF:-1 tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/Vendhar_TV.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Vendhar TV (576p)
+https://mumt04.tangotv.in/m18aqlK4VENDHARTV/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/YozqNL3.jpg" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Vision (India) (576p)
+http://103.85.204.205:1935/VISIONMEDIA/live/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_VISSA_TV/images/LOGO_HD/image.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Vissa TV (576p)
+https://mumt07.tangotv.in/zHjX9OFlVISSATV/index.m3u8
+#EXTINF:-1 tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/Win_TV.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Win TV (576p)
+https://mumt06.tangotv.in/qYyB8fXVWINTV/index.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_ZEE_BANGLA_HD/images/LOGO_HD/LOGO_HD_image.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Zee Bangla (576p)
+http://103.151.60.162:2122/play/a011/index.m3u8?hls
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/GNLZZGG00287G7K.png?lock=720x540" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Zee Bangla Sonar (576p)
+https://d1g8wgjurz8via.cloudfront.net/bpk-tv/ColorsHD/default/ColorsHD.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_ZEE_PUNJABI/images/LOGO_HD/LOGO_HD_image.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Zee Punjabi (576p)
+http://103.167.255.18:8085/play/a0ms/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Sports" tvg-country="IN" tvg-language="Hindi",[576p] Kabaddi 24x7
+http://180.188.254.253/live/KABADDI24X7.m3u8
+#EXTINF:-1 tvg-logo="https://sund-images.sunnxt.com/202222/300x300_24News_202222_d63feca0-79ae-47ea-b75a-66c17d456f4c.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] 24 News (576p)
+https://mumt07.tangotv.in/zHjX9OFlTWENTYFOURNEWS/index.m3u8
+#EXTINF:-1 tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/4_TV.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] 4TV News (576p)
+https://cdn.pishow.tv/ott/live/1007/master.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/l3EcRnZ.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] 6 TV Telugu (576p)
+https://yuppparoriglin.akamaized.net/181224/smil:6tv.smil/playlist.m3u8?hdnts=st=1735898689~exp=1835898688~acl=*~hmac=f5fe24724fe05481e3841f9eb5ab8efdee0a3dd83645ae9dcf45703f525bab7b
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/s142521_ld_h15_aa.png?lock=720x540" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] ABP Majha (576p)
+https://mumbai-edge.smartplaytv.in/ABPMajha/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] APN
+https://mumt01.tangotv.in/O5aw8Zn3APN/index.m3u8
+#EXTINF:-1 tvg-logo="https://papaji.freetvindia.com/media/channels/asom_live_24x7.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Asom Live 24 (576p)
+https://mumt06.tangotv.in/qYyB8fXVASHOMLIVE/index.m3u8
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/s142683_ld_h15_aa.png?lock=720x540" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Assam Talks (576p)
+http://tvsen7.aynascope.net/AssamTalks/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/XiwygDJ.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Bada Khabar (576p)
+https://mumbai-edge.smartplaytv.in/BADAKHABAR/index.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_BANSAL_NEWS/images/LOGO_HD/image.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Bansal News (576p)
+https://cdn-2.pishow.tv/live/1051/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="IN" tvg-language="Hindi",[480p] Bharat Samachar
+https://idvd.multitvsolution.com/idvo/bharatsamachar.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Bharat Update
+https://cdn.pishow.tv/ott/live/339/master.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_CVR_NEWS/images/LOGO_HD/LOGO_HD_image.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] CVR News (576p)
+https://mumbai-edge.smartplaytv.in/CVRNews/index.m3u8
+#EXTINF:-1 tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/GS_TV.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] GS TV (576p)
+https://mumt05.tangotv.in/87NeALx2GSTV/index.m3u8
+#EXTINF:-1 tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/Gujarat_First_24x7.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Gujarat First (576p)
+https://mumt03.tangotv.in/Dsly5z3HGUJARATFIRST/index.m3u8
+#EXTINF:-1 tvg-logo="https://pbs.twimg.com/profile_images/1104268476858937351/USUT4ykS_400x400.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[480p] High News (480p)
+https://highmedia.livebox.co.in/HIGHNEWShls/LIVE.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_HINDI_KHABAR/images/LOGO_HD/image.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Hindi Khabar (576p)
+https://cdn-2.pishow.tv/live/1041/master.m3u8
+#EXTINF:-1 tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/HNN24x7.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] HNN 24x7 (576p)
+https://ott.livelegitpro.in:9899/hnnnews/hnnnews/tracks-v1/index.fmp4.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_HORNBILL/images/LOGO_HD/image.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Hornbill TV (576p)
+https://cdn-2.pishow.tv/live/1463/master.m3u8
+#EXTINF:-1 tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/India_News_MP.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] India News Madhya Pradesh/Chhattisgarh (576p)
+https://livetv.newsx.com/itv/itvnetwork7/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/India_News_Rajasthan.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] India News Rajasthan (576p) [Not 24/7]
+http://103.140.254.2:3500/live/513.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] India Voice
+https://d1msejlow1t3l4.cloudfront.net/fta/indiavoice/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/Jai_Maharashtra.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Jai Maharashtra (576p)
+https://d1msejlow1t3l4.cloudfront.net/fta/jaimaharashtra/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/s143221_ld_h15_aa.png?lock=720x540" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Janam TV (576p)
+https://mumt03.tangotv.in/Dsly5z3HJANAMTV/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Jantantra TV
+https://mumt05.tangotv.in/87NeALx2JANTANTRA/index.m3u8
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/s143769_ld_h15_aa.png?lock=720x540" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Kalaignar Seithigal (576p)
+https://raw.githubusercontent.com/amazeyourself/adaptive-streams/refs/heads/main/streams/in/YuppTV/KalaignarSeithigal.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_KANAK_NEWS/images/LOGO_HD/image.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Kanak News (576p)
+https://mumbai-edge.smartplaytv.in/kanaknews/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Khabar Fast
+https://mumt04.tangotv.in/m18aqlK4KHABARFAST/index.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_LOKSHAHI/images/LOGO_HD/image.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Lokshahi News (576p)
+https://mumt05.tangotv.in/87NeALx2LOKSAAHI/index.m3u8
+#EXTINF:-1 tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/M_Nadu.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] M Nadu TV (576p)
+https://cloudcdnplayer.mslivestream.net/mslivecdn/mnadu/index.m3u8
+#EXTINF:-1 tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/Madhimugam_TV.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Madhimugam TV (576p)
+https://mumt01.tangotv.in/O5aw8Zn3MATHIMUGAMTV/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/OC5TQxp.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Malai Murasu TV (576p)
+https://streams.tangotv.in/MALAIMURASUSEITHIGAL/ORIGIN/index.m3u8
+#EXTINF:-1 tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/Mantavya_News.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Mantavya News (576p)
+https://d1msejlow1t3l4.cloudfront.net/fta/mantavya/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/diQftzP.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Mathrubhumi News (576p)
+https://streams.tangotv.in/MATHRUBHUMINEWS/ORIGIN/index.m3u8
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/s143540_ld_h15_aa.png?lock=720x540" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Mh 1 News (576p)
+https://streams.tangotv.in/MHONENEWS/ORIGIN/index.m3u8
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/en/1/19/MOJO_TV_LOGO.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Mojo TV (576p)
+https://mumt07.tangotv.in/zHjX9OFlMOJOTV/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/3l25EZI.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Moon TV (576p)
+https://d1msejlow1t3l4.cloudfront.net/fta/moontv/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/Munsif_TV.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Munsif TV (576p)
+https://live1.ottlive.co.in/munsiftv/munsiftv/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/EBEIpPo.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Nagaland TV (576p)
+https://cdn-6.pishow.tv/live/10014/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] NE News
+https://mumt05.tangotv.in/87NeALx2NENEWS/index.m3u8
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/s143587_ld_h15_aa.png?lock=720x540" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] News 1st (576p)
+https://d1msejlow1t3l4.cloudfront.net/fta/News1st/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] News 24 MP & Chhattisgarh
+https://mumt04.tangotv.in/m18aqlK4NEWS24MPCG/index.m3u8
+#EXTINF:-1 tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/News7_Tamil.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] News 7 Tamil (576p)
+https://segment.yuppcdn.net/240122/news7/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/lT8rihP.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] News Daily 24 (576p)
+https://cdn-6.pishow.tv/live/10009/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] News Leader
+https://stream.ottlive.co.in/newsleader/index.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_NEWS_LIVE/images/LOGO_HD/image.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] News Live (576p)
+https://prideeast.thelegitpro.in/newslive/newslive/index.m3u8
+#EXTINF:-1 tvg-logo="https://papaji.freetvindia.com/media/News_Live_Bangla.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] News Live Bangla (576p)
+https://mumt06.tangotv.in/qYyB8fXVINDRADHANU/index.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_NEWS_TAMIL_24X7/images/LOGO_HD/image.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] News Tamil 24x7 (576p)
+https://cdn.pishow.tv/ott/live/1433/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Only Bharat
+https://mumt07.tangotv.in/zHjX9OFlONLYBHARAT/index.m3u8
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/s143664_ld_h9_aa.png?lock=720x540" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Polimer News (576p)
+https://segment.yuppcdn.net/110322/polimernews/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_POWER_TV/images/LOGO_HD/image.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Power TV (India) (576p)
+https://powertvkannada.com/hls/stream.m3u8
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/s143671_ld_h15_aa.png?lock=720x540" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Prag News (576p)
+https://streams.tangotv.in/PRAGNEWS/ORIGIN/index.m3u8
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/s143578_ld_h15_aa.png?lock=720x540" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Prameya News7 (576p)
+https://mumt03.tangotv.in/Dsly5z3HPRAMEYANEWS7/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/HNsg5Px.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Pratham Khabar 24x7 (576p)
+https://livelegitpro.in/hls2/newstime/index.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_PRATIDIN_TIME/images/LOGO_HD/image.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Pratidin Time (576p)
+https://server.thelegitpro.in/pratidintime/pratidintime/index.fmp4.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Prime News
+https://mumt07.tangotv.in/zHjX9OFlPRIMENEWS/index.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_PTC_NEWS/images/LOGO_HD/image.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] PTC News (576p)
+https://streams.tangotv.in/PTCNEWS/ORIGIN/index.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_PUDHARI_NEWS/images/LOGO_HD/image.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Pudhari News (576p)
+https://streams.tangotv.in/PUDHARINEWS/ORIGIN/index.m3u8
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/s143692_ld_h15_aa.png?lock=720x540" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Puthiya Thalaimurai (576p)
+https://mumt07.tangotv.in/zHjX9OFlPUTHIYAEXPRESS/index.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_RAJ_NEWS_KANNADA/images/LOGO_HD/image.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Raj News Kannada (576p)
+https://mumt03.tangotv.in/Dsly5z3HRAJNEWSKANDA/index.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_RAJ_NEWS_MALAYALAM/images/LOGO_HD/image.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Raj News Malayalam (576p)
+https://mumt04.tangotv.in/m18aqlK4RAJNEWSMALAYALAM/index.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_RAJ_NEWS_TELUGU/images/LOGO_HD/image.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Raj News Telugu (576p)
+https://mumt04.tangotv.in/m18aqlK4RAJNEWSTELUGU/index.m3u8
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/s85096_ld_h15_aa.png?lock=720x540" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Reporter TV (576p)
+https://segment.yuppcdn.net/050522/reporter/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_RSYMDOT_BANGLA/images/LOGO_HD/image.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Republic Bangla (576p)
+https://streams.tangotv.in/RBANGLA/ORIGIN/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Sach Bedhadak
+https://sbnews.nexcdn.online/sbnews/live/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Sadhna News Madhya Pradesh/Chhattisgarh
+https://mumt04.tangotv.in/m18aqlK4SADHNEWSPMRAJ/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Sahana News
+https://mumt03.tangotv.in/Dsly5z3HSAHANANEWS/index.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_SAKSHI_TV/images/LOGO_HD/image.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Sakshi TV (576p)
+https://yuppmedtaorire.akamaized.net/v1/master/a0d007312bfd99c47f76b77ae26b1ccdaae76cb1/sakshi_nim_https/240122/sakshi/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Samachar Plus 24x7
+https://mumt05.tangotv.in/87NeALx2VERTENTSAMACHARPLUS/index.m3u8
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/s143755_ld_h15_aa.png?lock=720x540" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Sandesh News (576p)
+https://mumt01.tangotv.in/O5aw8Zn3SANDESHNEWS/index.m3u8
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/s143765_ld_h15_aa.png?lock=720x540" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Sathiyam TV (576p)
+https://mumt07.tangotv.in/zHjX9OFlSATHIYAMTV/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/0H1HObK.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Suvarna News SD (576p)
+https://streams.tangotv.in/SUVARNANEWS/ORIGIN/index.m3u8
+#EXTINF:-1 tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/Janam_Tamil.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Tamil Janam (576p)
+https://mumt01.tangotv.in/O5aw8Zn3JANAMTVTAMIL/index.m3u8
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/s144000_ld_h15_aa.png?lock=720x540" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Thanthi TV (576p)
+https://streams.tangotv.in/THANTHITV/ORIGIN/index.m3u8
+#EXTINF:-1 tvg-logo="https://www.tv13gujarati.com/assets/front/img/footer-logo.jpg" group-title="News" tvg-country="IN" tvg-language="Hindi",[480p] TV13 Gujarati (480p)
+https://live.wrencdn.in/wrencdn/hls/tv13_web/index.m3u8
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/s144024_ld_h15_aa.png?lock=720x540" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] TV5 Kannada (576p)
+https://mumt07.tangotv.in/zHjX9OFlTV5KANNADA/index.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_TV5_TELUGU/images/LOGO_HD/image.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] TV5 News (576p)
+https://yuppmedtaorire.akamaized.net/v1/master/a0d007312bfd99c47f76b77ae26b1ccdaae76cb1/tv5_nim_https/110322/tv5/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] TV7 Bharat
+https://stream.ottlive.co.in/tv7bharat/index.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_TV9_KANNADA/images/LOGO_HD/image.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] TV9 Kannada (576p)
+https://streams.tangotv.in/TV9KANNADA/ORIGIN/index.m3u8
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/s144047_ld_h15_aa.png?lock=720x540" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] V6 News (576p)
+https://yuppmedtaorire.akamaized.net/v1/master/a0d007312bfd99c47f76b77ae26b1ccdaae76cb1/v6news_nim_https/140622/v6news/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/en/e/e4/Logo_of_Velicham_TV.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Velicham TV (576p)
+https://mumt05.tangotv.in/87NeALx2VALICHAMPLUS/index.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_VTV_GUJARATI/images/LOGO_HD/image.png" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] VTV News (576p)
+https://live1.ottlive.co.in/vtvgujarati/vtvgujarati/index.m3u8
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/GNLZZGG0022KGXP.png?lock=720x540" group-title="News" tvg-country="IN" tvg-language="Hindi",[576p] Zee 24 Ghanta (576p)
+https://tvsen6.aynaott.com/DpPnXP9r/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/xv9cWSh.png" group-title="Kids" tvg-country="IN" tvg-language="Hindi",[576p] Chithiram (576p)
+https://cdn.pishow.tv/ott/live/1243/master.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/zsTxPV9.png" group-title="Kids" tvg-country="IN" tvg-language="Hindi",[576p] ETV Bal Bharat (576p)
+https://dhoomtv.xyz/live/P4B9TB9xR8/humongous2tonight/355286.ts
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_SAFARI_TV/images/LOGO_HD/image.png" group-title="Wildlife" tvg-country="IN" tvg-language="Hindi",[576p] Safari TV (576p)
+https://mumt04.tangotv.in/m18aqlK4SAFARITV/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="IN" tvg-language="Hindi",[576p] B4U Hitz (576p)
+http://103.167.255.18:8085/play/a0he/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.ibb.co/Rk78p2LB/dhooltv.png" group-title="Music" tvg-country="IN" tvg-language="Hindi",[576p] Dhool TV (576p)
+https://d1msejlow1t3l4.cloudfront.net/fta/subhartitv/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/XWXFoJA.png" group-title="Music" tvg-country="IN" tvg-language="Hindi",[576p] Kalika TV (576p)
+http://server.applelive.in/kalikatv/kalikatv.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_PUBLIC_MUSIC/images/LOGO_HD/image.png" group-title="Music" tvg-country="IN" tvg-language="Hindi",[576p] Public Music (576p)
+https://mumt04.tangotv.in/m18aqlK4PUBLICMUSIC/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/z7fhhyX.png" group-title="Music" tvg-country="IN" tvg-language="Hindi",[576p] Raj Musix Kannada (576p)
+https://mumt01.tangotv.in/O5aw8Zn3RAJMUSIXKANDA/index.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_RAJ_MUSIX_MALAYALAM/images/LOGO_HD/image.png" group-title="Music" tvg-country="IN" tvg-language="Hindi",[576p] Raj Musix Malayalam (576p)
+https://cdn.pishow.tv/ott/live/1073/master.m3u8
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/s143757_ld_h15_aa.png?lock=720x540" group-title="Music" tvg-country="IN" tvg-language="Hindi",[576p] Sangeet Bhojpuri (576p)
+https://mumt01.tangotv.in/O5aw8Zn3SANGEETBHOJPURI/index.m3u8
+#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/s142692_ld_h15_aa.png?lock=720x540" group-title="Lifestyle" tvg-country="IN" tvg-language="Hindi",[576p] Ayush TV (576p)
+http://d1msejlow1t3l4.cloudfront.net/fta/ayushtv/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/bCyW32I.png" group-title="Lifestyle" tvg-country="IN" tvg-language="Hindi",[576p] CVR Health (576p)
+https://mumbai-edge.smartplaytv.in/CVRHealth/index.m3u8
+#EXTINF:-1 tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/Kappa_TV.png" group-title="Lifestyle" tvg-country="IN" tvg-language="Hindi",[576p] Kappa TV (576p)
+https://mumt03.tangotv.in/Dsly5z3HKAPPATV/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Movies" tvg-country="US" tvg-language="English",[480p] American Horrors
+http://107.167.7.162:8081/playlist/amhor/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Movies" tvg-country="US" tvg-language="English",[540p] Cinevault 80s
+https://gsn-cinevault-80s-2-us.roku.wurl.tv/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Movies" tvg-country="US" tvg-language="English",[540p] Cinevault Westerns
+https://gsn-cinevault-westerns-2-us.roku.wurl.tv/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Movies" tvg-country="US" tvg-language="English",[582p] TVS Hollywood History
+https://rpn.bozztv.com/gusa/gusa-tvshollywoohistory/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Movies" tvg-country="US" tvg-language="English",[480p] TVS Nostalgia Movies
+https://rpn.bozztv.com/gusa/gusa-tvsNostalgiaMovies/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Movies" tvg-country="US" tvg-language="English",[480p] TVS Tavern
+https://rpn.bozztv.com/gusa/gusa-tavern/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Movies" tvg-country="US" tvg-language="English",[480p] Whiplash Cinema
+https://cdn.whiplash.cc/whiplash-cinema/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",[480p] BATV
+https://reflect-batv.cablecast.tv/live-5/live/live.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",[480p] Better Life Nature Channel
+https://tgn.bozztv.com/betterlife/betternature/betternature/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",[480p] Camera Smile TV
+https://rpn.bozztv.com/gusa/gusa-camerasmile/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",[480p] CVC Education
+https://dlttx48mxf9m3.cloudfront.net/vod_clients/bolton/live/ch2/video.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",[480p] CVC Public
+https://dlttx48mxf9m3.cloudfront.net/vod_clients/bolton/live/ch1/video.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",[576p] Gagsnetwork
+http://hls127.freeott.top:8080/Gagsnetwork/video.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",[480p] Kentucky Educational Television
+https://2-fss-1.streamhoster.com/pl_122/amlst:200914-2942150/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",[480p] KIIO-LD 10.4
+https://streamer1.connectto.com/AABC_WEB_1201/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",[576p] Laff
+http://tvsen7.aynascope.net/laff/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",[480p] Latest TV
+https://5a0e89631aa14.streamlock.net/live/LatestTelevision/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",[480p] Montreal Greek TV
+http://live.greektv.ca/hls1/greektv.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",[576p] MTV Global
+https://shift03.isp.bg/MTVEurope/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",[480p] PCTV 28
+https://cdn3.wowza.com/5/cXdyRHF0Z3kxN0k2/pinole/G0032_002/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",[480p] RCTV3
+https://vod.cityofrc.us/live-6/live/stream-1/live.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",[480p] Red Apple 21
+https://cs.ebmcdn.net/eastbay-live-hs-1/fcps/mp4:fcps/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",[576p] Sangat TV
+https://mumt06.tangotv.in/qYyB8fXVSANGATTV/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",[480p] SF Commons 29
+https://reflect-bayarea.cablecast.tv/live-5/live/live.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",[480p] SF Commons 76
+https://reflect-bayarea.cablecast.tv/live-6/live/live.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",[480p] Sound View Community Media
+https://livestream.telvue.com/soundviewcmt2/f7b44cfafd5c52223d5498196c8a2e7b.sdp/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",[480p] Talkin Live Classics TV
+https://2-fss-1.streamhoster.com/pl_122/206338-3120682-1/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",[576p] Talking Pictures TV
+http://92.114.85.72:8000/play/a0la
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",[480p] TBCN
+https://reflect-tampa-bay-community.cablecast.tv/live-16/live/live.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",[480p] Tele Boston
+https://tv2.fastcast4u.com:3238/live/radiotelebostonlive.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",[576p] That's TV
+http://92.114.85.72:8000/play/a0lb
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",[576p] Together TV
+http://92.114.85.72:8000/play/a0j8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",[576p] TV One
+http://92.114.85.72:8000/play/a070
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",[480p] TVS Television Network
+https://rpn.bozztv.com/gusa/gusa-tvstn/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",[576p] U&Alibi
+http://92.114.85.72:8000/play/a0bi
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",[480p] VBS TV
+https://tgn.bozztv.com/vbstvcdn/vbstv/ngrp:vbstv_all/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",[480p] VCAT
+https://vallejo.cablecast.tv/live-3/live/live.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",[480p] Whiplash II
+https://cdn.whiplash.cc/whiplash-2/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Sports" tvg-country="US" tvg-language="English",[576p] MMA TV
+http://31.148.48.15/M1_Global/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="CA" tvg-language="English",[576p] CP24
+https://tvsen6.aynaott.com/cp24/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="US" tvg-language="English",[480p] Fox Business Network
+https://247preview.foxbusiness.com/hls/live/2020026/fbnv3preview/primary.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="US" tvg-language="English",[540p] UN Web TV
+https://cdnapi.kaltura.com/p/2503451/sp/250345100/playManifest/entryId/1_gb6tjmle/protocol/https/format/applehttp/a.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="US" tvg-language="English",[576p] Camp Spoopy
+https://stream.ads.ottera.tv/playlist.m3u8?network_id=269
+#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="US" tvg-language="English",[576p] Giggle Mug
+https://tvsen6.aynaott.com/ytv/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="US" tvg-language="English",[576p] HappyKids
+https://mumbai-edge.smartplaytv.in/HappyKids/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="UK" tvg-language="English",[576p] Moonbug Kids
+https://tvsen6.aynaott.com/MoonbugKids/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="CA" tvg-language="English",[480p] New Channel Pop!
+https://vodcdn.bamboo-cloud.com/livehls/6ab37c6c7e057f9063071c85/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="UK" tvg-language="English",[576p] Nickelodeon Global
+http://103.151.60.162:2122/play/a017/index.m3u8?hls
+#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="US" tvg-language="English",[480p] S Corby TV
+https://vodcdn.bamboo-cloud.com/livehls/6a9f89be0630445532152563/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="US" tvg-language="English",[480p] Smurf TV
+https://stream.ads.ottera.tv/playlist.m3u8?network_id=4065
+#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="UK" tvg-language="English",[576p] Tiny Pop
+http://92.114.85.72:8000/play/a08p
+#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="US" tvg-language="English",[480p] Toonami Aftermath
+http://api.toonamiaftermath.com:3000/est/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="US" tvg-language="English",[480p] TVS Pinball Network
+https://rpn.bozztv.com/gusa/gusa-TVSCartoonNetwork/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="US" tvg-language="English",[480p] Atlas
+https://cdn.whiplash.cc/whiplash-atlas/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="CA" tvg-language="English",[616p] CKNO-FM
+https://videostream.jpbgdigital.com/NOWTV.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="CA" tvg-language="English",[480p] New Channel
+https://vodcdn.bamboo-cloud.com/livehls/6ab2104508fd5ee36702e3d4/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Lifestyle" tvg-country="US" tvg-language="English",[480p] Better Health TV
+https://tgn.bozztv.com/betterlife/betterhealth/betterhealth/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Lifestyle" tvg-country="US" tvg-language="English",[576p] Cooking Panda
+https://stream-us-east-1.getpublica.com/playlist.m3u8?network_id=46
+#EXTINF:-1 tvg-logo="" group-title="Lifestyle" tvg-country="US" tvg-language="English",[540p] Mad Dog and Merrill
+https://rpn.bozztv.com/gusa/gusa-mwg/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Movies" tvg-country="PK" tvg-language="English",[576p] Filmazia
+http://103.250.28.74:8000/play/a02k/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Movies" tvg-country="SG" tvg-language="English",[576p] HITS Movies
+http://103.151.60.162:2122/play/a01h/index.m3u8?hls
+#EXTINF:-1 tvg-logo="" group-title="Movies" tvg-country="HK" tvg-language="English",[540p] Thrill
+https://cdn10jtedge.indihometv.com/atm/DASH/thrill/manifest.mpd
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="ZA" tvg-language="English",[576p] 1KZN TV
+https://cdn.freevisiontv.co.za/sttv/smil:1kzn.stream.smil/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="GR" tvg-language="English",[576p] Acheloos TV
+https://acheloostv.streamings.gr/live/stream/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UG" tvg-language="English",[480p] ACW UG TV
+https://live.acwugtv.com/hls/stream.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="PK" tvg-language="English",[576p] Apna Channel
+http://115.42.65.142:9981/stream/channelid/1273966657
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="PK" tvg-language="English",[614p] aurLife HD
+http://124.109.47.101/hls/stream1.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="NG" tvg-language="English",[576p] BCS StarCross TV
+https://viewmedia7219.bozztv.com/wmedia/viewmedia100/web_001/Stream/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="NG" tvg-language="English",[576p] Bride TV
+https://viewmedia7219.bozztv.com/wmedia/viewmedia100/web_013/Stream/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UG" tvg-language="English",[480p] BTM TV
+https://btmug.zerocdn.org/hls/stream.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UG" tvg-language="English",[480p] BTV
+https://streamfi-alphadgtl1.zettawiseroutes.com:8181/hls/stream.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UG" tvg-language="English",[576p] Bukedde TV 2
+https://stream.hydeinnovations.com/bukedde2flussonic/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="ZA" tvg-language="English",[576p] Cape Town TV
+https://cdn.freevisiontv.co.za/sttv/smil:ctv.stream.smil/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="NZ" tvg-language="English",[540p] Channel 200
+https://d1jlnqid3sfc6m.cloudfront.net/out/v1/3fc2254c865a457c8d7fbbce227a2aae/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="AU" tvg-language="English",[480p] Channel 44
+https://d1k6kax80wecy5.cloudfront.net/WFqZJc/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="KE" tvg-language="English",[576p] CMTv Kenya
+https://goliveafrica.media:9998/live/64ede813cfe1a/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CM" tvg-language="English",[576p] CRTV
+http://145.239.5.177/147/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="English",[504p] DD Assam
+https://d2lk5u59tns74c.cloudfront.net/out/v1/d380bf5c167b4319a46cdd8204bc26b2/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="English",[504p] DD Meghalaya
+https://d3qs3d2rkhfqrt.cloudfront.net/out/v1/4f81bc8d13dd49b484da35988abb8729/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="English",[504p] DD Nagaland
+https://d2lk5u59tns74c.cloudfront.net/out/v1/29c92e0bef954a6d9b0908d1be29c1f0/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="ER" tvg-language="English",[576p] ERi-TV 1
+https://jmc-live.ercdn.net/eritreatv/eritreatv.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UG" tvg-language="English",[480p] FORT TV
+https://fort.co-works.org/memfs/87017643-274a-4bc0-a786-7767a0d159c2.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="GH" tvg-language="English",[540p] GTV
+https://g2qd3exjy7an-hls-live.5centscdn.com/gtvghana/ghanaweb.stream/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="English",[576p] Hi Dost!
+https://mumt03.tangotv.in/Dsly5z3HHIDOST/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="KE" tvg-language="English",[480p] HLC TV
+https://goliveafrica.media:9998/live/627d06e001aaf/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="KZ" tvg-language="English",[540p] Mangystay
+https://stream.kaztrk.kz/regional/mangystautv/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="PK" tvg-language="English",[576p] Mehran TV
+http://103.250.28.74:8000/play/a00m/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="MN" tvg-language="English",[576p] MNB World
+https://live.mnb.mn/hls/mnb_world.stream.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="KE" tvg-language="English",[576p] Njata TV
+https://goliveafrica.media:9998/live/625816e585a2b/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="NG" tvg-language="English",[576p] NTA International
+https://api.visionip.tv/live/ASHTTP/visiontvuk-entertainment-ntai-hsslive-25f-4x3-MB/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="RU" tvg-language="English",[576p] Okhota i rybalka
+http://stream.mcquack.net/155/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="NG" tvg-language="English",[480p] OSBC TV
+https://cloud.odysee.live/content/0edfb4b7fb52d2d5ae30e052ce6b61d376fcd662/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="MX" tvg-language="English",[576p] Panico
+http://181.78.8.199:8000/play/a0bt/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="NG" tvg-language="English",[480p] Rapid TV
+https://stream-hls.castr-cdn.com/6a05a899db0ebd344a759542/live_9655bc604f8211f19e748901a3f596d0/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="NG" tvg-language="English",[576p] Rave TV
+https://viewmedia7219.bozztv.com/wmedia/viewmedia100/web_039/Stream/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="BO" tvg-language="English",[480p] Red CCTV
+https://solo.disfrutaenlared.com:1936/redcctv/redcctv/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="ZA" tvg-language="English",[576p] ROV TV
+https://viewmedia7219.bozztv.com/wmedia/viewmedia100/web_012/Stream/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="RW" tvg-language="English",[480p] Rwanda TV
+http://197.243.19.131:1935/rtv25/rtv/chunklist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="NG" tvg-language="English",[576p] Salvation TV
+https://viewmedia7219.bozztv.com/wmedia/viewmedia100/web_017/Stream/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="PK" tvg-language="English",[576p] Silver Screen
+http://103.250.28.74:8000/play/a044/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="ZA" tvg-language="English",[576p] Soweto TV
+https://cdn.freevisiontv.co.za/sttv/smil:soweto.stream.smil/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="NG" tvg-language="English",[576p] Sunna TV
+https://viewmedia7219.bozztv.com/wmedia/viewmedia100/web_015/Stream/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="VC" tvg-language="English",[576p] SVG TV
+https://customer-1drvoydzrkhpnbh4.cloudflarestream.com/64f76b07446d5d8801c4b9f6192ac79b/manifest/video.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="NG" tvg-language="English",[576p] Synagogue TV
+https://viewmedia7219.bozztv.com/wmedia/viewmedia100/web_038/Stream/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="NG" tvg-language="English",[576p] Tele Regency TV
+https://streams.playtv.com.ng/Tele-Regency_TRTV/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="ZA" tvg-language="English",[576p] Tshwane TV
+https://cdn.freevisiontv.co.za/sttv/smil:tshwane.stream.smil/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="PK" tvg-language="English",[576p] TV Today
+http://103.250.28.74:8000/play/a06e/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="GH" tvg-language="English",[540p] TV3
+https://g2qd3exjy7an-hls-live.5centscdn.com/webtv3/ghanatv.stream/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="English",[576p] Vyas Channel
+https://playhls.media.nic.in/hls/live/vyas/vyas.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Sports" tvg-country="RO" tvg-language="English",[576p] Formula 1 AntenaPlay
+https://live4dai.antenaplay.ro/live2_sdi09/live2_sdi09_600k.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Sports" tvg-country="KG" tvg-language="English",[480p] Sport
+https://st2.mediabay.tv/KG_KTRK-Sport/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="IN" tvg-language="English",[480p] Bharat Express
+https://stream1.livebox.co.in/VCAREhls/live.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="PK" tvg-language="English",[576p] City 41
+http://163.61.227.29:8000/play/a02r/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="SG" tvg-language="English",[576p] CNA International
+https://mumt05.tangotv.in/87NeALx2CNA/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="IN" tvg-language="English",[576p] CVR English
+https://yuppnimrestreammum.akamaized.net/181224/smil:cvrnewseng.smil/playlist.m3u8?hdnts=st=1735898689~exp=1835898688~acl=*~hmac=f5fe24724fe05481e3841f9eb5ab8efdee0a3dd83645ae9dcf45703f525bab7b
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="IN" tvg-language="English",[504p] DD Mizoram
+https://d2lk5u59tns74c.cloudfront.net/out/v1/eea48c6b61074052a2fa8532ff795ff1/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="IN" tvg-language="English",[576p] India Ahead
+https://mumt05.tangotv.in/87NeALx2INDIAAHEAD/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="KE" tvg-language="English",[576p] Lolwe TV
+https://goliveafrica.media:9998/live/62580e144eb43/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="IN" tvg-language="English",[576p] NewsX
+https://mumt01.tangotv.in/O5aw8Zn3NEWSX/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="IN" tvg-language="English",[576p] NewsX World
+https://mumt03.tangotv.in/Dsly5z3HNEWSXWORLD/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="TG" tvg-language="English",[576p] NW Info 2
+https://hls.newworldtv.com/nw-info-2/video/live.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="PK" tvg-language="English",[576p] ON News HD
+http://103.250.28.74:8000/play/a046/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="PK" tvg-language="English",[576p] Roze News
+http://103.250.28.74:8000/play/a01k/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="NG" tvg-language="English",[576p] Silverbird News 24
+https://viewmedia7219.bozztv.com/wmedia/viewmedia100/web_029/Stream/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="AU" tvg-language="English",[540p] Sky News Extra 1
+https://skynewsau-live.akamaized.net/hls/live/2002689/skynewsau-extra1/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="AU" tvg-language="English",[540p] Sky News Extra 2
+https://skynewsau-live.akamaized.net/hls/live/2002690/skynewsau-extra2/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="VE" tvg-language="English",[480p] Telesur
+https://mblenmain01.telesur.ultrabase.net/mblivev3/480p/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="PK" tvg-language="English",[576p] VSH News
+http://103.250.28.74:8000/play/a00w/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="PK" tvg-language="English",[576p] LTN Family
+http://103.250.28.74:8000/play/a02j/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="CZ" tvg-language="English",[576p] Minimax CEE
+http://88.212.15.19/live/test_minimax/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="PL" tvg-language="English",[576p] Polsat JimJam
+http://185.227.34.179:8080/jimjam/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="RU" tvg-language="English",[576p] A1
+http://31.148.48.15/A1/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="JM" tvg-language="English",[480p] Fame95 FM
+https://rjr-fame.akamaized.net/hls/live/2033820/RJR_FAME/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="RO" tvg-language="English",[576p] Mooz Love
+https://tvextra-hls.b-cdn.net/moozlove/moozlove.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="RO" tvg-language="English",[576p] Mooz Retro
+https://tvextra-hls.b-cdn.net/moozretro/moozretro.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="MX" tvg-language="English",[576p] TeleHit
+http://200.115.120.1:8000/play/ca048/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Lifestyle" tvg-country="DE" tvg-language="English",[576p] Motorvision
+http://hls127.freeott.top:8080/Motorvision/video.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Lifestyle" tvg-country="TZ" tvg-language="English",[576p] Tanzania Safari Channel
+https://stream-134630.castr.net/5fe35eae8c53540cab83659a/live_31dabe40323511f08b8efff0016f3b67/index.m3u8

@@ -1,0 +1,10 @@
+{
+  "total_sub_720p": 445,
+  "purge_candidates_count": 75,
+  "premium_keep_count": 22,
+  "exclusive_sd_count": 348,
+  "purge_breakdown": {
+    "potato_under_480p": 73,
+    "redundant_sd_duplicates": 2
+  }
+}

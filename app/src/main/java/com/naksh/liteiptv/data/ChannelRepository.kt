@@ -3,8 +3,13 @@ package com.naksh.liteiptv.data
 import android.content.Context
 import android.content.SharedPreferences
 import com.naksh.liteiptv.model.Channel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import java.io.BufferedReader
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
 
 class ChannelRepository(private val context: Context) {
 
@@ -15,32 +20,164 @@ class ChannelRepository(private val context: Context) {
 
     companion object {
         private const val KEY_LAST_CHANNEL_ID = "key_last_channel_id"
+        private const val KEY_LAST_SYNC_TIME = "key_last_sync_time"
+        private const val CACHE_FILE_NAME = "channels_cache.json"
     }
 
+    /**
+     * Stale-While-Revalidate:
+     * 1. Check in-memory list (instant)
+     * 2. Check persistent disk cache (channels_cache.json)
+     * 3. Fallback to bundled assets/channels.json
+     */
     fun loadChannels(): List<Channel> {
         if (channels.isNotEmpty()) return channels
 
+        // 1. Try disk cache first
+        val cacheFile = File(context.filesDir, CACHE_FILE_NAME)
+        if (cacheFile.exists() && cacheFile.length() > 0) {
+            try {
+                val jsonStr = cacheFile.readText()
+                val parsed = parseChannelsJson(jsonStr)
+                if (parsed.isNotEmpty()) {
+                    channels.clear()
+                    channels.addAll(parsed)
+                    return channels
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+
+        // 2. Fallback to bundled asset
         try {
             context.assets.open("channels.json").use { inputStream ->
                 val jsonStr = inputStream.bufferedReader().use { it.readText() }
-                val array = JSONArray(jsonStr)
-                for (i in 0 until array.length()) {
-                    val obj = array.getJSONObject(i)
-                    channels.add(
-                        Channel(
-                            id = obj.getInt("id"),
-                            name = obj.getString("name"),
-                            category = obj.getString("category"),
-                            streamUrl = obj.getString("streamUrl")
-                        )
-                    )
-                }
+                val parsed = parseChannelsJson(jsonStr)
+                channels.clear()
+                channels.addAll(parsed)
             }
         } catch (e: Exception) {
             e.printStackTrace()
         }
 
         return channels
+    }
+
+    /**
+     * Parse JSON string into Channel list
+     */
+    fun parseChannelsJson(jsonStr: String): List<Channel> {
+        val list = mutableListOf<Channel>()
+        val array = JSONArray(jsonStr)
+        for (i in 0 until array.length()) {
+            val obj = array.getJSONObject(i)
+            val lang = if (obj.has("language") && !obj.isNull("language")) obj.getString("language") else null
+            val cntry = if (obj.has("country") && !obj.isNull("country")) obj.getString("country") else null
+            val tvg = when {
+                obj.has("tvgId") && !obj.isNull("tvgId") -> obj.getString("tvgId")
+                obj.has("tvg_id") && !obj.isNull("tvg_id") -> obj.getString("tvg_id")
+                else -> null
+            }
+            val isSub = obj.optBoolean("isSubtitled", false) ||
+                    obj.optBoolean("is_subtitled_or_dual", false) ||
+                    obj.optString("target_lang") == "Subtitled" ||
+                    (lang == "eng" && cntry != null && cntry !in setOf("IN", "US", "UK", "GB", "CA", "AU", "NZ"))
+
+            val backups = mutableListOf<String>()
+            if (obj.has("backupUrls") && !obj.isNull("backupUrls")) {
+                val bArray = obj.getJSONArray("backupUrls")
+                for (j in 0 until bArray.length()) {
+                    val u = bArray.optString(j)
+                    if (u.isNotBlank()) backups.add(u)
+                }
+            }
+            val isHealthy = obj.optBoolean("isHealthy", true)
+
+            list.add(
+                Channel(
+                    id = obj.getInt("id"),
+                    name = obj.getString("name"),
+                    category = obj.getString("category"),
+                    streamUrl = obj.getString("streamUrl"),
+                    logo = if (obj.has("logo") && !obj.isNull("logo")) obj.getString("logo") else null,
+                    jioId = if (obj.has("jioId") && !obj.isNull("jioId")) obj.getInt("jioId") else null,
+                    tvgId = tvg,
+                    country = cntry,
+                    language = lang,
+                    target_lang = if (obj.has("target_lang") && !obj.isNull("target_lang")) obj.getString("target_lang") else null,
+                    quality = if (obj.has("quality") && !obj.isNull("quality")) obj.getString("quality") else null,
+                    source = if (obj.has("source") && !obj.isNull("source")) obj.getString("source") else null,
+                    isSubtitled = isSub,
+                    backupUrls = backups,
+                    isHealthy = isHealthy
+                )
+            )
+        }
+        return list
+    }
+
+    /**
+     * Background remote playlist sync:
+     * Queries Cloudflare Worker endpoint /v1/channels (or fallback raw Github url).
+     * Validates and persists new channel list to disk cache atomically.
+     */
+    suspend fun syncRemoteChannels(
+        workerBaseUrl: String = NetworkConfig.DEFAULT_WORKER_URL
+    ): Result<List<Channel>> = withContext(Dispatchers.IO) {
+        val endpoints = listOf(
+            "$workerBaseUrl/v1/channels",
+            NetworkConfig.DEFAULT_PLAYLIST_URL
+        )
+
+        var lastError: Exception? = null
+
+        for (endpoint in endpoints) {
+            try {
+                val url = URL(endpoint)
+                val conn = (url.openConnection() as HttpURLConnection).apply {
+                    requestMethod = "GET"
+                    connectTimeout = 8000
+                    readTimeout = 8000
+                    setRequestProperty("User-Agent", NetworkConfig.USER_AGENT)
+                    setRequestProperty("Accept", "application/json")
+                }
+
+                if (conn.responseCode == HttpURLConnection.HTTP_OK) {
+                    val jsonStr = conn.inputStream.bufferedReader().use { it.readText() }
+                    val parsed = parseChannelsJson(jsonStr)
+
+                    if (parsed.isNotEmpty()) {
+                        // Atomic disk cache write
+                        val cacheFile = File(context.filesDir, CACHE_FILE_NAME)
+                        val tmpFile = File(context.filesDir, "$CACHE_FILE_NAME.tmp")
+                        tmpFile.writeText(jsonStr)
+                        tmpFile.renameTo(cacheFile)
+
+                        // Update in-memory state
+                        channels.clear()
+                        channels.addAll(parsed)
+                        setLastSyncTime(System.currentTimeMillis())
+
+                        return@withContext Result.success(parsed)
+                    }
+                } else {
+                    lastError = Exception("HTTP error: ${conn.responseCode} on $endpoint")
+                }
+            } catch (e: Exception) {
+                lastError = e
+            }
+        }
+
+        return@withContext Result.failure(lastError ?: Exception("Unknown network sync failure"))
+    }
+
+    fun getLastSyncTime(): Long {
+        return prefs.getLong(KEY_LAST_SYNC_TIME, 0L)
+    }
+
+    private fun setLastSyncTime(time: Long) {
+        prefs.edit().putLong(KEY_LAST_SYNC_TIME, time).apply()
     }
 
     fun getLastChannelId(defaultId: Int = 1): Int {

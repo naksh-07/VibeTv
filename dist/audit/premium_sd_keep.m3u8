@@ -1,0 +1,45 @@
+#EXTM3U
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_SYMANDFLIX/images/LOGO_HD/LOGO_HD_image.png" group-title="Movies" tvg-country="IN" tvg-language="Hindi",[480p] &flix (480p)
+https://edge3-moblive.yuppcdn.net/drm/smil:nflixdrm.smil/index.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_SYMANDTV/images/LOGO_HD/LOGO_HD_image.png" group-title="Movies" tvg-country="IN" tvg-language="Hindi",[576p] &TV (576p)
+http://103.182.170.32:8888/play/a03v
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_COLORS_CINEPLEX_BOLLYWOOD/images/LOGO_HD/image.png" group-title="Movies" tvg-country="IN" tvg-language="Hindi",[576p] Colors Cineplex Bollywood (576p)
+http://103.182.170.32:8888/play/a01o
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_COLORS_CINEPLEX_SUPERHITS/images/LOGO_HD/image.png" group-title="Movies" tvg-country="IN" tvg-language="Hindi",[576p] Colors Cineplex Superhits (576p)
+http://163.61.227.29:8000/play/a04c/index.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_SONY_MAX/images/LOGO_HD/image.png" group-title="Movies" tvg-country="IN" tvg-language="Hindi",[576p] Sony Max (576p)
+http://103.178.78.151:7505/play/a1vx/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/G0ZfzZr.png" group-title="Movies" tvg-country="IN" tvg-language="Hindi",[576p] Star Gold 2 (576p)
+http://103.178.78.151:7505/play/a0un/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/gSWv9U3.png" group-title="Movies" tvg-country="IN" tvg-language="Hindi",[576p] Star Gold Romance (576p)
+http://103.167.255.18:8085/play/a0nm/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/azqtpYh.png" group-title="Movies" tvg-country="IN" tvg-language="Hindi",[576p] Star Gold Thrills (576p)
+http://103.167.255.18:8085/play/a0nd/index.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_ZEE_BOLLYWOOD/images/LOGO_HD/LOGO_HD_image.png" group-title="Movies" tvg-country="IN" tvg-language="Hindi",[576p] Zee Bollywood (576p)
+http://103.167.255.18:8085/play/a0ne/index.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_SET/images/LOGO_HD/image.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[576p] Sony Entertainment Television (576p)
+http://103.178.78.151:7505/play/a1sa/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/mARKUZ9.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",[480p] Zee TV Canada (480p)
+https://toober.keralive.workers.dev/4c3caf7294b3/c8bf99484885/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_SONY_SPORTS_TEN_3/images/LOGO_HD/LOGO_HD_image.png" group-title="Sports" tvg-country="IN" tvg-language="Hindi",[576p] Sony Sports Ten 3 Hindi (576p)
+http://103.178.78.151:7505/play/a1pv/index.m3u8
+#EXTINF:-1 tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/SonyTen4Kan.png" group-title="Sports" tvg-country="IN" tvg-language="Hindi",[576p] Sony Sports Ten 4 Kannada (576p)
+http://103.151.60.162:2122/play/a021/index.m3u8?hls
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_STAR_SPORTS_1_HINDI/images/LOGO_HD/image.png" group-title="Sports" tvg-country="IN" tvg-language="Hindi",[576p] Star Sports 1 Hindi (576p)
+http://103.178.78.151:7505/play/a1n9/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/kHerF19.png" group-title="Sports" tvg-country="IN" tvg-language="Hindi",[576p] Star Sports 2 Hindi (576p)
+http://103.167.255.18:8085/play/a0kl/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/m7DvvqF.png" group-title="Sports" tvg-country="IN" tvg-language="Hindi",[576p] Star Sports 2 Telugu HD (576p)
+https://real-vk.proxy.nellaiiptv.com/SDMEDIA/index.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_STAR_SPORTS_3/images/LOGO_HD/image.png" group-title="Sports" tvg-country="IN" tvg-language="Hindi",[576p] Star Sports 3 (576p)
+http://103.167.255.18:8085/play/a0jm/index.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_SONY_YAY/images/LOGO_HD/image.png" group-title="Kids" tvg-country="IN" tvg-language="Hindi",[576p] Sony Yay! (576p)
+http://103.178.78.151:7505/play/a0ux/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Sports" tvg-country="IN" tvg-language="English",[576p] Sony Sports Ten 1
+http://103.151.60.162:2122/play/a01c/index.m3u8?hls
+#EXTINF:-1 tvg-logo="" group-title="Sports" tvg-country="IN" tvg-language="English",[576p] Sony Sports Ten 2
+http://103.151.60.162:2122/play/a01b/index.m3u8?hls
+#EXTINF:-1 tvg-logo="" group-title="Sports" tvg-country="IN" tvg-language="English",[576p] Sony Sports Ten 5
+http://103.151.60.162:2122/play/a028/index.m3u8?hls
+#EXTINF:-1 tvg-logo="" group-title="Sports" tvg-country="IN" tvg-language="English",[576p] Star Sports 1
+http://103.151.60.162:2122/play/a01a/index.m3u8?hls

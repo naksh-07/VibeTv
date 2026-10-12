@@ -11,3 +11,12 @@
 *.apk
 *.aab
 !release/*.apk
+
+# Node / Cloudflare Worker
+node_modules/
+.wrangler/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/

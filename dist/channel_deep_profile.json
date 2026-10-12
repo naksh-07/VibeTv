@@ -1,0 +1,99 @@
+{
+  "total": 2862,
+  "languages": {
+    "Hindi": 625,
+    "English": 2237
+  },
+  "categories": {
+    "Movies": 285,
+    "Entertainment": 1437,
+    "Sports": 148,
+    "Kids": 153,
+    "Wildlife": 86,
+    "Music": 211,
+    "Lifestyle": 112,
+    "News": 430
+  },
+  "top_countries": {
+    "US": 995,
+    "IN": 782,
+    "SE": 159,
+    "UK": 123,
+    "CA": 97,
+    "DE": 59,
+    "AU": 46,
+    "GB": 40,
+    "NG": 34,
+    "FR": 26,
+    "PL": 25,
+    "PK": 24,
+    "NL": 22,
+    "IE": 21,
+    "TH": 19,
+    "ES": 18,
+    "SG": 18,
+    "KE": 17,
+    "ZA": 16,
+    "RU": 15
+  },
+  "qualities": {
+    "Adaptive / Variable": 1361,
+    "1080p": 615,
+    "576p": 115,
+    "720p": 633,
+    "504p": 7,
+    "396p": 8,
+    "240p": 7,
+    "480p": 50,
+    "360p": 34,
+    "540p": 11,
+    "288p": 1,
+    "582p": 1,
+    "472p": 1,
+    "270p": 1,
+    "2160p": 4,
+    "1080i": 1,
+    "432p": 2,
+    "410p": 1,
+    "616p": 1,
+    "614p": 1,
+    "400p": 2,
+    "1280p": 1,
+    "412p": 1,
+    "1088p": 1,
+    "406p": 2
+  },
+  "cdn_distribution": {
+    "Independent / Web CDN": 1340,
+    "Direct IP / Cable MSO": 332,
+    "Wurl (FAST)": 38,
+    "TangoTV (India)": 103,
+    "Jmp2 / Pluto / Samsung Proxy": 471,
+    "Akamai": 200,
+    "CloudFront (AWS)": 201,
+    "Amagi (FAST)": 154,
+    "Stingray Music": 23
+  },
+  "cat_by_lang": {
+    "Hindi": {
+      "Movies": 59,
+      "Entertainment": 268,
+      "Sports": 10,
+      "Kids": 5,
+      "Wildlife": 8,
+      "Music": 32,
+      "News": 235,
+      "Lifestyle": 8
+    },
+    "English": {
+      "Movies": 226,
+      "Entertainment": 1169,
+      "Sports": 138,
+      "Kids": 148,
+      "Wildlife": 78,
+      "Music": 179,
+      "Lifestyle": 104,
+      "News": 195
+    }
+  }
+}

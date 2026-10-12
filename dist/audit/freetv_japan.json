@@ -1,0 +1,233 @@
+[
+  {
+    "name": "NHK総合 (東京)",
+    "group": "日本 / Japan",
+    "tvg_id": "JOAKDTV.jp",
+    "logo": "https://i.imgur.com/fAZ2BEZ.png",
+    "url": "https://nhk4.mov3.co/hls/nhk.m3u8"
+  },
+  {
+    "name": "NHK Eテレ（東京）",
+    "group": "日本 / Japan",
+    "tvg_id": "JOABDTV.jp",
+    "logo": "https://i.imgur.com/WxtftlO.png",
+    "url": "https://naori-test.netgenx.site/pxx.php?shk_cid=hdgd02#.m3u8"
+  },
+  {
+    "name": "日本テレビ",
+    "group": "日本 / Japan",
+    "tvg_id": "JOAXDTV.jp",
+    "logo": "https://i.imgur.com/ecbM7QS.png",
+    "url": "https://naori-test.netgenx.site/pxx.php?shk_cid=hdgd03#.m3u8"
+  },
+  {
+    "name": "テレビ朝日",
+    "group": "日本 / Japan",
+    "tvg_id": "JOEXDTV.jp",
+    "logo": "https://i.imgur.com/5XnMfcR.png",
+    "url": "https://tvasahi.mov3.co/hls/tvasahi.m3u8"
+  },
+  {
+    "name": "TBSテレビ",
+    "group": "日本 / Japan",
+    "tvg_id": "JORXDTV.jp",
+    "logo": "https://i.imgur.com/jIZ9TlO.png",
+    "url": "https://tbs5.mov3.co/hls/tbs.m3u8"
+  },
+  {
+    "name": "テレビ東京",
+    "group": "日本 / Japan",
+    "tvg_id": "JOTXDTV.jp",
+    "logo": "https://i.imgur.com/U8jBxEi.png",
+    "url": "https://tvtokyo.mov3.co/hls/tvtokyo.m3u8"
+  },
+  {
+    "name": "フジテレビ",
+    "group": "日本 / Japan",
+    "tvg_id": "JOCXDTV.jp",
+    "logo": "https://i.imgur.com/epJYc7P.png",
+    "url": "https://fujitv4.mov3.co/hls/fujitv.m3u8"
+  },
+  {
+    "name": "NHK BS",
+    "group": "日本 / Japan",
+    "tvg_id": "NHKBS.jp",
+    "logo": "https://i.imgur.com/t0uZcSR.png",
+    "url": "https://naori-test.netgenx.site/pxx.php?shk_cid=bs02#.m3u8"
+  },
+  {
+    "name": "NHK BSP4K",
+    "group": "日本 / Japan",
+    "tvg_id": "NHKBSP4K.jp",
+    "logo": "https://i.imgur.com/uvPpFo5.png",
+    "url": "https://naori-test.netgenx.site/pxx.php?shk_cid=bs01#.m3u8"
+  },
+  {
+    "name": "BS日テレ",
+    "group": "日本 / Japan",
+    "tvg_id": "BSNipponTV.jp",
+    "logo": "https://i.imgur.com/26ATUNc.png",
+    "url": "https://naori-test.netgenx.site/pxx.php?shk_cid=bs03#.m3u8"
+  },
+  {
+    "name": "BS朝日",
+    "group": "日本 / Japan",
+    "tvg_id": "BSAsahi.jp",
+    "logo": "https://i.imgur.com/Cl68ZMA.png",
+    "url": "https://naori-test.netgenx.site/pxx.php?shk_cid=bs04#.m3u8"
+  },
+  {
+    "name": "BS-TBS",
+    "group": "日本 / Japan",
+    "tvg_id": "BSTBS.jp",
+    "logo": "https://i.imgur.com/BSt9UG2.png",
+    "url": "https://naori-test.netgenx.site/pxx.php?shk_cid=bs05#.m3u8"
+  },
+  {
+    "name": "BSテレ東",
+    "group": "日本 / Japan",
+    "tvg_id": "BSTVTokyo.jp",
+    "logo": "https://i.imgur.com/LsQlNcz.png",
+    "url": "https://naori-test.netgenx.site/pxx.php?shk_cid=bs06#.m3u8"
+  },
+  {
+    "name": "BSフジ",
+    "group": "日本 / Japan",
+    "tvg_id": "BSFuji.jp",
+    "logo": "https://i.imgur.com/N4xeDxJ.png",
+    "url": "https://naori-test.netgenx.site/pxx.php?shk_cid=bs11#.m3u8"
+  },
+  {
+    "name": "WOWOWプライム",
+    "group": "日本 / Japan",
+    "tvg_id": "WOWOWPrime.jp",
+    "logo": "https://www.lyngsat.com/logo/tv/ww/wowow_prime.png",
+    "url": "https://naori-test.netgenx.site/pxx.php?shk_cid=bs12#.m3u8"
+  },
+  {
+    "name": "WOWOWライブ",
+    "group": "日本 / Japan",
+    "tvg_id": "WOWOWLive.jp",
+    "logo": "https://www.lyngsat.com/logo/tv/ww/wowow_live.png",
+    "url": "[NO PUBLIC STREAM]"
+  },
+  {
+    "name": "WOWOWシネマ",
+    "group": "日本 / Japan",
+    "tvg_id": "WOWOWCinema.jp",
+    "logo": "https://www.lyngsat.com/logo/tv/ww/wowow_cinema.png",
+    "url": "https://naori-test.netgenx.site/pxx.php?shk_cid=bs08#.m3u8"
+  },
+  {
+    "name": "BS10",
+    "group": "日本 / Japan",
+    "tvg_id": "jcom_120_110_4",
+    "logo": "https://i.imgur.com/KPZiuHl.png",
+    "url": "https://naori-test.netgenx.site/pxx.php?shk_cid=bs10#.m3u8"
+  },
+  {
+    "name": "BS10スターチャンネル",
+    "group": "日本 / Japan",
+    "tvg_id": "jcom_120_200_4",
+    "logo": "https://i.imgur.com/SN0ED0U.png",
+    "url": "https://naori-test.netgenx.site/pxx.php?shk_cid=bs07#.m3u8"
+  },
+  {
+    "name": "アニマックス",
+    "group": "日本 / Japan",
+    "tvg_id": "AnimaxAsia.sg@Japan",
+    "logo": "https://i.imgur.com/jO0qUvj.png",
+    "url": "[NO PUBLIC STREAM]"
+  },
+  {
+    "name": "J SPORTS 1",
+    "group": "日本 / Japan",
+    "tvg_id": "JSPORTS1.jp",
+    "logo": "https://www.starcat.co.jp/ch/upload/channel/69/jsports1_logo.jpg",
+    "url": "[NO PUBLIC STREAM]"
+  },
+  {
+    "name": "J SPORTS 2",
+    "group": "日本 / Japan",
+    "tvg_id": "JSPORTS2.jp",
+    "logo": "https://www.starcat.co.jp/ch/upload/channel/70/jsports2_logo.jpg",
+    "url": "[NO PUBLIC STREAM]"
+  },
+  {
+    "name": "J SPORTS 3",
+    "group": "日本 / Japan",
+    "tvg_id": "JSPORTS3.jp",
+    "logo": "https://www.starcat.co.jp/ch/upload/channel/71/jsports3_logo.jpg",
+    "url": "[NO PUBLIC STREAM]"
+  },
+  {
+    "name": "J SPORTS 4",
+    "group": "日本 / Japan",
+    "tvg_id": "JSPORTS4.jp",
+    "logo": "https://www.starcat.co.jp/ch/upload/channel/74/jsports4_logo.jpg",
+    "url": "[NO PUBLIC STREAM]"
+  },
+  {
+    "name": "ショップチャンネル",
+    "group": "日本 / Japan",
+    "tvg_id": "ShopChannel.jp",
+    "logo": "https://i.imgur.com/CCMAF7W.png",
+    "url": "https://stream3.shopch.jp/HLS/master.m3u8"
+  },
+  {
+    "name": "QVC",
+    "group": "日本 / Japan",
+    "tvg_id": "QVC.jp",
+    "logo": "https://i.imgur.com/FznYA39.png",
+    "url": "https://cdn-live1.qvc.jp/iPhone/1501/1501.m3u8"
+  },
+  {
+    "name": "GSTV",
+    "group": "日本 / Japan",
+    "tvg_id": "GSTV.jp",
+    "logo": "https://i.imgur.com/ECnVG5I.png",
+    "url": "https://gstv-tnz-gsmediastreaming.preview-jpea.channel.media.azure.net/dfd06b62-e9d1-4a7f-bcbb-89d2ecbc82ee/preview.ism/manifest(format=mpd-time-csf,audio-only=false)"
+  },
+  {
+    "name": "NHK WORLD JAPAN",
+    "group": "日本 / Japan",
+    "tvg_id": "NHKWorldJapan.jp",
+    "logo": "https://i.imgur.com/Mhw1Ihk.png",
+    "url": "https://master.nhkworld.jp/nhkworld-tv/playlist/live.m3u8"
+  },
+  {
+    "name": "ウェザーニュースLiVE",
+    "group": "日本 / Japan",
+    "tvg_id": "rch_45",
+    "logo": "https://channel.rakuten.co.jp/service/img/logo/chlogo-with-number/106_whethernews.png",
+    "url": "https://rch01e-alive-hls.akamaized.net/38fb45b25cdb05a1/out/v1/4e907bfabc684a1dae10df8431a84d21/index.m3u8"
+  },
+  {
+    "name": "TOKYO MX チャンネル",
+    "group": "日本 / Japan",
+    "tvg_id": "",
+    "logo": "https://channel.rakuten.co.jp/service/img/logo/chlogo-with-number/108_mx.png",
+    "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01287-rakutentvjapan-tokyomx-cmaf-rakutenjp/playlist.m3u8"
+  },
+  {
+    "name": "日テレNEWS",
+    "group": "日本 / Japan",
+    "tvg_id": "rch_47",
+    "logo": "https://channel.rakuten.co.jp/service/img/logo/chlogo-with-number/104_ntvnews.png",
+    "url": "https://cdn-apne1.tsv2.amagi.tv/linear/amg01287-rakutentvjapan-news1hlscmaf-rakutenjp/playlist.m3u8"
+  },
+  {
+    "name": "FNNプライムオンライン",
+    "group": "日本 / Japan",
+    "tvg_id": "rch_108",
+    "logo": "https://channel.rakuten.co.jp/service/img/logo/chlogo-with-number/105_fnn.png",
+    "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01287-rakutentvjapan-news4-cmaf-rakutenjp/playlist.m3u8"
+  },
+  {
+    "name": "MBSニュース",
+    "group": "日本 / Japan",
+    "tvg_id": "rch_115",
+    "logo": "https://channel.rakuten.co.jp/service/img/logo/chlogo-with-number/106_mbs.png",
+    "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01287-rakutentvjapan-news5-cmaf-rakutenjp/playlist.m3u8"
+  }
+]
