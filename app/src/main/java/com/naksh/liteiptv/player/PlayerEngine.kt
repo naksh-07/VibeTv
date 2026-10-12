@@ -12,34 +12,43 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import com.naksh.liteiptv.model.Channel
 
-class PlayerEngine(private val context: Context) {
+class PlayerEngine(
+    private val context: Context,
+    minBufferMs: Int = 4000,
+    maxBufferMs: Int = 8000,
+    bufferForPlaybackMs: Int = 2500,
+    bufferForPlaybackAfterRebufferMs: Int = 3500,
+    maxVideoWidth: Int = 1280,
+    maxVideoHeight: Int = 720,
+    userAgent: String = "VibeTv/1.0"
+) {
 
     val player: ExoPlayer
 
     init {
-        // 1. Jitter-Proof LoadControl clamped to 4.0s - 8.0s (absorbs 2.4GHz RF packet drops)
+        // 1. Clamped LoadControl
         val loadControl = DefaultLoadControl.Builder()
             .setBufferDurationsMs(
-                /* minBufferMs = */ 4000,
-                /* maxBufferMs = */ 8000,
-                /* bufferForPlaybackMs = */ 2500,
-                /* bufferForPlaybackAfterRebufferMs = */ 3500
+                minBufferMs,
+                maxBufferMs,
+                bufferForPlaybackMs,
+                bufferForPlaybackAfterRebufferMs
             )
             .setPrioritizeTimeOverSizeThresholds(true)
             .setBackBuffer(/* backBufferDurationMs = */ 0, /* retainBackBufferFromKeyframe = */ false)
             .build()
 
-        // 2. Hardware Decoder Selection (OMX.MTK.VIDEO.DECODER.AVC priority)
+        // 2. Hardware Decoder Selection
         val renderersFactory = DefaultRenderersFactory(context).apply {
             setMediaCodecSelector(MediaCodecSelector.DEFAULT)
             setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_OFF)
         }
 
-        // 3. Track Constraint: Clamp video to 1280x720 (native TV resolution)
+        // 3. Track Constraint
         val trackSelector = DefaultTrackSelector(context).apply {
             setParameters(
                 buildUponParameters()
-                    .setMaxVideoSize(1280, 720)
+                    .setMaxVideoSize(maxVideoWidth, maxVideoHeight)
                     .setForceHighestSupportedBitrate(false)
             )
         }
@@ -50,7 +59,7 @@ class PlayerEngine(private val context: Context) {
             .setReadTimeoutMs(8000)
             .setKeepPostFor302Redirects(true)
             .setAllowCrossProtocolRedirects(true)
-            .setUserAgent("VibeTv/1.0 (Android TV 9; armeabi-v7a)")
+            .setUserAgent(userAgent)
 
         val mediaSourceFactory = DefaultMediaSourceFactory(context)
             .setDataSourceFactory(httpDataSourceFactory)

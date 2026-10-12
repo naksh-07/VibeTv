@@ -1,0 +1,201 @@
+package com.naksh.liteiptv.mobile
+
+import android.app.Activity
+import android.content.Context
+import android.media.AudioManager
+import android.os.Build
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
+import android.util.AttributeSet
+import android.view.GestureDetector
+import android.view.MotionEvent
+import android.view.WindowManager
+import androidx.media3.ui.PlayerView
+import kotlin.math.abs
+
+class CustomPlayerView @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null,
+    defStyleAttr: Int = 0
+) : PlayerView(context, attrs, defStyleAttr), GestureDetector.OnGestureListener, GestureDetector.OnDoubleTapListener {
+
+    enum class GestureMode {
+        NONE, BRIGHTNESS, VOLUME, HORIZONTAL_SWIPE
+    }
+
+    var gestureOverlay: GestureOverlayView? = null
+    var onToggleHud: (() -> Unit)? = null
+    var onToggleAspectRatio: (() -> Unit)? = null
+    var onChannelZap: ((delta: Int) -> Unit)? = null
+
+    private val gestureDetector = GestureDetector(context, this).apply {
+        setOnDoubleTapListener(this@CustomPlayerView)
+    }
+
+    private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    private val maxVolume = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+
+    private val ignoreBorderPx = dpToPx(24)
+    private var currentGestureMode = GestureMode.NONE
+
+    private var initialBrightness = 0.5f
+    private var initialVolume = 0
+
+    private val vibrator: Vibrator? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        val vibratorManager = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
+        vibratorManager?.defaultVibrator
+    } else {
+        @Suppress("DEPRECATION")
+        context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (gestureDetector.onTouchEvent(event)) {
+            return true
+        }
+
+        if (event.action == MotionEvent.ACTION_UP || event.action == MotionEvent.ACTION_CANCEL) {
+            currentGestureMode = GestureMode.NONE
+        }
+
+        return super.onTouchEvent(event)
+    }
+
+    override fun onDown(e: MotionEvent): Boolean {
+        currentGestureMode = GestureMode.NONE
+
+        // Record initial state
+        val activity = context as? Activity
+        val lp = activity?.window?.attributes
+        initialBrightness = if (lp != null && lp.screenBrightness >= 0f) {
+            lp.screenBrightness
+        } else {
+            0.5f
+        }
+
+        initialVolume = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
+        return true
+    }
+
+    override fun onScroll(
+        e1: MotionEvent?,
+        e2: MotionEvent,
+        distanceX: Float,
+        distanceY: Float
+    ): Boolean {
+        if (e1 == null) return false
+
+        val width = width.toFloat()
+        val height = height.toFloat()
+
+        // Ignore gestures that start within edge-guard border (24dp)
+        if (e1.x < ignoreBorderPx || e1.x > width - ignoreBorderPx) {
+            return false
+        }
+
+        val totalDeltaX = e2.x - e1.x
+        val totalDeltaY = e2.y - e1.y
+
+        if (currentGestureMode == GestureMode.NONE) {
+            if (abs(totalDeltaY) > abs(totalDeltaX) && abs(totalDeltaY) > dpToPx(12)) {
+                currentGestureMode = if (e1.x < width / 2f) {
+                    GestureMode.BRIGHTNESS
+                } else {
+                    GestureMode.VOLUME
+                }
+            } else if (abs(totalDeltaX) > abs(totalDeltaY) && abs(totalDeltaX) > dpToPx(24)) {
+                currentGestureMode = GestureMode.HORIZONTAL_SWIPE
+            }
+        }
+
+        when (currentGestureMode) {
+            GestureMode.BRIGHTNESS -> {
+                val activity = context as? Activity ?: return false
+                val percentDelta = -totalDeltaY / height
+                val newBrightness = (initialBrightness + percentDelta).coerceIn(0.01f, 1.0f)
+
+                val lp = activity.window.attributes
+                lp.screenBrightness = newBrightness
+                activity.window.attributes = lp
+
+                val percent = (newBrightness * 100).toInt()
+                gestureOverlay?.showBrightness(percent)
+                return true
+            }
+
+            GestureMode.VOLUME -> {
+                val percentDelta = -totalDeltaY / height
+                val volumeDelta = (percentDelta * maxVolume).toInt()
+                val newVolume = (initialVolume + volumeDelta).coerceIn(0, maxVolume)
+
+                audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, newVolume, 0)
+                val percent = ((newVolume.toFloat() / maxVolume) * 100).toInt()
+                gestureOverlay?.showVolume(percent)
+                return true
+            }
+
+            GestureMode.HORIZONTAL_SWIPE -> {
+                // Handled in onFling to avoid triggering multiple times during a single scroll
+                return true
+            }
+
+            else -> return false
+        }
+    }
+
+    override fun onFling(
+        e1: MotionEvent?,
+        e2: MotionEvent,
+        velocityX: Float,
+        velocityY: Float
+    ): Boolean {
+        if (e1 == null) return false
+        val deltaX = e2.x - e1.x
+
+        if (abs(deltaX) > dpToPx(48) && abs(velocityX) > 400) {
+            vibrateTick()
+            if (deltaX < 0) {
+                // Fling left -> Next channel
+                onChannelZap?.invoke(1)
+            } else {
+                // Fling right -> Previous channel
+                onChannelZap?.invoke(-1)
+            }
+            return true
+        }
+        return false
+    }
+
+    override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
+        onToggleHud?.invoke()
+        return true
+    }
+
+    override fun onSingleTapUp(e: MotionEvent): Boolean = false
+
+    override fun onDoubleTap(e: MotionEvent): Boolean {
+        vibrateTick()
+        onToggleAspectRatio?.invoke()
+        return true
+    }
+
+    override fun onDoubleTapEvent(e: MotionEvent): Boolean = false
+    override fun onShowPress(e: MotionEvent) {}
+    override fun onLongPress(e: MotionEvent) {}
+
+    private fun vibrateTick() {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                vibrator?.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK))
+            } else {
+                @Suppress("DEPRECATION")
+                vibrator?.vibrate(20L)
+            }
+        } catch (_: Exception) {}
+    }
+
+    private fun dpToPx(dp: Int): Float {
+        return dp * resources.displayMetrics.density
+    }
+}

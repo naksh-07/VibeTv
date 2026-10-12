@@ -1,0 +1,141 @@
+package com.naksh.liteiptv.mobile
+
+import android.content.Context
+import android.graphics.Color
+import android.os.Handler
+import android.os.Looper
+import android.util.AttributeSet
+import android.view.Gravity
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.ProgressBar
+import android.widget.TextView
+import androidx.core.content.ContextCompat
+import com.naksh.liteiptv.R
+
+class GestureOverlayView @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null,
+    defStyleAttr: Int = 0
+) : FrameLayout(context, attrs, defStyleAttr) {
+
+    private val hideHandler = Handler(Looper.getMainLooper())
+
+    // Vertical Progress (Brightness or Volume)
+    private val indicatorContainer: LinearLayout
+    private val ivIndicatorIcon: ImageView
+    private val pbIndicator: ProgressBar
+    private val tvIndicatorPercent: TextView
+
+    // Horizontal Channel Zap Toast Pill
+    private val channelPillContainer: LinearLayout
+    private val tvChannelPill: TextView
+
+    init {
+        // Build Vertical Indicator
+        indicatorContainer = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            background = ContextCompat.getDrawable(context, R.drawable.bg_glass_pill)
+            setPadding(dp(16), dp(16), dp(16), dp(16))
+            visibility = View.GONE
+        }
+
+        ivIndicatorIcon = ImageView(context).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(28), dp(28))
+            setColorFilter(Color.WHITE)
+        }
+        indicatorContainer.addView(ivIndicatorIcon)
+
+        pbIndicator = ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(80), dp(8)).apply {
+                topMargin = dp(12)
+                bottomMargin = dp(8)
+            }
+            max = 100
+            progressDrawable = ContextCompat.getDrawable(context, R.drawable.badge_background)
+        }
+        indicatorContainer.addView(pbIndicator)
+
+        tvIndicatorPercent = TextView(context).apply {
+            setTextColor(Color.WHITE)
+            textSize = 12f
+            gravity = Gravity.CENTER
+        }
+        indicatorContainer.addView(tvIndicatorPercent)
+
+        val indicatorParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
+            gravity = Gravity.CENTER
+        }
+        addView(indicatorContainer, indicatorParams)
+
+        // Build Horizontal Channel Zap Notification Pill
+        channelPillContainer = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            background = ContextCompat.getDrawable(context, R.drawable.bg_glass_pill)
+            setPadding(dp(24), dp(12), dp(24), dp(12))
+            visibility = View.GONE
+        }
+
+        tvChannelPill = TextView(context).apply {
+            setTextColor(Color.WHITE)
+            textSize = 16f
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+        }
+        channelPillContainer.addView(tvChannelPill)
+
+        val pillParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
+            gravity = Gravity.CENTER
+        }
+        addView(channelPillContainer, pillParams)
+    }
+
+    fun showBrightness(percent: Int) {
+        hideHandler.removeCallbacksAndMessages(null)
+        channelPillContainer.visibility = View.GONE
+
+        ivIndicatorIcon.setImageDrawable(ContextCompat.getDrawable(context, R.drawable.ic_brightness))
+        pbIndicator.progress = percent.coerceIn(0, 100)
+        tvIndicatorPercent.text = "Brightness $percent%"
+        indicatorContainer.visibility = View.VISIBLE
+
+        scheduleHide()
+    }
+
+    fun showVolume(percent: Int) {
+        hideHandler.removeCallbacksAndMessages(null)
+        channelPillContainer.visibility = View.GONE
+
+        ivIndicatorIcon.setImageDrawable(ContextCompat.getDrawable(context, R.drawable.ic_volume))
+        pbIndicator.progress = percent.coerceIn(0, 100)
+        tvIndicatorPercent.text = "Volume $percent%"
+        indicatorContainer.visibility = View.VISIBLE
+
+        scheduleHide()
+    }
+
+    fun showChannelZap(channelNumber: Int, channelName: String) {
+        hideHandler.removeCallbacksAndMessages(null)
+        indicatorContainer.visibility = View.GONE
+
+        tvChannelPill.text = "#$channelNumber • $channelName"
+        channelPillContainer.visibility = View.VISIBLE
+
+        scheduleHide(1200L)
+    }
+
+    private fun scheduleHide(delayMs: Long = 800L) {
+        hideHandler.postDelayed({
+            indicatorContainer.visibility = View.GONE
+            channelPillContainer.visibility = View.GONE
+        }, delayMs)
+    }
+
+    private fun dp(dpValue: Int): Int {
+        return (dpValue * resources.displayMetrics.density).toInt()
+    }
+}

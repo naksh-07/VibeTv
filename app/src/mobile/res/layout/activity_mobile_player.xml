@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootContainer"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/black"
+    android:keepScreenOn="true">
+
+    <!-- 1. Video Surface & Gesture PlayerView -->
+    <com.naksh.liteiptv.mobile.CustomPlayerView
+        android:id="@+id/mobilePlayerView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:surface_type="surface_view"
+        app:use_controller="false" />
+
+    <!-- 2. Centered Buffering Progress -->
+    <ProgressBar
+        android:id="@+id/bufferingProgress"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="center"
+        android:indeterminate="true"
+        android:indeterminateTint="@color/apple_blue"
+        android:visibility="gone" />
+
+    <!-- 3. Floating Gesture Feedback Overlay (Brightness/Volume/Channel Zap) -->
+    <com.naksh.liteiptv.mobile.GestureOverlayView
+        android:id="@+id/gestureOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- 4. Top Floating Glass Controls HUD -->
+    <LinearLayout
+        android:id="@+id/topControlsHud"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="12dp"
+        android:background="#99000000">
+
+        <!-- Channel Info Pill -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvMobileChannelName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Channel Name"
+                android:textColor="@color/apple_text_primary"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:ellipsize="end"
+                android:maxLines="1" />
+
+            <TextView
+                android:id="@+id/tvMobileChannelCategory"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Movies • LIVE"
+                android:textColor="@color/apple_text_secondary"
+                android:textSize="12sp"
+                android:layout_marginTop="2dp" />
+        </LinearLayout>
+
+        <!-- Aspect Ratio Button -->
+        <ImageButton
+            android:id="@+id/btnAspectRatio"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_glass_pill"
+            android:src="@drawable/ic_aspect_ratio"
+            android:contentDescription="Aspect Ratio"
+            android:layout_marginEnd="8dp" />
+
+        <!-- Audio Tracks Button -->
+        <ImageButton
+            android:id="@+id/btnAudioTracks"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_glass_pill"
+            android:src="@drawable/ic_audio_track"
+            android:contentDescription="Audio Tracks"
+            android:layout_marginEnd="8dp" />
+
+        <!-- Picture in Picture (PiP) Button -->
+        <ImageButton
+            android:id="@+id/btnPip"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_glass_pill"
+            android:src="@drawable/ic_pip"
+            android:contentDescription="Picture in Picture"
+            android:layout_marginEnd="8dp" />
+
+        <!-- Channel Drawer Trigger Button -->
+        <ImageButton
+            android:id="@+id/btnChannelsDrawer"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_glass_pill"
+            android:src="@drawable/ic_channels"
+            android:contentDescription="Channel List" />
+
+    </LinearLayout>
+
+    <!-- 5. Bottom Floating Glass Controls HUD -->
+    <LinearLayout
+        android:id="@+id/bottomControlsHud"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="24dp"
+        android:background="#99000000">
+
+        <!-- Previous Channel -->
+        <ImageButton
+            android:id="@+id/btnPrevChannel"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_glass_pill"
+            android:src="@drawable/ic_channels"
+            android:rotation="180"
+            android:contentDescription="Previous Channel"
+            android:layout_marginEnd="16dp" />
+
+        <!-- Play / Pause Button -->
+        <ImageButton
+            android:id="@+id/btnPlayPause"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:background="@drawable/bg_glass_pill"
+            android:src="@drawable/ic_volume"
+            android:contentDescription="Play Pause" />
+
+        <!-- Next Channel -->
+        <ImageButton
+            android:id="@+id/btnNextChannel"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_glass_pill"
+            android:src="@drawable/ic_channels"
+            android:contentDescription="Next Channel"
+            android:layout_marginStart="16dp" />
+
+    </LinearLayout>
+
+</FrameLayout>

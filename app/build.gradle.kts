@@ -9,13 +9,30 @@ android {
 
     defaultConfig {
         applicationId = "com.naksh.liteiptv"
-        minSdk = 28
+        minSdk = 26
         targetSdk = 34
         versionCode = 1
         versionName = "1.0.0"
+    }
 
-        ndk {
-            abiFilters.add("armeabi-v7a")
+    flavorDimensions += "device"
+
+    productFlavors {
+        create("tv") {
+            dimension = "device"
+            minSdk = 28
+            ndk {
+                abiFilters.clear()
+                abiFilters.add("armeabi-v7a")
+            }
+        }
+        create("mobile") {
+            dimension = "device"
+            minSdk = 26
+            ndk {
+                abiFilters.clear()
+                abiFilters.addAll(listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86"))
+            }
         }
     }
 
@@ -64,6 +81,7 @@ android {
 dependencies {
     implementation("androidx.core:core-ktx:1.12.0")
     implementation("androidx.appcompat:appcompat:1.6.1")
+    implementation("com.google.android.material:material:1.11.0")
     implementation("androidx.leanback:leanback:1.0.0")
     implementation("androidx.recyclerview:recyclerview:1.3.2")
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")
