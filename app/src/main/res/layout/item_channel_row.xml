@@ -2,8 +2,8 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="52dp"
-    android:layout_marginStart="8dp"
-    android:layout_marginEnd="8dp"
+    android:layout_marginStart="10dp"
+    android:layout_marginEnd="10dp"
     android:layout_marginTop="3dp"
     android:layout_marginBottom="3dp"
     android:orientation="horizontal"
@@ -15,15 +15,20 @@
     android:clickable="true"
     android:background="@drawable/item_focus_selector">
 
+    <!-- Minimalist Channel Number Badge -->
     <TextView
         android:id="@+id/tvChannelNumber"
         android:layout_width="32dp"
-        android:layout_height="wrap_content"
+        android:layout_height="26dp"
+        android:gravity="center"
         android:text="01"
-        android:textSize="14sp"
+        android:textSize="12sp"
         android:textStyle="bold"
-        android:textColor="@color/accent_yellow" />
+        android:textColor="@color/tv_item_title_color"
+        android:background="@drawable/number_badge_background"
+        android:duplicateParentState="true" />
 
+    <!-- Channel Name -->
     <TextView
         android:id="@+id/tvChannelName"
         android:layout_width="0dp"
@@ -31,12 +36,14 @@
         android:layout_weight="1"
         android:text="Channel Name"
         android:textSize="14sp"
-        android:textColor="@color/white"
+        android:textColor="@color/tv_item_title_color"
         android:singleLine="true"
         android:ellipsize="end"
-        android:paddingStart="6dp"
-        android:paddingEnd="6dp" />
+        android:paddingStart="12dp"
+        android:paddingEnd="8dp"
+        android:duplicateParentState="true" />
 
+    <!-- Category Pill -->
     <TextView
         android:id="@+id/tvChannelCategory"
         android:layout_width="wrap_content"
@@ -44,7 +51,8 @@
         android:text="CAT"
         android:textSize="10sp"
         android:textStyle="bold"
-        android:textColor="@color/text_secondary"
-        android:background="@drawable/badge_background" />
+        android:textColor="@color/tv_item_sub_color"
+        android:background="@drawable/badge_background"
+        android:duplicateParentState="true" />
 
 </LinearLayout>

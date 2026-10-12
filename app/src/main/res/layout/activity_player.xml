@@ -19,42 +19,47 @@
         app:show_buffering="never"
         android:focusable="false" />
 
-    <!-- 2. Centered Buffering Progress Indicator -->
+    <!-- 2. Minimalist Buffering Indicator -->
     <ProgressBar
         android:id="@+id/bufferingProgress"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
         android:layout_gravity="center"
         android:indeterminate="true"
+        android:indeterminateTint="@color/apple_text_secondary"
         android:visibility="gone" />
 
-    <!-- 3. Bottom HUD Channel Banner (Shown on Zapping, auto-hides after 3s) -->
+    <!-- 3. Apple TV Floating Capsule HUD Banner (Shown on Zapping, auto-hides after 3s) -->
     <LinearLayout
         android:id="@+id/channelBanner"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        android:layout_marginStart="40dp"
-        android:layout_marginEnd="40dp"
-        android:layout_marginBottom="24dp"
+        android:layout_marginStart="48dp"
+        android:layout_marginEnd="48dp"
+        android:layout_marginBottom="28dp"
         android:background="@drawable/hud_background"
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:paddingStart="24dp"
         android:paddingEnd="24dp"
-        android:paddingTop="16dp"
-        android:paddingBottom="16dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="14dp"
         android:visibility="gone">
 
+        <!-- Channel Number Pill -->
         <TextView
             android:id="@+id/tvBannerNumber"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="40dp"
+            android:layout_height="32dp"
+            android:gravity="center"
             android:text="01"
-            android:textSize="28sp"
+            android:textSize="14sp"
             android:textStyle="bold"
-            android:textColor="@color/accent_yellow" />
+            android:textColor="@color/apple_text_primary"
+            android:background="@drawable/number_badge_background" />
 
+        <!-- Title & Metadata -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -68,9 +73,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Channel Name"
-                android:textSize="20sp"
+                android:textSize="18sp"
                 android:textStyle="bold"
-                android:textColor="@color/white"
+                android:textColor="@color/apple_text_primary"
                 android:singleLine="true" />
 
             <LinearLayout
@@ -85,33 +90,33 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="CATEGORY"
-                    android:textSize="11sp"
+                    android:textSize="10sp"
                     android:textStyle="bold"
-                    android:textColor="@color/white"
+                    android:textColor="@color/apple_text_secondary"
                     android:background="@drawable/badge_background" />
 
                 <TextView
                     android:id="@+id/tvBannerStatus"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="LIVE"
-                    android:textSize="11sp"
+                    android:text="@string/status_live"
+                    android:textSize="10sp"
                     android:textStyle="bold"
-                    android:textColor="@color/tv_focus_stroke"
-                    android:layout_marginStart="10dp" />
+                    android:textColor="@color/apple_live_red"
+                    android:layout_marginStart="12dp" />
             </LinearLayout>
         </LinearLayout>
 
+        <!-- Navigation Hint -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="RIGHT ▶ Audio &amp; Subs"
+            android:text="@string/hint_audio_subs"
             android:textSize="12sp"
-            android:textStyle="bold"
-            android:textColor="@color/accent_yellow" />
+            android:textColor="@color/apple_text_secondary" />
     </LinearLayout>
 
-    <!-- 4. Left Channel Drawer (Toggled via DPAD_CENTER / OK) -->
+    <!-- 4. Left Channel Drawer (Apple tvOS Sidebar style) -->
     <LinearLayout
         android:id="@+id/channelDrawer"
         android:layout_width="340dp"
@@ -119,28 +124,27 @@
         android:layout_gravity="start"
         android:background="@drawable/drawer_background"
         android:orientation="vertical"
-        android:paddingTop="20dp"
-        android:paddingBottom="16dp"
+        android:paddingTop="28dp"
+        android:paddingBottom="20dp"
         android:visibility="gone">
 
-        <!-- Drawer Header -->
+        <!-- Sidebar Header -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="12dp">
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp">
 
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/channels_header"
-                android:textSize="16sp"
+                android:textSize="20sp"
                 android:textStyle="bold"
-                android:textColor="@color/white" />
+                android:textColor="@color/apple_text_primary" />
 
             <TextView
                 android:id="@+id/tvDrawerCount"
@@ -148,15 +152,18 @@
                 android:layout_height="wrap_content"
                 android:text="27 Channels"
                 android:textSize="12sp"
-                android:textColor="@color/text_secondary" />
+                android:textColor="@color/apple_text_secondary" />
         </LinearLayout>
 
-        <!-- Divider -->
+        <!-- Subtle Hairline -->
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="#26FFFFFF"
-            android:layout_marginBottom="8dp" />
+            android:background="@color/apple_hairline"
+            android:layout_marginStart="20dp"
+            android:layout_marginEnd="20dp"
+            android:layout_marginTop="14dp"
+            android:layout_marginBottom="10dp" />
 
         <!-- Channel List -->
         <androidx.recyclerview.widget.RecyclerView
@@ -169,7 +176,7 @@
 
     </LinearLayout>
 
-    <!-- 5. Right Audio & Subtitles Drawer (Toggled via DPAD_RIGHT) -->
+    <!-- 5. Right Audio & Subtitles Drawer (Apple tvOS Settings style) -->
     <LinearLayout
         android:id="@+id/trackDrawer"
         android:layout_width="320dp"
@@ -177,40 +184,42 @@
         android:layout_gravity="end"
         android:background="@drawable/drawer_background"
         android:orientation="vertical"
-        android:paddingTop="20dp"
-        android:paddingBottom="16dp"
+        android:paddingTop="28dp"
+        android:paddingBottom="20dp"
         android:visibility="gone">
 
         <!-- Header -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="AUDIO &amp; SUBTITLES"
-            android:textSize="16sp"
+            android:text="Audio &amp; Subtitles"
+            android:textSize="18sp"
             android:textStyle="bold"
-            android:textColor="@color/white"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="12dp" />
+            android:textColor="@color/apple_text_primary"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp" />
 
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="#26FFFFFF"
-            android:layout_marginBottom="8dp" />
+            android:background="@color/apple_hairline"
+            android:layout_marginStart="20dp"
+            android:layout_marginEnd="20dp"
+            android:layout_marginTop="14dp"
+            android:layout_marginBottom="12dp" />
 
         <!-- Audio Languages Section -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Audio Language"
-            android:textSize="13sp"
+            android:text="AUDIO"
+            android:textSize="11sp"
             android:textStyle="bold"
-            android:textColor="@color/accent_yellow"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
+            android:textColor="@color/apple_text_secondary"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
             android:paddingTop="8dp"
-            android:paddingBottom="4dp" />
+            android:paddingBottom="6dp" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvAudioTracks"
@@ -223,14 +232,14 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Subtitles"
-            android:textSize="13sp"
+            android:text="SUBTITLES"
+            android:textSize="11sp"
             android:textStyle="bold"
-            android:textColor="@color/accent_yellow"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:paddingTop="16dp"
-            android:paddingBottom="4dp" />
+            android:textColor="@color/apple_text_secondary"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingTop="18dp"
+            android:paddingBottom="6dp" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvSubtitleTracks"

@@ -1,15 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Base Colors -->
     <color name="black">#000000</color>
     <color name="white">#FFFFFF</color>
-    <color name="overlay_dark">#E6101010</color>
-    <color name="drawer_bg">#F2141414</color>
-    <color name="hud_bg">#D90A0A0A</color>
-    <color name="tv_focus">#0288D1</color>
-    <color name="tv_focus_stroke">#4FC3F7</color>
-    <color name="item_normal">#262626</color>
-    <color name="item_playing">#1565C0</color>
-    <color name="badge_bg">#33FFFFFF</color>
-    <color name="text_secondary">#B0BEC5</color>
-    <color name="accent_yellow">#FFD54F</color>
+
+    <!-- tvOS Materials -->
+    <color name="apple_bg_translucent">#D9141416</color>
+    <color name="apple_hud_bg">#E618181A</color>
+    <color name="apple_card_normal">#0DFFFFFF</color>
+    <color name="apple_card_playing">#26FFFFFF</color>
+    <color name="apple_card_focus">#FFFFFF</color>
+    <color name="apple_hairline">#20FFFFFF</color>
+
+    <!-- Typography -->
+    <color name="apple_text_primary">#F5F5F7</color>
+    <color name="apple_text_secondary">#8E8E93</color>
+    <color name="apple_text_focused_primary">#0A0A0C</color>
+    <color name="apple_text_focused_secondary">#48484A</color>
+
+    <!-- Badges & Accents -->
+    <color name="apple_live_red">#FF453A</color>
+    <color name="apple_blue">#0A84FF</color>
+    <color name="apple_badge_bg">#1AFFFFFF</color>
+    <color name="apple_badge_focus_bg">#E5E5EA</color>
+    <color name="apple_number_bg">#2C2C2E</color>
 </resources>

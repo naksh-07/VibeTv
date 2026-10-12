@@ -2,14 +2,14 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="48dp"
-    android:layout_marginStart="8dp"
-    android:layout_marginEnd="8dp"
-    android:layout_marginTop="2dp"
-    android:layout_marginBottom="2dp"
+    android:layout_marginStart="10dp"
+    android:layout_marginEnd="10dp"
+    android:layout_marginTop="3dp"
+    android:layout_marginBottom="3dp"
     android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:paddingStart="12dp"
-    android:paddingEnd="12dp"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
     android:focusable="true"
     android:focusableInTouchMode="true"
     android:clickable="true"
@@ -22,8 +22,9 @@
         android:layout_weight="1"
         android:text="English"
         android:textSize="14sp"
-        android:textColor="@color/white"
-        android:singleLine="true" />
+        android:textColor="@color/tv_item_title_color"
+        android:singleLine="true"
+        android:duplicateParentState="true" />
 
     <TextView
         android:id="@+id/tvTrackCheck"
@@ -32,7 +33,8 @@
         android:text="✓"
         android:textSize="16sp"
         android:textStyle="bold"
-        android:textColor="@color/accent_yellow"
-        android:visibility="gone" />
+        android:textColor="@color/apple_blue"
+        android:visibility="gone"
+        android:duplicateParentState="true" />
 
 </LinearLayout>
