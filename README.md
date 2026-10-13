@@ -3,8 +3,8 @@
 > **Ultra-Lean, Zero-Bloat Native IPTV Player for Android TV & Mobile**
 
 ### 📥 Direct APK Downloads
-- 📱 **[VibeTv Mobile v1.0 (release/VibeTv-Mobile-v1.0.apk)](release/VibeTv-Mobile-v1.0.apk)** — **3.52 MB** (Android 8.0+, Touch Gestures, PiP, Sub-ms Search)
-- 📺 **[VibeTv TV v1.0 (release/VibeTv-TV-v1.0.apk)](release/VibeTv-TV-v1.0.apk)** — **6.04 MB** (Android TV / 1GB RAM Clamped, DTH Remote Zapping)
+- 📱 **[VibeTv Mobile v1.0 (release/VibeTv-Mobile-v1.0.apk)](release/VibeTv-Mobile-v1.0.apk)** — **4.14 MB** (Android 8.0+, Touch Gestures, PiP, Sub-ms Search, 4-Tier Auto-Healing, Encrypted Timeshift & DVR)
+- 📺 **[VibeTv TV v1.0 (release/VibeTv-TV-v1.0.apk)](release/VibeTv-TV-v1.0.apk)** — **6.61 MB** (Android TV / 1GB RAM Clamped, DTH Remote Zapping, Timeshifting & DVR)
 
 ---
 
@@ -57,9 +57,19 @@ val loadControl = DefaultLoadControl.Builder()
 - Prevents adaptive HLS master playlists from switching to heavy 1080p60/4K renditions that would choke the Cortex-A53 CPU and Mali-470 GPU.
 
 ### 5. Curated Favorites Bank & Streaming Whitelist Filter
-- Zero SQLite database or background EPG scraping.
-- Bundles 27 curated Indian FTA & favorite channels in `assets/channels.json` (< 4 KB).
-- If an external master M3U playlist is synced, a streaming `BufferedReader` filters only whitelisted channels on the fly, immediately discarding 20,000+ unneeded channels (< 1 MB parsing footprint).
+- Bundles 2,800+ globally curated, verified channels in `assets/channels.json` with dynamic linguistic filtering (`🇮🇳 Hindi`, `🌍 English`, `💬 Subtitled`, `🌟 All`).
+
+### 6. 4-Tier Stream Auto-Healing & Cloudflare Edge Shield
+- **Cascade Recovery**: Automatically attempts `Direct Primary` -> `Direct Backups` -> `Edge Proxy Primary` -> `Edge Proxy Backups`.
+- **Cloudflare Edge Proxy**: Deployed at `vibetv-backend.riyasaksena502.workers.dev` with residential IP geo-spoofing (`X-Forwarded-For`, `CF-Connecting-IP`), origin synthesis, and unroutable port guards.
+- **Graceful Unrecoverable UI**: Displays a clean glass overlay with single-tap `[NEXT CHANNEL]` zap if a feed is genuinely discontinued at source.
+
+### 7. Encrypted Live TV Timeshifting & 2-Hour Auto-Purge DVR Engine
+- **Zero-Plaintext Video Vault**: All timeshift chunks and recordings are encrypted on disk with AES-128/CTR (`AES/CTR/NoPadding`). External media players or file extractors cannot play the stored files.
+- **On-Demand Timeshifting**: Activated on Pause. Media3's `EncryptedMediaDataSource` decrypts streams directly in-memory, allowing instant resume from behind-live without jumping to live edge.
+- **20-Min Rolling Eviction**: Oldest cached segments are pruned automatically to cap disk buffer usage to $\le 200$ MB.
+- **2-Hour Hard TTL Auto-Purge**: Background janitor permanently purges expired DVR recordings after 2 hours.
+- *Detailed Architecture & Math*: See **[docs/TIMESHIFT_AND_DVR_ENGINE.md](docs/TIMESHIFT_AND_DVR_ENGINE.md)**.
 
 ---
 
