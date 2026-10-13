@@ -4,12 +4,11 @@
 
 # Active Context: VibeTv (LiteIPTV)
 
-## Current Status: Encrypted Live TV Timeshifting & Auto-Purge DVR Deployed
-- **Anti-Piracy Cryptographic Engine**: AES-128/CTR (`AES/CTR/NoPadding`) streaming encryption on disk with O(1) random-access byte-offset seeking. Zero plaintext video bytes ever stored.
-- **Sliding-Window Timeshift Engine**: Background HLS poller captures incoming segments on Pause (`cacheDir/timeshift/seg_<seq>.enc`), builds local rolling `.m3u8` playlist, and enforces rolling 20-min disk buffer eviction.
-- **Seamless Behind-Live Playback**: Media3 `EncryptedMediaDataSource` on-the-fly decryption; instant resume from paused position with real-time lag tracking (`⏸ -00:xx Behind Live`) and `[ 🔴 GO LIVE ]` chip.
-- **Auto-Purge DVR Vault (2-Hour TTL)**: Background 1-2 hour TTL recording janitor (`filesDir/dvr_vault/`) with storage eviction guards and live `● REC 00:xx (Purges in 2h)` HUD pill.
-- **Verified on Hardware / Emulator**: 100% verified on `Rooted_Pixel7_API34` emulator during live B4U Kadak movie playback with 23MB encrypted recording session and instant timeshift resume.
+## Current Status: Pivot to VibeTV Mobile (Mobile-First / Mobile-Only)
+- **Platform Strategic Pivot**: TV branch/flavor deprioritized & frozen. 100% active focus shifted to refining **VibeTV Mobile** for Android smartphones (Android 8.0 to Android 15).
+- **Core Mobile Stack**: `HomeActivity` (Discovery hub with 4 Linguistic Pillars, dynamic categories, live search, resume cards) + `MobilePlayerActivity` (Touch gestures, PiP, timeshifting/DVR, sub-400ms start).
+- **Curated Catalog**: 114 Universal Elite Channels active across both asset bundle and Cloudflare edge worker.
+- **Active Sprint**: Implementing 114-Channel Micro-EPG (`/v1/epg/now-next`) and Native Subtitles / Live Caption trigger for foreign channels on Mobile.
 
 ## Completed Milestones
 - [x] Full-Scale Global IPTV Mining: Harvested 31,560 channels & 17,931 streams, indexed 2,862 channels into `dist/` and bundled into `app/src/main/assets/channels.json`.
@@ -27,7 +26,9 @@
 - [x] Mobile Elite Final Curation & Universal Deployment: Locked 114 channels across 8 categories, deployed to Cloudflare Edge Worker, and rebuilt release APKs (`release/VibeTv-Mobile-v1.0.apk`: 4.01MB, `release/VibeTv-TV-v1.0.apk`: 6.48MB) with 100% green unit tests.
 
 ## Next Actions
-- Monitor long-duration timeshift buffer stability under low Wi-Fi bandwidth.
+- **Subtitles**: Hook Media3 CC track auto-selector and Android Live Caption launch intent in `MobilePlayerActivity` and `PlayerActivity`.
+- **Micro-EPG**: Upgrade Cloudflare Worker with `/v1/epg/now-next` multi-source edge aggregator (JioTV + Pluto + Samsung/Amagi + IPTV-Org).
+- **Client EPG Integration**: Hook `now-next` JSON in `EpgRepository` to display live show title, schedule timeline, and progress bars on Mobile & TV HUDs.
 
 ## Non-Negotiable Invariants
 - **Default Startup Pillar**: Hindi (`🇮🇳 Hindi`) is the default active pillar on app launch so domestic viewers get instant access.
