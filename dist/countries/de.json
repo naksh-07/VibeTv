@@ -1,5 +1,24 @@
 [
   {
+    "name": "Deluxe Dance",
+    "category": "Music",
+    "streamUrl": "https://sdn-global-live-streaming-packager-cache.3qsdn.com/64733/64733_264_live.m3u8",
+    "logo": null,
+    "country": "DE",
+    "quality": "1080p",
+    "source": "iptv-org-api",
+    "channel_id": "DeluxeDance.de",
+    "language": "eng",
+    "target_lang": "English",
+    "id": 2323,
+    "backupUrls": [],
+    "isHealthy": true,
+    "rank_score": 61,
+    "popularity_tier": "TIER_3_CURATED",
+    "device_target": "mobile",
+    "url": "https://sdn-global-live-streaming-packager-cache.3qsdn.com/64733/64733_264_live.m3u8"
+  },
+  {
     "name": "Curiosity NOW",
     "category": "Wildlife",
     "streamUrl": "https://amg00170-amg00170c4-samsung-gb-4232.playouts.now.amagi.tv/playlist.m3u8",
@@ -17,7 +36,9 @@
     ],
     "isHealthy": true,
     "rank_score": 65,
-    "popularity_tier": "TIER_3_CURATED"
+    "popularity_tier": "TIER_3_CURATED",
+    "device_target": "mobile",
+    "url": "https://amg00170-amg00170c4-samsung-gb-4232.playouts.now.amagi.tv/playlist.m3u8"
   },
   {
     "name": "Terra Mater WILD",
@@ -39,7 +60,72 @@
     ],
     "isHealthy": true,
     "rank_score": 65,
-    "popularity_tier": "TIER_3_CURATED"
+    "popularity_tier": "TIER_3_CURATED",
+    "device_target": "mobile",
+    "url": "https://amg01775-amg01775c1-amgplt0343.playout.now3.amagi.tv/playlist/amg01775-amg01775c1-amgplt0343/playlist.m3u8"
+  },
+  {
+    "name": "Adventure Earth",
+    "category": "Wildlife",
+    "streamUrl": "https://a57e9c69976649b582a8d7604c00e69a.mediatailor.us-east-1.amazonaws.com/v1/master/44f73ba4d03e9607dcd9bebdcb8494d86964f1d8/RlaxxTV-eu_AdventureEarth/playlist.m3u8",
+    "logo": null,
+    "country": "DE",
+    "quality": "1080p",
+    "source": "iptv-org-api",
+    "channel_id": "AdventureEarth.de",
+    "language": "eng",
+    "target_lang": "English",
+    "id": 2276,
+    "backupUrls": [
+      "https://autentic-adventure-earth-1-eu.rakuten.wurl.tv/playlist.m3u8",
+      "https://autentic-adventure-earth-1-gb.samsung.wurl.tv/playlist.m3u8"
+    ],
+    "isHealthy": true,
+    "rank_score": 63,
+    "popularity_tier": "TIER_3_CURATED",
+    "device_target": "mobile",
+    "url": "https://a57e9c69976649b582a8d7604c00e69a.mediatailor.us-east-1.amazonaws.com/v1/master/44f73ba4d03e9607dcd9bebdcb8494d86964f1d8/RlaxxTV-eu_AdventureEarth/playlist.m3u8"
+  },
+  {
+    "name": "Autentic History",
+    "category": "Wildlife",
+    "streamUrl": "https://9e754fa707344ccca6d84955c8fcaf36.mediatailor.us-east-1.amazonaws.com/v1/master/44f73ba4d03e9607dcd9bebdcb8494d86964f1d8/RlaxxTV-eu_AutenticHistory/playlist.m3u8",
+    "logo": null,
+    "country": "DE",
+    "quality": "1080p",
+    "source": "iptv-org-api",
+    "channel_id": "AutenticHistory.de",
+    "language": "eng",
+    "target_lang": "English",
+    "id": 2277,
+    "backupUrls": [
+      "https://autentic-autentichistory-1-gb.samsung.wurl.tv/playlist.m3u8"
+    ],
+    "isHealthy": true,
+    "rank_score": 63,
+    "popularity_tier": "TIER_3_CURATED",
+    "device_target": "mobile",
+    "url": "https://9e754fa707344ccca6d84955c8fcaf36.mediatailor.us-east-1.amazonaws.com/v1/master/44f73ba4d03e9607dcd9bebdcb8494d86964f1d8/RlaxxTV-eu_AutenticHistory/playlist.m3u8"
+  },
+  {
+    "name": "Totally Turtles",
+    "category": "Kids",
+    "streamUrl": "https://jmp2.uk/plu-5d6792bd6be2998ad0ccce30.m3u8",
+    "logo": null,
+    "country": "DE",
+    "quality": "720p",
+    "source": "iptv-org-api",
+    "channel_id": "TotallyTurtles.de",
+    "is_subtitled_or_dual": true,
+    "language": "eng",
+    "target_lang": "English",
+    "id": 2273,
+    "backupUrls": [],
+    "isHealthy": true,
+    "rank_score": 61,
+    "popularity_tier": "TIER_3_CURATED",
+    "device_target": "mobile",
+    "url": "https://jmp2.uk/plu-5d6792bd6be2998ad0ccce30.m3u8"
   },
   {
     "name": "DW",
@@ -60,98 +146,8 @@
     ],
     "isHealthy": true,
     "rank_score": 64,
-    "popularity_tier": "TIER_3_CURATED"
-  },
-  {
-    "name": "Adventure Earth",
-    "category": "Wildlife",
-    "streamUrl": "https://a57e9c69976649b582a8d7604c00e69a.mediatailor.us-east-1.amazonaws.com/v1/master/44f73ba4d03e9607dcd9bebdcb8494d86964f1d8/RlaxxTV-eu_AdventureEarth/playlist.m3u8",
-    "logo": null,
-    "country": "DE",
-    "quality": "1080p",
-    "source": "iptv-org-api",
-    "channel_id": "AdventureEarth.de",
-    "language": "eng",
-    "target_lang": "English",
-    "id": 2276,
-    "backupUrls": [
-      "https://autentic-adventure-earth-1-eu.rakuten.wurl.tv/playlist.m3u8",
-      "https://autentic-adventure-earth-1-gb.samsung.wurl.tv/playlist.m3u8"
-    ],
-    "isHealthy": true,
-    "rank_score": 63,
-    "popularity_tier": "TIER_3_CURATED"
-  },
-  {
-    "name": "Autentic History",
-    "category": "Wildlife",
-    "streamUrl": "https://9e754fa707344ccca6d84955c8fcaf36.mediatailor.us-east-1.amazonaws.com/v1/master/44f73ba4d03e9607dcd9bebdcb8494d86964f1d8/RlaxxTV-eu_AutenticHistory/playlist.m3u8",
-    "logo": null,
-    "country": "DE",
-    "quality": "1080p",
-    "source": "iptv-org-api",
-    "channel_id": "AutenticHistory.de",
-    "language": "eng",
-    "target_lang": "English",
-    "id": 2277,
-    "backupUrls": [
-      "https://autentic-autentichistory-1-gb.samsung.wurl.tv/playlist.m3u8"
-    ],
-    "isHealthy": true,
-    "rank_score": 63,
-    "popularity_tier": "TIER_3_CURATED"
-  },
-  {
-    "name": "Pluto TV Snooker 900",
-    "category": "Sports",
-    "streamUrl": "https://jmp2.uk/plu-68ac5543a1ac0c90f2c8943e.m3u8",
-    "logo": null,
-    "country": "DE",
-    "quality": "720p",
-    "source": "iptv-org-api",
-    "channel_id": "PlutoTVSnooker900.de",
-    "is_subtitled_or_dual": true,
-    "language": "eng",
-    "target_lang": "English",
-    "id": 2126,
-    "backupUrls": [],
-    "isHealthy": true,
-    "rank_score": 62,
-    "popularity_tier": "TIER_3_CURATED"
-  },
-  {
-    "name": "Totally Turtles",
-    "category": "Kids",
-    "streamUrl": "https://jmp2.uk/plu-5d6792bd6be2998ad0ccce30.m3u8",
-    "logo": null,
-    "country": "DE",
-    "quality": "720p",
-    "source": "iptv-org-api",
-    "channel_id": "TotallyTurtles.de",
-    "is_subtitled_or_dual": true,
-    "language": "eng",
-    "target_lang": "English",
-    "id": 2273,
-    "backupUrls": [],
-    "isHealthy": true,
-    "rank_score": 61,
-    "popularity_tier": "TIER_3_CURATED"
-  },
-  {
-    "name": "Deluxe Dance",
-    "category": "Music",
-    "streamUrl": "https://sdn-global-live-streaming-packager-cache.3qsdn.com/64733/64733_264_live.m3u8",
-    "logo": null,
-    "country": "DE",
-    "quality": "1080p",
-    "source": "iptv-org-api",
-    "channel_id": "DeluxeDance.de",
-    "language": "eng",
-    "target_lang": "English",
-    "id": 2323,
-    "backupUrls": [],
-    "isHealthy": true,
-    "rank_score": 61,
-    "popularity_tier": "TIER_3_CURATED"
+    "popularity_tier": "TIER_3_CURATED",
+    "device_target": "mobile",
+    "url": "https://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/master.m3u8"
   }
 ]

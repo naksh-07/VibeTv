@@ -1,0 +1,412 @@
+[
+  {
+    "id": 49,
+    "name": "Colors Kannada HD (1080i)",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 744.8,
+    "err": "",
+    "url": "https://da86m1sqpm3o0.cloudfront.net/28072023/smil:colorskannadahd1.smil/playlist.m3u8"
+  },
+  {
+    "id": 50,
+    "name": "Colors Marathi HD (720p)",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 365.6,
+    "err": "",
+    "url": "https://da86m1sqpm3o0.cloudfront.net/28072023/smil:colorsmarathihd.smil/playlist.m3u8"
+  },
+  {
+    "id": 55,
+    "name": "Colors Tamil HD (720p)",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 396.0,
+    "err": "",
+    "url": "https://da86m1sqpm3o0.cloudfront.net/28072023/smil:colorstamilhd11.smil/playlist.m3u8"
+  },
+  {
+    "id": 71,
+    "name": "Pogo",
+    "country": "IN",
+    "language": "hin",
+    "status": "FAILED",
+    "latency_ms": 241.5,
+    "err": "HTTP Error 403: Forbidden",
+    "url": "http://z5ams.akamaized.net/pogo/tracks-v1a1/index.m3u8"
+  },
+  {
+    "id": 296,
+    "name": "Star Jalsha HD (720p)",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 237.1,
+    "err": "",
+    "url": "https://da86m1sqpm3o0.cloudfront.net/28072023/smil:starjalsha.smil/chunklist_b1928000.m3u8"
+  },
+  {
+    "id": 297,
+    "name": "Star Maa HD (720p)",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 250.8,
+    "err": "",
+    "url": "https://da86m1sqpm3o0.cloudfront.net/28072023/smil:starmaa1.smil/chunklist_b2628000.m3u8"
+  },
+  {
+    "id": 298,
+    "name": "Star Pravah HD (720p)",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 348.6,
+    "err": "",
+    "url": "https://da86m1sqpm3o0.cloudfront.net/28072023/smil:starpravah.smil/chunklist_b1928000.m3u8"
+  },
+  {
+    "id": 322,
+    "name": "Zee Business",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 340.8,
+    "err": "",
+    "url": "https://dwby15d04agvq.cloudfront.net/index_5.m3u8"
+  },
+  {
+    "id": 323,
+    "name": "Zee Etc",
+    "country": "IN",
+    "language": "hin",
+    "status": "FAILED",
+    "latency_ms": 150.2,
+    "err": "HTTP Error 403: Forbidden",
+    "url": "http://z5ams.akamaized.net/etc/tracks-v1a1/index.m3u8"
+  },
+  {
+    "id": 324,
+    "name": "Zee Hindustan",
+    "country": "IN",
+    "language": "hin",
+    "status": "FAILED",
+    "latency_ms": 115.7,
+    "err": "HTTP Error 403: Forbidden",
+    "url": "http://z5ams.akamaized.net/hindustan/tracks-v1a1/index.m3u8"
+  },
+  {
+    "id": 325,
+    "name": "Zee Kannada HD (1080p)",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 339.8,
+    "err": "",
+    "url": "https://yuppnimresmum.akamaized.net/28072023/smil:zeekannadahd.smil/playlist.m3u8?hdnts=st=1735898689~exp=1835898688~acl=*~hmac=f5fe24724fe05481e3841f9eb5ab8efdee0a3dd83645ae9dcf45703f525bab7b"
+  },
+  {
+    "id": 328,
+    "name": "Zee MP CG",
+    "country": "IN",
+    "language": "hin",
+    "status": "FAILED",
+    "latency_ms": 131.6,
+    "err": "HTTP Error 403: Forbidden",
+    "url": "http://z5ams.akamaized.net/newsmpcg/tracks-v1a1/index.m3u8"
+  },
+  {
+    "id": 329,
+    "name": "Zee News",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 298.5,
+    "err": "",
+    "url": "https://dknttpxmr0dwf.cloudfront.net/index_57.m3u8"
+  },
+  {
+    "id": 330,
+    "name": "Zee Tamil HD (720p)",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 355.4,
+    "err": "",
+    "url": "https://da86m1sqpm3o0.cloudfront.net/28072023/smil:zeetamil1.smil/playlist.m3u8"
+  },
+  {
+    "id": 332,
+    "name": "Zee UP UK",
+    "country": "IN",
+    "language": "hin",
+    "status": "FAILED",
+    "latency_ms": 125.7,
+    "err": "HTTP Error 403: Forbidden",
+    "url": "http://z5ams.akamaized.net/zeenewsupuk/tracks-v1a1/index.m3u8"
+  },
+  {
+    "id": 46,
+    "name": "Colors Bangla HD (1080p)",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 373.3,
+    "err": "",
+    "url": "http://103.151.60.162:2122/play/a02q/index.m3u8?hls"
+  },
+  {
+    "id": 47,
+    "name": "Colors HD (1080p)",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 383.0,
+    "err": "",
+    "url": "http://103.151.60.162:2122/play/a02q/index.m3u8?hls"
+  },
+  {
+    "id": 51,
+    "name": "Colors MENA HD",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 349.3,
+    "err": "",
+    "url": "https://da86m1sqpm3o0.cloudfront.net/28072023/smil:colorsme.smil/playlist.m3u8"
+  },
+  {
+    "id": 52,
+    "name": "Colors Rishtey Americas",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 618.3,
+    "err": "",
+    "url": "https://manatv.akamaized.net/090823/smil:ristheyamerica.smil/playlist.m3u8"
+  },
+  {
+    "id": 53,
+    "name": "Colors Rishtey Asia (1080p) [Not 24/7]",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 378.8,
+    "err": "",
+    "url": "http://103.151.60.162:2122/play/a02q/index.m3u8?hls"
+  },
+  {
+    "id": 54,
+    "name": "Colors Super",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 660.2,
+    "err": "",
+    "url": "https://d1rc86nwwc9fag.cloudfront.net/260723/smil:colorssuper1.smil/playlist.m3u8?hdnts=st=1735898689~exp=1835898688~acl=*~hmac=f5fe24724fe05481e3841f9eb5ab8efdee0a3dd83645ae9dcf45703f525bab7b"
+  },
+  {
+    "id": 74,
+    "name": "Sony Entertainment Television HD (1080p)",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 635.5,
+    "err": "",
+    "url": "http://38.96.178.205/SONYHD/index.m3u8"
+  },
+  {
+    "id": 75,
+    "name": "Sony KAL Hindi",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 1203.6,
+    "err": "",
+    "url": "https://wurlsonypicturestv.global.transmit.live/hls/68deeb1c0238cda82df543dd/v1/spt_sonykal_1/lg_us/latest/main/hls/playlist.m3u8"
+  },
+  {
+    "id": 77,
+    "name": "Sony SAB HD (1080p)",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 457.5,
+    "err": "",
+    "url": "http://103.151.60.162:2122/play/a01q/index.m3u8?hls"
+  },
+  {
+    "id": 84,
+    "name": "Zee Cine Classic",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 442.7,
+    "err": "",
+    "url": "https://amg00862-amg00862c8-amgplt0173.playout.now3.amagi.tv/playlist/amg00862-amg00862c8-amgplt0173/playlist.m3u8"
+  },
+  {
+    "id": 86,
+    "name": "Zee Comedy Nation",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 915.1,
+    "err": "",
+    "url": "https://amg00862-amg00862c5-amgplt0173.playout.now3.amagi.tv/playlist/amg00862-amg00862c5-amgplt0173/playlist.m3u8"
+  },
+  {
+    "id": 87,
+    "name": "Zee Dil Se",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 494.3,
+    "err": "",
+    "url": "https://amg00862-amg00862c6-amgplt0173.playout.now3.amagi.tv/playlist/amg00862-amg00862c6-amgplt0173/playlist.m3u8"
+  },
+  {
+    "id": 88,
+    "name": "Zee Horror Nights",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 704.8,
+    "err": "",
+    "url": "https://amg00862-amg00862c7-amgplt0173.playout.now3.amagi.tv/playlist/amg00862-amg00862c7-amgplt0173/playlist.m3u8"
+  },
+  {
+    "id": 90,
+    "name": "Zee TV HD (1080p)",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 599.8,
+    "err": "",
+    "url": "http://103.151.60.162:2122/play/a01u/index.m3u8?hls"
+  },
+  {
+    "id": 321,
+    "name": "Zee Bangla HD (1080p)",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 331.1,
+    "err": "",
+    "url": "http://103.151.60.162:2122/play/a02p/index.m3u8?hls"
+  },
+  {
+    "id": 327,
+    "name": "Zee Marathi HD (720p)",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 454.9,
+    "err": "",
+    "url": "https://raw.githubusercontent.com/amazeyourself/adaptive-streams/refs/heads/main/streams/in/YuppTV/ZeeMarathiHD.m3u8"
+  },
+  {
+    "id": 331,
+    "name": "Zee Telugu HD (720p)",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 488.1,
+    "err": "",
+    "url": "https://raw.githubusercontent.com/amazeyourself/adaptive-streams/refs/heads/main/streams/in/YuppTV/ZeeTeluguHD.m3u8"
+  },
+  {
+    "id": 48,
+    "name": "Colors Infinity HD",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 341.6,
+    "err": "",
+    "url": "http://103.151.60.162:2122/play/a02r/index.m3u8?hls"
+  },
+  {
+    "id": 76,
+    "name": "Sony SAB",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 478.3,
+    "err": "",
+    "url": "http://103.151.60.162:2122/play/a01q/index.m3u8?hls"
+  },
+  {
+    "id": 78,
+    "name": "Star Bharat",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 503.9,
+    "err": "",
+    "url": "https://raw.githubusercontent.com/amazeyourself/adaptive-streams/refs/heads/main/streams/gb/YuppTV/UtsavBharat.m3u8"
+  },
+  {
+    "id": 79,
+    "name": "Star Family",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 808.4,
+    "err": "",
+    "url": "http://c0.cdn.trinity-tv.net/stream/zfmjgma9zn46fa797ez9fgkw7msh9mj4tppspg23gey6mmx5fqiy7ky3jqx4uhgsfsrd8r76si8ykb2anw9442g4qkq5fzpdvwdqf5te24ixu9zrx3aesm9fzt59q5y2s8qwgbqhvf6d3z5bjy3qb2t4.m3u8"
+  },
+  {
+    "id": 85,
+    "name": "Zee Classic",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 948.4,
+    "err": "",
+    "url": "http://107.167.16.138/zeeclassic/index.m3u8?token=test"
+  },
+  {
+    "id": 89,
+    "name": "Zee TV",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 375.6,
+    "err": "",
+    "url": "http://103.151.60.162:2122/play/a01u/index.m3u8?hls"
+  },
+  {
+    "id": 193,
+    "name": "CNBC Awaaz",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 330.1,
+    "err": "",
+    "url": "https://n18syndication.akamaized.net/bpk-tv/CNBC_Awaaz_NW18_MOB/output01/master.m3u8"
+  },
+  {
+    "id": 313,
+    "name": "TV2",
+    "country": "MY",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 515.9,
+    "err": "",
+    "url": "http://185.9.2.18/chid_347/index.m3u8"
+  },
+  {
+    "id": 310,
+    "name": "Trishul Broadcasting Network",
+    "country": "SR",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 1593.4,
+    "err": "",
+    "url": "https://live.suricloud.com/hls/tbntv/index.m3u8"
+  }
+]

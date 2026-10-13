@@ -1,51 +1,33 @@
 #EXTM3U
-#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="IN" tvg-language="English",Animax Asia India
-https://amg02159-kcglobal-amg02159c1-samsung-in-521.playouts.now.amagi.tv/playlist/amg02159-kcglobal-animax-samsungin/playlist.m3u8
-#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_SONY_YAY/images/LOGO_HD/image.png" group-title="Kids" tvg-country="IN" tvg-language="Hindi",Sony Yay! (576p)
-http://103.178.78.151:7505/play/a0ux/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="US" tvg-language="English",Anime x HIDIVE
-https://jmp2.uk/plu-6793eaa4bc03978b9bc63db1.m3u8
 #EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="US" tvg-language="English",Crunchyroll
 https://jmp2.uk/plu-65652f7fc0fc88000883537a.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="IN" tvg-language="English",Hungama TV
+http://103.185.24.134:3001/HUNGAMA/index.m3u8
 #EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="US" tvg-language="English",Naruto
 https://jmp2.uk/plu-5f6df5a173d7340007c559f7.m3u8
 #EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="US" tvg-language="English",One Piece
 https://jmp2.uk/plu-624b1c8d4321e200073ee421.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="BG" tvg-language="English",Disney Channel
-https://s6.hopslan.com/disneyX/index.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/WxtftlO.png" group-title="Kids" tvg-country="JP" tvg-language="Japanese",NHK Educational (NHK Eテレ)
-https://naori-test.netgenx.site/pxx.php?shk_cid=hdgd02#.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="UK" tvg-language="English",BBC Four/CBeebies
-http://193.46.58.239:8080/CbeebiesHD/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="IN" tvg-language="English",Disney International HD
-http://103.151.60.162:2122/play/a018/index.m3u8?hls
-#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="IN" tvg-language="English",Disney Junior
-http://103.151.60.162:2122/play/a016/index.m3u8?hls
-#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="IN" tvg-language="English",Hungama TV
-http://103.185.24.134:3001/HUNGAMA/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="IN" tvg-language="English",Nick Jr
-http://103.185.24.134:3001/NICK-JR/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="IN" tvg-language="English",Nickelodeon
-http://103.185.24.134:3001/NICK/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="IN" tvg-language="English",Sonic
-http://103.185.24.134:3001/SONIC/index.m3u8
 #EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="IN" tvg-language="English",Super Hungama
 http://103.185.24.134:3001/SUPER-HUNGAMA/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="US" tvg-language="English",Nickelodeon Pluto TV
-https://jmp2.uk/plu-5ca673e0d0bd6c2689c94ce3.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="CA" tvg-language="English",Kidoodle.TV
-https://amg07653-apmc-amg07653c9-samsung-us-8740.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="EE" tvg-language="English",KidZone Max
-https://v4-pan-n79-cdn-01.live.cdn.cgates.lt/live/dash/560706/index.mpd
-#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="SE" tvg-language="English",Pluto TV Juniorklubben
-https://jmp2.uk/plu-61c09a78bd194c0008decc28.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="SE" tvg-language="English",Pluto TV Tecknade klassiker
-https://jmp2.uk/plu-67f5095a3481170e6843d95d.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="SE" tvg-language="English",Pluto TV Tecknat
-https://jmp2.uk/plu-61c0b6f028e94c000782684a.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="SE" tvg-language="English",Pluto TV Tegnefilm
-https://jmp2.uk/plu-61c09938e0d3a700072b68b1.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="IN" tvg-language="English",Animax Asia India
+https://amg02159-kcglobal-amg02159c1-samsung-in-521.playouts.now.amagi.tv/playlist/amg02159-kcglobal-animax-samsungin/playlist.m3u8
 #EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="DO" tvg-language="English",Tom And Jerry
 https://live20.bozztv.com/giatvplayout7/giatv-208314/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="US" tvg-language="English",Anime x HIDIVE
+https://jmp2.uk/plu-6793eaa4bc03978b9bc63db1.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="IN" tvg-language="English",Disney Junior
+http://103.151.60.162:2122/play/a016/index.m3u8?hls
 #EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="DE" tvg-language="English",Totally Turtles
 https://jmp2.uk/plu-5d6792bd6be2998ad0ccce30.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="IN" tvg-language="English",Nick Jr
+http://103.185.24.134:3001/NICK-JR/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="US" tvg-language="English",Nickelodeon Pluto TV
+https://jmp2.uk/plu-5ca673e0d0bd6c2689c94ce3.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="IN" tvg-language="English",Disney International HD
+http://103.151.60.162:2122/play/a018/index.m3u8?hls
+#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="BG" tvg-language="English",Disney Channel
+https://s6.hopslan.com/disneyX/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="CA" tvg-language="English",Kidoodle.TV
+https://amg07653-apmc-amg07653c9-samsung-us-8740.playouts.now.amagi.tv/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/WxtftlO.png" group-title="Kids" tvg-country="JP" tvg-language="Japanese",NHK Educational (NHK Eテレ)
+https://naori-test.netgenx.site/pxx.php?shk_cid=hdgd02#.m3u8

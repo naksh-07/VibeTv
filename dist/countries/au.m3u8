@@ -1,21 +1,3 @@
 #EXTM3U
-#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="AU" tvg-language="English",ABC News
-https://abc-news-dmd-streams-1.akamaized.net/out/v1/701126012d044971b3fa89406a440133/index.m3u8
 #EXTINF:-1 tvg-logo="" group-title="Sports" tvg-country="AU" tvg-language="English",Cricket Gold
 https://streams2.sofast.tv/ptnr-yupptv/title-cricketgold/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/b2048bb8-1686-4432-aa50-647245383e0c/manifest.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Sports" tvg-country="AU" tvg-language="English",Sky Racing 1
-https://skylivetab-new.akamaized.net/hls/live/2038780/sky1/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Sports" tvg-country="AU" tvg-language="English",Sky Racing 2
-https://skylivetab-new.akamaized.net/hls/live/2038781/sky2/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="AU" tvg-language="English",2GB
-https://2gblive.akamaized.net/hls/live/2033805/2GB/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="AU" tvg-language="English",3AW
-https://3awlive.akamaized.net/hls/live/2032295/3AW/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="AU" tvg-language="English",6PR
-https://6prlive.akamaized.net/hls/live/2033806/6PR/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="AU" tvg-language="English",News24
-https://skynewsau-live-premium.akamaized.net/hls/live/2105299/skynews/live.m3u8
-#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="AU" tvg-language="English",Sky News Extra 3
-https://skynewsau-live.akamaized.net/hls/live/2002691/skynewsau-extra3/master.m3u8
-#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="AU" tvg-language="English",ticker News
-https://live-hls-7agy.livepush.io/live_abr_cdn/nsitWAl1pTZtwca/emnmZbKZcO8RfwJR/index.m3u8

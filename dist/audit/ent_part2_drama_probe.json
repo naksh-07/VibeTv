@@ -1,0 +1,272 @@
+[
+  {
+    "id": 844,
+    "name": "Discovery Channel",
+    "country": "US",
+    "language": "eng",
+    "status": "FAILED",
+    "latency_ms": 1451.9,
+    "err": "HTTP Error 403: Forbidden",
+    "url": "http://212.5.144.156:8080/discovery/index.m3u8"
+  },
+  {
+    "id": 840,
+    "name": "Designated Survivor",
+    "country": "US",
+    "language": "eng",
+    "status": "FAILED",
+    "latency_ms": 3459.7,
+    "err": "HTTP Error 403: Forbidden",
+    "url": "https://amg00353-amg00353c40-xumo-us-4839.playouts.now.amagi.tv/playlist.m3u8"
+  },
+  {
+    "id": 1136,
+    "name": "Stories by AMC",
+    "country": "US",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 4239.1,
+    "err": "",
+    "url": "https://jmp2.uk/plu-62f2ce24f328e00007e7f55a.m3u8"
+  },
+  {
+    "id": 676,
+    "name": "Baywatch",
+    "country": "US",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 5784.7,
+    "err": "",
+    "url": "https://amg00145-buzzr-bigballs-baywatch-rokuus-qq7iy.amagi.tv/playlist/amg00145-buzzr-bigballs-baywatch-rokuus/playlist.m3u8"
+  },
+  {
+    "id": 907,
+    "name": "Hell's Kitchen",
+    "country": "US",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 716.6,
+    "err": "",
+    "url": "https://amg00654-itv-amg00654c1-samsung-au-1072.playouts.now.amagi.tv/itv-hellskitchen-samsung/playlist.m3u8"
+  },
+  {
+    "id": 1012,
+    "name": "Mythbusters",
+    "country": "US",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 951.0,
+    "err": "",
+    "url": "https://d2bog959vw5xq.cloudfront.net/playlist/amg00627-banijayfast-mythbusters-samsungau/playlist.m3u8"
+  },
+  {
+    "id": 873,
+    "name": "Fear Factor",
+    "country": "US",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 713.9,
+    "err": "",
+    "url": "https://amg00627-banijaygroup-fearfactor-samsungau-9vdod.amagi.tv/playlist/amg00627-banijaygroup-fearfactor-samsungau/playlist.m3u8"
+  },
+  {
+    "id": 1075,
+    "name": "Pluto TV Storage Wars",
+    "country": "US",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 2328.1,
+    "err": "",
+    "url": "https://jmp2.uk/plu-6887aaf4e3703b7d42b71a1e.m3u8"
+  },
+  {
+    "id": 1021,
+    "name": "NBC",
+    "country": "US",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 767.7,
+    "err": "",
+    "url": "http://50.229.129.155/0.ts"
+  },
+  {
+    "id": 773,
+    "name": "CBS",
+    "country": "US",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 4850.7,
+    "err": "",
+    "url": "https://aegis-cloudfront-1.tubi.video/8d1f164d-34ef-4f70-b948-ae33826a0aaa/playlist.m3u8"
+  },
+  {
+    "id": 625,
+    "name": "ABC",
+    "country": "US",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 3614.6,
+    "err": "",
+    "url": "https://amg01942-amg01942c6-stirr-us-10178.playouts.now.amagi.tv/playlist.m3u8"
+  },
+  {
+    "id": 1049,
+    "name": "PBS",
+    "country": "US",
+    "language": "eng",
+    "status": "FAILED",
+    "latency_ms": 3055.4,
+    "err": "HTTP Error 403: Forbidden",
+    "url": "https://pbs.lls.cdn.pbs.org/est/index.m3u8"
+  },
+  {
+    "id": 938,
+    "name": "ITV2",
+    "country": "UK",
+    "language": "eng",
+    "status": "FAILED",
+    "latency_ms": 867.0,
+    "err": "HTTP Error 403: Forbidden",
+    "url": "https://xemzi.short.gy/1000012"
+  },
+  {
+    "id": 680,
+    "name": "BBC Brit",
+    "country": "UK",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 501.6,
+    "err": "",
+    "url": "http://57.128.231.171:8080/309/index.m3u8"
+  },
+  {
+    "id": 681,
+    "name": "BBC Drama",
+    "country": "UK",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 496.4,
+    "err": "",
+    "url": "https://amg00793-amg00793c40-rakuten-es-5444.playouts.now.amagi.tv/playlist.m3u8"
+  },
+  {
+    "id": 687,
+    "name": "BBC One Ⓖ",
+    "country": "GB",
+    "language": "eng",
+    "status": "FAILED",
+    "latency_ms": 1787.9,
+    "err": "HTTP Error 403: Forbidden",
+    "url": "https://vs-hls-pushb-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_one_yorks/iptv_hd_abr_v1.m3u8"
+  },
+  {
+    "id": 724,
+    "name": "BBC Two Ⓖ",
+    "country": "GB",
+    "language": "eng",
+    "status": "FAILED",
+    "latency_ms": 1580.8,
+    "err": "HTTP Error 403: Forbidden",
+    "url": "https://vs-hls-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_two_hd/iptv_hd_abr_v1.m3u8"
+  },
+  {
+    "id": 684,
+    "name": "BBC Four Ⓖ",
+    "country": "GB",
+    "language": "eng",
+    "status": "FAILED",
+    "latency_ms": 335.3,
+    "err": "HTTP Error 403: Forbidden",
+    "url": "https://vs-hls-pushb-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_four_hd/iptv_hd_abr_v1.m3u8"
+  },
+  {
+    "id": 723,
+    "name": "BBC Three Ⓖ",
+    "country": "GB",
+    "language": "eng",
+    "status": "FAILED",
+    "latency_ms": 265.8,
+    "err": "HTTP Error 403: Forbidden",
+    "url": "https://vs-hls-pushb-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_three_hd/iptv_hd_abr_v1.m3u8"
+  },
+  {
+    "id": 1199,
+    "name": "True History",
+    "country": "US",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 851.2,
+    "err": "",
+    "url": "https://linear-188.frequency.stream/dist/glewedtv/188/hls/master/playlist.m3u8"
+  },
+  {
+    "id": 1024,
+    "name": "NBCLX",
+    "country": "US",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1061.4,
+    "err": "",
+    "url": "https://nbculocallive.akamaized.net/hls/live/2037096/lx/use1.m3u8"
+  },
+  {
+    "id": 963,
+    "name": "Lifetime Asia",
+    "country": "US",
+    "language": "eng",
+    "status": "FAILED",
+    "latency_ms": 9026.0,
+    "err": "<urlopen error timed out>",
+    "url": "http://nmk.ioapk.com:5050/4gtv-live029/index.m3u8"
+  },
+  {
+    "id": 1191,
+    "name": "TNT Series Latin America",
+    "country": "US",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1341.0,
+    "err": "",
+    "url": "http://168.196.127.137:6001/play/a095/index.m3u8"
+  },
+  {
+    "id": 802,
+    "name": "CMTV",
+    "country": "US",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 2768.6,
+    "err": "",
+    "url": "https://cdn3.wowza.com/5/UWpORHhLSEs5SkJs/costamesa/G0075_002/playlist.m3u8"
+  },
+  {
+    "id": 1008,
+    "name": "MTV2",
+    "country": "US",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1365.2,
+    "err": "",
+    "url": "http://198.58.104.90:8989/mtv2/index.m3u8"
+  },
+  {
+    "id": 771,
+    "name": "CBC Television",
+    "country": "CA",
+    "language": "eng",
+    "status": "FAILED",
+    "latency_ms": 2813.8,
+    "err": "HTTP Error 403: Forbidden",
+    "url": "https://cbcrclinear-tor.akamaized.net/hls/live/2042757/CBCRCLINEAR_TOR_3/master5.m3u8"
+  },
+  {
+    "id": 879,
+    "name": "Fox Soul",
+    "country": "US",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1107.1,
+    "err": "",
+    "url": "https://aegis-cloudfront-1.tubi.video/0c4bd880-76cc-4000-b9cb-8edabeb88daa/index.m3u8"
+  }
+]

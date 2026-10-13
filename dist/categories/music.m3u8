@@ -1,27 +1,23 @@
 #EXTM3U
 #EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="US" tvg-language="English",MTV Biggest Pop
 https://jmp2.uk/plu-6047fbdbbb776a0007e7f2ff.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="NL" tvg-language="English",XITE Hits
+https://d726x48n2pd5h.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-skxr1pazhltvp/XITE_Hits.m3u8
 #EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="US" tvg-language="English",MTV Spankin' New
 https://jmp2.uk/plu-6541010f770cf1000866be98.m3u8
 #EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="US" tvg-language="English",Yo! MTV
 https://jmp2.uk/plu-654102ed770cf1000866c307.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="CR" tvg-language="English",Gex TV
-https://live20.bozztv.com/akamaissh101/ssh101/gextvaccess/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="FR" tvg-language="English",Qwest TV
-https://qwestjazz-rakuten.amagi.tv/hls/amagi_hls_data_rakutenAA-qwestjazz-rakuten/CDN/master.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="FR" tvg-language="English",Qwest TV Jazz & Beyond
-https://samsungau-qwestjazz-samsungtv-zw2jc.amagi.tv/playlist/samsungau-qwestjazz-samsungtv/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="NL" tvg-language="English",XITE Hits
-https://d726x48n2pd5h.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-skxr1pazhltvp/XITE_Hits.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="IN" tvg-language="English",Mastiii
+https://mumbai-edge.smartplaytv.in/MastiMusic/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="IN" tvg-language="English",B4U Music
+https://amg01408-amg01408c5-amgplt0747.playout.now3.amagi.tv/b4um001/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="IN" tvg-language="English",9X Jalwa
+https://wiselp.wiseplayout.com/9X_Jalwa/master.m3u8
 #EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="DE" tvg-language="English",Deluxe Dance
 https://sdn-global-live-streaming-packager-cache.3qsdn.com/64733/64733_264_live.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="BQ" tvg-language="English",Live99FM
-https://media.streambrothers.com:1936/8014/8014/playlist.m3u8
 #EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="CZ" tvg-language="English",Music Box 80s
 http://57.128.231.171:8080/229/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="RO" tvg-language="English",Party Mix
-https://hls02ns.antenaplay.ro/hls/party-mix-hd/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="TT" tvg-language="English",Scorch TV
-https://w6oy7x7jlxrg-hls-live.5centscdn.com/MandETV/955ad3298db330b5ee880c2c9e6f23a0.sdp/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="NA" tvg-language="English",Tjil TV
-https://hls-1zdhtxpm-livepush.akamaized.net/live_cdn/nsM12Xw0C1xXdJ/em0Wx71z-ec6EWJb/rewind-3600.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="IN" tvg-language="English",Zoom
+https://dai.google.com/linear/hls/event/JCAm25qkRXiKcK1AJMlvKQ/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="IN" tvg-language="English",YRF Music
+https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01412-xiaomiasia-yrfmusic-xiaomi/playlist.m3u8

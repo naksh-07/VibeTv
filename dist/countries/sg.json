@@ -1,19 +1,22 @@
 [
   {
-    "name": "KCM",
-    "category": "Movies",
-    "streamUrl": "https://amg02159-amg02159c7-samsung-in-4001.playouts.now.amagi.tv/playlist/amg02159-kcglobal-kcm-samsungin/playlist.m3u8",
+    "name": "CNA",
+    "category": "News",
+    "streamUrl": "https://d2e1asnsl7br7b.cloudfront.net/7782e205e72f43aeb4a48ec97f66ebbe/index.m3u8",
     "logo": null,
     "country": "SG",
     "quality": "1080p",
     "source": "iptv-org-api",
-    "channel_id": "KCM.sg",
+    "channel_id": "CNA.sg",
     "language": "eng",
     "target_lang": "English",
-    "id": 1678,
-    "backupUrls": [],
+    "id": 2179,
+    "backupUrls": [
+      "https://live1.mediadesk.al/cnatvlive.m3u8",
+      "https://live1.mediadesk.al/cnatv.php"
+    ],
     "isHealthy": true,
-    "rank_score": 66,
-    "popularity_tier": "TIER_3_CURATED"
+    "device_target": "mobile",
+    "url": "https://d2e1asnsl7br7b.cloudfront.net/7782e205e72f43aeb4a48ec97f66ebbe/index.m3u8"
   }
 ]

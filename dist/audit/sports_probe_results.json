@@ -1,0 +1,412 @@
+[
+  {
+    "id": 94,
+    "name": "Sony Sports Ten 3 Hindi (576p)",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 863.6,
+    "err": "",
+    "url": "http://103.151.60.162:2122/play/a01t/index.m3u8?hls"
+  },
+  {
+    "id": 95,
+    "name": "Star Sports 1 Hindi HD (1080p)",
+    "country": "IN",
+    "language": "hin",
+    "status": "FAILED",
+    "latency_ms": 4013.5,
+    "err": "<urlopen error timed out>",
+    "url": "http://103.178.78.151:7505/play/a1bw/index.m3u8"
+  },
+  {
+    "id": 98,
+    "name": "Star Sports 2 Hindi HD (1080p)",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 417.9,
+    "err": "",
+    "url": "http://103.151.60.162:2122/play/a00v/index.m3u8?hls"
+  },
+  {
+    "id": 99,
+    "name": "Star Sports 3 (576p)",
+    "country": "IN",
+    "language": "hin",
+    "status": "FAILED",
+    "latency_ms": 4001.7,
+    "err": "<urlopen error timed out>",
+    "url": "http://103.167.255.18:8085/play/a0jm/index.m3u8"
+  },
+  {
+    "id": 2141,
+    "name": "Sony Sports Ten 5",
+    "country": "IN",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 969.8,
+    "err": "",
+    "url": "http://103.151.60.162:2122/play/a028/index.m3u8?hls"
+  },
+  {
+    "id": 1272,
+    "name": "ESPN8: The Ocho",
+    "country": "US",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1338.0,
+    "err": "",
+    "url": "https://d3b6q2ou5kp8ke.cloudfront.net/ESPNTheOcho.m3u8"
+  },
+  {
+    "id": 1295,
+    "name": "NBC Sports NOW",
+    "country": "US",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1504.8,
+    "err": "",
+    "url": "https://d4whmvwm0rdvi.cloudfront.net/10007/99993008/hls/master.m3u8?ads.xumo_channelId=99993008"
+  },
+  {
+    "id": 1267,
+    "name": "CBS Sports HQ",
+    "country": "US",
+    "language": "eng",
+    "status": "FAILED",
+    "latency_ms": 1907.7,
+    "err": "HTTP Error 403: Forbidden",
+    "url": "https://propee33f9c2.airspace-cdn.cbsivideo.com/index.m3u8"
+  },
+  {
+    "id": 1287,
+    "name": "Hard Knocks",
+    "country": "CA",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1499.3,
+    "err": "",
+    "url": "https://d3uyzhwvmemdyf.cloudfront.net/v1/master/9d062541f2ff39b5c0f48b743c6411d25f62fc25/HardKnocks-PLEX/121.m3u8"
+  },
+  {
+    "id": 1266,
+    "name": "CBS Sports Golazo Network",
+    "country": "US",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1892.8,
+    "err": "",
+    "url": "https://dai.google.com/linear/hls/event/7f3Wv6f7QEKfQna22jHqLQ/master.m3u8"
+  },
+  {
+    "id": 1270,
+    "name": "ESPN",
+    "country": "US",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 428.0,
+    "err": "",
+    "url": "http://85.237.89.160:9590/usa-s/ESPN-HD/index.m3u8"
+  },
+  {
+    "id": 1271,
+    "name": "ESPN 2",
+    "country": "US",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 449.9,
+    "err": "",
+    "url": "http://85.237.89.160:9590/usa-s/ESPN-2-HD/index.m3u8"
+  },
+  {
+    "id": 1273,
+    "name": "ESPNU",
+    "country": "US",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 778.6,
+    "err": "",
+    "url": "http://85.237.89.160:9590/usa-s/ESPN-U-HD/index.m3u8"
+  },
+  {
+    "id": 1280,
+    "name": "Fox Deportes",
+    "country": "US",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 731.1,
+    "err": "",
+    "url": "http://23.237.104.106:8080/USA_FOX_DEPORTES/index.m3u8"
+  },
+  {
+    "id": 1281,
+    "name": "Fox Sports 1",
+    "country": "US",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 460.9,
+    "err": "",
+    "url": "http://85.237.89.160:9590/usa-s/FOX-SPORTS-1/index.m3u8"
+  },
+  {
+    "id": 2146,
+    "name": "Star Sports Select 2",
+    "country": "IN",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 425.7,
+    "err": "",
+    "url": "http://103.151.60.162:2122/play/a027/index.m3u8?hls"
+  },
+  {
+    "id": 97,
+    "name": "Star Sports 2 HD (1080p)",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 540.7,
+    "err": "",
+    "url": "http://103.151.60.162:2122/play/a00v/index.m3u8?hls"
+  },
+  {
+    "id": 93,
+    "name": "Sony Sports Ten 1 HD",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 243.4,
+    "err": "",
+    "url": "http://103.185.24.134:3001/SonyTenSports1/index.m3u8"
+  },
+  {
+    "id": 96,
+    "name": "Star Sports 2",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 562.7,
+    "err": "",
+    "url": "http://103.151.60.162:2122/play/a00v/index.m3u8?hls"
+  },
+  {
+    "id": 100,
+    "name": "Star Sports Select 1 HD",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 469.4,
+    "err": "",
+    "url": "http://103.151.60.162:2122/play/a026/index.m3u8?hls"
+  },
+  {
+    "id": 101,
+    "name": "Star Sports Select 2 HD",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 681.4,
+    "err": "",
+    "url": "http://103.151.60.162:2122/play/a027/index.m3u8?hls"
+  },
+  {
+    "id": 92,
+    "name": "DD Sports",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 829.1,
+    "err": "",
+    "url": "https://d3qs3d2rkhfqrt.cloudfront.net/out/v1/b17adfe543354fdd8d189b110617cddd/index.m3u8"
+  },
+  {
+    "id": 2108,
+    "name": "Eurosport 1",
+    "country": "FR",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 919.0,
+    "err": "",
+    "url": "http://88.212.15.17/live/esp1_hun/index.m3u8"
+  },
+  {
+    "id": 2109,
+    "name": "Eurosport 2",
+    "country": "FR",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 836.9,
+    "err": "",
+    "url": "http://88.212.15.17/live/esp2_hun/index.m3u8"
+  },
+  {
+    "id": 1321,
+    "name": "TSN The Ocho",
+    "country": "CA",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1288.4,
+    "err": "",
+    "url": "https://d3pnbvng3bx2nj.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-rds8g35qfqrnv/TSN_The_Ocho.m3u8"
+  },
+  {
+    "id": 2111,
+    "name": "F1 Channel",
+    "country": "IE",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1942.4,
+    "err": "",
+    "url": "https://amg12058-c15studio-amg12058c1-lg-us-5787.playouts.now.amagi.tv/playlist.m3u8"
+  },
+  {
+    "id": 2116,
+    "name": "FUEL TV",
+    "country": "PT",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 630.8,
+    "err": "",
+    "url": "https://amg01074-fueltv-fueltvau-samsungau-g09kq.amagi.tv/playlist/amg01074-fueltv-fueltvau-samsungau/playlist.m3u8"
+  },
+  {
+    "id": 2128,
+    "name": "Premier Sports",
+    "country": "PH",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 625.4,
+    "err": "",
+    "url": "https://amg19223-amg19223c3-amgplt0351.playout.now3.amagi.tv/playlist/amg19223-amg19223c3-amgplt0351/playlist.m3u8"
+  },
+  {
+    "id": 2150,
+    "name": "Trace Sport Stars",
+    "country": "FR",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1134.0,
+    "err": "",
+    "url": "https://lightning-tracesport-samsungau.amagi.tv/playlist.m3u8"
+  },
+  {
+    "id": 1276,
+    "name": "Fight Network",
+    "country": "CA",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1360.2,
+    "err": "",
+    "url": "https://a-cdn.klowdtv.com/live2/fight_720p/playlist.m3u8"
+  },
+  {
+    "id": 2106,
+    "name": "Cricket Gold",
+    "country": "AU",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 779.1,
+    "err": "",
+    "url": "https://streams2.sofast.tv/ptnr-yupptv/title-cricketgold/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/b2048bb8-1686-4432-aa50-647245383e0c/manifest.m3u8"
+  },
+  {
+    "id": 2118,
+    "name": "Kozoom TV",
+    "country": "FR",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 761.4,
+    "err": "",
+    "url": "https://streams2.sofast.tv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/fdd6f243-f971-4a1a-9510-97ac01d6b37f/manifest.m3u8"
+  },
+  {
+    "id": 2119,
+    "name": "KTV Sport",
+    "country": "KW",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1272.9,
+    "err": "",
+    "url": "https://kwtspta.cdn.mangomolo.com/sp/smil:sp.stream.smil/chunklist.m3u8"
+  },
+  {
+    "id": 2122,
+    "name": "Oman Sports TV",
+    "country": "OM",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1128.2,
+    "err": "",
+    "url": "https://partneta.cdn.mgmlcdn.com/omsport/smil:omsport.stream.smil/chunklist.m3u8"
+  },
+  {
+    "id": 2132,
+    "name": "Red Bull TV",
+    "country": "AT",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1422.6,
+    "err": "",
+    "url": "https://db34cc6127ac459db55cab5f97cd66b9.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-680-WORBAUENFAST-WHALETVPLUS/680/whaletvplus/hls/master/playlist.m3u8"
+  },
+  {
+    "id": 2137,
+    "name": "Sharjah Sports",
+    "country": "AE",
+    "language": "eng",
+    "status": "FAILED",
+    "latency_ms": 643.5,
+    "err": "HTTP Error 403: Forbidden",
+    "url": "https://svs.itworkscdn.net/smc4sportslive/smc4tv.smil/playlist.m3u8"
+  },
+  {
+    "id": 2142,
+    "name": "Sport 1 Baltic",
+    "country": "UA",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 856.2,
+    "err": "",
+    "url": "http://stream.mcquack.net/461/index.m3u8"
+  },
+  {
+    "id": 2139,
+    "name": "Sky Racing 1",
+    "country": "AU",
+    "language": "eng",
+    "status": "FAILED",
+    "latency_ms": 403.5,
+    "err": "HTTP Error 403: Forbidden",
+    "url": "https://skylivetab-new.akamaized.net/hls/live/2038780/sky1/index.m3u8"
+  },
+  {
+    "id": 2140,
+    "name": "Sky Racing 2",
+    "country": "AU",
+    "language": "eng",
+    "status": "FAILED",
+    "latency_ms": 257.9,
+    "err": "HTTP Error 403: Forbidden",
+    "url": "https://skylivetab-new.akamaized.net/hls/live/2038781/sky2/index.m3u8"
+  },
+  {
+    "id": 2126,
+    "name": "Pluto TV Snooker 900",
+    "country": "DE",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 2790.8,
+    "err": "",
+    "url": "https://jmp2.uk/plu-68ac5543a1ac0c90f2c8943e.m3u8"
+  },
+  {
+    "id": 2147,
+    "name": "Talent TV",
+    "country": "LK",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1469.9,
+    "err": "",
+    "url": "http://live.talenttv.lk:8080/hls/x8kd5n3tm8e8lsv/index.m3u8"
+  }
+]

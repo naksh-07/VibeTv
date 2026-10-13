@@ -1,313 +1,59 @@
 #EXTM3U
-#EXTINF:-1 tvg-logo="https://i.imgur.com/ecbM7QS.png" group-title="Entertainment" tvg-country="JP" tvg-language="Japanese",Nippon TV (NTV)
-https://naori-test.netgenx.site/pxx.php?shk_cid=hdgd03#.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/uvPpFo5.png" group-title="Entertainment" tvg-country="JP" tvg-language="Japanese",NHK BSP4K
-https://naori-test.netgenx.site/pxx.php?shk_cid=bs01#.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/t0uZcSR.png" group-title="Entertainment" tvg-country="JP" tvg-language="Japanese",NHK BS
-https://naori-test.netgenx.site/pxx.php?shk_cid=bs02#.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/26ATUNc.png" group-title="Entertainment" tvg-country="JP" tvg-language="Japanese",BS Nippon TV (BS日テレ)
-https://naori-test.netgenx.site/pxx.php?shk_cid=bs03#.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/5XnMfcR.png" group-title="Entertainment" tvg-country="JP" tvg-language="Japanese",TV Asahi (テレビ朝日)
-https://tvasahi.mov3.co/hls/tvasahi.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/epJYc7P.png" group-title="Entertainment" tvg-country="JP" tvg-language="Japanese",Fuji TV (フジテレビ)
-https://fujitv4.mov3.co/hls/fujitv.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/U8jBxEi.png" group-title="Entertainment" tvg-country="JP" tvg-language="Japanese",TV Tokyo (テレビ東京)
-https://tvtokyo.mov3.co/hls/tvtokyo.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/jIZ9TlO.png" group-title="Entertainment" tvg-country="JP" tvg-language="Japanese",TBS (TBSテレビ)
-https://tbs5.mov3.co/hls/tbs.m3u8
-#EXTINF:-1 tvg-logo="https://channel.rakuten.co.jp/service/img/logo/chlogo-with-number/108_mx.png" group-title="Entertainment" tvg-country="JP" tvg-language="Japanese",Tokyo MX (TOKYO MX チャンネル)
-https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01287-rakutentvjapan-tokyomx-cmaf-rakutenjp/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",ABC
-https://amg01942-amg01942c6-stirr-us-10178.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Drama
-https://amg00793-amg00793c40-rakuten-es-5444.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",NBCLX
-https://nbculocallive.akamaized.net/hls/live/2037096/lx/use1.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",PBS Antiques Roadshow
-https://amg02333-pbs-amg02333c8-firetv-us-4239.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",PBS Nature
-https://amg02333-pbs-amg02333c11-firetv-us-4242.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Brit
-http://57.128.231.171:8080/309/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC UHD 1
-https://xemzi.short.gy/1000001
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC UHD 2
-https://xemzi.short.gy/1000002
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",Discovery Channel
-http://212.5.144.156:8080/discovery/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",Discovery Channel Latin America
-http://45.171.64.30:6060/play/a032/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",ITV2
-https://xemzi.short.gy/1000012
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",NBC
-http://50.229.129.155/0.ts
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",NBC Comedy Vault
-https://xumo-xumoent-vc-105-z0vpm.fast.nbcuni.com/live/master.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",PBS
-https://pbs.lls.cdn.pbs.org/est/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",PBS Kids Alaska
-https://livestream.pbskids.org/out/v1/94b88ad58fc14f84a9382341f1c00b82/akst.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",PBS Kids Mountain
-https://livestream.pbskids.org/out/v1/3fe3030a2c8045a3932f4289d9eba3e6/mst.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",PBS Kids Pacific
-https://livestream.pbskids.org/out/v1/11f2e6b73eaa4887b3746cb863960e79/pst.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 10
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_010/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 11
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_011/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 12
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_012/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 13
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_013/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 14
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_014/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 15
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_015/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 16
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_016/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 17
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_017/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 18
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_018/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 19
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_019/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 2
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_002/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 20
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_020/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 21
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_021/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 22
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_022/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 23
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_023/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 24
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_024/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 3
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_003/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 4
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_004/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 5
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_005/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 6
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_006/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 7
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_007/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 8
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_008/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 9
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_009/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",CBS
-https://aegis-cloudfront-1.tubi.video/8d1f164d-34ef-4f70-b948-ae33826a0aaa/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",Fox Soul
-https://aegis-cloudfront-1.tubi.video/0c4bd880-76cc-4000-b9cb-8edabeb88daa/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",NBC Universo
-http://190.11.225.124:5000/live/universo_hd/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",PBS Kids
-https://livestream.pbskids.org/out/v1/14507d931bbe48a69287e4850e53443c/est.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",PBS Kids Eastern/Central
-https://2-fss-2.streamhoster.com/pl_140/amlst:200914-1298290/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",PBS Kids Hawaii
-https://livestream.pbskids.org/out/v1/aa31792fee094b24b09045483f04d150/hast.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",Sardari TV
-http://158.69.124.9:1935/sardaritv/sardaritv/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",True History
-https://linear-188.frequency.stream/dist/glewedtv/188/hls/master/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="BB" tvg-language="English",CBC TV8
-https://1740288887.rsc.cdn77.org/1740288887/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="JP" tvg-language="English",NHK World Premium
-https://media-tyo.hls.nhkworld.jp/hls/wp/live/master.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",CBC Television
-https://cbcrclinear-tor.akamaized.net/hls/live/2042757/CBCRCLINEAR_TOR_3/master5.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",Designated Survivor
-https://amg00353-amg00353c40-xumo-us-4839.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_COLORS_KANNADA_HD/images/LOGO_HD/image.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",Colors Kannada HD (1080i)
-https://da86m1sqpm3o0.cloudfront.net/28072023/smil:colorskannadahd1.smil/playlist.m3u8
-#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_COLORS_MARATHI/images/LOGO_HD/image.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",Colors Marathi HD (720p)
-https://da86m1sqpm3o0.cloudfront.net/28072023/smil:colorsmarathihd.smil/playlist.m3u8
-#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_COLORS_TAMIL/images/LOGO_HD/image.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",Colors Tamil HD (720p)
-https://da86m1sqpm3o0.cloudfront.net/28072023/smil:colorstamilhd11.smil/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",Pogo
-http://z5ams.akamaized.net/pogo/tracks-v1a1/index.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/IlufzR5.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",Star Jalsha HD (720p)
-https://da86m1sqpm3o0.cloudfront.net/28072023/smil:starjalsha.smil/chunklist_b1928000.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/5c9PVS0.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",Star Maa HD (720p)
-https://da86m1sqpm3o0.cloudfront.net/28072023/smil:starmaa1.smil/chunklist_b2628000.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/ZT0u7AK.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",Star Pravah HD (720p)
-https://da86m1sqpm3o0.cloudfront.net/28072023/smil:starpravah.smil/chunklist_b1928000.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",Zee Business
-https://dwby15d04agvq.cloudfront.net/index_5.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",Zee Etc
-http://z5ams.akamaized.net/etc/tracks-v1a1/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",Zee Hindustan
-http://z5ams.akamaized.net/hindustan/tracks-v1a1/index.m3u8
-#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_ZEE_KANNADA_HD/images/LOGO_HD/LOGO_HD_image.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",Zee Kannada HD (1080p)
-https://yuppnimresmum.akamaized.net/28072023/smil:zeekannadahd.smil/playlist.m3u8?hdnts=st=1735898689~exp=1835898688~acl=*~hmac=f5fe24724fe05481e3841f9eb5ab8efdee0a3dd83645ae9dcf45703f525bab7b
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",Zee MP CG
-http://z5ams.akamaized.net/newsmpcg/tracks-v1a1/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",Zee News
-https://dknttpxmr0dwf.cloudfront.net/index_57.m3u8
-#EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/GNLZZGG00233WCL.png?lock=720x540" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",Zee Tamil HD (720p)
-https://da86m1sqpm3o0.cloudfront.net/28072023/smil:zeetamil1.smil/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",Zee UP UK
-http://z5ams.akamaized.net/zeenewsupuk/tracks-v1a1/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",Pardesi TV
-http://stream.pardesitv.online/pardesi/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",Baywatch
-https://amg00145-buzzr-bigballs-baywatch-rokuus-qq7iy.amagi.tv/playlist/amg00145-buzzr-bigballs-baywatch-rokuus/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",Fear Factor
-https://amg00627-banijaygroup-fearfactor-samsungau-9vdod.amagi.tv/playlist/amg00627-banijaygroup-fearfactor-samsungau/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",FilAmTV Network
-https://cdn.vegasplus.us/vegas/ftv/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",Hell's Kitchen
-https://amg00654-itv-amg00654c1-samsung-au-1072.playouts.now.amagi.tv/itv-hellskitchen-samsung/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",Lifetime Asia
-http://nmk.ioapk.com:5050/4gtv-live029/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",Mythbusters
-https://d2bog959vw5xq.cloudfront.net/playlist/amg00627-banijayfast-mythbusters-samsungau/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",TNT Series Latin America
-http://168.196.127.137:6001/play/a095/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",Wipeout Xtra
-https://amg00627-banijaygroup-wipeoutxtraau-samsungau-ashbl.amagi.tv/playlist/amg00627-banijaygroup-wipeoutxtraau-samsungau/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",Yu-Gi-Oh! en espanol
-https://amg01796-amg01796c18-rakuten-es-7491.playouts.now.amagi.tv/playlist/amg01796-fastmediafast-yugiohees-rakutenes/playlist.m3u8
-#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_COLORS_BANGLA/images/LOGO_HD/image.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",Colors Bangla HD (1080p)
-http://103.151.60.162:2122/play/a02q/index.m3u8?hls
-#EXTINF:-1 tvg-logo="https://i.imgur.com/M8uCJ0D.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",Colors HD (1080p)
-http://103.151.60.162:2122/play/a02q/index.m3u8?hls
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="English",Colors MENA HD
-https://da86m1sqpm3o0.cloudfront.net/28072023/smil:colorsme.smil/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="English",Colors Rishtey Americas
-https://manatv.akamaized.net/090823/smil:ristheyamerica.smil/playlist.m3u8
-#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_COLORS_RISHTEY/images/LOGO_HD/LOGO_HD_image.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",Colors Rishtey Asia (1080p) [Not 24/7]
-http://103.151.60.162:2122/play/a02q/index.m3u8?hls
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="English",Colors Super
-https://d1rc86nwwc9fag.cloudfront.net/260723/smil:colorssuper1.smil/playlist.m3u8?hdnts=st=1735898689~exp=1835898688~acl=*~hmac=f5fe24724fe05481e3841f9eb5ab8efdee0a3dd83645ae9dcf45703f525bab7b
-#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_SET_HD/images/LOGO_HD/image.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",Sony Entertainment Television HD (1080p)
-http://38.96.178.205/SONYHD/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="English",Sony KAL Hindi
-https://wurlsonypicturestv.global.transmit.live/hls/68deeb1c0238cda82df543dd/v1/spt_sonykal_1/lg_us/latest/main/hls/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_SONY_SAB/images/LOGO_HD/image.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",Sony SAB HD (1080p)
 http://103.151.60.162:2122/play/a01q/index.m3u8?hls
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="English",Zee Cine Classic
-https://amg00862-amg00862c8-amgplt0173.playout.now3.amagi.tv/playlist/amg00862-amg00862c8-amgplt0173/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="English",Zee Comedy Nation
-https://amg00862-amg00862c5-amgplt0173.playout.now3.amagi.tv/playlist/amg00862-amg00862c5-amgplt0173/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="English",Zee Dil Se
-https://amg00862-amg00862c6-amgplt0173.playout.now3.amagi.tv/playlist/amg00862-amg00862c6-amgplt0173/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="English",Zee Horror Nights
-https://amg00862-amg00862c7-amgplt0173.playout.now3.amagi.tv/playlist/amg00862-amg00862c7-amgplt0173/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_SET_HD/images/LOGO_HD/image.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",Sony Entertainment Television HD (1080p)
+http://38.96.178.205/SONYHD/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/M8uCJ0D.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",Colors HD (1080p)
+http://103.151.60.162:2122/play/a02q/index.m3u8?hls
 #EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_ZEE_TV/images/LOGO_HD/LOGO_HD_image.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",Zee TV HD (1080p)
 http://103.151.60.162:2122/play/a01u/index.m3u8?hls
-#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_ZEE_BANGLA/images/LOGO_HD/LOGO_HD_image.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",Zee Bangla HD (1080p)
-http://103.151.60.162:2122/play/a02p/index.m3u8?hls
-#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_ZEE_MARATHI/images/LOGO_HD/LOGO_HD_image.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",Zee Marathi HD (720p)
-https://raw.githubusercontent.com/amazeyourself/adaptive-streams/refs/heads/main/streams/in/YuppTV/ZeeMarathiHD.m3u8
-#EXTINF:-1 tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_ZEE_TELUGU/images/LOGO_HD/LOGO_HD_image.png" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",Zee Telugu HD (720p)
-https://raw.githubusercontent.com/amazeyourself/adaptive-streams/refs/heads/main/streams/in/YuppTV/ZeeTeluguHD.m3u8
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/BBC_Alba_2021.svg/500px-BBC_Alba_2021.svg.png" group-title="Entertainment" tvg-country="GB" tvg-language="English",BBC Alba Ⓖ
-https://vs-hls-pushb-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_alba/iptv_hd_abr_v1.m3u8
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/BBC_Four_logo_2021.svg/500px-BBC_Four_logo_2021.svg.png" group-title="Entertainment" tvg-country="GB" tvg-language="English",BBC Four Ⓖ
-https://vs-hls-pushb-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_four_hd/iptv_hd_abr_v1.m3u8
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/BBC_News_2022_%28Alt%29.svg/500px-BBC_News_2022_%28Alt%29.svg.png" group-title="Entertainment" tvg-country="GB" tvg-language="English",BBC News
-https://vs-hls-push-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_news_channel_hd/t=3840/v=pv14/b=5070016/main.m3u8
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/BBC_One_logo_2021.svg/500px-BBC_One_logo_2021.svg.png" group-title="Entertainment" tvg-country="GB" tvg-language="English",BBC One Ⓖ
-https://vs-hls-pushb-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_one_yorks/iptv_hd_abr_v1.m3u8
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/BBC_Parliament_2022.svg/500px-BBC_Parliament_2022.svg.png" group-title="Entertainment" tvg-country="GB" tvg-language="English",BBC Parliament Ⓢ Ⓖ
-https://vs-hls-pushb-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_parliament/pc_hd_abr_v2.m3u8
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/BBC_Three_2022.svg/500px-BBC_Three_2022.svg.png" group-title="Entertainment" tvg-country="GB" tvg-language="English",BBC Three Ⓖ
-https://vs-hls-pushb-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_three_hd/iptv_hd_abr_v1.m3u8
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/BBC_Two_logo_2021.svg/500px-BBC_Two_logo_2021.svg.png" group-title="Entertainment" tvg-country="GB" tvg-language="English",BBC Two Ⓖ
-https://vs-hls-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_two_hd/iptv_hd_abr_v1.m3u8
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/CBBC_%282023%29.svg/500px-CBBC_%282023%29.svg.png" group-title="Entertainment" tvg-country="GB" tvg-language="English",CBBC Ⓖ
-https://vs-hls-pushb-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:cbbc_hd/t=3840/v=pv14/b=5070016/main.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/nki2HDQ.png" group-title="Entertainment" tvg-country="US" tvg-language="English",CBS News
-https://cbsnews.akamaized.net/hls/live/2020607/cbsnlineup_8/master.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="English",Colors Infinity HD
-http://103.151.60.162:2122/play/a02r/index.m3u8?hls
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="English",Sony SAB
-http://103.151.60.162:2122/play/a01q/index.m3u8?hls
 #EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="English",Star Bharat
 https://raw.githubusercontent.com/amazeyourself/adaptive-streams/refs/heads/main/streams/gb/YuppTV/UtsavBharat.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="English",Star Family
-http://c0.cdn.trinity-tv.net/stream/zfmjgma9zn46fa797ez9fgkw7msh9mj4tppspg23gey6mmx5fqiy7ky3jqx4uhgsfsrd8r76si8ykb2anw9442g4qkq5fzpdvwdqf5te24ixu9zrx3aesm9fzt59q5y2s8qwgbqhvf6d3z5bjy3qb2t4.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="English",Zee Classic
-http://107.167.16.138/zeeclassic/index.m3u8?token=test
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="English",Zee TV
-http://103.151.60.162:2122/play/a01u/index.m3u8?hls
-#EXTINF:-1 tvg-logo="https://experiencersinternational.github.io/tvsetup/tvg-ico/bbcrd1-epg.png" group-title="Entertainment" tvg-country="GB" tvg-language="English",BBC Radio 1
-https://lsn.lv/bbcradio.m3u8?station=bbc_radio_one&bitrate=320000
-#EXTINF:-1 tvg-logo="https://experiencersinternational.github.io/tvsetup/tvg-ico/bbcrd1x-epg.png" group-title="Entertainment" tvg-country="GB" tvg-language="English",BBC Radio 1Xtra
-https://lsn.lv/bbcradio.m3u8?station=bbc_1xtra&bitrate=320000
-#EXTINF:-1 tvg-logo="https://experiencersinternational.github.io/tvsetup/tvg-ico/bbcrd2-epg.png" group-title="Entertainment" tvg-country="GB" tvg-language="English",BBC Radio 2
-https://lsn.lv/bbcradio.m3u8?station=bbc_radio_two&bitrate=320000
-#EXTINF:-1 tvg-logo="https://experiencersinternational.github.io/tvsetup/tvg-ico/bbcrd4-epg.png" group-title="Entertainment" tvg-country="GB" tvg-language="English",BBC Radio 4
-https://lsn.lv/bbcradio.m3u8?station=bbc_radio_fourfm&bitrate=320000
-#EXTINF:-1 tvg-logo="https://experiencersinternational.github.io/tvsetup/tvg-ico/bbcrd4x-epg.png" group-title="Entertainment" tvg-country="GB" tvg-language="English",BBC Radio 4 Extra
-https://lsn.lv/bbcradio.m3u8?station=bbc_radio_four_extra&bitrate=320000
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",CBS en espanol
-https://jmp2.uk/plu-668c5cb4f01dbe0008dd4082.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",CMTV
-https://cdn3.wowza.com/5/UWpORHhLSEs5SkJs/costamesa/G0075_002/playlist.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/vyrc1I1.png" group-title="Entertainment" tvg-country="US" tvg-language="English",CNN
-https://turnerlive.warnermediacdn.com/hls/live/586495/cnngo/cnn_slate/VIDEO_0_3564000.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",MTV2
-http://198.58.104.90:8989/mtv2/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",Pluto TV Storage Wars
-https://jmp2.uk/plu-6887aaf4e3703b7d42b71a1e.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="English",Zee Comedy Nation
+https://amg00862-amg00862c5-amgplt0173.playout.now3.amagi.tv/playlist/amg00862-amg00862c5-amgplt0173/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="English",Colors Infinity HD
+http://103.151.60.162:2122/play/a02r/index.m3u8?hls
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Drama
+https://amg00793-amg00793c40-rakuten-es-5444.playouts.now.amagi.tv/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Brit
+http://57.128.231.171:8080/309/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",Hell's Kitchen
+https://amg00654-itv-amg00654c1-samsung-au-1072.playouts.now.amagi.tv/itv-hellskitchen-samsung/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",Mythbusters
+https://d2bog959vw5xq.cloudfront.net/playlist/amg00627-banijayfast-mythbusters-samsungau/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",NBC
+http://50.229.129.155/0.ts
 #EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",Stories by AMC
 https://jmp2.uk/plu-62f2ce24f328e00007e7f55a.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IN" tvg-language="Hindi",CNBC Awaaz
-https://n18syndication.akamaized.net/bpk-tv/CNBC_Awaaz_NW18_MOB/output01/master.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/1EqQGKS.png" group-title="Entertainment" tvg-country="CA" tvg-language="English",CBC News
-https://d2ny9lo79ujali.cloudfront.net/CBC_News_International.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",Love Nature
-https://pb-ehs1glsha1juy.akamaized.net/Love_Nature_4K.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="PL" tvg-language="English",Hard Knocks Fighting Championship
-https://d39g1vxj2ef6in.cloudfront.net/v1/master/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod-rakuten-stitched/master.m3u8?ads.xumo_channelId=88883037
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="SE" tvg-language="English",Awkward
-https://jmp2.uk/plu-61c0925c738ecd000882450a.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="MY" tvg-language="Hindi",TV2
-http://185.9.2.18/chid_347/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="FR" tvg-language="English",MyZen TV
-https://cdn-ue1-prod.tsv2.amagi.tv/linear/amg01255-secomcofites-my-myzen-en-plex/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",MTV2
+http://198.58.104.90:8989/mtv2/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",CBS
+https://aegis-cloudfront-1.tubi.video/8d1f164d-34ef-4f70-b948-ae33826a0aaa/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",True History
+https://linear-188.frequency.stream/dist/glewedtv/188/hls/master/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",Mr Bean Live Action
+https://amg00627-amg00627c40-rakuten-uk-5725.playouts.now.amagi.tv/playlist/amg00627-banijayfast-mrbeanpopupcc-rakutenuk/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",Top Gear
+https://jmp2.uk/plu-638e10220aa6a6000726979f.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",Just for Laughs Gags
+https://distributionsjustepourrire-justforlaughsgags-1-be.samsung.wurl.tv/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="SE" tvg-language="English",Comedy Central Roast
+https://jmp2.uk/plu-6641fd41b18d700008e7e2b8.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",Deal or No Deal
+https://amg00627-banijaygroup-dealornodeal-samsungau-si7xg.amagi.tv/playlist/amg00627-banijaygroup-dealornodeal-samsungau/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",Wipeout Xtra
+https://amg00627-banijaygroup-wipeoutxtraau-samsungau-ashbl.amagi.tv/playlist/amg00627-banijaygroup-wipeoutxtraau-samsungau/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="US" tvg-language="English",Comedy Central Pluto TV
+https://jmp2.uk/plu-5f357e91b18f0b00073583d2.m3u8
+#EXTINF:-1 tvg-logo="https://channel.rakuten.co.jp/service/img/logo/chlogo-with-number/108_mx.png" group-title="Entertainment" tvg-country="JP" tvg-language="Japanese",Tokyo MX (TOKYO MX チャンネル)
+https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01287-rakutentvjapan-tokyomx-cmaf-rakutenjp/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/U8jBxEi.png" group-title="Entertainment" tvg-country="JP" tvg-language="Japanese",TV Tokyo (テレビ東京)
+https://tvtokyo.mov3.co/hls/tvtokyo.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/epJYc7P.png" group-title="Entertainment" tvg-country="JP" tvg-language="Japanese",Fuji TV (フジテレビ)
+https://fujitv4.mov3.co/hls/fujitv.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/ecbM7QS.png" group-title="Entertainment" tvg-country="JP" tvg-language="Japanese",Nippon TV (NTV)
+https://naori-test.netgenx.site/pxx.php?shk_cid=hdgd03#.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/t0uZcSR.png" group-title="Entertainment" tvg-country="JP" tvg-language="Japanese",NHK BS
+https://naori-test.netgenx.site/pxx.php?shk_cid=bs02#.m3u8
 #EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IT" tvg-language="English",Rai Italia
 https://d3k8wzt41aflvx.cloudfront.net/RAIHD/Live.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="HK" tvg-language="English",RTHK TV 32
-https://rthktv32-live.akamaized.net/hls/live/2036819/RTHKTV32/master.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="KZ" tvg-language="English",Silk Way
-https://hlspackager.akamaized.net/live/DB/SILKWAY/SILKWAY/SILKWAY.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="VN" tvg-language="English",Vietnam Today
-https://amagi-live.ondemandkorea.com/amgplt0456.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="GH" tvg-language="English",Adinkra TV
-https://59d39900ebfb8.streamlock.net/adinkratvny/adinkratvny/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="MX" tvg-language="English",Distrito Comedia
-http://181.119.66.28:8081/DISTRITO-COMEDIA/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="TH" tvg-language="English",DLTV 1
-https://cdn-live.dltv.ac.th/dltv01.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="AR" tvg-language="English",Europa Europa
-https://iptv.bitred.cl/EUROPAEUROPA_HD/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UG" tvg-language="English",Faraja Television
-https://panel.freedomflixtv.org:3868/hybrid/play.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="GY" tvg-language="English",Ignite Television
-https://rpn.bozztv.com/ignitelive/ignitetv/ignitetv/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="NZ" tvg-language="English",Kordia TV
-https://ptvlive.kordia.net.nz/out/v1/3fc2254c865a457c8d7fbbce227a2aae/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="MV" tvg-language="English",MMTV
-https://sendlive.online/hls/mmtv.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="PG" tvg-language="English",NBC TV
-https://205444.global.ssl.fastly.net/64ee8a084b935f9f8a6f8825/live_ab333a6093bc11eeb89fbd81423485b7/index.fmp4.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="PK" tvg-language="English",Sindh TV
-http://103.250.28.74:8000/play/a00u/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="AW" tvg-language="English",Telearuba
-https://cdn01.setar.aw/Telearuba/telearuba/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="KN" tvg-language="English",Television Caribbean
-https://live.kingdom-tv.com:3545/stream/play.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="ID" tvg-language="English",The Indonesia Channel
-https://restreamer.indonusa.id:8443/d5f4ad43-1b5a-4b0f-8bef-5b37224ed221.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="DZ" tvg-language="English",TV2
-http://185.9.2.18/chid_347/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="SR" tvg-language="Hindi",Trishul Broadcasting Network
-https://live.suricloud.com/hls/tbntv/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="BN" tvg-language="English",RTB Go
-https://d1211whpimeups.cloudfront.net/smil:rtbgo/playlist.m3u8

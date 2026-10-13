@@ -1,25 +1,7 @@
 #EXTM3U
-#EXTINF:-1 tvg-logo="" group-title="Sports" tvg-country="CA" tvg-language="English",Hard Knocks
-https://d3uyzhwvmemdyf.cloudfront.net/v1/master/9d062541f2ff39b5c0f48b743c6411d25f62fc25/HardKnocks-PLEX/121.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",Sardari TV
-http://158.69.124.9:1935/sardaritv/sardaritv/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",CBC Television
-https://cbcrclinear-tor.akamaized.net/hls/live/2042757/CBCRCLINEAR_TOR_3/master5.m3u8
-#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="CA" tvg-language="English",CBC News Network
-https://cbcrclinear-tor.akamaized.net/hls/live/2042769/geo_allow_ca/CBCRCLINEAR_TOR_15/master5.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",Pardesi TV
-http://stream.pardesitv.online/pardesi/index.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/1EqQGKS.png" group-title="Entertainment" tvg-country="CA" tvg-language="English",CBC News
-https://d2ny9lo79ujali.cloudfront.net/CBC_News_International.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="CA" tvg-language="English",Love Nature
-https://pb-ehs1glsha1juy.akamaized.net/Love_Nature_4K.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Sports" tvg-country="CA" tvg-language="English",TSN The Ocho
-https://d3pnbvng3bx2nj.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-rds8g35qfqrnv/TSN_The_Ocho.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="CA" tvg-language="English",NatureTime
+https://amg00090-blueantllc-lovenature-au-samsungau-wggcn.amagi.tv/playlist/amg00090-blueantllc-lovenature-au-samsungau/playlist.m3u8
 #EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="CA" tvg-language="English",Kidoodle.TV
 https://amg07653-apmc-amg07653c9-samsung-us-8740.playouts.now.amagi.tv/playlist.m3u8
 #EXTINF:-1 tvg-logo="" group-title="Sports" tvg-country="CA" tvg-language="English",Fight Network
 https://a-cdn.klowdtv.com/live2/fight_720p/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="CA" tvg-language="English",Love Pets
-https://amg01576-blueskyeenterta-lovepetsemea-samsungse-ctamh.amagi.tv/playlist/amg01576-blueskyeenterta-lovepetsemea-samsungse/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="CA" tvg-language="English",NatureTime
-https://amg00090-blueantllc-lovenature-au-samsungau-wggcn.amagi.tv/playlist/amg00090-blueantllc-lovenature-au-samsungau/playlist.m3u8

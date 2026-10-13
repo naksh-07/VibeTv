@@ -1,0 +1,252 @@
+[
+  {
+    "id": 103,
+    "name": "Animax Asia India",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 1133.9,
+    "err": "",
+    "url": "https://amg02159-kcglobal-amg02159c1-samsung-in-521.playouts.now.amagi.tv/playlist/amg02159-kcglobal-animax-samsungin/playlist.m3u8"
+  },
+  {
+    "id": 112,
+    "name": "Sony Yay! (576p)",
+    "country": "IN",
+    "language": "hin",
+    "status": "FAILED",
+    "latency_ms": 4009.1,
+    "err": "<urlopen error timed out>",
+    "url": "http://103.178.78.151:7505/play/a0ux/index.m3u8"
+  },
+  {
+    "id": 1433,
+    "name": "Anime x HIDIVE",
+    "country": "US",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 2048.8,
+    "err": "",
+    "url": "https://jmp2.uk/plu-6793eaa4bc03978b9bc63db1.m3u8"
+  },
+  {
+    "id": 1444,
+    "name": "Crunchyroll",
+    "country": "US",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1357.9,
+    "err": "",
+    "url": "https://jmp2.uk/plu-65652f7fc0fc88000883537a.m3u8"
+  },
+  {
+    "id": 1466,
+    "name": "Naruto",
+    "country": "US",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1894.1,
+    "err": "",
+    "url": "https://jmp2.uk/plu-5f6df5a173d7340007c559f7.m3u8"
+  },
+  {
+    "id": 1471,
+    "name": "One Piece",
+    "country": "US",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1894.1,
+    "err": "",
+    "url": "https://jmp2.uk/plu-624b1c8d4321e200073ee421.m3u8"
+  },
+  {
+    "id": 2238,
+    "name": "Disney Channel",
+    "country": "BG",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 968.2,
+    "err": "",
+    "url": "https://s6.hopslan.com/disneyX/index.m3u8"
+  },
+  {
+    "id": 2422,
+    "name": "NHK Educational (NHK Eテレ)",
+    "country": "JP",
+    "language": "jpn",
+    "status": "LIVE_OK",
+    "latency_ms": 1637.5,
+    "err": "",
+    "url": "https://naori-test.netgenx.site/pxx.php?shk_cid=hdgd02#.m3u8"
+  },
+  {
+    "id": 1437,
+    "name": "BBC Four/CBeebies",
+    "country": "UK",
+    "language": "eng",
+    "status": "FAILED",
+    "latency_ms": 607.2,
+    "err": "HTTP Error 403: Forbidden",
+    "url": "http://193.46.58.239:8080/CbeebiesHD/index.m3u8"
+  },
+  {
+    "id": 104,
+    "name": "Disney International HD",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 398.6,
+    "err": "",
+    "url": "http://103.151.60.162:2122/play/a018/index.m3u8?hls"
+  },
+  {
+    "id": 105,
+    "name": "Disney Junior",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 440.4,
+    "err": "",
+    "url": "http://103.151.60.162:2122/play/a016/index.m3u8?hls"
+  },
+  {
+    "id": 107,
+    "name": "Hungama TV",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 217.8,
+    "err": "",
+    "url": "http://103.185.24.134:3001/HUNGAMA/index.m3u8"
+  },
+  {
+    "id": 109,
+    "name": "Nick Jr",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 328.9,
+    "err": "",
+    "url": "http://103.185.24.134:3001/NICK-JR/index.m3u8"
+  },
+  {
+    "id": 110,
+    "name": "Nickelodeon",
+    "country": "IN",
+    "language": "hin",
+    "status": "FAILED",
+    "latency_ms": 4121.1,
+    "err": "timed out",
+    "url": "http://103.185.24.134:3001/NICK/index.m3u8"
+  },
+  {
+    "id": 111,
+    "name": "Sonic",
+    "country": "IN",
+    "language": "hin",
+    "status": "FAILED",
+    "latency_ms": 4118.8,
+    "err": "timed out",
+    "url": "http://103.185.24.134:3001/SONIC/index.m3u8"
+  },
+  {
+    "id": 113,
+    "name": "Super Hungama",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 200.0,
+    "err": "",
+    "url": "http://103.185.24.134:3001/SUPER-HUNGAMA/index.m3u8"
+  },
+  {
+    "id": 1469,
+    "name": "Nickelodeon Pluto TV",
+    "country": "US",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1535.1,
+    "err": "",
+    "url": "https://jmp2.uk/plu-5ca673e0d0bd6c2689c94ce3.m3u8"
+  },
+  {
+    "id": 1458,
+    "name": "Kidoodle.TV",
+    "country": "CA",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1312.3,
+    "err": "",
+    "url": "https://amg07653-apmc-amg07653c9-samsung-us-8740.playouts.now.amagi.tv/playlist.m3u8"
+  },
+  {
+    "id": 2245,
+    "name": "KidZone Max",
+    "country": "EE",
+    "language": "eng",
+    "status": "FAILED",
+    "latency_ms": 2391.7,
+    "err": "HTTP Error 403: ",
+    "url": "https://v4-pan-n79-cdn-01.live.cdn.cgates.lt/live/dash/560706/index.mpd"
+  },
+  {
+    "id": 2253,
+    "name": "Pluto TV Juniorklubben",
+    "country": "SE",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1539.1,
+    "err": "",
+    "url": "https://jmp2.uk/plu-61c09a78bd194c0008decc28.m3u8"
+  },
+  {
+    "id": 2255,
+    "name": "Pluto TV Tecknade klassiker",
+    "country": "SE",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 2191.8,
+    "err": "",
+    "url": "https://jmp2.uk/plu-67f5095a3481170e6843d95d.m3u8"
+  },
+  {
+    "id": 2256,
+    "name": "Pluto TV Tecknat",
+    "country": "SE",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 3452.4,
+    "err": "",
+    "url": "https://jmp2.uk/plu-61c0b6f028e94c000782684a.m3u8"
+  },
+  {
+    "id": 2257,
+    "name": "Pluto TV Tegnefilm",
+    "country": "SE",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1996.6,
+    "err": "",
+    "url": "https://jmp2.uk/plu-61c09938e0d3a700072b68b1.m3u8"
+  },
+  {
+    "id": 2272,
+    "name": "Tom And Jerry",
+    "country": "DO",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1666.0,
+    "err": "",
+    "url": "https://live20.bozztv.com/giatvplayout7/giatv-208314/playlist.m3u8"
+  },
+  {
+    "id": 2273,
+    "name": "Totally Turtles",
+    "country": "DE",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1849.0,
+    "err": "",
+    "url": "https://jmp2.uk/plu-5d6792bd6be2998ad0ccce30.m3u8"
+  }
+]

@@ -1,40 +1,26 @@
 [
   {
-    "name": "PBS Travel",
+    "name": "Travelxp",
     "category": "Lifestyle",
-    "streamUrl": "https://d3hqevbyoxtkoi.cloudfront.net/PBS_Travel.m3u8",
+    "streamUrl": "https://amg00416-amg00416c9-samsung-in-4882.playouts.now.amagi.tv/playlist/amg00416-travelxp-travelxphd-samsungin/playlist.m3u8",
     "logo": null,
-    "country": "US",
+    "country": "IN",
     "quality": "1080p",
     "source": "iptv-org-api",
-    "channel_id": "PBSTravel.us",
-    "language": "eng",
-    "target_lang": "English",
-    "id": 1644,
-    "backupUrls": [],
-    "isHealthy": true,
-    "rank_score": 94,
-    "popularity_tier": "TIER_1_ELITE"
-  },
-  {
-    "name": "NBC LX Home",
-    "category": "Lifestyle",
-    "streamUrl": "https://plex-xumoent-ch485-e7l5l.fast.nbcuni.com/live/master_5.m3u8",
-    "logo": null,
-    "country": "US",
-    "quality": "1080p",
-    "source": "iptv-org-api",
-    "channel_id": "NBCLXHome.us",
-    "language": "eng",
-    "target_lang": "English",
-    "id": 1641,
+    "channel_id": "Travelxp.in",
+    "is_subtitled_or_dual": true,
+    "language": "hin",
+    "target_lang": "Hindi",
+    "jioId": null,
+    "tvgId": null,
+    "id": 506,
     "backupUrls": [
-      "https://dn7vkzd5khpp3.cloudfront.net/master.m3u8",
-      "https://dn7vkzd5khpp3.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-jnz0hbnuaajo2/b3d9d2ee-94c1-4de2-bb46-b1ed009f4f30/4.m3u8"
+      "http://103.151.60.162:2122/play/a01s/index.m3u8?hls"
     ],
     "isHealthy": true,
-    "rank_score": 92,
-    "popularity_tier": "TIER_1_ELITE"
+    "rank_score": 86,
+    "popularity_tier": "TIER_1_ELITE",
+    "device_target": "mobile"
   },
   {
     "name": "NDTV Good Times",
@@ -56,22 +42,8 @@
     ],
     "isHealthy": true,
     "rank_score": 91,
-    "popularity_tier": "TIER_1_ELITE"
-  },
-  {
-    "id": 2432,
-    "name": "Shop Channel Japan",
-    "original_name": "ショップチャンネル",
-    "category": "Lifestyle",
-    "country": "JP",
-    "language": "jpn",
-    "target_lang": "Japanese",
-    "quality": "720p / HD",
-    "streamUrl": "https://stream3.shopch.jp/HLS/master.m3u8",
-    "logo": "https://i.imgur.com/CCMAF7W.png",
-    "tvg_id": "ShopChannel.jp",
-    "rank_score": 91,
-    "popularity_tier": "TIER_1_ELITE"
+    "popularity_tier": "TIER_1_ELITE",
+    "device_target": "mobile"
   },
   {
     "name": "Tastemade",
@@ -92,7 +64,26 @@
     ],
     "isHealthy": true,
     "rank_score": 87,
-    "popularity_tier": "TIER_1_ELITE"
+    "popularity_tier": "TIER_1_ELITE",
+    "device_target": "mobile"
+  },
+  {
+    "name": "PBS Travel",
+    "category": "Lifestyle",
+    "streamUrl": "https://d3hqevbyoxtkoi.cloudfront.net/PBS_Travel.m3u8",
+    "logo": null,
+    "country": "US",
+    "quality": "1080p",
+    "source": "iptv-org-api",
+    "channel_id": "PBSTravel.us",
+    "language": "eng",
+    "target_lang": "English",
+    "id": 1644,
+    "backupUrls": [],
+    "isHealthy": true,
+    "rank_score": 94,
+    "popularity_tier": "TIER_1_ELITE",
+    "device_target": "mobile"
   },
   {
     "name": "Tastemade Travel",
@@ -112,7 +103,29 @@
     ],
     "isHealthy": true,
     "rank_score": 87,
-    "popularity_tier": "TIER_1_ELITE"
+    "popularity_tier": "TIER_1_ELITE",
+    "device_target": "mobile"
+  },
+  {
+    "name": "NBC LX Home",
+    "category": "Lifestyle",
+    "streamUrl": "https://plex-xumoent-ch485-e7l5l.fast.nbcuni.com/live/master_5.m3u8",
+    "logo": null,
+    "country": "US",
+    "quality": "1080p",
+    "source": "iptv-org-api",
+    "channel_id": "NBCLXHome.us",
+    "language": "eng",
+    "target_lang": "English",
+    "id": 1641,
+    "backupUrls": [
+      "https://dn7vkzd5khpp3.cloudfront.net/master.m3u8",
+      "https://dn7vkzd5khpp3.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-jnz0hbnuaajo2/b3d9d2ee-94c1-4de2-bb46-b1ed009f4f30/4.m3u8"
+    ],
+    "isHealthy": true,
+    "rank_score": 92,
+    "popularity_tier": "TIER_1_ELITE",
+    "device_target": "mobile"
   },
   {
     "name": "The Design Network",
@@ -133,85 +146,8 @@
     ],
     "isHealthy": true,
     "rank_score": 87,
-    "popularity_tier": "TIER_1_ELITE"
-  },
-  {
-    "name": "Travelxp",
-    "category": "Lifestyle",
-    "streamUrl": "https://amg00416-amg00416c9-samsung-in-4882.playouts.now.amagi.tv/playlist/amg00416-travelxp-travelxphd-samsungin/playlist.m3u8",
-    "logo": null,
-    "country": "IN",
-    "quality": "1080p",
-    "source": "iptv-org-api",
-    "channel_id": "Travelxp.in",
-    "is_subtitled_or_dual": true,
-    "language": "hin",
-    "target_lang": "Hindi",
-    "jioId": null,
-    "tvgId": null,
-    "id": 506,
-    "backupUrls": [
-      "http://103.151.60.162:2122/play/a01s/index.m3u8?hls"
-    ],
-    "isHealthy": true,
-    "rank_score": 86,
-    "popularity_tier": "TIER_1_ELITE"
-  },
-  {
-    "name": "HGTV Asia",
-    "category": "Lifestyle",
-    "streamUrl": "https://freem3u.xyz/api/live/play.m3u8?vid=99",
-    "logo": null,
-    "country": "US",
-    "quality": "1080p",
-    "source": "iptv-org-api",
-    "channel_id": "HGTVAsia.us",
-    "language": "eng",
-    "target_lang": "English",
-    "id": 1632,
-    "backupUrls": [],
-    "isHealthy": true,
-    "rank_score": 85,
-    "popularity_tier": "TIER_1_ELITE"
-  },
-  {
-    "name": "Zee Zest HD (1080p)",
-    "category": "Lifestyle",
-    "streamUrl": "http://103.167.255.18:8085/play/a0lm/index.m3u8",
-    "logo": "https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_ZEE_ZEST/images/LOGO_HD/LOGO_HD_image.png",
-    "country": "IN",
-    "quality": null,
-    "source": "deep2772_hindi_punjabi",
-    "tvg_id": "ZeeZest.in@HD",
-    "language": "hin",
-    "target_lang": "Hindi",
-    "jioId": null,
-    "tvgId": null,
-    "id": 507,
-    "backupUrls": [],
-    "isHealthy": false,
-    "rank_score": 84,
-    "popularity_tier": "TIER_2_PREMIUM"
-  },
-  {
-    "name": "Luxe TV",
-    "category": "Lifestyle",
-    "streamUrl": "http://103.154.3.101:5001/live/1736.m3u8",
-    "logo": null,
-    "country": "LU",
-    "quality": "1080p",
-    "source": "iptv-org-api",
-    "channel_id": "LuxeTV.lu",
-    "is_subtitled_or_dual": true,
-    "language": "eng",
-    "target_lang": "English",
-    "id": 2405,
-    "backupUrls": [
-      "http://nmk.ioapk.com:5050/4gtv-live121/index.m3u8"
-    ],
-    "isHealthy": false,
-    "rank_score": 61,
-    "popularity_tier": "TIER_3_CURATED"
+    "popularity_tier": "TIER_1_ELITE",
+    "device_target": "mobile"
   },
   {
     "name": "Superyacht TV",
@@ -228,6 +164,7 @@
     "backupUrls": [],
     "isHealthy": true,
     "rank_score": 61,
-    "popularity_tier": "TIER_3_CURATED"
+    "popularity_tier": "TIER_3_CURATED",
+    "device_target": "mobile"
   }
 ]

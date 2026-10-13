@@ -1,61 +1,9 @@
 #EXTM3U
-#EXTINF:-1 tvg-logo="" group-title="Movies" tvg-country="UK" tvg-language="English",GREAT! movies
-https://amg01753-narrativeuk-amg01753c3-lg-gb-1833.playouts.now.amagi.tv/playlist/amg01753-narrativeuk-greatmovies-lggb/playlist.m3u8
 #EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Drama
 https://amg00793-amg00793c40-rakuten-es-5444.playouts.now.amagi.tv/playlist.m3u8
 #EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Brit
 http://57.128.231.171:8080/309/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC UHD 1
-https://xemzi.short.gy/1000001
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC UHD 2
-https://xemzi.short.gy/1000002
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",ITV2
-https://xemzi.short.gy/1000012
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 10
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_010/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 11
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_011/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 12
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_012/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 13
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_013/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 14
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_014/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 15
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_015/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 16
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_016/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 17
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_017/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 18
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_018/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 19
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_019/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 2
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_002/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 20
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_020/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 21
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_021/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 22
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_022/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 23
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_023/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 24
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_024/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 3
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_003/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 4
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_004/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 5
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_005/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 6
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_006/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 7
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_007/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 8
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_008/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",BBC Red Button 9
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_009/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="UK" tvg-language="English",BBC Four/CBeebies
-http://193.46.58.239:8080/CbeebiesHD/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",Mr Bean Live Action
+https://amg00627-amg00627c40-rakuten-uk-5725.playouts.now.amagi.tv/playlist/amg00627-banijayfast-mrbeanpopupcc-rakutenuk/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="UK" tvg-language="English",Top Gear
+https://jmp2.uk/plu-638e10220aa6a6000726979f.m3u8

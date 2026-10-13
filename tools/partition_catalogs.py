@@ -86,10 +86,14 @@ def main():
         country_summary[c_code] = len(items)
         print(f"  -> Country {c_code}: {len(items)} channels -> {json_path}")
 
-    # 3. Export Master M3U8
-    print("\n[*] Exporting master M3U8 playlist...")
+    # 3. Export Master M3U8 & Dedicated TV Catalog
+    print("\n[*] Exporting master M3U8 and TV catalog...")
     export_m3u8(catalog, "dist/master_catalog.m3u8", title="VibeTv Master Catalog")
+    export_m3u8(catalog, "dist/channels_tv.m3u8", title="VibeTv Android TV Catalog")
+    with open("dist/channels_tv.json", "w", encoding="utf-8") as f:
+        json.dump(catalog, f, indent=2, ensure_ascii=False)
     print(f"  -> dist/master_catalog.m3u8: {len(catalog)} channels")
+    print(f"  -> dist/channels_tv.json & .m3u8: {len(catalog)} channels (Tagged for TV)")
 
     # 4. Segment by Target Language & Subtitles
     print("\n[*] Exporting language and subtitle partitions:")

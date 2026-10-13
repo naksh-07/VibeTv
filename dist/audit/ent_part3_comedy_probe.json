@@ -1,0 +1,86 @@
+[
+  {
+    "name": "Top Gear",
+    "status": "LIVE_OK",
+    "latency_ms": 1624.8,
+    "url": "https://jmp2.uk/plu-638e10220aa6a6000726979f.m3u8"
+  },
+  {
+    "name": "Mr Bean Live Action",
+    "status": "LIVE_OK",
+    "latency_ms": 839.7,
+    "url": "https://amg00627-amg00627c40-rakuten-uk-5725.playouts.now.amagi.tv/playlist/amg00627-banijayfast-mrbeanpopupcc-rakutenuk/playlist.m3u8"
+  },
+  {
+    "name": "Just for Laughs Gags",
+    "status": "LIVE_OK",
+    "latency_ms": 1711.6,
+    "url": "https://distributionsjustepourrire-justforlaughsgags-1-be.samsung.wurl.tv/playlist.m3u8"
+  },
+  {
+    "name": "FailArmy",
+    "status": "LIVE_OK",
+    "latency_ms": 2640.9,
+    "url": "https://jmp2.uk/plu-5f5141c1605ddf000748eb1b.m3u8"
+  },
+  {
+    "name": "Wipeout Xtra",
+    "status": "LIVE_OK",
+    "latency_ms": 1838.9,
+    "url": "https://amg00627-banijaygroup-wipeoutxtraau-samsungau-ashbl.amagi.tv/playlist/amg00627-banijaygroup-wipeoutxtraau-samsungau/playlist.m3u8"
+  },
+  {
+    "name": "Comedy Central Pluto TV",
+    "status": "LIVE_OK",
+    "latency_ms": 1991.1,
+    "url": "https://jmp2.uk/plu-5f357e91b18f0b00073583d2.m3u8"
+  },
+  {
+    "name": "Comedy Central Roast",
+    "status": "LIVE_OK",
+    "latency_ms": 1119.8,
+    "url": "https://jmp2.uk/plu-6641fd41b18d700008e7e2b8.m3u8"
+  },
+  {
+    "name": "Deal or No Deal",
+    "status": "LIVE_OK",
+    "latency_ms": 704.9,
+    "url": "https://amg00627-banijaygroup-dealornodeal-samsungau-si7xg.amagi.tv/playlist/amg00627-banijaygroup-dealornodeal-samsungau/playlist.m3u8"
+  },
+  {
+    "name": "The Price Is Right",
+    "status": "LIVE_OK",
+    "latency_ms": 2244.9,
+    "url": "https://jmp2.uk/plu-64c2214c2a7f2200089a0c4b.m3u8"
+  },
+  {
+    "name": "NBC Comedy Vault",
+    "status": "LIVE_OK",
+    "latency_ms": 1439.4,
+    "url": "https://plex-xumoent-ch485-e7l5l.fast.nbcuni.com/live/master_6.m3u8"
+  },
+  {
+    "name": "Fear Factor (24/7)",
+    "status": "FAILED",
+    "latency_ms": 1325.7,
+    "url": "https://jmp2.uk/plu-5d15024467554fdf1dc5062a.m3u8"
+  },
+  {
+    "name": "Pluto TV Storage Wars",
+    "status": "FAILED",
+    "latency_ms": 1473.6,
+    "url": "https://jmp2.uk/plu-5e5812b1c55bc6000736142a.m3u8"
+  },
+  {
+    "name": "Baywatch (24/7)",
+    "status": "FAILED",
+    "latency_ms": 676.6,
+    "url": "https://fremantle-baywatch-samsungau.amagi.tv/playlist.m3u8"
+  },
+  {
+    "name": "PBS Antiques Roadshow",
+    "status": "FAILED",
+    "latency_ms": 826.0,
+    "url": "https://d3hqevbyoxtkoi.cloudfront.net/PBS_Antiques_Roadshow.m3u8"
+  }
+]

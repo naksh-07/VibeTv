@@ -1,0 +1,332 @@
+[
+  {
+    "id": 2421,
+    "name": "Nippon TV (NTV)",
+    "country": "JP",
+    "language": "jpn",
+    "status": "LIVE_OK",
+    "latency_ms": 2456.4,
+    "err": "",
+    "url": "https://naori-test.netgenx.site/pxx.php?shk_cid=hdgd03#.m3u8"
+  },
+  {
+    "id": 2423,
+    "name": "NHK BSP4K",
+    "country": "JP",
+    "language": "jpn",
+    "status": "LIVE_OK",
+    "latency_ms": 1785.3,
+    "err": "",
+    "url": "https://naori-test.netgenx.site/pxx.php?shk_cid=bs01#.m3u8"
+  },
+  {
+    "id": 2424,
+    "name": "NHK BS",
+    "country": "JP",
+    "language": "jpn",
+    "status": "LIVE_OK",
+    "latency_ms": 1322.9,
+    "err": "",
+    "url": "https://naori-test.netgenx.site/pxx.php?shk_cid=bs02#.m3u8"
+  },
+  {
+    "id": 2425,
+    "name": "BS Nippon TV (BS日テレ)",
+    "country": "JP",
+    "language": "jpn",
+    "status": "LIVE_OK",
+    "latency_ms": 1540.6,
+    "err": "",
+    "url": "https://naori-test.netgenx.site/pxx.php?shk_cid=bs03#.m3u8"
+  },
+  {
+    "id": 2426,
+    "name": "TV Asahi (テレビ朝日)",
+    "country": "JP",
+    "language": "jpn",
+    "status": "LIVE_OK",
+    "latency_ms": 2465.0,
+    "err": "",
+    "url": "https://tvasahi.mov3.co/hls/tvasahi.m3u8"
+  },
+  {
+    "id": 2427,
+    "name": "Fuji TV (フジテレビ)",
+    "country": "JP",
+    "language": "jpn",
+    "status": "LIVE_OK",
+    "latency_ms": 2354.8,
+    "err": "",
+    "url": "https://fujitv4.mov3.co/hls/fujitv.m3u8"
+  },
+  {
+    "id": 2428,
+    "name": "TV Tokyo (テレビ東京)",
+    "country": "JP",
+    "language": "jpn",
+    "status": "LIVE_OK",
+    "latency_ms": 1775.5,
+    "err": "",
+    "url": "https://tvtokyo.mov3.co/hls/tvtokyo.m3u8"
+  },
+  {
+    "id": 2429,
+    "name": "TBS (TBSテレビ)",
+    "country": "JP",
+    "language": "jpn",
+    "status": "LIVE_OK",
+    "latency_ms": 2074.8,
+    "err": "",
+    "url": "https://tbs5.mov3.co/hls/tbs.m3u8"
+  },
+  {
+    "id": 2433,
+    "name": "Tokyo MX (TOKYO MX チャンネル)",
+    "country": "JP",
+    "language": "jpn",
+    "status": "LIVE_OK",
+    "latency_ms": 1265.6,
+    "err": "",
+    "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01287-rakutentvjapan-tokyomx-cmaf-rakutenjp/playlist.m3u8"
+  },
+  {
+    "id": 1930,
+    "name": "NHK World Premium",
+    "country": "JP",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1223.9,
+    "err": "",
+    "url": "https://media-tyo.hls.nhkworld.jp/hls/wp/live/master.m3u8"
+  },
+  {
+    "id": 1980,
+    "name": "Rai Italia",
+    "country": "IT",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1124.0,
+    "err": "",
+    "url": "https://d3k8wzt41aflvx.cloudfront.net/RAIHD/Live.m3u8"
+  },
+  {
+    "id": 1993,
+    "name": "RTHK TV 32",
+    "country": "HK",
+    "language": "eng",
+    "status": "FAILED",
+    "latency_ms": 1129.8,
+    "err": "HTTP Error 403: Forbidden",
+    "url": "https://rthktv32-live.akamaized.net/hls/live/2036819/RTHKTV32/master.m3u8"
+  },
+  {
+    "id": 2012,
+    "name": "Silk Way",
+    "country": "KZ",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1225.1,
+    "err": "",
+    "url": "https://hlspackager.akamaized.net/live/DB/SILKWAY/SILKWAY/SILKWAY.m3u8"
+  },
+  {
+    "id": 2083,
+    "name": "Vietnam Today",
+    "country": "VN",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1536.3,
+    "err": "",
+    "url": "https://amagi-live.ondemandkorea.com/amgplt0456.m3u8"
+  },
+  {
+    "id": 1918,
+    "name": "MyZen TV",
+    "country": "FR",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1945.1,
+    "err": "",
+    "url": "https://cdn-ue1-prod.tsv2.amagi.tv/linear/amg01255-secomcofites-my-myzen-en-plex/playlist.m3u8"
+  },
+  {
+    "id": 1752,
+    "name": "Awkward",
+    "country": "SE",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 2457.4,
+    "err": "",
+    "url": "https://jmp2.uk/plu-61c0925c738ecd000882450a.m3u8"
+  },
+  {
+    "id": 1852,
+    "name": "Hard Knocks Fighting Championship",
+    "country": "PL",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1417.6,
+    "err": "",
+    "url": "https://d39g1vxj2ef6in.cloudfront.net/v1/master/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod-rakuten-stitched/master.m3u8?ads.xumo_channelId=88883037"
+  },
+  {
+    "id": 1776,
+    "name": "CBC TV8",
+    "country": "BB",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1358.2,
+    "err": "",
+    "url": "https://1740288887.rsc.cdn77.org/1740288887/index.m3u8"
+  },
+  {
+    "id": 1741,
+    "name": "Adinkra TV",
+    "country": "GH",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 2253.1,
+    "err": "",
+    "url": "https://59d39900ebfb8.streamlock.net/adinkratvny/adinkratvny/playlist.m3u8"
+  },
+  {
+    "id": 1807,
+    "name": "Distrito Comedia",
+    "country": "MX",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 907.1,
+    "err": "",
+    "url": "http://181.119.66.28:8081/DISTRITO-COMEDIA/index.m3u8"
+  },
+  {
+    "id": 1808,
+    "name": "DLTV 1",
+    "country": "TH",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 2455.4,
+    "err": "",
+    "url": "https://cdn-live.dltv.ac.th/dltv01.m3u8"
+  },
+  {
+    "id": 1830,
+    "name": "Europa Europa",
+    "country": "AR",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 2350.0,
+    "err": "",
+    "url": "https://iptv.bitred.cl/EUROPAEUROPA_HD/index.m3u8"
+  },
+  {
+    "id": 1835,
+    "name": "Faraja Television",
+    "country": "UG",
+    "language": "eng",
+    "status": "FAILED",
+    "latency_ms": 9144.9,
+    "err": "<urlopen error timed out>",
+    "url": "https://panel.freedomflixtv.org:3868/hybrid/play.m3u8"
+  },
+  {
+    "id": 1857,
+    "name": "Ignite Television",
+    "country": "GY",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 2425.6,
+    "err": "",
+    "url": "https://rpn.bozztv.com/ignitelive/ignitetv/ignitetv/tracks-v1a1/mono.m3u8"
+  },
+  {
+    "id": 1877,
+    "name": "Kordia TV",
+    "country": "NZ",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 2250.1,
+    "err": "",
+    "url": "https://ptvlive.kordia.net.nz/out/v1/3fc2254c865a457c8d7fbbce227a2aae/index.m3u8"
+  },
+  {
+    "id": 1903,
+    "name": "MMTV",
+    "country": "MV",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1026.7,
+    "err": "",
+    "url": "https://sendlive.online/hls/mmtv.m3u8"
+  },
+  {
+    "id": 1922,
+    "name": "NBC TV",
+    "country": "PG",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1430.3,
+    "err": "",
+    "url": "https://205444.global.ssl.fastly.net/64ee8a084b935f9f8a6f8825/live_ab333a6093bc11eeb89fbd81423485b7/index.fmp4.m3u8"
+  },
+  {
+    "id": 2013,
+    "name": "Sindh TV",
+    "country": "PK",
+    "language": "eng",
+    "status": "FAILED",
+    "latency_ms": 4003.9,
+    "err": "<urlopen error timed out>",
+    "url": "http://103.250.28.74:8000/play/a00u/index.m3u8"
+  },
+  {
+    "id": 2034,
+    "name": "Telearuba",
+    "country": "AW",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 3935.9,
+    "err": "",
+    "url": "https://cdn01.setar.aw/Telearuba/telearuba/playlist.m3u8"
+  },
+  {
+    "id": 2036,
+    "name": "Television Caribbean",
+    "country": "KN",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 2708.4,
+    "err": "",
+    "url": "https://live.kingdom-tv.com:3545/stream/play.m3u8"
+  },
+  {
+    "id": 2040,
+    "name": "The Indonesia Channel",
+    "country": "ID",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 2662.0,
+    "err": "",
+    "url": "https://restreamer.indonusa.id:8443/d5f4ad43-1b5a-4b0f-8bef-5b37224ed221.m3u8"
+  },
+  {
+    "id": 2062,
+    "name": "TV2",
+    "country": "DZ",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 714.1,
+    "err": "",
+    "url": "http://185.9.2.18/chid_347/index.m3u8"
+  },
+  {
+    "id": 1990,
+    "name": "RTB Go",
+    "country": "BN",
+    "language": "eng",
+    "status": "FAILED",
+    "latency_ms": 914.2,
+    "err": "HTTP Error 403: Forbidden",
+    "url": "https://d1211whpimeups.cloudfront.net/smil:rtbgo/playlist.m3u8"
+  }
+]

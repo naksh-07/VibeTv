@@ -1,127 +1,31 @@
 #EXTM3U
-#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="IN" tvg-language="Hindi",National Geographic Wild
-http://103.151.60.162:2122/play/a01f/index.m3u8?hls
-#EXTINF:-1 tvg-logo="" group-title="Sports" tvg-country="IN" tvg-language="English",Sony Sports Ten 5
-http://103.151.60.162:2122/play/a028/index.m3u8?hls
-#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="BG" tvg-language="English",Disney Channel
-https://s6.hopslan.com/disneyX/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="BG" tvg-language="English",National Geographic
-http://103.185.24.134:3001/NATGEO-HD/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Movies" tvg-country="IN" tvg-language="Hindi",Sony Pix
-http://103.151.60.162:2122/play/a01d/index.m3u8?hls
-#EXTINF:-1 tvg-logo="" group-title="Movies" tvg-country="IN" tvg-language="Hindi",Star Movies
-http://103.185.24.134:3001/Star-Movies/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="IN" tvg-language="Hindi",Sony BBC Earth
-http://103.185.24.134:3001/SONY-BBC/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="IN" tvg-language="Hindi",ABP News
-https://d1rc86nwwc9fag.cloudfront.net/vglive-sk-472500/abpnews/master.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Lifestyle" tvg-country="IN" tvg-language="Hindi",NDTV Good Times
-https://amg01448-samsungin-ndtvgoodtimes-samsungin-ad-gp.amagi.tv/playlist/amg01448-samsungin-ndtvgoodtimes-samsungin/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="JP" tvg-language="English",NHK World Premium
-https://media-tyo.hls.nhkworld.jp/hls/wp/live/master.m3u8
-#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="IN" tvg-language="English",News18 Assam North-East
-https://n18syndication.akamaized.net/bpk-tv/News18_Assam_North_East_NW18_MOB/output01/master.m3u8
-#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="IN" tvg-language="Hindi",Times Now
-https://dztlhgid9me95.cloudfront.net/live-tv/Vidgyor/timesnow/timesnow_master.m3u8
 #EXTINF:-1 tvg-logo="" group-title="Lifestyle" tvg-country="IN" tvg-language="Hindi",Travelxp
 https://amg00416-amg00416c9-samsung-in-4882.playouts.now.amagi.tv/playlist/amg00416-travelxp-travelxphd-samsungin/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Sports" tvg-country="FR" tvg-language="English",Eurosport 1
-http://88.212.15.17/live/esp1_hun/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Sports" tvg-country="FR" tvg-language="English",Eurosport 2
-http://88.212.15.17/live/esp2_hun/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="SE" tvg-language="English",Awkward
-https://jmp2.uk/plu-61c0925c738ecd000882450a.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Sports" tvg-country="FR" tvg-language="English",Trace Sport Stars
-https://lightning-tracesport-samsungau.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Movies" tvg-country="CM" tvg-language="English",Allo Cine
-https://d1yl6bf4hrzbr0.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-5km3zs4zs9sp0/allo.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Movies" tvg-country="BR" tvg-language="English",CINDIE TV
-https://cc-hqw8u5r1nshjc.akamaized.net/scheduler/scheduleMaster/352.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="RU" tvg-language="Hindi",RT Documentary
-https://rt-rtd.rttv.com/dvr/rtdoc/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Sports" tvg-country="FR" tvg-language="English",Kozoom TV
-https://streams2.sofast.tv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/fdd6f243-f971-4a1a-9510-97ac01d6b37f/manifest.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Sports" tvg-country="KW" tvg-language="English",KTV Sport
-https://kwtspta.cdn.mangomolo.com/sp/smil:sp.stream.smil/chunklist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Sports" tvg-country="OM" tvg-language="English",Oman Sports TV
-https://partneta.cdn.mgmlcdn.com/omsport/smil:omsport.stream.smil/chunklist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Sports" tvg-country="AT" tvg-language="English",Red Bull TV
-https://db34cc6127ac459db55cab5f97cd66b9.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-680-WORBAUENFAST-WHALETVPLUS/680/whaletvplus/hls/master/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Sports" tvg-country="AE" tvg-language="English",Sharjah Sports
-https://svs.itworkscdn.net/smc4sportslive/smc4tv.smil/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Sports" tvg-country="UA" tvg-language="English",Sport 1 Baltic
-http://stream.mcquack.net/461/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="DE" tvg-language="English",Curiosity NOW
-https://amg00170-amg00170c4-samsung-gb-4232.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="ES" tvg-language="English",Love The Planet
-https://amg01821-amg01821c12-rlaxx-gb-10461.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="DE" tvg-language="English",Terra Mater WILD
-https://amg01775-amg01775c1-amgplt0343.playout.now3.amagi.tv/playlist/amg01775-amg01775c1-amgplt0343/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="MY" tvg-language="Hindi",TV2
-http://185.9.2.18/chid_347/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Movies" tvg-country="CO" tvg-language="English",MCI Television
-https://video.ejeserver.com/live/mcitelevision.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Movies" tvg-country="SA" tvg-language="English",Movies Action
-https://shd-amg-fast.edgenextcdn.net/tx011/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="FR" tvg-language="English",MyZen TV
-https://cdn-ue1-prod.tsv2.amagi.tv/linear/amg01255-secomcofites-my-myzen-en-plex/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IT" tvg-language="English",Rai Italia
-https://d3k8wzt41aflvx.cloudfront.net/RAIHD/Live.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="HK" tvg-language="English",RTHK TV 32
-https://rthktv32-live.akamaized.net/hls/live/2036819/RTHKTV32/master.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="KZ" tvg-language="English",Silk Way
-https://hlspackager.akamaized.net/live/DB/SILKWAY/SILKWAY/SILKWAY.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="VN" tvg-language="English",Vietnam Today
-https://amagi-live.ondemandkorea.com/amgplt0456.m3u8
-#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="DE" tvg-language="English",DW
-https://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/master.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="EE" tvg-language="English",KidZone Max
-https://v4-pan-n79-cdn-01.live.cdn.cgates.lt/live/dash/560706/index.mpd
-#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="CR" tvg-language="English",Gex TV
-https://live20.bozztv.com/akamaissh101/ssh101/gextvaccess/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Lifestyle" tvg-country="IN" tvg-language="Hindi",NDTV Good Times
+https://amg01448-samsungin-ndtvgoodtimes-samsungin-ad-gp.amagi.tv/playlist/amg01448-samsungin-ndtvgoodtimes-samsungin/playlist.m3u8
 #EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="NL" tvg-language="English",XITE Hits
 https://d726x48n2pd5h.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-skxr1pazhltvp/XITE_Hits.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="MX" tvg-language="English",Distrito Comedia
-http://181.119.66.28:8081/DISTRITO-COMEDIA/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="TH" tvg-language="English",DLTV 1
-https://cdn-live.dltv.ac.th/dltv01.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="AR" tvg-language="English",Europa Europa
-https://iptv.bitred.cl/EUROPAEUROPA_HD/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="MV" tvg-language="English",MMTV
-https://sendlive.online/hls/mmtv.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="PG" tvg-language="English",NBC TV
-https://205444.global.ssl.fastly.net/64ee8a084b935f9f8a6f8825/live_ab333a6093bc11eeb89fbd81423485b7/index.fmp4.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="AW" tvg-language="English",Telearuba
-https://cdn01.setar.aw/Telearuba/telearuba/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="DZ" tvg-language="English",TV2
-http://185.9.2.18/chid_347/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Sports" tvg-country="DE" tvg-language="English",Pluto TV Snooker 900
-https://jmp2.uk/plu-68ac5543a1ac0c90f2c8943e.m3u8
-#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="BY" tvg-language="English",Belarus-24
-https://ngtrk.dc.beltelecom.by/ngtrk/smil:belarus24.smil/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="IQ" tvg-language="English",Dijlah TV
-https://ghaasiflu.online/Dijlah/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="UZ" tvg-language="English",UzReport TV
-https://stream8.cinerama.uz/1015/tracks-v1a1/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="SR" tvg-language="Hindi",Trishul Broadcasting Network
-https://live.suricloud.com/hls/tbntv/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Movies" tvg-country="SX" tvg-language="English",TVCARiB Cinema
-https://cdn.mycloudstream.io/hls/live/broadcast/l3vslw4i/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="BN" tvg-language="English",RTB Go
-https://d1211whpimeups.cloudfront.net/smil:rtbgo/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="SE" tvg-language="English",Pluto TV Juniorklubben
-https://jmp2.uk/plu-61c09a78bd194c0008decc28.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="SE" tvg-language="English",Pluto TV Tecknade klassiker
-https://jmp2.uk/plu-67f5095a3481170e6843d95d.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="SE" tvg-language="English",Pluto TV Tecknat
-https://jmp2.uk/plu-61c0b6f028e94c000782684a.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="SE" tvg-language="English",Pluto TV Tegnefilm
-https://jmp2.uk/plu-61c09938e0d3a700072b68b1.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="DE" tvg-language="English",Curiosity NOW
+https://amg00170-amg00170c4-samsung-gb-4232.playouts.now.amagi.tv/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="DE" tvg-language="English",Terra Mater WILD
+https://amg01775-amg01775c1-amgplt0343.playout.now3.amagi.tv/playlist/amg01775-amg01775c1-amgplt0343/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="RU" tvg-language="Hindi",RT Documentary
+https://rt-rtd.rttv.com/dvr/rtdoc/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Wildlife" tvg-country="ES" tvg-language="English",Love The Planet
+https://amg01821-amg01821c12-rlaxx-gb-10461.playouts.now.amagi.tv/playlist.m3u8
 #EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="DE" tvg-language="English",Totally Turtles
 https://jmp2.uk/plu-5d6792bd6be2998ad0ccce30.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="BQ" tvg-language="English",Live99FM
-https://media.streambrothers.com:1936/8014/8014/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Lifestyle" tvg-country="LU" tvg-language="English",Luxe TV
-http://103.154.3.101:5001/live/1736.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="NA" tvg-language="English",Tjil TV
-https://hls-1zdhtxpm-livepush.akamaized.net/live_cdn/nsM12Xw0C1xXdJ/em0Wx71z-ec6EWJb/rewind-3600.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="BG" tvg-language="English",Disney Channel
+https://s6.hopslan.com/disneyX/index.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Sports" tvg-country="IN" tvg-language="English",Sony Sports Ten 5
+http://103.151.60.162:2122/play/a028/index.m3u8?hls
+#EXTINF:-1 tvg-logo="" group-title="Sports" tvg-country="AT" tvg-language="English",Red Bull TV
+https://db34cc6127ac459db55cab5f97cd66b9.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-680-WORBAUENFAST-WHALETVPLUS/680/whaletvplus/hls/master/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="DE" tvg-language="English",DW
+https://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="QA" tvg-language="English",Al Jazeera
+https://live-hls-apps-aja-fa.getaj.net/AJA/01.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="SE" tvg-language="English",Comedy Central Roast
+https://jmp2.uk/plu-6641fd41b18d700008e7e2b8.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="IT" tvg-language="English",Rai Italia
+https://d3k8wzt41aflvx.cloudfront.net/RAIHD/Live.m3u8

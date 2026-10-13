@@ -101,37 +101,27 @@ Instant Zapping     Toggle Translucent      If Drawer Open:
 
 ---
 
-## 📺 Curated Channel Lineup
+---
 
-| # | Channel Name | Category | Resolution |
-| :-: | :--- | :--- | :-: |
-| **01** | Animax Asia India | Animation | 1080p |
-| **02** | DD National HD | National | 1080p |
-| **03** | DD Kisan | Infotainment | 1080p |
-| **04** | DD Sports | Sports | 720p / 1080p |
-| **05** | Gyandarshan | Education | 720p |
-| **06** | Food Food | Lifestyle | 576p |
-| **07** | History TV18 HD | Documentary | 1080p |
-| **08** | Sony BBC Earth HD | Documentary | 1080p |
-| **09** | National Geographic HD | Documentary | 1080p |
-| **10** | National Geographic Wild HD | Documentary | 1080p |
-| **11** | INFAST | Lifestyle | 1080p |
-| **12** | INWILD | Documentary | 1080p |
-| **13** | InWonder | Science | 1080p |
-| **14** | Travelxp HD | Travel | 1080p |
-| **15** | NDTV Good Times | Lifestyle | 1080p |
-| **16** | Zee Comedy Nation | Entertainment | 1080p |
-| **17** | The Pet Collective India | Entertainment | 1080p |
-| **18** | WeatherSpy (India) | Infotainment | 1080p |
-| **19** | MediBizTV | Education | 720p |
-| **20** | TV BRICS English | General | 1080p |
-| **21** | Aaj Tak HD | News | 1080p |
-| **22** | ABP News | News | 1080p |
-| **23** | India TV | News | 720p |
-| **24** | 9X Jalwa | Music | 1080p |
-| **25** | B4U Music | Music | 1080p |
-| **26** | Mastiii | Music | 576p |
-| **27** | Sansad TV 1 HD | Legislative | 1080p |
+## 📺 Universal Elite Channel Lineup (114 Handpicked Channels)
+
+VibeTv features a handpicked, verified, bloat-free catalog of **114 Universal Elite Channels** spanning 8 curated categories:
+
+| Category | Count | Key Featured Channels |
+| :--- | :---: | :--- |
+| 🎭 **Entertainment** | **29** | Sony SAB HD (TMKOC), Sony TV HD, Colors HD, Zee TV HD, Star Bharat, BBC Drama, BBC Brit, Hell's Kitchen, Mythbusters, Mr Bean, Top Gear, Just for Laughs, Tokyo MX, TV Tokyo, Fuji TV, Nippon TV |
+| 🧸 **Kids & Anime** | **16** | Crunchyroll, Naruto (24/7), One Piece (24/7), Hungama TV, Super Hungama, Animax Asia India, Tom & Jerry (24/7), Totally Turtles, Disney Junior, Nick Jr, Disney International |
+| 🦁 **Wildlife & Doc** | **14** | Sony BBC Earth HD, Nat Geo Wild HD, Nat Geo HD, Curiosity NOW, Love Nature (NatureTime), Terra Mater WILD, Pluto TV History, Bloomberg Originals, RT Documentary |
+| ⚽ **Sports** | **14** | Sony Sports Ten 1 HD (WWE/UCL), Star Sports 2 Hindi HD, Star Sports Select 1 HD, ESPN, Fox Sports 1, F1 Channel (24/7), Cricket Gold (24/7), DD Sports |
+| 🎬 **Movies** | **13** | Star Gold HD, Sony Max HD, Zee Cinema HD, Colors Cineplex HD, Star Movies HD, Star Movies Select HD, AMC, Warner TV Asia, USA Network, SYFY |
+| 🎵 **Music** | **11** | MTV Biggest Pop, XITE Hits, Deluxe Dance, Music Box 80s, Mastiii, B4U Music, 9X Jalwa, Zoom, YRF Music |
+| 📰 **News** | **9** | DW (Deutsche Welle), Bloomberg TV, CNA (Channel NewsAsia), Al Jazeera English, Euronews, ABC News Live, CBS News 24/7, NHK General Tokyo, Weathernews LiVE |
+| ✈️ **Lifestyle & Food** | **8** | Travelxp, NDTV Good Times, Tastemade, PBS Travel, NBC LX Home, The Design Network, Superyacht TV |
+
+### 🗄️ Multi-Tier Catalog Architecture
+- 📱 **Universal Default (`app/assets/channels.json` & `dist/channels.json`)**: 114 handpicked channels (0 dead, 0 bloat, 0 Godi media, 100% active).
+- 📺 **TV Extended Catalog (`dist/channels_tv.json`)**: 403 active channels tailored for Android TV D-Pad navigation.
+- 🏛️ **Master Archive (`dist/master_catalog.backup_full.json`)**: 2,435 fully indexed international feeds for archival & future retrieval.
 
 ---
 

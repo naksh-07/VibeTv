@@ -1,0 +1,402 @@
+[
+  {
+    "id": 2,
+    "name": "&TV HD (1080p)",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 1494.4,
+    "err": "",
+    "url": "https://amg01117-amg01117c1-amgplt0029.playout.now3.amagi.tv/playlist/amg01117-amg01117c1-amgplt0029/playlist.m3u8"
+  },
+  {
+    "id": 3,
+    "name": "&TV International",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 2401.4,
+    "err": "",
+    "url": "https://3f56f997.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9BbmRUVl9ITFM/playlist.m3u8"
+  },
+  {
+    "id": 590,
+    "name": "RetroCrush",
+    "country": "US",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1327.2,
+    "err": "",
+    "url": "https://linear-899.frequency.stream/dist/cineverse/899/hls/master/playlist.m3u8"
+  },
+  {
+    "id": 183,
+    "name": "Zee South Flix",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 780.5,
+    "err": "",
+    "url": "https://amg00862-amg00862c9-amgplt0173.playout.now3.amagi.tv/playlist/amg00862-amg00862c9-amgplt0173/playlist.m3u8"
+  },
+  {
+    "id": 28,
+    "name": "Sony Pix",
+    "country": "IN",
+    "language": "hin",
+    "status": "FAILED",
+    "latency_ms": 1348.3,
+    "err": "Remote end closed connection without response",
+    "url": "http://103.151.60.162:2122/play/a01d/index.m3u8?hls"
+  },
+  {
+    "id": 30,
+    "name": "Star Gold",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 1894.5,
+    "err": "",
+    "url": "http://103.185.24.134:3001/Star-Gold/index.m3u8"
+  },
+  {
+    "id": 34,
+    "name": "Star Movies",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 2139.3,
+    "err": "",
+    "url": "http://103.185.24.134:3001/Star-Movies/index.m3u8"
+  },
+  {
+    "id": 548,
+    "name": "GREAT! movies",
+    "country": "UK",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 886.9,
+    "err": "",
+    "url": "https://amg01753-narrativeuk-amg01753c3-lg-gb-1833.playouts.now.amagi.tv/playlist/amg01753-narrativeuk-greatmovies-lggb/playlist.m3u8"
+  },
+  {
+    "id": 515,
+    "name": "AMC",
+    "country": "US",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 754.4,
+    "err": "",
+    "url": "http://23.239.31.26:8989/amc/index.m3u8"
+  },
+  {
+    "id": 612,
+    "name": "Warner TV Asia",
+    "country": "US",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 2435.8,
+    "err": "",
+    "url": "https://cdn4.skygo.mn/live/disk1/Warner/HLSv3-FTA/Warner.m3u8"
+  },
+  {
+    "id": 550,
+    "name": "Hallmark Movies & More",
+    "country": "US",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 2069.8,
+    "err": "",
+    "url": "https://dbrb49pjoymg4.cloudfront.net/v1/master/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod_default_xumo-ams-aws/master.m3u8?ads.xumo_channelId=99991709"
+  },
+  {
+    "id": 556,
+    "name": "Lifetime Movies",
+    "country": "US",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1109.8,
+    "err": "",
+    "url": "https://amg00276-amg00276c21-samsung-gb-5270.playouts.now.amagi.tv/playlist.m3u8"
+  },
+  {
+    "id": 179,
+    "name": "Star Maa Movies HD (720p)",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 3030.1,
+    "err": "",
+    "url": "https://da86m1sqpm3o0.cloudfront.net/28072023/smil:maamovies.smil/chunklist_b2628000.m3u8"
+  },
+  {
+    "id": 12,
+    "name": "Colors Cineplex HD (1080p)",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 2532.1,
+    "err": "",
+    "url": "https://raw.githubusercontent.com/amazeyourself/adaptive-streams/refs/heads/main/streams/gb/YuppTV/ColorsCineplexUK.m3u8"
+  },
+  {
+    "id": 33,
+    "name": "Star Gold Select HD (1080p)",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 582.8,
+    "err": "",
+    "url": "http://103.185.24.134:3001/Star-Gold/index.m3u8"
+  },
+  {
+    "id": 41,
+    "name": "Zee Cinema",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 803.9,
+    "err": "",
+    "url": "https://d1g8wgjurz8via.cloudfront.net/bpk-tv/NGCHD/default/NGCHD.m3u8"
+  },
+  {
+    "id": 43,
+    "name": "Zee Cinema HD (1080p)",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 600.9,
+    "err": "",
+    "url": "https://raw.githubusercontent.com/amazeyourself/adaptive-streams/refs/heads/main/streams/sg/YuppTV/ZeeCinemaAPAC.m3u8"
+  },
+  {
+    "id": 177,
+    "name": "Shubh Cinema TV",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 1436.2,
+    "err": "",
+    "url": "https://d393sxaxig6bax.cloudfront.net/out/v1/589cf2cf44bf42bb941e817a2240d62e/index.m3u8"
+  },
+  {
+    "id": 182,
+    "name": "Zee Cinemalu HD (1080p)",
+    "country": "IN",
+    "language": "hin",
+    "status": "FAILED",
+    "latency_ms": 4005.5,
+    "err": "<urlopen error timed out>",
+    "url": "http://103.167.255.18:8085/play/a0ns/index.m3u8"
+  },
+  {
+    "id": 11,
+    "name": "Colors Cineplex",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 740.3,
+    "err": "",
+    "url": "https://raw.githubusercontent.com/amazeyourself/adaptive-streams/refs/heads/main/streams/gb/YuppTV/ColorsCineplexUK.m3u8"
+  },
+  {
+    "id": 26,
+    "name": "Sony Max 2",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 946.4,
+    "err": "",
+    "url": "http://107.167.16.138/sonymax2/index.m3u8?token=test"
+  },
+  {
+    "id": 27,
+    "name": "Sony Max HD",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 228.9,
+    "err": "",
+    "url": "http://103.185.24.134:3001/SonyMAX/index.m3u8"
+  },
+  {
+    "id": 29,
+    "name": "Star Cinema",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 943.9,
+    "err": "",
+    "url": "http://c0.cdn.trinity-tv.net/stream/nh9u54a7sfnc2hwzxr2zwykwkqm43bgyyzsm68ybbbnjei8kytwcgs3zm5gnw5c6efa5gr3fadzqe686w8gj2eaehrj89wvujvqza3kez78dtknwbbmnqf79yygmqqg7e9pnc3i3bpywjkiqrwke94yf.m3u8"
+  },
+  {
+    "id": 31,
+    "name": "Star Gold 2 HD",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 374.6,
+    "err": "",
+    "url": "http://103.151.60.162:2122/play/a01v/index.m3u8?hls"
+  },
+  {
+    "id": 32,
+    "name": "Star Gold HD",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 215.0,
+    "err": "",
+    "url": "http://103.185.24.134:3001/Star-Gold/index.m3u8"
+  },
+  {
+    "id": 35,
+    "name": "Star Movies HD",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 249.4,
+    "err": "",
+    "url": "http://103.185.24.134:3001/Star-Movies/index.m3u8"
+  },
+  {
+    "id": 36,
+    "name": "Star Movies Select HD",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 386.0,
+    "err": "",
+    "url": "http://103.151.60.162:2122/play/a02l/index.m3u8?hls"
+  },
+  {
+    "id": 40,
+    "name": "Zee Action",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 805.1,
+    "err": "",
+    "url": "http://107.167.16.138/zeeaction/index.m3u8?token=test"
+  },
+  {
+    "id": 42,
+    "name": "Zee Cinema APAC",
+    "country": "IN",
+    "language": "hin",
+    "status": "LIVE_OK",
+    "latency_ms": 3667.3,
+    "err": "",
+    "url": "https://raw.githubusercontent.com/amazeyourself/adaptive-streams/refs/heads/main/streams/sg/YuppTV/ZeeCinemaAPAC.m3u8"
+  },
+  {
+    "id": 542,
+    "name": "FilmRise Forensic Files",
+    "country": "US",
+    "language": "eng",
+    "status": "FAILED",
+    "latency_ms": 3286.9,
+    "err": "HTTP Error 403: Forbidden",
+    "url": "https://pb-x9qsxrudiq9d2.akamaized.net/webvtt/v1/18584c3f3a2a4df8/88886014/master.m3u8"
+  },
+  {
+    "id": 568,
+    "name": "Paramount Movie Channel",
+    "country": "US",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 8519.7,
+    "err": "",
+    "url": "https://jmp2.uk/plu-5cb0cae7a461406ffe3f5213.m3u8"
+  },
+  {
+    "id": 569,
+    "name": "Paramount+ Picks",
+    "country": "US",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 3963.4,
+    "err": "",
+    "url": "https://jmp2.uk/plu-5ff8c708653d080007361b14.m3u8"
+  },
+  {
+    "id": 597,
+    "name": "SYFY",
+    "country": "US",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 703.0,
+    "err": "",
+    "url": "http://23.237.104.106:8080/USA_SYFY/index.m3u8"
+  },
+  {
+    "id": 610,
+    "name": "USA Network",
+    "country": "US",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 719.2,
+    "err": "",
+    "url": "http://190.197.41.183/USA_NETWORK/index.m3u8"
+  },
+  {
+    "id": 1659,
+    "name": "Allo Cine",
+    "country": "CM",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 857.1,
+    "err": "",
+    "url": "https://d1yl6bf4hrzbr0.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-5km3zs4zs9sp0/allo.m3u8"
+  },
+  {
+    "id": 1663,
+    "name": "CINDIE TV",
+    "country": "BR",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1742.9,
+    "err": "",
+    "url": "https://cc-hqw8u5r1nshjc.akamaized.net/scheduler/scheduleMaster/352.m3u8"
+  },
+  {
+    "id": 1678,
+    "name": "KCM",
+    "country": "SG",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 638.7,
+    "err": "",
+    "url": "https://amg02159-amg02159c7-samsung-in-4001.playouts.now.amagi.tv/playlist/amg02159-kcglobal-kcm-samsungin/playlist.m3u8"
+  },
+  {
+    "id": 1679,
+    "name": "MCI Television",
+    "country": "CO",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 4008.2,
+    "err": "",
+    "url": "https://video.ejeserver.com/live/mcitelevision.m3u8"
+  },
+  {
+    "id": 1682,
+    "name": "Movies Action",
+    "country": "SA",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1049.2,
+    "err": "",
+    "url": "https://shd-amg-fast.edgenextcdn.net/tx011/playlist.m3u8"
+  },
+  {
+    "id": 1717,
+    "name": "TVCARiB Cinema",
+    "country": "SX",
+    "language": "eng",
+    "status": "LIVE_OK",
+    "latency_ms": 1751.0,
+    "err": "",
+    "url": "https://cdn.mycloudstream.io/hls/live/broadcast/l3vslw4i/index.m3u8"
+  }
+]

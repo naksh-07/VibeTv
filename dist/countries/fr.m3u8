@@ -1,15 +1,3 @@
 #EXTM3U
-#EXTINF:-1 tvg-logo="" group-title="Sports" tvg-country="FR" tvg-language="English",Eurosport 1
-http://88.212.15.17/live/esp1_hun/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Sports" tvg-country="FR" tvg-language="English",Eurosport 2
-http://88.212.15.17/live/esp2_hun/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Sports" tvg-country="FR" tvg-language="English",Trace Sport Stars
-https://lightning-tracesport-samsungau.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Sports" tvg-country="FR" tvg-language="English",Kozoom TV
-https://streams2.sofast.tv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/fdd6f243-f971-4a1a-9510-97ac01d6b37f/manifest.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="FR" tvg-language="English",MyZen TV
-https://cdn-ue1-prod.tsv2.amagi.tv/linear/amg01255-secomcofites-my-myzen-en-plex/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="FR" tvg-language="English",Qwest TV
-https://qwestjazz-rakuten.amagi.tv/hls/amagi_hls_data_rakutenAA-qwestjazz-rakuten/CDN/master.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Music" tvg-country="FR" tvg-language="English",Qwest TV Jazz & Beyond
-https://samsungau-qwestjazz-samsungtv-zw2jc.amagi.tv/playlist/samsungau-qwestjazz-samsungtv/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="FR" tvg-language="English",Euronews English
+https://dash4.antik.sk/live/test_euronews/playlist.m3u8
