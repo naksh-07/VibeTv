@@ -1,36 +1,36 @@
 {
-  "total_channels": 2435,
+  "total_channels": 403,
   "category_counts": {
-    "Movies": 237,
-    "Entertainment": 1229,
-    "Sports": 134,
-    "Kids": 136,
-    "Wildlife": 82,
-    "Music": 193,
-    "Lifestyle": 104,
-    "News": 320
+    "Movies": 40,
+    "Sports": 41,
+    "Kids": 25,
+    "Wildlife": 20,
+    "Entertainment": 156,
+    "News": 96,
+    "Lifestyle": 12,
+    "Music": 13
   },
   "country_counts": {
-    "IN": 517,
-    "US": 922,
-    "UK": 104,
-    "CA": 92,
-    "DE": 58,
-    "AU": 42,
-    "SE": 159,
-    "FR": 26,
-    "NG": 20,
-    "SG": 16,
+    "IN": 135,
+    "US": 105,
+    "UK": 30,
+    "CA": 12,
+    "DE": 8,
+    "AU": 10,
+    "SE": 5,
+    "FR": 7,
+    "NG": 0,
+    "SG": 1,
     "JP": 16
   },
   "playback_strategies": {
-    "DIRECT": 1918,
-    "DIRECT_WITH_BROWSER_UA": 198,
-    "PROXY_RECOMMENDED": 319
+    "DIRECT_WITH_BROWSER_UA": 49,
+    "PROXY_RECOMMENDED": 82,
+    "DIRECT": 272
   },
   "protocols": {
-    ".m3u8": 2331,
-    "OTHER": 73,
-    ".mpd": 31
+    ".m3u8": 370,
+    "OTHER": 9,
+    ".mpd": 24
   }
 }

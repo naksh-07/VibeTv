@@ -21,6 +21,9 @@
 - [x] Full-Scale Emulator Debugging & Audit: Verified on `Rooted_Pixel7_API34` (Android 14, API 34). All 6 test vectors passed.
 - [x] IPTV Stream Doctor & Self-Healing Engine: Automated multi-mirror harvesting, edge geo-spoofing proxy, and 4-tier client fallback engine.
 - [x] Encrypted Timeshift & 2-Hour Auto-Purge DVR Engine: AES-128/CTR zero-plaintext disk cache, 20-min sliding window eviction, 2-hour TTL auto-purge, and full touch HUD integration.
+- [x] Algorithmic Channel Ranking & Top-Tier Curation (Option B): Scored 2,435 channels down to 436 elite channels (82.1% bloat reduction) based on domestic popularity, content value, and stream quality with 100% whitelist protection.
+- [x] Stream Health Diagnostics & Dead Channel Purge: Probed 436 channels, purged 33 verified dead/offline streams down to 403 active/jugaad-ready channels (0 dead).
+- [x] Cloudflare Worker Edge Auto-Sync: `cloudflare-worker/src/fallback_channels.json` synchronized with 403 channels; 9/9 unit tests green.
 
 ## Next Actions
 - Monitor long-duration timeshift buffer stability under low Wi-Fi bandwidth.

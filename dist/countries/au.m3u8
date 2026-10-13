@@ -1,58 +1,6 @@
 #EXTM3U
-#EXTINF:-1 tvg-logo="" group-title="Movies" tvg-country="AU" tvg-language="English",CTB Perth Movies Channel
-https://movies.ctbperth.net.au/hls/stream.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/ZjKvXPn.png" group-title="Entertainment" tvg-country="AU" tvg-language="English",10 HD
-https://i.mjh.nz/.r/10-nsw.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/NlZLut8.png" group-title="Entertainment" tvg-country="AU" tvg-language="English",10 Peach
-https://i.mjh.nz/.r/10peach-nsw.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/OXtIkOn.png" group-title="Entertainment" tvg-country="AU" tvg-language="English",10 Shake
-https://i.mjh.nz/.r/10shake-nsw.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/6iIYCyC.png" group-title="Entertainment" tvg-country="AU" tvg-language="English",7flix
-https://i.mjh.nz/.r/7flix-syd.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/zpr12HP.png" group-title="Entertainment" tvg-country="AU" tvg-language="English",7mate
-https://i.mjh.nz/.r/7mate-syd.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/6pyIg02.png" group-title="Entertainment" tvg-country="AU" tvg-language="English",7two
-https://i.mjh.nz/.r/7two-syd.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/sWmE1kq.png" group-title="Entertainment" tvg-country="AU" tvg-language="English",9Gem Ⓖ
-https://i.mjh.nz/.r/gem-nsw.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/1CFGu5O.png" group-title="Entertainment" tvg-country="AU" tvg-language="English",9Go! Ⓖ
-https://i.mjh.nz/.r/go-nsw.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/ZCUiqlL.png" group-title="Entertainment" tvg-country="AU" tvg-language="English",9Life Ⓖ
-https://i.mjh.nz/.r/life-nsw.m3u8
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/en/c/c2/Logo_of_9RUSH.png" group-title="Entertainment" tvg-country="AU" tvg-language="English",9Rush Ⓖ
-https://i.mjh.nz/.r/rush-nsw.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="AU" tvg-language="English",ABC Entertains
-https://c.mjh.nz/abc-me.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="AU" tvg-language="English",ABC TV
-https://c.mjh.nz/abc-act.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="AU" tvg-language="English",ABC TV Plus
-https://c.mjh.nz/abc-tv-plus.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="AU" tvg-language="English",Channel 9
-https://9now-livestreams-fhd-t.akamaized.net/u/prod/simulcast/adl/ch9/hls/r1/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="AU" tvg-language="English",CTB Perth
-https://live.ctbperth.net.au/hls/0/stream.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/HZohlNk.png" group-title="Entertainment" tvg-country="AU" tvg-language="English",M4TV
-https://5a32c05065c79.streamlock.net/live/stream/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Entertainment" tvg-country="AU" tvg-language="English",MIS Televizija
-https://5afd52b55ff79.streamlock.net/MISTV/myStream/playlist.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/SMXwfr5.png" group-title="Entertainment" tvg-country="AU" tvg-language="English",Nine
-https://i.mjh.nz/.r/channel-9-nsw.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/YR7sXaN.png" group-title="Entertainment" tvg-country="AU" tvg-language="English",NITV Ⓖ
-https://i.mjh.nz/.r/sbs-5nsw.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/pma0OCf.png" group-title="Entertainment" tvg-country="AU" tvg-language="English",Racing.com
-https://racingvic-i.akamaized.net/hls/live/598695/racingvic/1500.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/qN9p4h0.png" group-title="Entertainment" tvg-country="AU" tvg-language="English",SBS Food Ⓖ
-https://i.mjh.nz/.r/sbs-3syd.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/WMKCkD0.png" group-title="Entertainment" tvg-country="AU" tvg-language="English",SBS Viceland Ⓖ
-https://i.mjh.nz/.r/sbs-2syd.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/V6hhtCx.png" group-title="Entertainment" tvg-country="AU" tvg-language="English",SBS World Movies Ⓖ
-https://i.mjh.nz/.r/sbs-4syd.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/GBl1ynA.png" group-title="Entertainment" tvg-country="AU" tvg-language="English",SBS Ⓖ
-https://i.mjh.nz/.r/sbs-sbst.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/6zwKJaa.png" group-title="Entertainment" tvg-country="AU" tvg-language="English",Seven
-https://i.mjh.nz/.r/seven-syd.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/p3QCBOo.png" group-title="Entertainment" tvg-country="AU" tvg-language="English",TVSN
-https://tvsnhlslivetest.akamaized.net/hls/live/2034711/EXPO-MSL4/master.m3u8
+#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="AU" tvg-language="English",ABC News
+https://abc-news-dmd-streams-1.akamaized.net/out/v1/701126012d044971b3fa89406a440133/index.m3u8
 #EXTINF:-1 tvg-logo="" group-title="Sports" tvg-country="AU" tvg-language="English",Cricket Gold
 https://streams2.sofast.tv/ptnr-yupptv/title-cricketgold/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/b2048bb8-1686-4432-aa50-647245383e0c/manifest.m3u8
 #EXTINF:-1 tvg-logo="" group-title="Sports" tvg-country="AU" tvg-language="English",Sky Racing 1
@@ -65,21 +13,9 @@ https://2gblive.akamaized.net/hls/live/2033805/2GB/index.m3u8
 https://3awlive.akamaized.net/hls/live/2032295/3AW/index.m3u8
 #EXTINF:-1 tvg-logo="" group-title="News" tvg-country="AU" tvg-language="English",6PR
 https://6prlive.akamaized.net/hls/live/2033806/6PR/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="AU" tvg-language="English",ABC News
-https://abc-news-dmd-streams-1.akamaized.net/out/v1/701126012d044971b3fa89406a440133/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="AU" tvg-language="English",Ausbiz TV
-https://d9quh89lh7dtw.cloudfront.net/public-output/index.m3u8
 #EXTINF:-1 tvg-logo="" group-title="News" tvg-country="AU" tvg-language="English",News24
 https://skynewsau-live-premium.akamaized.net/hls/live/2105299/skynews/live.m3u8
-#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="AU" tvg-language="English",SBS WorldWatch
-http://44.32.200.142:5004/auto/v35
 #EXTINF:-1 tvg-logo="" group-title="News" tvg-country="AU" tvg-language="English",Sky News Extra 3
 https://skynewsau-live.akamaized.net/hls/live/2002691/skynewsau-extra3/master.m3u8
 #EXTINF:-1 tvg-logo="" group-title="News" tvg-country="AU" tvg-language="English",ticker News
 https://live-hls-7agy.livepush.io/live_abr_cdn/nsitWAl1pTZtwca/emnmZbKZcO8RfwJR/index.m3u8
-#EXTINF:-1 tvg-logo="" group-title="News" tvg-country="AU" tvg-language="English",WeatherSpy
-https://jukin-weatherspy-2-au.samsung.wurl.tv/playlist.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Kids" tvg-country="AU" tvg-language="English",ABC Kids
-https://c.mjh.nz/abc-kids.m3u8
-#EXTINF:-1 tvg-logo="" group-title="Lifestyle" tvg-country="AU" tvg-language="English",10 Bold
-https://dce3793146fef017.mediapackage.us-west-2.amazonaws.com/out/v1/55cdf73af7894775ba6de8f57482b66a/CMAF_HLS/index.m3u8

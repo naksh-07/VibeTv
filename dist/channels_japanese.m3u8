@@ -21,11 +21,11 @@ https://tbs5.mov3.co/hls/tbs.m3u8
 https://nhk4.mov3.co/hls/nhk.m3u8
 #EXTINF:-1 tvg-logo="https://channel.rakuten.co.jp/service/img/logo/chlogo-with-number/106_whethernews.png" group-title="News" tvg-country="JP" tvg-language="Japanese",Weathernews LiVE
 https://rch01e-alive-hls.akamaized.net/38fb45b25cdb05a1/out/v1/4e907bfabc684a1dae10df8431a84d21/index.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/CCMAF7W.png" group-title="Lifestyle" tvg-country="JP" tvg-language="Japanese",Shop Channel Japan
-https://stream3.shopch.jp/HLS/master.m3u8
 #EXTINF:-1 tvg-logo="https://channel.rakuten.co.jp/service/img/logo/chlogo-with-number/108_mx.png" group-title="Entertainment" tvg-country="JP" tvg-language="Japanese",Tokyo MX (TOKYO MX チャンネル)
 https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01287-rakutentvjapan-tokyomx-cmaf-rakutenjp/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://channel.rakuten.co.jp/service/img/logo/chlogo-with-number/105_fnn.png" group-title="News" tvg-country="JP" tvg-language="Japanese",FNN Prime Online (フジテレビ)
 https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01287-rakutentvjapan-news4-cmaf-rakutenjp/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://channel.rakuten.co.jp/service/img/logo/chlogo-with-number/106_mbs.png" group-title="News" tvg-country="JP" tvg-language="Japanese",MBS News (MBSニュース)
 https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01287-rakutentvjapan-news5-cmaf-rakutenjp/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/CCMAF7W.png" group-title="Lifestyle" tvg-country="JP" tvg-language="Japanese",Shop Channel Japan
+https://stream3.shopch.jp/HLS/master.m3u8

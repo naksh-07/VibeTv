@@ -158,7 +158,9 @@ def main():
             "tvgId": ch.get("tvgId"),
             "source": ch.get("source"),
             "playback_mode": playback_mode,
-            "failure_risk": failure_risk
+            "failure_risk": failure_risk,
+            "rank_score": ch.get("rank_score", 50),
+            "popularity_tier": ch.get("popularity_tier", "TIER_2_PREMIUM")
         })
 
     with open("dist/channels_metadata.json", "w", encoding="utf-8") as f:
@@ -176,6 +178,13 @@ def main():
     }
     with open("dist/catalog_index_meta.json", "w", encoding="utf-8") as f:
         json.dump(index_meta, f, indent=2)
+
+    # Synchronize to Cloudflare Worker edge fallback
+    worker_fallback = "cloudflare-worker/src/fallback_channels.json"
+    if os.path.exists("cloudflare-worker/src"):
+        with open(worker_fallback, "w", encoding="utf-8") as f:
+            json.dump(catalog, f, indent=2, ensure_ascii=False)
+        print(f"[*] Synchronized to Cloudflare Worker fallback: {worker_fallback}")
 
     print("\n[OK] Partitioning complete!")
 

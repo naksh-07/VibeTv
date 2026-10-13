@@ -1,426 +1,23 @@
 [
   {
-    "name": "CTB Perth Movies Channel",
-    "category": "Movies",
-    "streamUrl": "https://movies.ctbperth.net.au/hls/stream.m3u8",
+    "name": "ABC News",
+    "category": "News",
+    "streamUrl": "https://abc-news-dmd-streams-1.akamaized.net/out/v1/701126012d044971b3fa89406a440133/index.m3u8",
     "logo": null,
     "country": "AU",
     "quality": "720p",
     "source": "iptv-org-api",
-    "channel_id": "CTBPerthMoviesChannel.au",
+    "channel_id": "ABCNews.au",
     "language": "eng",
     "target_lang": "English",
-    "id": 1665,
-    "backupUrls": [],
-    "isHealthy": false
-  },
-  {
-    "name": "10 HD",
-    "category": "Entertainment",
-    "streamUrl": "https://i.mjh.nz/.r/10-nsw.m3u8",
-    "logo": "https://i.imgur.com/ZjKvXPn.png",
-    "country": "AU",
-    "quality": null,
-    "source": "free_tv_global",
-    "tvg_id": "10Sydney.au",
-    "language": "eng",
-    "target_lang": "English",
-    "id": 1722,
+    "id": 2156,
     "backupUrls": [
-      "https://mumbai-edge.smartplaytv.in/10TV/index.m3u8",
-      "https://cdn.pishow.tv/ott/live/391/master.m3u8",
-      "https://cdn3.wowza.com/5/cFh0V0QwUVc4SDl2/santa-paula/G0930_002/playlist.m3u8"
+      "https://c.mjh.nz/abc-news.m3u8",
+      "https://abcnews-streams.akamaized.net/hls/live/2023560/abcnewshudson1/master.m3u8"
     ],
-    "isHealthy": true
-  },
-  {
-    "name": "10 Peach",
-    "category": "Entertainment",
-    "streamUrl": "https://i.mjh.nz/.r/10peach-nsw.m3u8",
-    "logo": "https://i.imgur.com/NlZLut8.png",
-    "country": "AU",
-    "quality": null,
-    "source": "free_tv_global",
-    "tvg_id": "10Peach.au",
-    "language": "eng",
-    "target_lang": "English",
-    "id": 1723,
-    "backupUrls": [],
-    "isHealthy": true
-  },
-  {
-    "name": "10 Shake",
-    "category": "Entertainment",
-    "streamUrl": "https://i.mjh.nz/.r/10shake-nsw.m3u8",
-    "logo": "https://i.imgur.com/OXtIkOn.png",
-    "country": "AU",
-    "quality": null,
-    "source": "free_tv_global",
-    "tvg_id": "10Shake.au",
-    "language": "eng",
-    "target_lang": "English",
-    "id": 1724,
-    "backupUrls": [],
-    "isHealthy": true
-  },
-  {
-    "name": "7flix",
-    "category": "Entertainment",
-    "streamUrl": "https://i.mjh.nz/.r/7flix-syd.m3u8",
-    "logo": "https://i.imgur.com/6iIYCyC.png",
-    "country": "AU",
-    "quality": null,
-    "source": "free_tv_global",
-    "tvg_id": "7flix.au",
-    "language": "eng",
-    "target_lang": "English",
-    "id": 1728,
-    "backupUrls": [],
-    "isHealthy": true
-  },
-  {
-    "name": "7mate",
-    "category": "Entertainment",
-    "streamUrl": "https://i.mjh.nz/.r/7mate-syd.m3u8",
-    "logo": "https://i.imgur.com/zpr12HP.png",
-    "country": "AU",
-    "quality": null,
-    "source": "free_tv_global",
-    "tvg_id": "7mate.au",
-    "language": "eng",
-    "target_lang": "English",
-    "id": 1729,
-    "backupUrls": [],
-    "isHealthy": true
-  },
-  {
-    "name": "7two",
-    "category": "Entertainment",
-    "streamUrl": "https://i.mjh.nz/.r/7two-syd.m3u8",
-    "logo": "https://i.imgur.com/6pyIg02.png",
-    "country": "AU",
-    "quality": null,
-    "source": "free_tv_global",
-    "tvg_id": "7two.au",
-    "language": "eng",
-    "target_lang": "English",
-    "id": 1731,
-    "backupUrls": [],
-    "isHealthy": true
-  },
-  {
-    "name": "9Gem Ⓖ",
-    "category": "Entertainment",
-    "streamUrl": "https://i.mjh.nz/.r/gem-nsw.m3u8",
-    "logo": "https://i.imgur.com/sWmE1kq.png",
-    "country": "AU",
-    "quality": null,
-    "source": "free_tv_global",
-    "tvg_id": "9Gem.au",
-    "language": "eng",
-    "target_lang": "English",
-    "id": 1733,
-    "backupUrls": [],
-    "isHealthy": true
-  },
-  {
-    "name": "9Go! Ⓖ",
-    "category": "Entertainment",
-    "streamUrl": "https://i.mjh.nz/.r/go-nsw.m3u8",
-    "logo": "https://i.imgur.com/1CFGu5O.png",
-    "country": "AU",
-    "quality": null,
-    "source": "free_tv_global",
-    "tvg_id": "9Go.au",
-    "language": "eng",
-    "target_lang": "English",
-    "id": 1734,
-    "backupUrls": [],
-    "isHealthy": true
-  },
-  {
-    "name": "9Life Ⓖ",
-    "category": "Entertainment",
-    "streamUrl": "https://i.mjh.nz/.r/life-nsw.m3u8",
-    "logo": "https://i.imgur.com/ZCUiqlL.png",
-    "country": "AU",
-    "quality": null,
-    "source": "free_tv_global",
-    "tvg_id": "9Life.au",
-    "language": "eng",
-    "target_lang": "English",
-    "id": 1735,
-    "backupUrls": [],
-    "isHealthy": true
-  },
-  {
-    "name": "9Rush Ⓖ",
-    "category": "Entertainment",
-    "streamUrl": "https://i.mjh.nz/.r/rush-nsw.m3u8",
-    "logo": "https://upload.wikimedia.org/wikipedia/en/c/c2/Logo_of_9RUSH.png",
-    "country": "AU",
-    "quality": null,
-    "source": "free_tv_global",
-    "tvg_id": "9Rush.au",
-    "language": "eng",
-    "target_lang": "English",
-    "id": 1736,
-    "backupUrls": [],
-    "isHealthy": true
-  },
-  {
-    "name": "ABC Entertains",
-    "category": "Entertainment",
-    "streamUrl": "https://c.mjh.nz/abc-me.m3u8",
-    "logo": null,
-    "country": "AU",
-    "quality": "720p",
-    "source": "iptv-org-api",
-    "channel_id": "ABCEntertains.au",
-    "language": "eng",
-    "target_lang": "English",
-    "id": 1738,
-    "backupUrls": [],
-    "isHealthy": true
-  },
-  {
-    "name": "ABC TV",
-    "category": "Entertainment",
-    "streamUrl": "https://c.mjh.nz/abc-act.m3u8",
-    "logo": null,
-    "country": "AU",
-    "quality": "720p",
-    "source": "iptv-org-api",
-    "channel_id": "ABCTV.au",
-    "language": "eng",
-    "target_lang": "English",
-    "id": 1739,
-    "backupUrls": [
-      "https://amg01942-amg01942c6-stirr-us-10178.playouts.now.amagi.tv/playlist.m3u8",
-      "https://aegis-cloudfront-1.tubi.video/69c4e4f9-84fa-43eb-b38e-6d1f9464ca73/playlist.m3u8",
-      "https://content.uplynk.com/channel/ff809e6d9ec34109abfb333f0d4444b5.m3u8"
-    ],
-    "isHealthy": true
-  },
-  {
-    "name": "ABC TV Plus",
-    "category": "Entertainment",
-    "streamUrl": "https://c.mjh.nz/abc-tv-plus.m3u8",
-    "logo": null,
-    "country": "AU",
-    "quality": "720p",
-    "source": "iptv-org-api",
-    "channel_id": "ABCTVPlus.au",
-    "language": "eng",
-    "target_lang": "English",
-    "id": 1740,
-    "backupUrls": [],
-    "isHealthy": true
-  },
-  {
-    "name": "Channel 9",
-    "category": "Entertainment",
-    "streamUrl": "https://9now-livestreams-fhd-t.akamaized.net/u/prod/simulcast/adl/ch9/hls/r1/index.m3u8",
-    "logo": null,
-    "country": "AU",
-    "quality": "720p",
-    "source": "iptv-org-api",
-    "channel_id": "Channel9.au",
-    "language": "eng",
-    "target_lang": "English",
-    "id": 1781,
-    "backupUrls": [
-      "https://contact.gostreaming.tv/Con-11/index.m3u8",
-      "https://www.youtube.com/@israel9tv/live"
-    ],
-    "isHealthy": true
-  },
-  {
-    "name": "CTB Perth",
-    "category": "Entertainment",
-    "streamUrl": "https://live.ctbperth.net.au/hls/0/stream.m3u8",
-    "logo": null,
-    "country": "AU",
-    "quality": "720p",
-    "source": "iptv-org-api",
-    "channel_id": "CTBPerth.au",
-    "language": "eng",
-    "target_lang": "English",
-    "id": 1797,
-    "backupUrls": [],
-    "isHealthy": false
-  },
-  {
-    "name": "M4TV",
-    "category": "Entertainment",
-    "streamUrl": "https://5a32c05065c79.streamlock.net/live/stream/playlist.m3u8",
-    "logo": "https://i.imgur.com/HZohlNk.png",
-    "country": "AU",
-    "quality": null,
-    "source": "free_tv_global",
-    "tvg_id": "M4TV.au",
-    "language": "eng",
-    "target_lang": "English",
-    "id": 1890,
-    "backupUrls": [],
-    "isHealthy": false
-  },
-  {
-    "name": "MIS Televizija",
-    "category": "Entertainment",
-    "streamUrl": "https://5afd52b55ff79.streamlock.net/MISTV/myStream/playlist.m3u8",
-    "logo": null,
-    "country": "AU",
-    "quality": "720p",
-    "source": "iptv-org-api",
-    "channel_id": "MISTelevizija.au",
-    "language": "eng",
-    "target_lang": "English",
-    "id": 1900,
-    "backupUrls": [],
-    "isHealthy": false
-  },
-  {
-    "name": "Nine",
-    "category": "Entertainment",
-    "streamUrl": "https://i.mjh.nz/.r/channel-9-nsw.m3u8",
-    "logo": "https://i.imgur.com/SMXwfr5.png",
-    "country": "AU",
-    "quality": null,
-    "source": "free_tv_global",
-    "tvg_id": "NineNetwork.au",
-    "language": "eng",
-    "target_lang": "English",
-    "id": 1933,
-    "backupUrls": [],
-    "isHealthy": true
-  },
-  {
-    "name": "NITV Ⓖ",
-    "category": "Entertainment",
-    "streamUrl": "https://i.mjh.nz/.r/sbs-5nsw.m3u8",
-    "logo": "https://i.imgur.com/YR7sXaN.png",
-    "country": "AU",
-    "quality": null,
-    "source": "free_tv_global",
-    "tvg_id": "NITV.au",
-    "language": "eng",
-    "target_lang": "English",
-    "id": 1934,
-    "backupUrls": [],
-    "isHealthy": true
-  },
-  {
-    "name": "Racing.com",
-    "category": "Entertainment",
-    "streamUrl": "https://racingvic-i.akamaized.net/hls/live/598695/racingvic/1500.m3u8",
-    "logo": "https://i.imgur.com/pma0OCf.png",
-    "country": "AU",
-    "quality": null,
-    "source": "free_tv_global",
-    "tvg_id": "Racingcom.au",
-    "language": "eng",
-    "target_lang": "English",
-    "id": 1978,
-    "backupUrls": [
-      "https://racingvic-i.akamaized.net/hls/live/598695/racingvic/index1500.m3u8"
-    ],
-    "isHealthy": false
-  },
-  {
-    "name": "SBS Food Ⓖ",
-    "category": "Entertainment",
-    "streamUrl": "https://i.mjh.nz/.r/sbs-3syd.m3u8",
-    "logo": "https://i.imgur.com/qN9p4h0.png",
-    "country": "AU",
-    "quality": null,
-    "source": "free_tv_global",
-    "tvg_id": "SBSFood.au",
-    "language": "eng",
-    "target_lang": "English",
-    "id": 2003,
-    "backupUrls": [],
-    "isHealthy": true
-  },
-  {
-    "name": "SBS Viceland Ⓖ",
-    "category": "Entertainment",
-    "streamUrl": "https://i.mjh.nz/.r/sbs-2syd.m3u8",
-    "logo": "https://i.imgur.com/WMKCkD0.png",
-    "country": "AU",
-    "quality": null,
-    "source": "free_tv_global",
-    "tvg_id": "SBSViceland.au",
-    "language": "eng",
-    "target_lang": "English",
-    "id": 2004,
-    "backupUrls": [],
-    "isHealthy": true
-  },
-  {
-    "name": "SBS World Movies Ⓖ",
-    "category": "Entertainment",
-    "streamUrl": "https://i.mjh.nz/.r/sbs-4syd.m3u8",
-    "logo": "https://i.imgur.com/V6hhtCx.png",
-    "country": "AU",
-    "quality": null,
-    "source": "free_tv_global",
-    "tvg_id": "SBSWorldMovies.au",
-    "language": "eng",
-    "target_lang": "English",
-    "id": 2005,
-    "backupUrls": [],
-    "isHealthy": true
-  },
-  {
-    "name": "SBS Ⓖ",
-    "category": "Entertainment",
-    "streamUrl": "https://i.mjh.nz/.r/sbs-sbst.m3u8",
-    "logo": "https://i.imgur.com/GBl1ynA.png",
-    "country": "AU",
-    "quality": null,
-    "source": "free_tv_global",
-    "tvg_id": "SBSTV.au",
-    "language": "eng",
-    "target_lang": "English",
-    "id": 2006,
-    "backupUrls": [],
-    "isHealthy": true
-  },
-  {
-    "name": "Seven",
-    "category": "Entertainment",
-    "streamUrl": "https://i.mjh.nz/.r/seven-syd.m3u8",
-    "logo": "https://i.imgur.com/6zwKJaa.png",
-    "country": "AU",
-    "quality": null,
-    "source": "free_tv_global",
-    "tvg_id": "SevenNetwork.au",
-    "language": "eng",
-    "target_lang": "English",
-    "id": 2010,
-    "backupUrls": [
-      "https://xykt-fix.github.io/liveh42-syhtv-mn/7Channel_HD/03.m3u8",
-      "https://cdn4.skygo.mn/live/disk1/TV7/HLS-FTA/TV7.m3u8"
-    ],
-    "isHealthy": true
-  },
-  {
-    "name": "TVSN",
-    "category": "Entertainment",
-    "streamUrl": "https://tvsnhlslivetest.akamaized.net/hls/live/2034711/EXPO-MSL4/master.m3u8",
-    "logo": "https://i.imgur.com/p3QCBOo.png",
-    "country": "AU",
-    "quality": null,
-    "source": "free_tv_global",
-    "tvg_id": "TVSN.au",
-    "language": "eng",
-    "target_lang": "English",
-    "id": 2074,
-    "backupUrls": [
-      "https://tvsnhlslivetest.akamaized.net/hls/live/2034711/TVSN-MSL4/master.m3u8"
-    ],
-    "isHealthy": true
+    "isHealthy": true,
+    "rank_score": 89,
+    "popularity_tier": "TIER_1_ELITE"
   },
   {
     "name": "Cricket Gold",
@@ -438,7 +35,9 @@
       "https://streams2.sofast.tv/scheduler/scheduleMaster/418.m3u8",
       "https://d382r3rgbxdixq.cloudfront.net/scheduler/scheduleMaster/418.m3u8"
     ],
-    "isHealthy": true
+    "isHealthy": true,
+    "rank_score": 65,
+    "popularity_tier": "TIER_3_CURATED"
   },
   {
     "name": "Sky Racing 1",
@@ -453,7 +52,9 @@
     "target_lang": "English",
     "id": 2139,
     "backupUrls": [],
-    "isHealthy": true
+    "isHealthy": true,
+    "rank_score": 64,
+    "popularity_tier": "TIER_3_CURATED"
   },
   {
     "name": "Sky Racing 2",
@@ -468,7 +69,9 @@
     "target_lang": "English",
     "id": 2140,
     "backupUrls": [],
-    "isHealthy": true
+    "isHealthy": true,
+    "rank_score": 64,
+    "popularity_tier": "TIER_3_CURATED"
   },
   {
     "name": "2GB",
@@ -483,7 +86,9 @@
     "target_lang": "English",
     "id": 2152,
     "backupUrls": [],
-    "isHealthy": true
+    "isHealthy": true,
+    "rank_score": 64,
+    "popularity_tier": "TIER_3_CURATED"
   },
   {
     "name": "3AW",
@@ -498,7 +103,9 @@
     "target_lang": "English",
     "id": 2153,
     "backupUrls": [],
-    "isHealthy": true
+    "isHealthy": true,
+    "rank_score": 64,
+    "popularity_tier": "TIER_3_CURATED"
   },
   {
     "name": "6PR",
@@ -513,40 +120,9 @@
     "target_lang": "English",
     "id": 2154,
     "backupUrls": [],
-    "isHealthy": true
-  },
-  {
-    "name": "ABC News",
-    "category": "News",
-    "streamUrl": "https://abc-news-dmd-streams-1.akamaized.net/out/v1/701126012d044971b3fa89406a440133/index.m3u8",
-    "logo": null,
-    "country": "AU",
-    "quality": "720p",
-    "source": "iptv-org-api",
-    "channel_id": "ABCNews.au",
-    "language": "eng",
-    "target_lang": "English",
-    "id": 2156,
-    "backupUrls": [
-      "https://c.mjh.nz/abc-news.m3u8",
-      "https://abcnews-streams.akamaized.net/hls/live/2023560/abcnewshudson1/master.m3u8"
-    ],
-    "isHealthy": true
-  },
-  {
-    "name": "Ausbiz TV",
-    "category": "News",
-    "streamUrl": "https://d9quh89lh7dtw.cloudfront.net/public-output/index.m3u8",
-    "logo": null,
-    "country": "AU",
-    "quality": "720p",
-    "source": "iptv-org-api",
-    "channel_id": "AusbizTV.au",
-    "language": "eng",
-    "target_lang": "English",
-    "id": 2168,
-    "backupUrls": [],
-    "isHealthy": true
+    "isHealthy": true,
+    "rank_score": 64,
+    "popularity_tier": "TIER_3_CURATED"
   },
   {
     "name": "News24",
@@ -564,22 +140,9 @@
       "https://tv.balkanweb.com/news24/livestream/playlist.m3u8",
       "https://www.youtube.com/@News24thinkfirst/live"
     ],
-    "isHealthy": true
-  },
-  {
-    "name": "SBS WorldWatch",
-    "category": "News",
-    "streamUrl": "http://44.32.200.142:5004/auto/v35",
-    "logo": null,
-    "country": "AU",
-    "quality": null,
-    "source": "iptv-org-api",
-    "channel_id": "SBSWorldWatch.au",
-    "language": "eng",
-    "target_lang": "English",
-    "id": 2219,
-    "backupUrls": [],
-    "isHealthy": false
+    "isHealthy": true,
+    "rank_score": 64,
+    "popularity_tier": "TIER_3_CURATED"
   },
   {
     "name": "Sky News Extra 3",
@@ -594,7 +157,9 @@
     "target_lang": "English",
     "id": 2221,
     "backupUrls": [],
-    "isHealthy": true
+    "isHealthy": true,
+    "rank_score": 64,
+    "popularity_tier": "TIER_3_CURATED"
   },
   {
     "name": "ticker News",
@@ -609,55 +174,8 @@
     "target_lang": "English",
     "id": 2222,
     "backupUrls": [],
-    "isHealthy": true
-  },
-  {
-    "name": "WeatherSpy",
-    "category": "News",
-    "streamUrl": "https://jukin-weatherspy-2-au.samsung.wurl.tv/playlist.m3u8",
-    "logo": null,
-    "country": "AU",
-    "quality": "720p",
-    "source": "iptv-org-api",
-    "channel_id": "WeatherSpy.au",
-    "language": "eng",
-    "target_lang": "English",
-    "id": 2228,
-    "backupUrls": [
-      "https://jukin-weatherspy-2-in.samsung.wurl.tv/playlist.m3u8",
-      "https://jukin-weatherspy-2-mx.samsung.wurl.tv/playlist.m3u8",
-      "https://beaece44.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWV1X1dlYXRoZXJTcHlfSExT/playlist.m3u8"
-    ],
-    "isHealthy": true
-  },
-  {
-    "name": "ABC Kids",
-    "category": "Kids",
-    "streamUrl": "https://c.mjh.nz/abc-kids.m3u8",
-    "logo": null,
-    "country": "AU",
-    "quality": null,
-    "source": "iptv-org-api",
-    "channel_id": "ABCKids.au",
-    "language": "eng",
-    "target_lang": "English",
-    "id": 2230,
-    "backupUrls": [],
-    "isHealthy": true
-  },
-  {
-    "name": "10 Bold",
-    "category": "Lifestyle",
-    "streamUrl": "https://dce3793146fef017.mediapackage.us-west-2.amazonaws.com/out/v1/55cdf73af7894775ba6de8f57482b66a/CMAF_HLS/index.m3u8",
-    "logo": null,
-    "country": "AU",
-    "quality": "1080p",
-    "source": "iptv-org-api",
-    "channel_id": "10Bold.au",
-    "language": "eng",
-    "target_lang": "English",
-    "id": 2381,
-    "backupUrls": [],
-    "isHealthy": true
+    "isHealthy": true,
+    "rank_score": 62,
+    "popularity_tier": "TIER_3_CURATED"
   }
 ]
