@@ -24,7 +24,7 @@
 - [x] Algorithmic Channel Ranking & Top-Tier Curation (Option B): Scored 2,435 channels down to 436 elite channels (82.1% bloat reduction) based on domestic popularity, content value, and stream quality with 100% whitelist protection.
 - [x] Stream Health Diagnostics & Dead Channel Purge: Probed 436 channels, purged 33 verified dead/offline streams down to 403 active/jugaad-ready channels (0 dead).
 - [x] Cloudflare Worker Edge Auto-Sync: `cloudflare-worker/src/fallback_channels.json` synchronized with 403 channels; 9/9 unit tests green.
-- [x] Mobile Elite Final Curation Complete: Locked 114 handpicked channels across all 8 categories (Entertainment: 29, Kids & Anime: 16, Wildlife: 14, Sports: 14, Movies: 13, Music: 11, News: 9, Lifestyle: 8) in `dist/channels_mobile.json` and `dist/channels_mobile.m3u8`.
+- [x] Mobile Elite Final Curation & Universal Deployment: Locked 114 channels across 8 categories, deployed to Cloudflare Edge Worker, and rebuilt release APKs (`release/VibeTv-Mobile-v1.0.apk`: 4.01MB, `release/VibeTv-TV-v1.0.apk`: 6.48MB) with 100% green unit tests.
 
 ## Next Actions
 - Monitor long-duration timeshift buffer stability under low Wi-Fi bandwidth.
