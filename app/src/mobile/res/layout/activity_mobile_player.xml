@@ -204,6 +204,30 @@
 
     </LinearLayout>
 
+    <!-- 4.5 Subtitle / Live Neural Translation Overlay -->
+    <TextView
+        android:id="@+id/tvSubtitleOverlay"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="112dp"
+        android:layout_marginStart="24dp"
+        android:layout_marginEnd="24dp"
+        android:background="@drawable/bg_subtitle_pill"
+        android:gravity="center"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:shadowColor="#FF000000"
+        android:shadowDx="1.5"
+        android:shadowDy="1.5"
+        android:shadowRadius="3.0"
+        android:visibility="gone" />
+
     <!-- 5. Bottom Floating Glass Controls HUD -->
     <LinearLayout
         android:id="@+id/bottomControlsHud"

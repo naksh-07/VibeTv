@@ -117,15 +117,28 @@
 
     <!-- Live Show Name (EPG Ticker) -->
     <TextView
-        android:id="@+id/tvHomeLiveShowName"
+        android:id="@+id/tvLiveShowTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="● Taarak Mehta Ka Ooltah Chashmah"
+        android:text="Live Broadcast"
         android:textColor="@color/text_primary"
         android:textSize="12sp"
         android:textStyle="bold"
         android:ellipsize="end"
         android:maxLines="1"
+        android:visibility="gone"
+        android:layout_marginTop="2dp"
+        android:layout_marginBottom="2dp" />
+
+    <!-- Live Show Progress Bar (Nordic Accent Red) -->
+    <ProgressBar
+        android:id="@+id/pbLiveProgress"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="4dp"
+        android:progressDrawable="@drawable/progress_bar_live_light"
+        android:max="100"
+        android:progress="0"
         android:visibility="gone"
         android:layout_marginTop="2dp"
         android:layout_marginBottom="4dp" />

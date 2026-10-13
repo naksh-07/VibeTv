@@ -20,8 +20,12 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.naksh.liteiptv.R
 import com.naksh.liteiptv.data.ChannelRepository
 import com.naksh.liteiptv.data.EpgRepository
+import com.naksh.liteiptv.data.model.ChannelSchedule
 import com.naksh.liteiptv.model.Channel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -139,9 +143,11 @@ class HomeActivity : AppCompatActivity() {
             }
         }
 
+        epgRepository.init(this)
+
         // Apply initial filter (Hindi channels by default)
         filterChannels()
-        loadEpgSchedules()
+        syncEpgData()
 
         // 8. Stale-While-Revalidate Cloud Playlist Sync
         syncChannelsFromCloud(showToast = false)
@@ -221,7 +227,7 @@ class HomeActivity : AppCompatActivity() {
                                 Toast.LENGTH_SHORT
                             ).show()
                         }
-                        loadEpgSchedules()
+                        syncEpgData()
                     } else if (showToast) {
                         Toast.makeText(
                             this@HomeActivity,
@@ -240,18 +246,43 @@ class HomeActivity : AppCompatActivity() {
         }
     }
 
-    private fun loadEpgSchedules() {
+    private var epgTickerJob: Job? = null
+
+    private fun syncEpgData() {
         lifecycleScope.launch(Dispatchers.IO) {
-            val channelsWithEpg = allChannels.filter { it.jioId != null }
-            for (ch in channelsWithEpg) {
-                val jioId = ch.jioId ?: continue
-                val schedule = epgRepository.getSchedule(jioId)
-                val currentShow = schedule?.currentShow
-                if (currentShow != null) {
-                    val label = "[LIVE] ${currentShow.title} (${currentShow.endsInMinutes}m left)"
-                    withContext(Dispatchers.Main) {
-                        channelAdapter.setLiveShow(jioId, label)
+            epgRepository.syncNowNextEpg()
+            refreshEpgProgressOnUi()
+            startEpgTicker()
+        }
+    }
+
+    private suspend fun refreshEpgProgressOnUi() {
+        val scheduleMap = mutableMapOf<Int, ChannelSchedule>()
+        for (ch in allChannels) {
+            val sched = epgRepository.getScheduleForChannel(ch.id)
+            if (sched != null) {
+                scheduleMap[ch.id] = sched
+            }
+        }
+        withContext(Dispatchers.Main) {
+            channelAdapter.setSchedules(scheduleMap)
+        }
+    }
+
+    private fun startEpgTicker() {
+        epgTickerJob?.cancel()
+        epgTickerJob = lifecycleScope.launch(Dispatchers.Default) {
+            while (isActive) {
+                delay(15000L) // Refresh progress interpolation every 15 seconds
+                val scheduleMap = mutableMapOf<Int, ChannelSchedule>()
+                for (ch in allChannels) {
+                    val sched = epgRepository.getScheduleForChannel(ch.id)
+                    if (sched != null) {
+                        scheduleMap[ch.id] = sched
                     }
+                }
+                withContext(Dispatchers.Main) {
+                    channelAdapter.setSchedules(scheduleMap)
                 }
             }
         }
@@ -260,6 +291,17 @@ class HomeActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         updateResumeCard()
+        startEpgTicker()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        epgTickerJob?.cancel()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        epgTickerJob?.cancel()
     }
 
     private fun updateResumeCard() {

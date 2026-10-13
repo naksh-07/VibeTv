@@ -4,11 +4,13 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
 import com.naksh.liteiptv.R
+import com.naksh.liteiptv.data.model.ChannelSchedule
 import com.naksh.liteiptv.model.Channel
 
 class HomeChannelAdapter(
@@ -16,6 +18,7 @@ class HomeChannelAdapter(
     private val onChannelClick: (Channel) -> Unit
 ) : RecyclerView.Adapter<HomeChannelAdapter.ViewHolder>() {
 
+    private val schedulesMap = mutableMapOf<Int, ChannelSchedule>()
     private val liveShowMap = mutableMapOf<Int, String>()
 
     class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
@@ -26,7 +29,8 @@ class HomeChannelAdapter(
         val ivLogo: ImageView = view.findViewById(R.id.ivHomeChannelLogo)
         val tvName: TextView = view.findViewById(R.id.tvHomeChannelName)
         val tvCategory: TextView = view.findViewById(R.id.tvHomeChannelCategory)
-        val tvLiveShow: TextView = view.findViewById(R.id.tvHomeLiveShowName)
+        val tvLiveShowTitle: TextView = view.findViewById(R.id.tvLiveShowTitle)
+        val pbLiveProgress: ProgressBar = view.findViewById(R.id.pbLiveProgress)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -58,17 +62,44 @@ class HomeChannelAdapter(
             holder.ivLogo.setImageResource(R.drawable.ic_play_arrow)
         }
 
-        val liveShow = channel.jioId?.let { liveShowMap[it] }
-        if (!liveShow.isNullOrBlank()) {
-            holder.tvLiveShow.text = liveShow
-            holder.tvLiveShow.visibility = View.VISIBLE
+        // Bind Live Show Title and Progress Bar
+        val schedule = schedulesMap[channel.id]
+        val currentShow = schedule?.current
+
+        if (currentShow != null) {
+            val titleText = currentShow.title.ifBlank { "Live Broadcast" }
+            holder.tvLiveShowTitle.text = titleText
+            holder.tvLiveShowTitle.visibility = View.VISIBLE
+            holder.pbLiveProgress.progress = currentShow.progress.coerceIn(0, 100)
+            holder.pbLiveProgress.visibility = View.VISIBLE
         } else {
-            holder.tvLiveShow.visibility = View.GONE
+            val fallbackLabel = channel.jioId?.let { liveShowMap[it] }
+            if (!fallbackLabel.isNullOrBlank()) {
+                holder.tvLiveShowTitle.text = fallbackLabel
+                holder.tvLiveShowTitle.visibility = View.VISIBLE
+                holder.pbLiveProgress.visibility = View.GONE
+            } else {
+                holder.tvLiveShowTitle.visibility = View.GONE
+                holder.pbLiveProgress.visibility = View.GONE
+            }
         }
 
         holder.root.setOnClickListener {
             onChannelClick(channel)
         }
+    }
+
+    fun setSchedule(channelId: Int, schedule: ChannelSchedule) {
+        schedulesMap[channelId] = schedule
+        val index = channels.indexOfFirst { it.id == channelId }
+        if (index != -1) {
+            notifyItemChanged(index)
+        }
+    }
+
+    fun setSchedules(newSchedules: Map<Int, ChannelSchedule>) {
+        schedulesMap.putAll(newSchedules)
+        notifyDataSetChanged()
     }
 
     fun setLiveShow(jioId: Int, showLabel: String) {

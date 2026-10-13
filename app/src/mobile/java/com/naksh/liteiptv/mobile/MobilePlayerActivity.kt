@@ -27,13 +27,17 @@ import androidx.media3.ui.AspectRatioFrameLayout
 import com.naksh.liteiptv.R
 import com.naksh.liteiptv.data.ChannelRepository
 import com.naksh.liteiptv.data.EpgRepository
+import com.naksh.liteiptv.data.model.ChannelSchedule
+import com.naksh.liteiptv.data.model.EpgShow
+import com.naksh.liteiptv.mobile.subtitle.LiveSubtitleEngine
 import com.naksh.liteiptv.model.Channel
-import com.naksh.liteiptv.model.ChannelSchedule
 import com.naksh.liteiptv.player.PlayerEngine
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MobilePlayerActivity : AppCompatActivity() {
 
@@ -42,6 +46,10 @@ class MobilePlayerActivity : AppCompatActivity() {
     private val epgRepository = EpgRepository()
     private var epgTickerJob: Job? = null
     private var activeSchedule: ChannelSchedule? = null
+
+    // Subtitle & Neural Translation Engine
+    private val liveSubtitleEngine = LiveSubtitleEngine()
+    private lateinit var tvSubtitleOverlay: TextView
 
     private lateinit var playerView: CustomPlayerView
     private lateinit var gestureOverlay: GestureOverlayView
@@ -134,6 +142,7 @@ class MobilePlayerActivity : AppCompatActivity() {
         tvPlayerCurrentShow = findViewById(R.id.tvPlayerCurrentShow)
         pbPlayerShowProgress = findViewById(R.id.pbPlayerShowProgress)
         tvPlayerNextShow = findViewById(R.id.tvPlayerNextShow)
+        tvSubtitleOverlay = findViewById(R.id.tvSubtitleOverlay)
 
         btnMobileBack = findViewById(R.id.btnMobileBack)
         btnAspectRatio = findViewById(R.id.btnAspectRatio)
@@ -205,6 +214,7 @@ class MobilePlayerActivity : AppCompatActivity() {
         updatePipParams()
 
         // 3. Load Channels
+        epgRepository.init(this)
         repository = ChannelRepository(this)
         channelList = repository.loadChannels()
 
@@ -419,16 +429,26 @@ class MobilePlayerActivity : AppCompatActivity() {
         }
         playerEngine.playChannel(channel)
 
-        // Asynchronously load real-time EPG if available
-        val jioId = channel.jioId
-        if (jioId != null) {
-            lifecycleScope.launch {
-                val schedule = epgRepository.getSchedule(jioId)
-                if (currentIndex == index && schedule != null) {
-                    activeSchedule = schedule
-                    renderEpgHud(schedule)
-                    startEpgTicker()
+        // Live Neural Translation: update active caption stream if enabled
+        if (liveSubtitleEngine.isLiveTranslationActive) {
+            startLiveSubtitleTranslation(channel)
+        } else {
+            tvSubtitleOverlay.visibility = View.GONE
+        }
+
+        // Asynchronously load real-time EPG for ALL 114 channels
+        lifecycleScope.launch {
+            var schedule = epgRepository.getScheduleForChannel(channel.id)
+            if (schedule == null) {
+                withContext(Dispatchers.IO) {
+                    epgRepository.syncNowNextEpg()
                 }
+                schedule = epgRepository.getScheduleForChannel(channel.id)
+            }
+            if (currentIndex == index && schedule != null) {
+                activeSchedule = schedule
+                renderEpgHud(schedule)
+                startEpgTicker(channel.id)
             }
         }
 
@@ -440,36 +460,85 @@ class MobilePlayerActivity : AppCompatActivity() {
     }
 
     private fun renderEpgHud(schedule: ChannelSchedule) {
-        val current = schedule.currentShow
+        val current = schedule.current
         if (current != null) {
+            val progress = current.calculateProgress()
             tvPlayerCurrentShow.text = "${current.title} (${current.endsInMinutes}m left)"
             tvPlayerCurrentShow.visibility = View.VISIBLE
-            pbPlayerShowProgress.progress = current.progressPercent
+            pbPlayerShowProgress.progress = progress
             pbPlayerShowProgress.visibility = View.VISIBLE
         } else {
             tvPlayerCurrentShow.visibility = View.GONE
             pbPlayerShowProgress.visibility = View.GONE
         }
 
-        val next = schedule.nextShow
+        val next = schedule.next
         if (next != null) {
-            tvPlayerNextShow.text = "UP NEXT: ${next.title} @ ${next.startTimeStr}"
+            val startTimeStr = formatTimeIST(next.startEpoch)
+            tvPlayerNextShow.text = if (startTimeStr.isNotBlank()) {
+                "UP NEXT: ${next.title} @ $startTimeStr"
+            } else {
+                "UP NEXT: ${next.title}"
+            }
             tvPlayerNextShow.visibility = View.VISIBLE
         } else {
             tvPlayerNextShow.visibility = View.GONE
         }
     }
 
-    private fun startEpgTicker() {
+    private fun startEpgTicker(channelId: Int) {
         epgTickerJob?.cancel()
         epgTickerJob = lifecycleScope.launch {
             while (isActive) {
-                delay(60000L) // 1 minute ticker
-                val current = activeSchedule?.currentShow
-                if (current != null) {
-                    tvPlayerCurrentShow.text = "${current.title} (${current.endsInMinutes}m left)"
-                    pbPlayerShowProgress.progress = current.progressPercent
+                delay(1000L) // 1-second interval progress ticker
+                val schedule = epgRepository.getScheduleForChannel(channelId)
+                if (schedule != null) {
+                    activeSchedule = schedule
+                    val current = schedule.current
+                    if (current != null) {
+                        tvPlayerCurrentShow.text = "${current.title} (${current.endsInMinutes}m left)"
+                        pbPlayerShowProgress.progress = current.calculateProgress()
+                        tvPlayerCurrentShow.visibility = View.VISIBLE
+                        pbPlayerShowProgress.visibility = View.VISIBLE
+                    } else {
+                        tvPlayerCurrentShow.visibility = View.GONE
+                        pbPlayerShowProgress.visibility = View.GONE
+                    }
+
+                    val next = schedule.next
+                    if (next != null) {
+                        val startTimeStr = formatTimeIST(next.startEpoch)
+                        tvPlayerNextShow.text = if (startTimeStr.isNotBlank()) {
+                            "UP NEXT: ${next.title} @ $startTimeStr"
+                        } else {
+                            "UP NEXT: ${next.title}"
+                        }
+                        tvPlayerNextShow.visibility = View.VISIBLE
+                    } else {
+                        tvPlayerNextShow.visibility = View.GONE
+                    }
                 }
+            }
+        }
+    }
+
+    private fun formatTimeIST(epoch: Long): String {
+        if (epoch <= 0) return ""
+        return try {
+            val sdf = java.text.SimpleDateFormat("hh:mm a", java.util.Locale.ENGLISH).apply {
+                timeZone = java.util.TimeZone.getTimeZone("Asia/Kolkata")
+            }
+            sdf.format(epoch).lowercase()
+        } catch (_: Exception) {
+            ""
+        }
+    }
+
+    private fun startLiveSubtitleTranslation(channel: Channel) {
+        liveSubtitleEngine.startCaptionStream(channel) { _, translated ->
+            runOnUiThread {
+                tvSubtitleOverlay.text = translated
+                tvSubtitleOverlay.visibility = View.VISIBLE
             }
         }
     }
@@ -579,31 +648,43 @@ class MobilePlayerActivity : AppCompatActivity() {
     private fun showSubtitleSelectorDialog() {
         val subtitleTracks = playerEngine.getSubtitleTracks()
         val currentChannel = channelList.getOrNull(currentIndex)
-        val isForeignChannel = currentChannel != null && (
-            currentChannel.isSubtitled ||
-            currentChannel.country in setOf("JP", "IT", "DE", "FR") ||
-            currentChannel.language in setOf("jpn", "ita", "deu")
-        )
 
         val items = mutableListOf<String>()
         val actions = mutableListOf<() -> Unit>()
 
-        // 1. Android 10-15 System Live Caption & Live Translate Trigger
-        items.add("💬 Android Live Caption & Translate (Real-Time)")
+        // Option 1: In-App Live Neural Translation (ML Kit Offline)
+        val translationPrefix = if (liveSubtitleEngine.isLiveTranslationActive) "✓ " else ""
+        val translationSuffix = if (liveSubtitleEngine.isLiveTranslationActive) " (Active)" else ""
+        items.add("${translationPrefix}🧠 In-App Live Neural Translation (ML Kit Offline)$translationSuffix")
+        actions.add {
+            if (liveSubtitleEngine.isLiveTranslationActive) {
+                liveSubtitleEngine.stopCaptionStream()
+                tvSubtitleOverlay.visibility = View.GONE
+                Toast.makeText(this, "Live Neural Translation: OFF", Toast.LENGTH_SHORT).show()
+            } else {
+                if (currentChannel != null) {
+                    startLiveSubtitleTranslation(currentChannel)
+                    Toast.makeText(this, "🧠 Live Neural Translation: ON (ML Kit)", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+
+        // Option 2: Android Live Caption & Translate (System-Wide)
+        items.add("💬 Android Live Caption & Translate (System-Wide)")
         actions.add {
             launchLiveCaptionSettings()
         }
 
-        // 2. In-Stream Closed Caption Tracks
+        // Option 3: In-Stream Closed Caption Tracks
         if (subtitleTracks.isNotEmpty()) {
             subtitleTracks.forEach { track ->
-                val prefix = if (track.isSelected) "✓ In-Stream: " else "In-Stream: "
-                items.add(prefix + track.title)
-                actions.add { playerEngine.selectSubtitleTrack(track) }
+                val prefix = if (track.isSelected) "✓ CC: " else "CC: "
+                items.add("$prefix${track.title}")
+                actions.add {
+                    playerEngine.selectSubtitleTrack(track)
+                    Toast.makeText(this, "Subtitles: ${track.title}", Toast.LENGTH_SHORT).show()
+                }
             }
-        } else if (isForeignChannel) {
-            items.add("ℹ️ No embedded English CC (Use Live Caption above)")
-            actions.add { launchLiveCaptionSettings() }
         }
 
         AlertDialog.Builder(this, R.style.Theme_VibeTv)
@@ -743,6 +824,7 @@ class MobilePlayerActivity : AppCompatActivity() {
     override fun onDestroy() {
         super.onDestroy()
         epgTickerJob?.cancel()
+        liveSubtitleEngine.release()
         playerEngine.release()
     }
 
