@@ -46,6 +46,19 @@ class PlayerEngine(
     var onStreamFailed: ((channel: Channel, error: androidx.media3.common.PlaybackException) -> Unit)? = null
     var onStreamUnrecoverable: ((channel: Channel, error: androidx.media3.common.PlaybackException) -> Unit)? = null
 
+    // Timeshift & DVR Engine
+    val cipherEngine = com.naksh.liteiptv.player.crypto.StreamCipherEngine(context)
+    val timeshiftRecorder = com.naksh.liteiptv.player.timeshift.TimeshiftRecorder(context, cipherEngine)
+    val dvrManager = com.naksh.liteiptv.player.timeshift.DvrManager(context, cipherEngine)
+
+    var isTimeshiftingMode: Boolean = false
+        private set
+    var pauseTimestampMs: Long = 0L
+        private set
+
+    var onTimeshiftOffsetChanged: ((offsetSeconds: Long, isBehindLive: Boolean) -> Unit)? = null
+    var onDvrStateChanged: ((isRecording: Boolean, elapsedSec: Long, ttlSec: Long) -> Unit)? = null
+
     private var currentChannel: Channel? = null
     private var isCurrentlyProxied: Boolean = false
     private var failoverStages: List<HealingStage> = emptyList()
@@ -80,7 +93,7 @@ class PlayerEngine(
             )
         }
 
-        // 4. Tuned HTTP DataSource (Fast socket timeouts & redirect handling)
+        // 4. Tuned HTTP & Encrypted Local DataSource (Zero Plaintext on Disk)
         val httpDataSourceFactory = DefaultHttpDataSource.Factory()
             .setConnectTimeoutMs(5000)
             .setReadTimeoutMs(5000)
@@ -88,8 +101,14 @@ class PlayerEngine(
             .setAllowCrossProtocolRedirects(true)
             .setUserAgent(userAgent)
 
+        val universalDataSourceFactory = com.naksh.liteiptv.player.timeshift.EncryptedMediaDataSource.Factory(
+            context,
+            cipherEngine,
+            httpDataSourceFactory
+        )
+
         val mediaSourceFactory = DefaultMediaSourceFactory(context)
-            .setDataSourceFactory(httpDataSourceFactory)
+            .setDataSourceFactory(universalDataSourceFactory)
 
         val audioAttributes = androidx.media3.common.AudioAttributes.Builder()
             .setUsage(androidx.media3.common.C.USAGE_MEDIA)
@@ -239,6 +258,13 @@ class PlayerEngine(
     }
 
     fun playChannel(channel: Channel, forceProxy: Boolean = false) {
+        if (isTimeshiftingMode) {
+            isTimeshiftingMode = false
+            timeshiftRecorder.stopCapture()
+            timeshiftRecorder.clearStorage()
+            onTimeshiftOffsetChanged?.invoke(0L, false)
+        }
+
         currentChannel = channel
         failoverStages = buildFailoverStages(channel, forceProxy)
         currentStageIndex = 0
@@ -402,7 +428,91 @@ class PlayerEngine(
         }
     }
 
+    // --- Live TV Timeshifting & DVR Recording Engine ---
+
+    fun pauseWithTimeshift() {
+        pauseTimestampMs = System.currentTimeMillis()
+        player.pause()
+        val channel = currentChannel ?: return
+        if (!timeshiftRecorder.isCapturing.get()) {
+            val stage = getCurrentStage()
+            val activeUrl = stage?.url ?: channel.streamUrl
+            timeshiftRecorder.startCapture(activeUrl)
+        }
+    }
+
+    fun resumeWithTimeshift() {
+        val pausedDurationMs = System.currentTimeMillis() - pauseTimestampMs
+        if (pausedDurationMs < 15_000L && !isTimeshiftingMode) {
+            // Short pause (< 15 seconds): resume normal playback directly
+            player.play()
+            onTimeshiftOffsetChanged?.invoke(0L, false)
+            return
+        }
+
+        // Extended pause (> 15 seconds): switch to local encrypted timeshift playlist!
+        if (!isTimeshiftingMode) {
+            val playlist = timeshiftRecorder.playlistFile
+            if (playlist.exists() && timeshiftRecorder.getTotalBufferedDuration() > 0) {
+                isTimeshiftingMode = true
+                val mediaItem = MediaItem.Builder()
+                    .setUri(android.net.Uri.fromFile(playlist))
+                    .setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8)
+                    .build()
+                player.setMediaItem(mediaItem)
+                player.prepare()
+                player.play()
+                onTimeshiftOffsetChanged?.invoke(getBehindLiveOffsetSeconds(), true)
+            } else {
+                player.play()
+            }
+        } else {
+            player.play()
+            onTimeshiftOffsetChanged?.invoke(getBehindLiveOffsetSeconds(), true)
+        }
+    }
+
+    fun jumpToLive() {
+        if (isTimeshiftingMode) {
+            isTimeshiftingMode = false
+            timeshiftRecorder.stopCapture()
+            timeshiftRecorder.clearStorage()
+            onTimeshiftOffsetChanged?.invoke(0L, false)
+            val ch = currentChannel ?: return
+            playChannel(ch)
+        } else {
+            player.seekToDefaultPosition()
+            player.play()
+            onTimeshiftOffsetChanged?.invoke(0L, false)
+        }
+    }
+
+    fun startDvrRecording(): com.naksh.liteiptv.player.timeshift.DvrRecording? {
+        val ch = currentChannel ?: return null
+        val rec = dvrManager.startRecording(ch)
+        onDvrStateChanged?.invoke(true, 0L, rec.getRemainingTtlSeconds())
+        return rec
+    }
+
+    fun stopDvrRecording(): com.naksh.liteiptv.player.timeshift.DvrRecording? {
+        val rec = dvrManager.stopRecording()
+        onDvrStateChanged?.invoke(false, 0L, 0L)
+        return rec
+    }
+
+    fun getBehindLiveOffsetSeconds(): Long {
+        if (!isTimeshiftingMode) return 0L
+        val totalBufferedSec = timeshiftRecorder.getTotalBufferedDuration()
+        val currentPosSec = player.currentPosition / 1000.0
+        return Math.max(0.0, totalBufferedSec - currentPosSec).toLong()
+    }
+
     fun release() {
+        try {
+            timeshiftRecorder.stopCapture()
+            timeshiftRecorder.clearStorage()
+            dvrManager.stopRecording()
+        } catch (_: Exception) {}
         player.release()
     }
 }

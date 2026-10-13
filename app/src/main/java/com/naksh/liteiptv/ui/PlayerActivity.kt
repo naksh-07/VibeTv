@@ -272,6 +272,33 @@ class PlayerActivity : AppCompatActivity() {
                 showDrawer()
                 return true
             }
+            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY -> {
+                val ch = channelList.getOrNull(currentIndex)
+                if (ch != null) {
+                    if (playerEngine.player.isPlaying) {
+                        playerEngine.pauseWithTimeshift()
+                        showBanner(ch)
+                        tvBannerStatus.text = "⏸ PAUSED (Timeshifting)"
+                    } else {
+                        playerEngine.resumeWithTimeshift()
+                        showBanner(ch)
+                        tvBannerStatus.text = if (playerEngine.isTimeshiftingMode) "▶ TIMESHIFT" else "LIVE"
+                    }
+                }
+                return true
+            }
+            KeyEvent.KEYCODE_MEDIA_RECORD -> {
+                if (playerEngine.dvrManager.isRecordingActive()) {
+                    val rec = playerEngine.stopDvrRecording()
+                    Toast.makeText(this, "Recording saved: ${rec?.channelName} (Auto-purges in 2h)", Toast.LENGTH_SHORT).show()
+                } else {
+                    val rec = playerEngine.startDvrRecording()
+                    if (rec != null) {
+                        Toast.makeText(this, "🔴 Recording started for ${rec.channelName}", Toast.LENGTH_SHORT).show()
+                    }
+                }
+                return true
+            }
             KeyEvent.KEYCODE_BACK -> {
                 val now = System.currentTimeMillis()
                 if (now - lastBackPressTime < 2000) {

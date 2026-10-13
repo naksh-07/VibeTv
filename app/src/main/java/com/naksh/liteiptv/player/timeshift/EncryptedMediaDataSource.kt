@@ -1,0 +1,199 @@
+package com.naksh.liteiptv.player.timeshift
+
+import android.content.Context
+import android.net.Uri
+import androidx.media3.common.C
+import androidx.media3.datasource.DataSource
+import androidx.media3.datasource.DataSpec
+import androidx.media3.datasource.TransferListener
+import com.naksh.liteiptv.player.crypto.StreamCipherEngine
+import java.io.File
+import java.io.FileInputStream
+import java.io.RandomAccessFile
+import javax.crypto.Cipher
+
+/**
+ * EncryptedMediaDataSource — AndroidX Media3 DataSource for AES-128/CTR Encrypted Video Streams
+ * Part of LiteIPTV (proj-liteiptv).
+ *
+ * 1. Intercepts local `.enc` files and decrypts on-the-fly using StreamCipherEngine.
+ * 2. Supports arbitrary byte-offset seeking in media files via AES-CTR block counter offsets.
+ * 3. Serves local plaintext `.m3u8` playlists directly from disk.
+ * 4. Delegates remote HTTP/HTTPS requests to upstream DataSource (DefaultHttpDataSource).
+ */
+class EncryptedMediaDataSource(
+    private val context: Context,
+    private val cipherEngine: StreamCipherEngine,
+    private val upstreamDataSource: DataSource
+) : DataSource {
+
+    class Factory(
+        private val context: Context,
+        private val cipherEngine: StreamCipherEngine,
+        private val upstreamFactory: DataSource.Factory
+    ) : DataSource.Factory {
+        override fun createDataSource(): DataSource {
+            return EncryptedMediaDataSource(
+                context,
+                cipherEngine,
+                upstreamFactory.createDataSource()
+            )
+        }
+    }
+
+    private var currentDataSpec: DataSpec? = null
+    private var isEncryptedLocalFile = false
+    private var isPlainLocalFile = false
+
+    private var randomAccessFile: RandomAccessFile? = null
+    private var plainFileInputStream: FileInputStream? = null
+    private var decryptCipher: Cipher? = null
+    private var bytesRemaining: Long = C.LENGTH_UNSET.toLong()
+
+    override fun addTransferListener(transferListener: TransferListener) {
+        upstreamDataSource.addTransferListener(transferListener)
+    }
+
+    override fun open(dataSpec: DataSpec): Long {
+        currentDataSpec = dataSpec
+        val uri = dataSpec.uri
+        val scheme = uri.scheme
+        val isHttpOrHttps = scheme.equals("http", ignoreCase = true) || scheme.equals("https", ignoreCase = true)
+
+        if (!isHttpOrHttps && (scheme == "file" || scheme == null || uri.toString().startsWith("/"))) {
+            val rawPath = uri.path ?: uri.toString()
+            val path = rawPath
+            val file = File(path)
+            if (!file.exists()) {
+                throw java.io.FileNotFoundException("Timeshift file not found: $path")
+            }
+
+            if (path.endsWith(".enc")) {
+                // Encrypted segment file
+                isEncryptedLocalFile = true
+                isPlainLocalFile = false
+
+                val raf = RandomAccessFile(file, "r")
+                randomAccessFile = raf
+
+                val fileLength = raf.length()
+                val position = dataSpec.position
+
+                if (position > fileLength) {
+                    throw java.io.EOFException("Position $position exceeds file length $fileLength")
+                }
+
+                raf.seek(position)
+                decryptCipher = cipherEngine.getDecryptingCipher(position)
+
+                bytesRemaining = if (dataSpec.length != C.LENGTH_UNSET.toLong()) {
+                    dataSpec.length
+                } else {
+                    fileLength - position
+                }
+                return bytesRemaining
+            } else {
+                // Plain local file (e.g. timeshift.m3u8 playlist)
+                isEncryptedLocalFile = false
+                isPlainLocalFile = true
+
+                val fis = FileInputStream(file)
+                plainFileInputStream = fis
+
+                if (dataSpec.position > 0) {
+                    fis.skip(dataSpec.position)
+                }
+
+                val fileLength = file.length()
+                bytesRemaining = if (dataSpec.length != C.LENGTH_UNSET.toLong()) {
+                    dataSpec.length
+                } else {
+                    fileLength - dataSpec.position
+                }
+                return bytesRemaining
+            }
+        }
+
+        // Remote network stream
+        isEncryptedLocalFile = false
+        isPlainLocalFile = false
+        return upstreamDataSource.open(dataSpec)
+    }
+
+    override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+        if (length == 0) return 0
+
+        if (isEncryptedLocalFile) {
+            val raf = randomAccessFile ?: return C.RESULT_END_OF_INPUT
+            if (bytesRemaining == 0L) return C.RESULT_END_OF_INPUT
+
+            val bytesToRead = if (bytesRemaining != C.LENGTH_UNSET.toLong()) {
+                Math.min(bytesRemaining, length.toLong()).toInt()
+            } else {
+                length
+            }
+
+            // Read encrypted bytes directly into destination buffer
+            val bytesRead = raf.read(buffer, offset, bytesToRead)
+            if (bytesRead == -1) return C.RESULT_END_OF_INPUT
+
+            // In-place AES-CTR keystream decryption
+            val cipher = decryptCipher
+            if (cipher != null) {
+                cipher.update(buffer, offset, bytesRead, buffer, offset)
+            }
+
+            if (bytesRemaining != C.LENGTH_UNSET.toLong()) {
+                bytesRemaining -= bytesRead
+            }
+            return bytesRead
+        }
+
+        if (isPlainLocalFile) {
+            val fis = plainFileInputStream ?: return C.RESULT_END_OF_INPUT
+            if (bytesRemaining == 0L) return C.RESULT_END_OF_INPUT
+
+            val bytesToRead = if (bytesRemaining != C.LENGTH_UNSET.toLong()) {
+                Math.min(bytesRemaining, length.toLong()).toInt()
+            } else {
+                length
+            }
+
+            val bytesRead = fis.read(buffer, offset, bytesToRead)
+            if (bytesRead == -1) return C.RESULT_END_OF_INPUT
+
+            if (bytesRemaining != C.LENGTH_UNSET.toLong()) {
+                bytesRemaining -= bytesRead
+            }
+            return bytesRead
+        }
+
+        return upstreamDataSource.read(buffer, offset, length)
+    }
+
+    override fun getUri(): Uri? {
+        return currentDataSpec?.uri ?: upstreamDataSource.uri
+    }
+
+    override fun close() {
+        try {
+            randomAccessFile?.close()
+        } catch (_: Exception) {}
+        randomAccessFile = null
+
+        try {
+            plainFileInputStream?.close()
+        } catch (_: Exception) {}
+        plainFileInputStream = null
+
+        decryptCipher = null
+        currentDataSpec = null
+        isEncryptedLocalFile = false
+        isPlainLocalFile = false
+        bytesRemaining = C.LENGTH_UNSET.toLong()
+
+        try {
+            upstreamDataSource.close()
+        } catch (_: Exception) {}
+    }
+}

@@ -12,6 +12,7 @@ import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
+import android.widget.Button
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.ProgressBar
@@ -65,6 +66,33 @@ class MobilePlayerActivity : AppCompatActivity() {
     private lateinit var btnPlayPause: ImageButton
     private lateinit var btnNextChannel: ImageButton
 
+    // Timeshift & DVR HUD
+    private lateinit var timeshiftHudRow: LinearLayout
+    private lateinit var tvTimeshiftOffset: TextView
+    private lateinit var btnGoLive: Button
+    private lateinit var btnRecord: ImageButton
+    private lateinit var dvrStatusPill: LinearLayout
+    private lateinit var tvDvrStatusText: TextView
+
+    private val timeshiftTrackerRunnable = object : Runnable {
+        override fun run() {
+            if (playerEngine.isTimeshiftingMode) {
+                val offset = playerEngine.getBehindLiveOffsetSeconds()
+                if (offset > 0) {
+                    timeshiftHudRow.visibility = View.VISIBLE
+                    val min = offset / 60
+                    val sec = offset % 60
+                    tvTimeshiftOffset.text = String.format("⏸ -%02d:%02d Behind Live", min, sec)
+                } else {
+                    timeshiftHudRow.visibility = View.GONE
+                }
+            } else {
+                timeshiftHudRow.visibility = View.GONE
+            }
+            hudHandler.postDelayed(this, 1000L)
+        }
+    }
+
     // Self-Healing & Unrecoverable Stream Overlay
     private lateinit var healingHudPill: LinearLayout
     private lateinit var tvHealingStatus: TextView
@@ -115,6 +143,25 @@ class MobilePlayerActivity : AppCompatActivity() {
         btnPrevChannel = findViewById(R.id.btnPrevChannel)
         btnPlayPause = findViewById(R.id.btnPlayPause)
         btnNextChannel = findViewById(R.id.btnNextChannel)
+
+        // Timeshift & DVR Views
+        timeshiftHudRow = findViewById(R.id.timeshiftHudRow)
+        tvTimeshiftOffset = findViewById(R.id.tvTimeshiftOffset)
+        btnGoLive = findViewById(R.id.btnGoLive)
+        btnRecord = findViewById(R.id.btnRecord)
+        dvrStatusPill = findViewById(R.id.dvrStatusPill)
+        tvDvrStatusText = findViewById(R.id.tvDvrStatusText)
+
+        btnGoLive.setOnClickListener {
+            playerEngine.jumpToLive()
+            timeshiftHudRow.visibility = View.GONE
+            scheduleHudHide()
+        }
+
+        btnRecord.setOnClickListener {
+            toggleDvrRecording()
+            scheduleHudHide()
+        }
 
         // Self-Healing Views
         healingHudPill = findViewById(R.id.healingHudPill)
@@ -303,6 +350,37 @@ class MobilePlayerActivity : AppCompatActivity() {
             }
         }
 
+        // Timeshift & DVR Event Listeners
+        playerEngine.onTimeshiftOffsetChanged = { offsetSec, isBehind ->
+            runOnUiThread {
+                if (isBehind && offsetSec > 0) {
+                    timeshiftHudRow.visibility = View.VISIBLE
+                    val min = offsetSec / 60
+                    val sec = offsetSec % 60
+                    tvTimeshiftOffset.text = String.format("⏸ -%02d:%02d Behind Live", min, sec)
+                } else {
+                    timeshiftHudRow.visibility = View.GONE
+                }
+            }
+        }
+
+        playerEngine.onDvrStateChanged = { isRecording, elapsedSec, ttlSec ->
+            runOnUiThread {
+                if (isRecording) {
+                    dvrStatusPill.visibility = View.VISIBLE
+                    btnRecord.setColorFilter(android.graphics.Color.RED)
+                    val elapsedMin = elapsedSec / 60
+                    val elapsedS = elapsedSec % 60
+                    val ttlHours = ttlSec / 3600
+                    val ttlMin = (ttlSec % 3600) / 60
+                    tvDvrStatusText.text = String.format("● REC %02d:%02d (Purges in %dh %02dm)", elapsedMin, elapsedS, ttlHours, ttlMin)
+                } else {
+                    dvrStatusPill.visibility = View.GONE
+                    btnRecord.clearColorFilter()
+                }
+            }
+        }
+
         // 7. Tune to Initial Channel
         tuneToChannel(currentIndex)
         scheduleHudHide(3500L)
@@ -316,9 +394,10 @@ class MobilePlayerActivity : AppCompatActivity() {
         tvChannelName.text = channel.name
         tvChannelCategory.text = "${channel.category} • LIVE"
 
-        // Reset Healing and Unrecoverable overlays
+        // Reset Healing, Unrecoverable, and Timeshift overlays
         healingHudPill.visibility = View.GONE
         unrecoverableOverlay.visibility = View.GONE
+        timeshiftHudRow.visibility = View.GONE
 
         // Reset previous EPG HUD elements while tuning
         epgTickerJob?.cancel()
@@ -397,11 +476,23 @@ class MobilePlayerActivity : AppCompatActivity() {
     private fun togglePlayPause() {
         val player = playerEngine.player
         if (player.isPlaying) {
-            player.pause()
+            playerEngine.pauseWithTimeshift()
         } else {
-            player.play()
+            playerEngine.resumeWithTimeshift()
         }
         updatePlayPauseIcon()
+    }
+
+    private fun toggleDvrRecording() {
+        if (playerEngine.dvrManager.isRecordingActive()) {
+            val rec = playerEngine.stopDvrRecording()
+            Toast.makeText(this, "Recording saved: ${rec?.channelName} (${rec?.durationSeconds}s)\nEncrypted, auto-purges in 2 hours.", Toast.LENGTH_LONG).show()
+        } else {
+            val rec = playerEngine.startDvrRecording()
+            if (rec != null) {
+                Toast.makeText(this, "🔴 Recording started for ${rec.channelName} (Auto-purges in 2h)", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     private fun updatePlayPauseIcon() {
@@ -549,6 +640,12 @@ class MobilePlayerActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         hideSystemUi()
+        hudHandler.post(timeshiftTrackerRunnable)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        hudHandler.removeCallbacks(timeshiftTrackerRunnable)
     }
 
     private fun hideSystemUi() {

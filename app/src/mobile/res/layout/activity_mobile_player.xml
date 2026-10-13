@@ -124,6 +124,35 @@
                 android:layout_marginTop="2dp" />
         </LinearLayout>
 
+        <!-- DVR Recording Active Status Pill -->
+        <LinearLayout
+            android:id="@+id/dvrStatusPill"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:background="@drawable/bg_glass_pill"
+            android:paddingStart="10dp"
+            android:paddingEnd="12dp"
+            android:visibility="gone"
+            android:layout_marginEnd="8dp">
+
+            <View
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:background="@drawable/bg_dot_red"
+                android:layout_marginEnd="6dp" />
+
+            <TextView
+                android:id="@+id/tvDvrStatusText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="REC 00:00 (Expires in 2h)"
+                android:textColor="@color/white"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <!-- Aspect Ratio Button -->
         <ImageButton
             android:id="@+id/btnAspectRatio"
@@ -171,7 +200,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        android:orientation="horizontal"
+        android:orientation="vertical"
         android:gravity="center"
         android:paddingStart="24dp"
         android:paddingEnd="24dp"
@@ -179,35 +208,91 @@
         android:paddingBottom="24dp"
         android:background="#99000000">
 
-        <!-- Previous Channel -->
-        <ImageButton
-            android:id="@+id/btnPrevChannel"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="@drawable/bg_glass_pill"
-            android:src="@drawable/ic_channels"
-            android:rotation="180"
-            android:contentDescription="Previous Channel"
-            android:layout_marginEnd="16dp" />
+        <!-- Timeshift Behind-Live Status & GO LIVE Row -->
+        <LinearLayout
+            android:id="@+id/timeshiftHudRow"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone"
+            android:layout_marginBottom="12dp">
 
-        <!-- Play / Pause Button -->
-        <ImageButton
-            android:id="@+id/btnPlayPause"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
-            android:background="@drawable/bg_glass_pill"
-            android:src="@drawable/ic_volume"
-            android:contentDescription="Play Pause" />
+            <TextView
+                android:id="@+id/tvTimeshiftOffset"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:background="@drawable/bg_glass_pill"
+                android:gravity="center"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="⏸ -00:00 Behind Live"
+                android:textColor="@color/white"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:layout_marginEnd="8dp" />
 
-        <!-- Next Channel -->
-        <ImageButton
-            android:id="@+id/btnNextChannel"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="@drawable/bg_glass_pill"
-            android:src="@drawable/ic_channels"
-            android:contentDescription="Next Channel"
-            android:layout_marginStart="16dp" />
+            <Button
+                android:id="@+id/btnGoLive"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:background="@drawable/bg_btn_go_live"
+                android:text="🔴 GO LIVE"
+                android:textColor="@color/white"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp" />
+        </LinearLayout>
+
+        <!-- Main Navigation & Playback Buttons Row -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center">
+
+            <!-- Previous Channel -->
+            <ImageButton
+                android:id="@+id/btnPrevChannel"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_glass_pill"
+                android:src="@drawable/ic_channels"
+                android:rotation="180"
+                android:contentDescription="Previous Channel"
+                android:layout_marginEnd="16dp" />
+
+            <!-- Play / Pause Button -->
+            <ImageButton
+                android:id="@+id/btnPlayPause"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="@drawable/bg_glass_pill"
+                android:src="@drawable/ic_volume"
+                android:contentDescription="Play Pause" />
+
+            <!-- Next Channel -->
+            <ImageButton
+                android:id="@+id/btnNextChannel"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_glass_pill"
+                android:src="@drawable/ic_channels"
+                android:contentDescription="Next Channel"
+                android:layout_marginStart="16dp" />
+
+            <!-- Record (DVR) Button -->
+            <ImageButton
+                android:id="@+id/btnRecord"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_glass_pill"
+                android:src="@drawable/ic_record"
+                android:contentDescription="Record Live TV (Auto-purges in 2h)"
+                android:layout_marginStart="16dp" />
+
+        </LinearLayout>
 
     </LinearLayout>
 
