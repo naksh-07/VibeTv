@@ -7,16 +7,21 @@ Inherits from global `C:\Users\Suraj\.gemini\config\AGENTS.md`.
 - **Application Name**: VibeTV Mobile (formerly LiteIPTV)
 - **Package Name**: `com.naksh.liteiptv`
 - **Repo Directory**: `c:\Users\Suraj\Documents\antigravity\valiant-bell`
-- **Active Branch**: `vibetv-mobile` (Mobile-First / Mobile-Only Focus)
+- **Active Branch**: `vibetv-mobile` (Mobile-Only Focus)
 
-## 2. Target Platform & Mobile Invariants
-- **Target Platform**: Modern Android Smartphones (Android 8.0 Oreo up to Android 15, API 26–35).
-- **Architecture**: 64-bit primary (`arm64-v8a`) + universal (`armeabi-v7a`, `x86_64`).
-- **Input System**: 100% Touch-First UX (Vertical swipe for brightness/volume, double-tap seek, pinch-to-zoom/aspect ratio, bottom sheets, search filter).
-- **Core Activities**:
-  - `HomeActivity`: Mobile discovery hub with Linguistic Pillar selector (`Hindi`, `English`, `Subtitled`, `All`), dynamic category chips, instant live search, and resume cards.
+## 🚨 MANDATORY AGENT DIRECTIVE: TV APP IS COMPLETE & PERMANENTLY FROZEN
+- **TV Status**: The Android TV app is 100% COMPLETE, STABLE, TESTED ON HARDWARE, AND SHIPPED (`release/VibeTv-TV-v1.0.apk`).
+- **STRICT AGENT BAN**: NO AGENT IS EVER ALLOWED TO REVERT, REFACTOR, DISCUSS, OR BRING BACK TV CONSTRAINTS (No D-Pad remote logic, no 32-bit armeabi-v7a clamps, no 1GB RAM budget lecturing, no Leanback modifications).
+- **100% FOCUS**: ALL current and future engineering on this workspace is **EXCLUSIVELY FOR VIBETV MOBILE** on modern Android smartphones targeting Android 15.
+
+## 2. Target Platform: Modern Android 15 Smartphones
+- **Target OS**: Android 8.0 Oreo up to Android 15 (Vanilla Android, OneUI, OxygenOS, HyperOS, Pixel).
+- **Architecture**: Modern 64-bit (`arm64-v8a`) + universal (`armeabi-v7a`, `x86_64`).
+- **Form Factors**: Modern smartphones (tall aspect ratios 19.5:9, 20:9, punch-holes, dynamic island/camera cutouts, foldable fold/unfold).
+- **Input System**: 100% Touch-First UX (Vertical swipe gestures for volume/brightness, double-tap seek, pinch-to-zoom aspect ratios, floating PiP, dynamic bottom sheets).
+- **Core Mobile Activities**:
+  - `HomeActivity`: Modern discovery hub with Linguistic Pillar selector (`Hindi`, `English`, `Subtitled`, `All`), dynamic category chips, instant live search, and resume cards.
   - `MobilePlayerActivity`: Touch gesture overlay, PiP (Picture-in-Picture), timeshifting/DVR HUD, subtitle switcher, and audio track selector.
-- **TV Platform Status**: TV code and flavors are frozen/deprioritized. All active development is strictly focused on VibeTV Mobile.
 
 ## 3. Architecture & Performance Guardrails
 1. **Pure Native Kotlin**: AndroidX AppCompat + Media3 / ExoPlayer 1.3.1 + Material 3 + Coil. Zero heavy cross-platform frameworks.

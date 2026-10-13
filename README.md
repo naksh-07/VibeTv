@@ -1,27 +1,28 @@
-# VibeTv 📺📱⚡
+# VibeTV Mobile 📱⚡
 
-> **Ultra-Lean, Zero-Bloat Native IPTV Player for Android TV & Mobile**
+> **Next-Gen, Zero-Bloat Native IPTV Player Built for Android 15 Smartphones**
 
-### 📥 Direct APK Downloads
-- 📱 **[VibeTv Mobile v1.0 (release/VibeTv-Mobile-v1.0.apk)](release/VibeTv-Mobile-v1.0.apk)** — **4.14 MB** (Android 8.0+, Touch Gestures, PiP, Sub-ms Search, 4-Tier Auto-Healing, Encrypted Timeshift & DVR)
-- 📺 **[VibeTv TV v1.0 (release/VibeTv-TV-v1.0.apk)](release/VibeTv-TV-v1.0.apk)** — **6.61 MB** (Android TV / 1GB RAM Clamped, DTH Remote Zapping, Timeshifting & DVR)
+### 📥 Downloads
+- 📱 **[VibeTv Mobile v1.0 (release/VibeTv-Mobile-v1.0.apk)](release/VibeTv-Mobile-v1.0.apk)** — **4.01 MB** (Active Development: Android 8.0 to Android 15, Touch Gestures, PiP, Subtitles, Micro-EPG, Encrypted Timeshift & DVR)
+- 📺 **[VibeTv TV v1.0 (release/VibeTv-TV-v1.0.apk)](release/VibeTv-TV-v1.0.apk)** — **6.48 MB** (✅ **Completed & Frozen**: Android TV 9+ / D-Pad Remote DTH Edition)
+
+> [!IMPORTANT]
+> **TV Platform Status**: The Android TV edition is **100% complete, stable, and frozen**. All ongoing active development is strictly dedicated to **VibeTV Mobile** for modern Android smartphones.
 
 ---
 
-## 🎯 Target Hardware Specifications & Invariants
+## 📱 Mobile Platform Capabilities (Android 15 Target)
 
-| Attribute | Specification |
+| Feature | Mobile Specification |
 | :--- | :--- |
-| **Target Device** | Realme Smart TV / Changhong AI PONT (Model: DVB91RM, Board: `ikebukuro`) |
-| **SoC** | MediaTek m5621 (Quad-Core ARM Cortex-A53) |
-| **CPU Architecture** | Strictly 32-bit `armeabi-v7a` (`ndk.abiFilters 'armeabi-v7a'`) |
-| **System Memory** | 1 GB Physical RAM (~900 MB usable, ~270 MB free) |
-| **Target App RAM** | **< 35–40 MB Total PSS** during live playback |
-| **GPU** | ARM Mali-470 MP (OpenGL ES 2.0 only; zero GPU blur/heavy shaders) |
-| **Screen Resolution** | 1280x720 (720p HD Ready, Density 213) |
-| **Operating System** | Android 9 (Pie, API Level 28) |
-| **Input System** | 100% Android TV D-Pad Remote (`UP`, `DOWN`, `LEFT`, `RIGHT`, `CENTER`, `BACK`) |
-| **Deployment** | ADB over Wi-Fi (`10.70.63.184:5555`) |
+| **Target OS** | Android 8.0 Oreo up to **Android 15 (Vanilla, OneUI, OxygenOS, HyperOS, Pixel)** |
+| **CPU Architecture** | Modern 64-bit (`arm64-v8a`) + universal fallback (`armeabi-v7a`, `x86_64`) |
+| **Display Support** | High refresh rates (90Hz / 120Hz / 144Hz AMOLED), Edge-to-Edge, Display cutouts / Punch-holes |
+| **Input UX** | 100% Touch-First: Vertical swipe for brightness & volume, double-tap seek, pinch-to-zoom aspect ratios |
+| **Subtitles** | Embedded WebVTT/CEA-608 track toggle + 1-Tap shortcut to Android 10–15 System Live Caption & Live Translate |
+| **Micro-EPG** | Live "Now Playing" progress bars + "Next Up" preview powered by 35KB Edge Worker API |
+| **Multitasking** | Seamless Picture-in-Picture (PiP) on swipe up/home gesture |
+| **Offline DVR** | AES-128/CTR encrypted timeshifting & local recording with 2-hour hard auto-purge |
 
 ---
 
