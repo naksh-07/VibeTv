@@ -3,10 +3,10 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#0E0F12"
+    android:background="@color/bg_canvas"
     android:fitsSystemWindows="true">
 
-    <!-- 1. Brand Header -->
+    <!-- 1. Brand Header (Editorial Nordic Light) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -29,26 +29,27 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="VIBE"
-                android:textColor="@color/white"
+                android:textColor="@color/text_primary"
                 android:textSize="22sp"
                 android:textStyle="bold"
-                android:letterSpacing="0.05" />
+                android:letterSpacing="0.04" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="TV"
-                android:textColor="@color/apple_blue"
+                android:textColor="@color/accent_indigo"
                 android:textSize="22sp"
                 android:textStyle="bold"
-                android:letterSpacing="0.05" />
+                android:letterSpacing="0.04" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:background="@drawable/badge_background"
+                android:backgroundTint="@color/accent_live"
                 android:text="LIVE"
-                android:textColor="@color/apple_live_red"
+                android:textColor="@color/white"
                 android:textSize="9sp"
                 android:textStyle="bold"
                 android:paddingStart="6dp"
@@ -63,9 +64,9 @@
             android:id="@+id/tvHomeTotalCount"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_glass_pill"
-            android:text="132 Channels"
-            android:textColor="@color/apple_text_secondary"
+            android:background="@drawable/bg_pill_light"
+            android:text="114 Channels"
+            android:textColor="@color/text_secondary"
             android:textSize="11sp"
             android:textStyle="bold"
             android:paddingStart="10dp"
@@ -79,31 +80,33 @@
             android:layout_width="32dp"
             android:layout_height="32dp"
             android:src="@drawable/ic_sync"
-            android:tint="@color/apple_blue"
+            android:tint="@color/accent_indigo"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:padding="5dp"
             android:layout_marginStart="8dp"
             android:contentDescription="Sync Channels from Cloud" />
     </LinearLayout>
 
-    <!-- 2. Search Bar -->
+    <!-- 2. Search Bar (Floating White Pill) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="44dp"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:background="@drawable/bg_search_input"
+        android:background="@drawable/bg_search_light"
         android:layout_marginStart="16dp"
         android:layout_marginEnd="16dp"
         android:layout_marginTop="4dp"
         android:layout_marginBottom="10dp"
         android:paddingStart="12dp"
-        android:paddingEnd="10dp">
+        android:paddingEnd="10dp"
+        android:elevation="1dp">
 
         <ImageView
             android:layout_width="20dp"
             android:layout_height="20dp"
             android:src="@drawable/ic_search"
+            android:tint="@color/text_tertiary"
             android:contentDescription="Search" />
 
         <EditText
@@ -112,9 +115,9 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:background="@null"
-            android:hint="Search channels, genres, numbers..."
-            android:textColor="@color/apple_text_primary"
-            android:textColorHint="@color/apple_text_secondary"
+            android:hint="Search channels, genres, shows..."
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_tertiary"
             android:textSize="14sp"
             android:maxLines="1"
             android:singleLine="true"
@@ -127,6 +130,7 @@
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:src="@drawable/ic_close"
+            android:tint="@color/text_secondary"
             android:contentDescription="Clear"
             android:visibility="gone"
             android:background="?attr/selectableItemBackgroundBorderless" />
@@ -136,12 +140,12 @@
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvHomePillars"
         android:layout_width="match_parent"
-        android:layout_height="36dp"
+        android:layout_height="38dp"
         android:orientation="horizontal"
         android:clipToPadding="false"
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
-        android:layout_marginBottom="6dp" />
+        android:layout_marginBottom="8dp" />
 
     <!-- 3. Category Horizontal Chips -->
     <androidx.recyclerview.widget.RecyclerView
@@ -152,33 +156,34 @@
         android:clipToPadding="false"
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
-        android:layout_marginBottom="8dp" />
+        android:layout_marginBottom="10dp" />
 
-    <!-- 4. Resume Last Watched Card (Collapsible) -->
+    <!-- 4. Resume Last Watched Card (Raised White with Indigo Scrim) -->
     <LinearLayout
         android:id="@+id/cardResumeLastWatched"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="64dp"
+        android:minHeight="68dp"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:background="@drawable/bg_resume_card"
+        android:background="@drawable/bg_resume_card_light"
         android:layout_marginStart="16dp"
         android:layout_marginEnd="16dp"
-        android:layout_marginBottom="8dp"
+        android:layout_marginBottom="10dp"
         android:paddingStart="14dp"
         android:paddingEnd="14dp"
-        android:paddingTop="10dp"
-        android:paddingBottom="10dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="12dp"
+        android:elevation="2dp"
         android:clickable="true"
         android:focusable="true">
 
         <ImageView
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
             android:src="@drawable/ic_play_arrow"
-            android:tint="@color/apple_blue"
-            android:background="@drawable/bg_glass_pill"
+            android:tint="@color/accent_indigo"
+            android:background="@drawable/bg_pill_light"
             android:padding="6dp"
             android:contentDescription="Resume" />
 
@@ -193,7 +198,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="LAST WATCHED"
-                android:textColor="@color/apple_blue"
+                android:textColor="@color/accent_indigo"
                 android:textSize="10sp"
                 android:textStyle="bold"
                 android:letterSpacing="0.08" />
@@ -203,7 +208,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Channel Name"
-                android:textColor="@color/white"
+                android:textColor="@color/text_primary"
                 android:textSize="15sp"
                 android:textStyle="bold"
                 android:ellipsize="end"
@@ -214,9 +219,9 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_chip_selected"
+            android:background="@drawable/bg_chip_selected_light"
             android:text="RESUME ▶"
-            android:textColor="@color/black"
+            android:textColor="@color/white"
             android:textSize="11sp"
             android:textStyle="bold"
             android:paddingStart="12dp"
@@ -251,14 +256,14 @@
                     android:layout_height="48dp"
                     android:src="@drawable/ic_search"
                     android:contentDescription="Empty"
-                    android:tint="@color/apple_text_secondary"
-                    android:alpha="0.5" />
+                    android:tint="@color/text_tertiary"
+                    android:alpha="0.6" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="No channels found"
-                    android:textColor="@color/apple_text_primary"
+                    android:textColor="@color/text_primary"
                     android:textSize="16sp"
                     android:textStyle="bold"
                     android:layout_marginTop="12dp" />
@@ -267,7 +272,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Try searching for another name or change the genre/language filter."
-                    android:textColor="@color/apple_text_secondary"
+                    android:textColor="@color/text_secondary"
                     android:textSize="13sp"
                     android:gravity="center"
                     android:layout_marginTop="4dp" />

@@ -38,11 +38,11 @@ class PillarChipAdapter(
         holder.tvChip.text = pillar.displayLabel
 
         if (pillar.key == selectedKey) {
-            holder.tvChip.background = ContextCompat.getDrawable(holder.itemView.context, R.drawable.bg_chip_selected)
-            holder.tvChip.setTextColor(Color.BLACK)
+            holder.tvChip.background = ContextCompat.getDrawable(holder.itemView.context, R.drawable.bg_pillar_selected_light)
+            holder.tvChip.setTextColor(ContextCompat.getColor(holder.itemView.context, R.color.accent_indigo))
         } else {
-            holder.tvChip.background = ContextCompat.getDrawable(holder.itemView.context, R.drawable.bg_chip_unselected)
-            holder.tvChip.setTextColor(ContextCompat.getColor(holder.itemView.context, R.color.apple_text_secondary))
+            holder.tvChip.background = ContextCompat.getDrawable(holder.itemView.context, R.drawable.bg_pillar_unselected_light)
+            holder.tvChip.setTextColor(ContextCompat.getColor(holder.itemView.context, R.color.text_secondary))
         }
 
         val clickListener = View.OnClickListener {

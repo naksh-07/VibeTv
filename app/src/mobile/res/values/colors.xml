@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Base Colors -->
+    <color name="black">#000000</color>
+    <color name="white">#FFFFFF</color>
+
+    <!-- VibeTV Mobile Premium Light Theme Palette -->
+    <!-- Soft Snow Gray Canvas (Glare-free, comfortable for prolonged viewing) -->
+    <color name="bg_canvas">#F8F9FB</color>
+    <!-- Pure White Raised Surfaces (Cards, Search bar, Bottom sheets) -->
+    <color name="surface_raised">#FFFFFF</color>
+    <!-- Muted Frost Slate (Unselected chips, progress tracks, pill backgrounds) -->
+    <color name="surface_muted">#F1F3F7</color>
+    <!-- Hairline 1dp Border (Crisp contrast against media assets) -->
+    <color name="border_hairline">#E6E9EE</color>
+
+    <!-- High-Contrast Editorial Typography (WCAG AAA Compliance) -->
+    <color name="text_primary">#111827</color>
+    <color name="text_secondary">#4B5563</color>
+    <color name="text_tertiary">#9CA3AF</color>
+
+    <!-- Brand Accents -->
+    <!-- Electric Crimson: Used for Live Badges, Live Timeline Fill -->
+    <color name="accent_live">#E11D48</color>
+    <!-- Royal Indigo: Active Pillars, Verified HD Badges, Primary Actions -->
+    <color name="accent_indigo">#4F46E5</color>
+    <color name="accent_indigo_light">#EEF2FF</color>
+
+    <!-- Translucent Overlay / Glassmorphism -->
+    <color name="glass_white_translucent">#E6FFFFFF</color>
+    <color name="glass_dark_translucent">#99000000</color>
+    <color name="glass_dark_hud">#CC0B0D13</color>
+
+    <!-- Legacy Compatibility Mappings for Existing Layouts -->
+    <color name="apple_bg_translucent">#E6FFFFFF</color>
+    <color name="apple_hud_bg">#F8F9FB</color>
+    <color name="apple_card_normal">#FFFFFF</color>
+    <color name="apple_card_playing">#EEF2FF</color>
+    <color name="apple_card_focus">#FFFFFF</color>
+    <color name="apple_hairline">#E6E9EE</color>
+    <color name="apple_text_primary">#111827</color>
+    <color name="apple_text_secondary">#4B5563</color>
+    <color name="apple_live_red">#E11D48</color>
+    <color name="apple_blue">#4F46E5</color>
+    <color name="apple_badge_bg">#F1F3F7</color>
+    <color name="apple_badge_focus_bg">#E0E7FF</color>
+    <color name="apple_number_bg">#F1F3F7</color>
+</resources>

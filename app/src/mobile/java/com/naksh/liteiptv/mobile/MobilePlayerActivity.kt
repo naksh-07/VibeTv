@@ -58,6 +58,7 @@ class MobilePlayerActivity : AppCompatActivity() {
 
     private lateinit var btnMobileBack: ImageButton
     private lateinit var btnAspectRatio: ImageButton
+    private lateinit var btnSubtitles: ImageButton
     private lateinit var btnAudioTracks: ImageButton
     private lateinit var btnPip: ImageButton
     private lateinit var btnChannelsDrawer: ImageButton
@@ -136,6 +137,7 @@ class MobilePlayerActivity : AppCompatActivity() {
 
         btnMobileBack = findViewById(R.id.btnMobileBack)
         btnAspectRatio = findViewById(R.id.btnAspectRatio)
+        btnSubtitles = findViewById(R.id.btnSubtitles)
         btnAudioTracks = findViewById(R.id.btnAudioTracks)
         btnPip = findViewById(R.id.btnPip)
         btnChannelsDrawer = findViewById(R.id.btnChannelsDrawer)
@@ -243,6 +245,11 @@ class MobilePlayerActivity : AppCompatActivity() {
         // 5. Setup HUD Button Actions
         btnAspectRatio.setOnClickListener {
             cycleAspectRatio()
+            scheduleHudHide()
+        }
+
+        btnSubtitles.setOnClickListener {
+            showSubtitleSelectorDialog()
             scheduleHudHide()
         }
 
@@ -561,12 +568,65 @@ class MobilePlayerActivity : AppCompatActivity() {
         }
 
         AlertDialog.Builder(this, R.style.Theme_VibeTv)
-            .setTitle("Audio & Subtitles")
+            .setTitle("Audio Tracks")
             .setItems(items.toTypedArray()) { _, which ->
                 actions[which].invoke()
             }
             .setNegativeButton("Cancel", null)
             .show()
+    }
+
+    private fun showSubtitleSelectorDialog() {
+        val subtitleTracks = playerEngine.getSubtitleTracks()
+        val currentChannel = channelList.getOrNull(currentIndex)
+        val isForeignChannel = currentChannel != null && (
+            currentChannel.isSubtitled ||
+            currentChannel.country in setOf("JP", "IT", "DE", "FR") ||
+            currentChannel.language in setOf("jpn", "ita", "deu")
+        )
+
+        val items = mutableListOf<String>()
+        val actions = mutableListOf<() -> Unit>()
+
+        // 1. Android 10-15 System Live Caption & Live Translate Trigger
+        items.add("💬 Android Live Caption & Translate (Real-Time)")
+        actions.add {
+            launchLiveCaptionSettings()
+        }
+
+        // 2. In-Stream Closed Caption Tracks
+        if (subtitleTracks.isNotEmpty()) {
+            subtitleTracks.forEach { track ->
+                val prefix = if (track.isSelected) "✓ In-Stream: " else "In-Stream: "
+                items.add(prefix + track.title)
+                actions.add { playerEngine.selectSubtitleTrack(track) }
+            }
+        } else if (isForeignChannel) {
+            items.add("ℹ️ No embedded English CC (Use Live Caption above)")
+            actions.add { launchLiveCaptionSettings() }
+        }
+
+        AlertDialog.Builder(this, R.style.Theme_VibeTv)
+            .setTitle("Subtitles & Captions")
+            .setItems(items.toTypedArray()) { _, which ->
+                actions[which].invoke()
+            }
+            .setNegativeButton("Close", null)
+            .show()
+    }
+
+    private fun launchLiveCaptionSettings() {
+        try {
+            val intent = android.content.Intent("com.android.settings.action.live_caption")
+            startActivity(intent)
+        } catch (_: Exception) {
+            try {
+                val fallback = android.content.Intent(android.provider.Settings.ACTION_CAPTIONING_SETTINGS)
+                startActivity(fallback)
+            } catch (_: Exception) {
+                Toast.makeText(this, "Live Caption settings not accessible on this device", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     private fun updatePipParams() {

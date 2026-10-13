@@ -8,7 +8,8 @@
     android:paddingStart="12dp"
     android:paddingEnd="12dp"
     android:layout_marginBottom="4dp"
-    android:background="@drawable/item_focus_selector"
+    android:background="@drawable/bg_card_light"
+    android:elevation="1dp"
     android:focusable="true"
     android:clickable="true">
 
@@ -18,9 +19,9 @@
         android:layout_width="36dp"
         android:layout_height="28dp"
         android:gravity="center"
-        android:background="@drawable/number_badge_background"
+        android:background="@drawable/bg_pill_light"
         android:text="1"
-        android:textColor="@color/apple_text_secondary"
+        android:textColor="@color/text_secondary"
         android:textSize="12sp"
         android:textStyle="bold"
         android:layout_marginEnd="12dp" />
@@ -37,7 +38,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Channel Name"
-            android:textColor="@color/apple_text_primary"
+            android:textColor="@color/text_primary"
             android:textSize="15sp"
             android:textStyle="bold"
             android:ellipsize="end"
@@ -48,7 +49,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Movies"
-            android:textColor="@color/apple_text_secondary"
+            android:textColor="@color/text_secondary"
             android:textSize="11sp"
             android:layout_marginTop="1dp" />
     </LinearLayout>
@@ -59,8 +60,9 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:background="@drawable/badge_background"
+        android:backgroundTint="@color/accent_live"
         android:text="PLAYING"
-        android:textColor="@color/apple_live_red"
+        android:textColor="@color/white"
         android:textSize="10sp"
         android:textStyle="bold"
         android:paddingStart="8dp"

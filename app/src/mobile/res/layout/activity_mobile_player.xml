@@ -163,6 +163,16 @@
             android:contentDescription="Aspect Ratio"
             android:layout_marginEnd="8dp" />
 
+        <!-- Subtitles CC Button -->
+        <ImageButton
+            android:id="@+id/btnSubtitles"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_glass_pill"
+            android:src="@drawable/ic_subtitles"
+            android:contentDescription="Subtitles and Captions"
+            android:layout_marginEnd="8dp" />
+
         <!-- Audio Tracks Button -->
         <ImageButton
             android:id="@+id/btnAudioTracks"

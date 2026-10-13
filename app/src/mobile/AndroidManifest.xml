@@ -8,10 +8,11 @@
 
     <application>
 
-        <!-- Home Activity (Default Launcher) -->
+        <!-- Home Activity (Default Launcher - Light Theme) -->
         <activity
             android:name=".mobile.HomeActivity"
             android:exported="true"
+            android:theme="@style/Theme.VibeTv.Mobile.Light"
             android:launchMode="singleTop"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden"
             android:windowSoftInputMode="adjustPan">
@@ -25,6 +26,7 @@
         <activity
             android:name=".mobile.MobilePlayerActivity"
             android:exported="true"
+            android:theme="@style/Theme.VibeTv.Mobile.Player"
             android:launchMode="singleTask"
             android:supportsPictureInPicture="true"
             android:resizeableActivity="true"
