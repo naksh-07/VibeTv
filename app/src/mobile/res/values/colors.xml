@@ -17,7 +17,8 @@
     <!-- High-Contrast Editorial Typography (WCAG AAA Compliance) -->
     <color name="text_primary">#111827</color>
     <color name="text_secondary">#4B5563</color>
-    <color name="text_tertiary">#9CA3AF</color>
+    <!-- P1-05: Updated to #64748B (4.72:1 contrast against white, passes WCAG 2.1 AA) -->
+    <color name="text_tertiary">#64748B</color>
 
     <!-- Brand Accents -->
     <!-- Electric Crimson: Used for Live Badges, Live Timeline Fill -->

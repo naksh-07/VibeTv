@@ -118,6 +118,11 @@ class MobilePlayerActivity : AppCompatActivity() {
     private val hideHudRunnable = Runnable {
         hideHud()
     }
+    private var channelTuneJob: kotlinx.coroutines.Job? = null
+    private val subtitleDismissRunnable = Runnable {
+        tvSubtitleOverlay.visibility = View.GONE
+        tvSubtitleOverlay.text = ""
+    }
 
     private val resizeModes = listOf(
         AspectRatioFrameLayout.RESIZE_MODE_FIT,
@@ -128,6 +133,13 @@ class MobilePlayerActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // P1-16 & P0-UX-01: Enable short edges cutout mode for seamless edge-to-edge playback
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            window.attributes.layoutInDisplayCutoutMode =
+                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+        }
+
         setContentView(R.layout.activity_mobile_player)
 
         // 1. Initialize Views
@@ -143,6 +155,26 @@ class MobilePlayerActivity : AppCompatActivity() {
         pbPlayerShowProgress = findViewById(R.id.pbPlayerShowProgress)
         tvPlayerNextShow = findViewById(R.id.tvPlayerNextShow)
         tvSubtitleOverlay = findViewById(R.id.tvSubtitleOverlay)
+
+        // P0-UX-01: Apply dynamic window insets so top controls never overlap camera punch hole
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content)) { _, insets ->
+            val cutoutInsets = insets.getInsets(
+                androidx.core.view.WindowInsetsCompat.Type.displayCutout() or androidx.core.view.WindowInsetsCompat.Type.systemBars()
+            )
+            topControlsHud.setPadding(
+                maxOf(cutoutInsets.left, dpToPx(16)),
+                maxOf(cutoutInsets.top, dpToPx(16)),
+                maxOf(cutoutInsets.right, dpToPx(16)),
+                dpToPx(12)
+            )
+            bottomControlsHud.setPadding(
+                maxOf(cutoutInsets.left, dpToPx(24)),
+                dpToPx(12),
+                maxOf(cutoutInsets.right, dpToPx(24)),
+                maxOf(cutoutInsets.bottom, dpToPx(24))
+            )
+            insets
+        }
 
         btnMobileBack = findViewById(R.id.btnMobileBack)
         btnAspectRatio = findViewById(R.id.btnAspectRatio)
@@ -197,13 +229,13 @@ class MobilePlayerActivity : AppCompatActivity() {
             finish()
         }
 
-        // 2. Initialize Mobile-Tuned PlayerEngine (Fast 350ms playback start)
+        // 2. Initialize Mobile-Tuned PlayerEngine (HLS resilient: 3.5s - 8s buffer with 2s back-buffer)
         playerEngine = PlayerEngine(
             context = this,
-            minBufferMs = 1500,
-            maxBufferMs = 3500,
-            bufferForPlaybackMs = 350,
-            bufferForPlaybackAfterRebufferMs = 1000,
+            minBufferMs = 3500,
+            maxBufferMs = 8000,
+            bufferForPlaybackMs = 500,
+            bufferForPlaybackAfterRebufferMs = 1500,
             maxVideoWidth = 1920,
             maxVideoHeight = 1080,
             userAgent = com.naksh.liteiptv.data.NetworkConfig.USER_AGENT
@@ -418,6 +450,11 @@ class MobilePlayerActivity : AppCompatActivity() {
 
         // Reset previous EPG HUD elements while tuning
         epgTickerJob?.cancel()
+        channelTuneJob?.cancel()
+        hudHandler.removeCallbacks(subtitleDismissRunnable)
+        tvSubtitleOverlay.visibility = View.GONE
+        tvSubtitleOverlay.text = ""
+
         tvPlayerCurrentShow.visibility = View.GONE
         pbPlayerShowProgress.visibility = View.GONE
         tvPlayerNextShow.visibility = View.GONE
@@ -436,14 +473,18 @@ class MobilePlayerActivity : AppCompatActivity() {
             tvSubtitleOverlay.visibility = View.GONE
         }
 
-        // Asynchronously load real-time EPG for ALL 114 channels
-        lifecycleScope.launch {
-            var schedule = epgRepository.getScheduleForChannel(channel.id)
+        // Asynchronously load real-time EPG for ALL 114 channels on IO thread
+        channelTuneJob = lifecycleScope.launch {
+            var schedule = withContext(Dispatchers.IO) {
+                epgRepository.getScheduleForChannel(channel.id)
+            }
             if (schedule == null) {
                 withContext(Dispatchers.IO) {
                     epgRepository.syncNowNextEpg()
                 }
-                schedule = epgRepository.getScheduleForChannel(channel.id)
+                schedule = withContext(Dispatchers.IO) {
+                    epgRepository.getScheduleForChannel(channel.id)
+                }
             }
             if (currentIndex == index && schedule != null) {
                 activeSchedule = schedule
@@ -491,7 +532,9 @@ class MobilePlayerActivity : AppCompatActivity() {
         epgTickerJob = lifecycleScope.launch {
             while (isActive) {
                 delay(1000L) // 1-second interval progress ticker
-                val schedule = epgRepository.getScheduleForChannel(channelId)
+                val schedule = withContext(Dispatchers.IO) {
+                    epgRepository.getScheduleForChannel(channelId)
+                }
                 if (schedule != null) {
                     activeSchedule = schedule
                     val current = schedule.current
@@ -537,8 +580,10 @@ class MobilePlayerActivity : AppCompatActivity() {
     private fun startLiveSubtitleTranslation(channel: Channel) {
         liveSubtitleEngine.startCaptionStream(channel) { _, translated ->
             runOnUiThread {
+                hudHandler.removeCallbacks(subtitleDismissRunnable)
                 tvSubtitleOverlay.text = translated
                 tvSubtitleOverlay.visibility = View.VISIBLE
+                hudHandler.postDelayed(subtitleDismissRunnable, 3500L)
             }
         }
     }
@@ -821,11 +866,27 @@ class MobilePlayerActivity : AppCompatActivity() {
         }
     }
 
+    override fun onStop() {
+        super.onStop()
+        // P0-CON-01: Pause player when screen locks or app moves to background unless in PiP
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N || !isInPictureInPictureMode) {
+            playerEngine.player.pause()
+        }
+    }
+
     override fun onDestroy() {
         super.onDestroy()
+        // P0-CON-03: Remove all pending Handler runnables to prevent activity context leaks
+        hudHandler.removeCallbacksAndMessages(null)
+        hudHandler.removeCallbacks(subtitleDismissRunnable)
         epgTickerJob?.cancel()
+        channelTuneJob?.cancel()
         liveSubtitleEngine.release()
         playerEngine.release()
+    }
+
+    private fun dpToPx(dp: Int): Int {
+        return (dp * resources.displayMetrics.density).toInt()
     }
 
     companion object {

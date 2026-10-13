@@ -73,9 +73,10 @@ class EpgRepository(context: Context? = null) {
         val recordsToUpsert = mutableListOf<ChannelEpgRecord>()
         val now = System.currentTimeMillis()
 
+        var conn: HttpURLConnection? = null
         try {
             val url = URL(EPG_NOW_NEXT_URL)
-            val conn = (url.openConnection() as HttpURLConnection).apply {
+            conn = (url.openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
                 connectTimeout = NETWORK_TIMEOUT_MS
                 readTimeout = NETWORK_TIMEOUT_MS
@@ -119,11 +120,12 @@ class EpgRepository(context: Context? = null) {
                     Log.i(TAG, "Successfully synced ${recordsToUpsert.size} channel EPGs from edge worker")
                 }
             } else {
-                Log.w(TAG, "Edge EPG endpoint returned HTTP ${conn.responseCode}")
+                Log.w(TAG, "Edge EPG endpoint returned HTTP ${conn?.responseCode}")
             }
-            conn.disconnect()
         } catch (e: Exception) {
             Log.w(TAG, "Failed to fetch remote EPG: ${e.message}")
+        } finally {
+            conn?.disconnect()
         }
 
         if (remoteSuccess) {
@@ -269,16 +271,32 @@ class EpgRepository(context: Context? = null) {
         val channelId = json.optInt("channel_id", fallbackId)
         if (channelId <= 0) return null
 
-        val nowObj = json.optJSONObject("now")
+        val nowObj = json.optJSONObject("current") ?: json.optJSONObject("now")
         val nextObj = json.optJSONObject("next")
 
         val currentTitle = nowObj?.optString("title", "Live Broadcast")?.ifBlank { "Live Broadcast" }
-        val currentStart = nowObj?.optLong("start_epoch", now) ?: now
-        val currentEnd = nowObj?.optLong("end_epoch", now + 30 * 60 * 1000L) ?: (now + 30 * 60 * 1000L)
+        val currentStart = if (nowObj != null && nowObj.has("start")) {
+            nowObj.optLong("start", now)
+        } else {
+            nowObj?.optLong("start_epoch", now) ?: now
+        }
+        val currentEnd = if (nowObj != null && nowObj.has("end")) {
+            nowObj.optLong("end", now + 30 * 60 * 1000L)
+        } else {
+            nowObj?.optLong("end_epoch", now + 30 * 60 * 1000L) ?: (now + 30 * 60 * 1000L)
+        }
 
         val nextTitle = nextObj?.optString("title", "Upcoming Program")?.ifBlank { "Upcoming Program" }
-        val nextStart = nextObj?.optLong("start_epoch", currentEnd) ?: currentEnd
-        val nextEnd = nextObj?.optLong("end_epoch", nextStart + 30 * 60 * 1000L) ?: (nextStart + 30 * 60 * 1000L)
+        val nextStart = if (nextObj != null && nextObj.has("start")) {
+            nextObj.optLong("start", currentEnd)
+        } else {
+            nextObj?.optLong("start_epoch", currentEnd) ?: currentEnd
+        }
+        val nextEnd = if (nextObj != null && nextObj.has("end")) {
+            nextObj.optLong("end", nextStart + 30 * 60 * 1000L)
+        } else {
+            nextObj?.optLong("end_epoch", nextStart + 30 * 60 * 1000L) ?: (nextStart + 30 * 60 * 1000L)
+        }
 
         return ChannelEpgRecord(
             channelId = channelId,
@@ -518,9 +536,10 @@ class EpgRepository(context: Context? = null) {
 
     private fun fetchEpgArray(jioId: Int, offset: Int): List<JSONObject> {
         val list = mutableListOf<JSONObject>()
+        var conn: HttpURLConnection? = null
         try {
             val url = URL("$JIO_EPG_BASE_URL?offset=$offset&channel_id=$jioId")
-            val conn = (url.openConnection() as HttpURLConnection).apply {
+            conn = (url.openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
                 connectTimeout = 5000
                 readTimeout = 5000
@@ -538,8 +557,10 @@ class EpgRepository(context: Context? = null) {
                     }
                 }
             }
-            conn.disconnect()
-        } catch (_: Exception) {}
+        } catch (_: Exception) {
+        } finally {
+            conn?.disconnect()
+        }
         return list
     }
 

@@ -63,9 +63,10 @@ class PlayerEngine(
     private var isCurrentlyProxied: Boolean = false
     private var failoverStages: List<HealingStage> = emptyList()
     private var currentStageIndex: Int = 0
+    private var currentSessionId: Long = 0L
 
     init {
-        // 1. Clamped LoadControl
+        // 1. Clamped LoadControl with 2s BackBuffer for Stable Rendition/Audio Switching
         val loadControl = DefaultLoadControl.Builder()
             .setBufferDurationsMs(
                 minBufferMs,
@@ -74,7 +75,7 @@ class PlayerEngine(
                 bufferForPlaybackAfterRebufferMs
             )
             .setPrioritizeTimeOverSizeThresholds(true)
-            .setBackBuffer(/* backBufferDurationMs = */ 0, /* retainBackBufferFromKeyframe = */ false)
+            .setBackBuffer(/* backBufferDurationMs = */ 2000, /* retainBackBufferFromKeyframe = */ false)
             .build()
 
         // 2. Hardware Decoder Selection with Safe Software Fallback
@@ -138,6 +139,12 @@ class PlayerEngine(
 
             override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
                 val channel = currentChannel ?: return
+                val activeMediaId = player.currentMediaItem?.mediaId ?: ""
+                val expectedPrefix = "$currentSessionId:"
+                if (!activeMediaId.startsWith(expectedPrefix)) {
+                    // Discard stale error from previously zapped channel
+                    return
+                }
 
                 // Check 1: Behind Live Window recovery
                 if (error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
@@ -232,8 +239,9 @@ class PlayerEngine(
         }
     }
 
-    private fun createMediaItem(url: String): MediaItem {
+    private fun createMediaItem(url: String, sessionId: Long = currentSessionId, channelId: Int = currentChannel?.id ?: 0): MediaItem {
         return MediaItem.Builder()
+            .setMediaId("$sessionId:$channelId")
             .setUri(url)
             .setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8)
             .build()
@@ -258,12 +266,20 @@ class PlayerEngine(
     }
 
     fun playChannel(channel: Channel, forceProxy: Boolean = false) {
-        if (isTimeshiftingMode) {
+        currentSessionId++
+        val sessionId = currentSessionId
+
+        // P0-MED-03: Stop zombie timeshift capture if running
+        if (isTimeshiftingMode || timeshiftRecorder.isCapturing.get()) {
             isTimeshiftingMode = false
             timeshiftRecorder.stopCapture()
             timeshiftRecorder.clearStorage()
             onTimeshiftOffsetChanged?.invoke(0L, false)
         }
+
+        // P0-MED-01: Stop existing playback pipeline and immediately release decoders
+        player.stop()
+        player.clearMediaItems()
 
         currentChannel = channel
         failoverStages = buildFailoverStages(channel, forceProxy)
@@ -281,7 +297,7 @@ class PlayerEngine(
             onProxyFallbackActivated?.invoke(channel, firstStage.url)
         }
 
-        val mediaItem = createMediaItem(firstStage.url)
+        val mediaItem = createMediaItem(firstStage.url, sessionId, channel.id)
         player.setMediaItem(mediaItem)
         player.prepare()
         player.play()
@@ -511,7 +527,7 @@ class PlayerEngine(
         try {
             timeshiftRecorder.stopCapture()
             timeshiftRecorder.clearStorage()
-            dvrManager.stopRecording()
+            dvrManager.release()
         } catch (_: Exception) {}
         player.release()
     }

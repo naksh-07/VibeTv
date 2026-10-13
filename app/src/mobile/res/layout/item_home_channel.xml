@@ -22,12 +22,15 @@
         <TextView
             android:id="@+id/tvHomeChannelId"
             android:layout_width="wrap_content"
-            android:layout_height="22dp"
+            android:layout_height="wrap_content"
+            android:minHeight="22dp"
             android:gravity="center"
             android:background="@drawable/bg_pill_light"
             android:text="#1"
             android:paddingStart="7dp"
             android:paddingEnd="7dp"
+            android:paddingTop="2dp"
+            android:paddingBottom="2dp"
             android:textColor="@color/text_secondary"
             android:textSize="11sp"
             android:textStyle="bold" />
@@ -35,12 +38,15 @@
         <TextView
             android:id="@+id/tvHomeChannelCountry"
             android:layout_width="wrap_content"
-            android:layout_height="22dp"
+            android:layout_height="wrap_content"
+            android:minHeight="22dp"
             android:gravity="center"
             android:background="@drawable/bg_pill_light"
             android:text="IN"
             android:paddingStart="6dp"
             android:paddingEnd="6dp"
+            android:paddingTop="2dp"
+            android:paddingBottom="2dp"
             android:textColor="@color/text_secondary"
             android:textSize="10sp"
             android:textStyle="bold"
@@ -49,7 +55,8 @@
         <TextView
             android:id="@+id/tvHomeSubBadge"
             android:layout_width="wrap_content"
-            android:layout_height="22dp"
+            android:layout_height="wrap_content"
+            android:minHeight="22dp"
             android:gravity="center"
             android:background="@drawable/bg_pill_light"
             android:backgroundTint="@color/accent_indigo_light"
@@ -59,6 +66,8 @@
             android:textStyle="bold"
             android:paddingStart="6dp"
             android:paddingEnd="6dp"
+            android:paddingTop="2dp"
+            android:paddingBottom="2dp"
             android:layout_marginStart="4dp"
             android:visibility="gone" />
 
@@ -70,7 +79,8 @@
         <TextView
             android:id="@+id/tvHomeLiveBadge"
             android:layout_width="wrap_content"
-            android:layout_height="20dp"
+            android:layout_height="wrap_content"
+            android:minHeight="20dp"
             android:gravity="center"
             android:background="@drawable/badge_background"
             android:backgroundTint="@color/accent_live"
@@ -79,7 +89,9 @@
             android:textSize="9sp"
             android:textStyle="bold"
             android:paddingStart="7dp"
-            android:paddingEnd="7dp" />
+            android:paddingEnd="7dp"
+            android:paddingTop="2dp"
+            android:paddingBottom="2dp" />
     </LinearLayout>
 
     <!-- Channel Logo & Name Header Row -->

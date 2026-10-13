@@ -240,16 +240,21 @@ class TimeshiftRecorder(
                         }
                     }
                 }
-                if (tempFile.exists()) {
-                    tempFile.renameTo(destFile)
+                val renamed = if (tempFile.exists()) tempFile.renameTo(destFile) else false
+                if (!renamed && tempFile.exists()) {
+                    try { tempFile.delete() } catch (_: Exception) {}
                 }
-                true
+                renamed
             } else {
                 Log.w(TAG, "Failed downloading segment HTTP $code: $urlStr")
                 false
             }
         } catch (e: Exception) {
             Log.w(TAG, "Segment download error: ${e.message}")
+            try {
+                val tempFile = File(destFile.parentFile, "${destFile.name}.tmp")
+                if (tempFile.exists()) tempFile.delete()
+            } catch (_: Exception) {}
             false
         } finally {
             conn?.disconnect()

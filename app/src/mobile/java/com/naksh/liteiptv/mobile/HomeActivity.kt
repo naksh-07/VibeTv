@@ -12,6 +12,8 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -72,6 +74,21 @@ class HomeActivity : AppCompatActivity() {
         swipeHomeRefresh = findViewById(R.id.swipeHomeRefresh)
         llHomeEmptyState = findViewById(R.id.llHomeEmptyState)
         rvHomeChannels = findViewById(R.id.rvHomeChannels)
+
+        // Android 15 Edge-to-Edge: Apply window insets for status & navigation bars
+        val rootLayout = findViewById<View>(R.id.llHomeRoot)
+        ViewCompat.setOnApplyWindowInsetsListener(rootLayout) { _, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            rootLayout.setPadding(systemBars.left, systemBars.top, systemBars.right, 0)
+            val bottomPadding = systemBars.bottom + (16 * resources.displayMetrics.density).toInt()
+            rvHomeChannels.setPadding(
+                rvHomeChannels.paddingLeft,
+                rvHomeChannels.paddingTop,
+                rvHomeChannels.paddingRight,
+                bottomPadding
+            )
+            insets
+        }
 
         // Setup SwipeRefreshLayout colors
         swipeHomeRefresh.setColorSchemeResources(
@@ -251,8 +268,12 @@ class HomeActivity : AppCompatActivity() {
     private fun syncEpgData() {
         lifecycleScope.launch(Dispatchers.IO) {
             epgRepository.syncNowNextEpg()
-            refreshEpgProgressOnUi()
-            startEpgTicker()
+            withContext(Dispatchers.Main) {
+                if (lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) {
+                    refreshEpgProgressOnUi()
+                    startEpgTicker()
+                }
+            }
         }
     }
 
@@ -271,9 +292,12 @@ class HomeActivity : AppCompatActivity() {
 
     private fun startEpgTicker() {
         epgTickerJob?.cancel()
-        epgTickerJob = lifecycleScope.launch(Dispatchers.Default) {
+        epgTickerJob = lifecycleScope.launch(Dispatchers.IO) {
             while (isActive) {
                 delay(15000L) // Refresh progress interpolation every 15 seconds
+                if (!lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) {
+                    break
+                }
                 val scheduleMap = mutableMapOf<Int, ChannelSchedule>()
                 for (ch in allChannels) {
                     val sched = epgRepository.getScheduleForChannel(ch.id)

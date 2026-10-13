@@ -72,10 +72,13 @@ class EpgDatabaseHelper(context: Context) : SQLiteOpenHelper(
         onCreate(db)
     }
 
+    private val writeLock = Any()
+
     /**
      * Atomically batch upserts EPG records inside a single SQLite transaction.
+     * P0-CON-02 & P0-CON-05: Synchronized with writeLock and wraps compileStatement in use block.
      */
-    fun upsertBatch(records: List<ChannelEpgRecord>) {
+    fun upsertBatch(records: List<ChannelEpgRecord>) = synchronized(writeLock) {
         if (records.isEmpty()) return
         val db = writableDatabase
         db.beginTransaction()
@@ -92,25 +95,27 @@ class EpgDatabaseHelper(context: Context) : SQLiteOpenHelper(
                     $COLUMN_UPDATED_AT
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """.trimIndent()
-            val stmt = db.compileStatement(sql)
-            for (record in records) {
-                stmt.bindLong(1, record.channelId.toLong())
-                if (record.currentTitle != null) {
-                    stmt.bindString(2, record.currentTitle)
-                } else {
-                    stmt.bindNull(2)
+            db.compileStatement(sql).use { stmt ->
+                for (record in records) {
+                    stmt.bindLong(1, record.channelId.toLong())
+                    if (record.currentTitle != null) {
+                        stmt.bindString(2, record.currentTitle)
+                    } else {
+                        stmt.bindNull(2)
+                    }
+                    stmt.bindLong(3, record.currentStart)
+                    stmt.bindLong(4, record.currentEnd)
+                    if (record.nextTitle != null) {
+                        stmt.bindString(5, record.nextTitle)
+                    } else {
+                        stmt.bindNull(5)
+                    }
+                    stmt.bindLong(6, record.nextStart)
+                    stmt.bindLong(7, record.nextEnd)
+                    stmt.bindLong(8, record.updatedAt)
+                    stmt.executeInsert()
+                    stmt.clearBindings()
                 }
-                stmt.bindLong(3, record.currentStart)
-                stmt.bindLong(4, record.currentEnd)
-                if (record.nextTitle != null) {
-                    stmt.bindString(5, record.nextTitle)
-                } else {
-                    stmt.bindNull(5)
-                }
-                stmt.bindLong(6, record.nextStart)
-                stmt.bindLong(7, record.nextEnd)
-                stmt.bindLong(8, record.updatedAt)
-                stmt.executeInsert()
             }
             db.setTransactionSuccessful()
         } finally {

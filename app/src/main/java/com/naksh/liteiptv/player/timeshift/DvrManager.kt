@@ -12,6 +12,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.cancel
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.BufferedReader
@@ -108,6 +109,19 @@ class DvrManager(
                 Log.e(TAG, "Error reading recordings registry: ${e.message}")
             }
         }
+        // P1-6: Reconcile physical vault directories to prune orphaned ghost recordings if registry was lost/corrupted
+        try {
+            val registeredPaths = recordingsList.map { it.directoryPath }.toSet()
+            vaultDir.listFiles()?.filter { it.isDirectory && it.name.startsWith("rec_") }?.forEach { folder ->
+                if (!registeredPaths.contains(folder.absolutePath)) {
+                    val lastModified = folder.lastModified()
+                    if (System.currentTimeMillis() - lastModified > defaultTtlMillis) {
+                        Log.i(TAG, "Pruning orphaned ghost DVR directory: ${folder.name}")
+                        folder.deleteRecursively()
+                    }
+                }
+            }
+        } catch (_: Exception) {}
         purgeExpiredRecordings()
     }
 
@@ -328,6 +342,16 @@ class DvrManager(
                 }
 
                 saveRegistry()
+
+                // P0-MED-04: Enforce max 2-hour duration cap and low-storage safety guard (500MB)
+                val freeBytes = vaultDir.usableSpace
+                val minSafetyBytes = 500L * 1024L * 1024L
+                if (recording.durationSeconds >= (defaultTtlMillis / 1000L) || freeBytes < minSafetyBytes) {
+                    Log.w(TAG, "Auto-stopping DVR recording: maximum TTL limit or storage safety ceiling reached")
+                    stopRecording()
+                    break
+                }
+
                 delay((targetDuration * 500L).coerceIn(1500L, 4000L))
             } catch (e: Exception) {
                 Log.w(TAG, "DVR recording exception: ${e.message}")
@@ -420,5 +444,14 @@ class DvrManager(
         } catch (e: Exception) {
             segmentUrl
         }
+    }
+
+    /**
+     * P1-14: Explicitly releases DVR resources, stops active recording, and cancels background janitor.
+     */
+    fun release() {
+        stopRecording()
+        janitorJob?.cancel()
+        scope.cancel()
     }
 }

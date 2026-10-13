@@ -16,7 +16,8 @@ class ChannelRepository(private val context: Context) {
     private val prefs: SharedPreferences =
         context.getSharedPreferences("lite_iptv_prefs", Context.MODE_PRIVATE)
 
-    private val channels = mutableListOf<Channel>()
+    // P1-13: Thread-safe list to prevent ConcurrentModificationException between IO sync and Main iteration
+    private val channels = java.util.concurrent.CopyOnWriteArrayList<Channel>()
 
     companion object {
         private const val KEY_LAST_CHANNEL_ID = "key_last_channel_id"
@@ -133,9 +134,10 @@ class ChannelRepository(private val context: Context) {
         var lastError: Exception? = null
 
         for (endpoint in endpoints) {
+            var conn: HttpURLConnection? = null
             try {
                 val url = URL(endpoint)
-                val conn = (url.openConnection() as HttpURLConnection).apply {
+                conn = (url.openConnection() as HttpURLConnection).apply {
                     requestMethod = "GET"
                     connectTimeout = 8000
                     readTimeout = 8000
@@ -166,6 +168,8 @@ class ChannelRepository(private val context: Context) {
                 }
             } catch (e: Exception) {
                 lastError = e
+            } finally {
+                conn?.disconnect()
             }
         }
 

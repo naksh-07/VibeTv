@@ -8,6 +8,8 @@ import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.widget.EditText
 import android.widget.TextView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -62,6 +64,13 @@ class ChannelBottomSheet(
         rvChannels.layoutManager = LinearLayoutManager(context)
         rvChannels.adapter = channelAdapter
         rvChannels.isNestedScrollingEnabled = true
+        rvChannels.clipToPadding = false
+        ViewCompat.setOnApplyWindowInsetsListener(rvChannels) { v, insets ->
+            val navBars = insets.getInsets(WindowInsetsCompat.Type.navigationBars())
+            val extraPadding = (8 * context.resources.displayMetrics.density).toInt()
+            v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, navBars.bottom + extraPadding)
+            insets
+        }
 
         // Setup Search
         etSearch.addTextChangedListener(object : TextWatcher {

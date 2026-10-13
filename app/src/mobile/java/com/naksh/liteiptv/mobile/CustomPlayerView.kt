@@ -151,9 +151,16 @@ class CustomPlayerView @JvmOverloads constructor(
         velocityY: Float
     ): Boolean {
         if (e1 == null) return false
+
+        // P0-UX-02: Do not intercept flings originating from screen edges (Android 15 Predictive Back zones)
+        val edgeGuardPx = dpToPx(40)
+        if (e1.x < edgeGuardPx || e1.x > width - edgeGuardPx) {
+            return false
+        }
+
         val deltaX = e2.x - e1.x
 
-        if (abs(deltaX) > dpToPx(48) && abs(velocityX) > 400) {
+        if (abs(deltaX) > dpToPx(56) && abs(velocityX) > 450) {
             vibrateTick()
             if (deltaX < 0) {
                 // Fling left -> Next channel

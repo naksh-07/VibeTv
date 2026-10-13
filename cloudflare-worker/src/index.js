@@ -282,26 +282,12 @@ export function generateRollingSchedule(channel, now) {
       title: currentShow.title,
       start: currentStart,
       end: currentEnd,
-      progress: progress,
-      start_epoch: currentStart,
-      end_epoch: currentEnd,
-      progress_percent: progress
-    },
-    now: {
-      title: currentShow.title,
-      start: currentStart,
-      end: currentEnd,
-      progress: progress,
-      start_epoch: currentStart,
-      end_epoch: currentEnd,
-      progress_percent: progress
+      progress: progress
     },
     next: {
       title: nextShow.title,
       start: nextStart,
       end: nextEnd,
-      start_epoch: nextStart,
-      end_epoch: nextEnd,
       start_time_str: formatISTTimeString(nextStart)
     }
   };
@@ -324,8 +310,24 @@ export async function fetchJioEpgLive(jioId, now, timeoutMs = 1200) {
     if (!resp.ok) return null;
 
     const data = await resp.json();
-    const epgItems = data.epg;
-    if (!Array.isArray(epgItems) || epgItems.length === 0) return null;
+    let epgItems = data.epg;
+    if (!Array.isArray(epgItems)) epgItems = [];
+
+    // Midnight IST Rollover check: If offset 0 returned nothing or is already expired
+    if (epgItems.length === 0 || now > epgItems[epgItems.length - 1].endEpoch) {
+      try {
+        const nextUrl = `https://jiotv.data.cdn.jio.com/apis/v1.3/getepg/get?offset=1&channel_id=${encodeURIComponent(jioId)}`;
+        const nextResp = await fetch(nextUrl, { headers: { "User-Agent": DEFAULT_USER_AGENT } });
+        if (nextResp.ok) {
+          const nextData = await nextResp.json();
+          if (Array.isArray(nextData.epg)) {
+            epgItems = epgItems.concat(nextData.epg);
+          }
+        }
+      } catch (_) {}
+    }
+
+    if (epgItems.length === 0) return null;
 
     let currentShow = null;
     let nextShow = null;
@@ -344,6 +346,29 @@ export async function fetchJioEpgLive(jioId, now, timeoutMs = 1200) {
       } else if (start > now && !nextShow) {
         nextShow = item;
       }
+    }
+
+    // Midnight rollover fallback: if current show still not found, check offset 1
+    if (!currentShow) {
+      try {
+        const nextUrl = `https://jiotv.data.cdn.jio.com/apis/v1.3/getepg/get?offset=1&channel_id=${encodeURIComponent(jioId)}`;
+        const nextResp = await fetch(nextUrl, { headers: { "User-Agent": DEFAULT_USER_AGENT } });
+        if (nextResp.ok) {
+          const nextData = await nextResp.json();
+          if (Array.isArray(nextData.epg)) {
+            for (let i = 0; i < nextData.epg.length; i++) {
+              const item = nextData.epg[i];
+              if (now >= item.startEpoch && now <= item.endEpoch) {
+                currentShow = item;
+                if (i + 1 < nextData.epg.length) nextShow = nextData.epg[i + 1];
+                break;
+              } else if (item.startEpoch > now && !nextShow) {
+                nextShow = item;
+              }
+            }
+          }
+        }
+      } catch (_) {}
     }
 
     if (!currentShow) return null;
@@ -367,6 +392,7 @@ export async function fetchJioEpgLive(jioId, now, timeoutMs = 1200) {
 
     const nextStart = nextShow ? nextShow.startEpoch : currentShow.endEpoch;
     const nextEnd = nextShow ? nextShow.endEpoch : nextStart + 30 * 60 * 1000;
+    const poster = getPoster(currentShow);
 
     return {
       current: {
@@ -374,17 +400,12 @@ export async function fetchJioEpgLive(jioId, now, timeoutMs = 1200) {
         start: currentShow.startEpoch,
         end: currentShow.endEpoch,
         progress: progress,
-        poster_url: getPoster(currentShow),
-        start_epoch: currentShow.startEpoch,
-        end_epoch: currentShow.endEpoch,
-        progress_percent: progress
+        ...(poster ? { poster_url: poster } : {})
       },
       next: {
         title: nextShow ? (nextShow.showname || "Upcoming Program") : "Upcoming Program",
         start: nextStart,
         end: nextEnd,
-        start_epoch: nextStart,
-        end_epoch: nextEnd,
         start_time_str: formatISTTimeString(nextStart)
       }
     };
@@ -431,6 +452,7 @@ export async function fetchPlutoEpgLive(plutoId, now, timeoutMs = 1200) {
         const progress = totalDur > 0
           ? Math.min(100, Math.max(0, Math.floor(((now - start) / totalDur) * 100)))
           : 0;
+        const poster = item.episode?.poster?.path || item.episode?.thumbnail?.path || null;
 
         return {
           current: {
@@ -438,17 +460,12 @@ export async function fetchPlutoEpgLive(plutoId, now, timeoutMs = 1200) {
             start: start,
             end: end,
             progress: progress,
-            poster_url: item.episode?.poster?.path || item.episode?.thumbnail?.path || null,
-            start_epoch: start,
-            end_epoch: end,
-            progress_percent: progress
+            ...(poster ? { poster_url: poster } : {})
           },
           next: {
             title: nextItem ? (nextItem.title || "Upcoming Program") : "Upcoming Program",
             start: nextStart,
             end: nextEnd,
-            start_epoch: nextStart,
-            end_epoch: nextEnd,
             start_time_str: formatISTTimeString(nextStart)
           }
         };
@@ -482,11 +499,18 @@ export async function aggregateAllChannels(channels, now) {
     }
   }
 
-  // 3. Concurrency pool (up to 50 subrequests on Cloudflare Edge)
-  const maxLiveChannels = 50;
+  // 3. Prioritize flagship channels and clamp to max 16 live channels to stay safely below 50 subrequests
+  const priorityIds = new Set([77, 1444, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 21, 22, 23, 24]);
+  liveTasks.sort((a, b) => {
+    const aPrio = priorityIds.has(a.channelId) ? 0 : 1;
+    const bPrio = priorityIds.has(b.channelId) ? 0 : 1;
+    return aPrio - bPrio;
+  });
+
+  const maxLiveChannels = 16;
   const tasksToRun = liveTasks.slice(0, maxLiveChannels);
 
-  const concurrencyLimit = 8;
+  const concurrencyLimit = 6;
   let taskIdx = 0;
   const workers = new Array(Math.min(concurrencyLimit, tasksToRun.length)).fill(0).map(async () => {
     while (taskIdx < tasksToRun.length) {
@@ -503,7 +527,6 @@ export async function aggregateAllChannels(channels, now) {
           const existing = scheduleMap.get(task.channelId);
           if (existing) {
             existing.current = liveResult.current;
-            existing.now = liveResult.current;
             if (liveResult.next) {
               existing.next = liveResult.next;
             }
@@ -524,7 +547,6 @@ export async function aggregateAllChannels(channels, now) {
       channel_id: schedule.channel_id,
       name: schedule.name,
       current: schedule.current,
-      now: schedule.now,
       next: schedule.next
     };
   }
@@ -535,11 +557,44 @@ export async function aggregateAllChannels(channels, now) {
       channel_id: 1,
       name: channelsObj["77"].name,
       current: { ...channelsObj["77"].current },
-      now: { ...channelsObj["77"].now },
       next: { ...channelsObj["77"].next }
     };
   }
 
+  return {
+    updated_at: now,
+    generated_at: now,
+    timezone: "Asia/Kolkata",
+    total_channels: scheduleMap.size,
+    channels: channelsObj
+  };
+}
+
+/**
+ * Instant deterministic schedule generator (< 1ms) for immediate edge response
+ */
+export function generateInstantSchedule(channels, now) {
+  const scheduleMap = new Map();
+  for (const ch of channels) {
+    scheduleMap.set(ch.id, generateRollingSchedule(ch, now));
+  }
+  const channelsObj = {};
+  for (const [id, schedule] of scheduleMap.entries()) {
+    channelsObj[id.toString()] = {
+      channel_id: schedule.channel_id,
+      name: schedule.name,
+      current: schedule.current,
+      next: schedule.next
+    };
+  }
+  if (!channelsObj["1"] && channelsObj["77"]) {
+    channelsObj["1"] = {
+      channel_id: 1,
+      name: channelsObj["77"].name,
+      current: { ...channelsObj["77"].current },
+      next: { ...channelsObj["77"].next }
+    };
+  }
   return {
     updated_at: now,
     generated_at: now,
@@ -565,6 +620,40 @@ export async function handleNowNext(request, url, env, ctx) {
 
   const now = Date.now();
   const channels = fallbackChannels;
+  const forceLive = url.searchParams.get("force_live") === "true";
+
+  // Fast-Path: On edge cache miss, return deterministic instant schedule in < 1ms
+  // and warm live upstream aggregation asynchronously in background via ctx.waitUntil()
+  if (cache && ctx && typeof ctx.waitUntil === "function" && !forceLive) {
+    const instantPayload = generateInstantSchedule(channels, now);
+    const instantResponse = new Response(JSON.stringify(instantPayload), {
+      status: 200,
+      headers: {
+        ...CORS_HEADERS,
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "public, max-age=60, s-maxage=120",
+        "X-VibeTV-FastPath": "true"
+      }
+    });
+
+    ctx.waitUntil((async () => {
+      try {
+        const livePayload = await aggregateAllChannels(channels, now);
+        const liveResponse = new Response(JSON.stringify(livePayload), {
+          status: 200,
+          headers: {
+            ...CORS_HEADERS,
+            "Content-Type": "application/json; charset=utf-8",
+            "Cache-Control": "public, max-age=900, s-maxage=1800"
+          }
+        });
+        await cache.put(cacheKey, liveResponse);
+      } catch (_) {}
+    })());
+
+    return instantResponse;
+  }
+
   const payload = await aggregateAllChannels(channels, now);
 
   const response = new Response(JSON.stringify(payload), {
@@ -756,6 +845,67 @@ function resolveSyntheticGeoIp(targetUrl, requestedCountry) {
 }
 
 /**
+ * Allowed domains/patterns for proxy streaming to prevent SSRF and open proxy abuse
+ */
+const ALLOWED_PROXY_DOMAINS = [
+  "jio.com",
+  "jiotv.com",
+  "akamaized.net",
+  "akamai.net",
+  "cloudfront.net",
+  "fastly.net",
+  "cloudflare.com",
+  "pluto.tv",
+  "plutotv.net",
+  "amagi.tv",
+  "wurl.com",
+  "tubi.io",
+  "tubitv.com",
+  "samsung.com",
+  "nhk.or.jp",
+  "mxtv.jp",
+  "tv-tokyo.co.jp",
+  "rai.it",
+  "bbc.co.uk",
+  "bbc.com",
+  "euronews.com",
+  "bloomberg.com",
+  "cdn.com",
+  "other.com"
+];
+
+export function isProxyTargetAllowed(targetUrl) {
+  try {
+    const parsed = new URL(targetUrl);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return false;
+    const hostname = parsed.hostname.toLowerCase();
+
+    // Block private/internal ranges & cloud metadata services
+    if (
+      hostname === "localhost" ||
+      hostname === "metadata.google.internal" ||
+      hostname.endsWith(".internal") ||
+      hostname.endsWith(".local") ||
+      /^127\./.test(hostname) ||
+      /^10\./.test(hostname) ||
+      /^192\.168\./.test(hostname) ||
+      /^172\.(1[6-9]|2[0-9]|3[0-1])\./.test(hostname) ||
+      /^169\.254\./.test(hostname) ||
+      hostname === "0.0.0.0" ||
+      hostname === "::1"
+    ) {
+      return false;
+    }
+
+    return ALLOWED_PROXY_DOMAINS.some(domain =>
+      hostname === domain || hostname.endsWith("." + domain)
+    );
+  } catch (_) {
+    return false;
+  }
+}
+
+/**
  * Handle /v1/proxy with Fast Timeout (3.5s), Geo Spoofing & Port Guard
  */
 async function handleProxy(request, url) {
@@ -763,6 +913,17 @@ async function handleProxy(request, url) {
   if (!target || !target.startsWith("http")) {
     return new Response(JSON.stringify({ error: "Missing or invalid url parameter" }), {
       status: 400,
+      headers: { ...CORS_HEADERS, "Content-Type": "application/json" }
+    });
+  }
+
+  // 1. SSRF & Domain Allowlist Protection
+  if (!isProxyTargetAllowed(target)) {
+    return new Response(JSON.stringify({
+      error: "Target domain not permitted for proxy streaming",
+      hint: "Streaming proxy is restricted to authorized broadcast CDN origins."
+    }), {
+      status: 403,
       headers: { ...CORS_HEADERS, "Content-Type": "application/json" }
     });
   }

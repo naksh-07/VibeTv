@@ -457,4 +457,23 @@ test("GET /v1/epg/now-next merges live Pluto TV EPG when available", async () =>
   }
 });
 
+test("GET /v1/proxy blocks unapproved domains and internal metadata IPs (SSRF defense)", async () => {
+  // 1. Internal AWS/GCP metadata IP
+  const req1 = new Request("https://worker.local/v1/proxy?url=http://169.254.169.254/latest/meta-data", { method: "GET" });
+  const res1 = await worker.fetch(req1, {}, {});
+  assert.equal(res1.status, 403);
+  const data1 = await res1.json();
+  assert.ok(data1.error.includes("not permitted"));
+
+  // 2. Localhost
+  const req2 = new Request("https://worker.local/v1/proxy?url=http://localhost:8080/secret", { method: "GET" });
+  const res2 = await worker.fetch(req2, {}, {});
+  assert.equal(res2.status, 403);
+
+  // 3. Unapproved external domain
+  const req3 = new Request("https://worker.local/v1/proxy?url=https://evil-hacker.com/stream.m3u8", { method: "GET" });
+  const res3 = await worker.fetch(req3, {}, {});
+  assert.equal(res3.status, 403);
+});
+
 
