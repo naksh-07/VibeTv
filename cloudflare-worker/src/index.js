@@ -86,7 +86,10 @@ export default {
  */
 async function handleChannels(request, url, env, ctx) {
   const cache = (typeof caches !== "undefined" && caches.default) ? caches.default : null;
-  const cacheKey = new Request(url.toString(), request);
+  // Versioned cache key busts legacy 2400-channel cache immediately across all edge locations
+  const cacheUrl = new URL(url.toString());
+  cacheUrl.searchParams.set("catalog_rev", "403_v1");
+  const cacheKey = new Request(cacheUrl.toString(), request);
 
   if (cache) {
     const cachedResponse = await cache.match(cacheKey);
