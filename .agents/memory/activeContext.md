@@ -24,11 +24,12 @@
 - [x] Stream Health Diagnostics & Dead Channel Purge: Probed 436 channels, purged 33 verified dead/offline streams down to 403 active/jugaad-ready channels (0 dead).
 - [x] Cloudflare Worker Edge Auto-Sync: `cloudflare-worker/src/fallback_channels.json` synchronized with 403 channels; 9/9 unit tests green.
 - [x] Mobile Elite Final Curation & Universal Deployment: Locked 114 channels across 8 categories, deployed to Cloudflare Edge Worker, and rebuilt release APKs (`release/VibeTv-Mobile-v1.0.apk`: 4.01MB, `release/VibeTv-TV-v1.0.apk`: 6.48MB) with 100% green unit tests.
+- [x] Production Architecture Master Standard: Authored `docs/ARCHITECTURE_EPG_AND_SUBTITLES.md` specifying the 114-channel multi-source edge aggregator, KV SWR cache, Room database, 1s mathematical progress interpolator, Media3 subtitle demuxing, and on-device neural translation engine (TeeAudioProcessor PCM tap + VAD + Google ML Kit).
 
 ## Next Actions
-- **Subtitles**: Hook Media3 CC track auto-selector and Android Live Caption launch intent in `MobilePlayerActivity` and `PlayerActivity`.
-- **Micro-EPG**: Upgrade Cloudflare Worker with `/v1/epg/now-next` multi-source edge aggregator (JioTV + Pluto + Samsung/Amagi + IPTV-Org).
-- **Client EPG Integration**: Hook `now-next` JSON in `EpgRepository` to display live show title, schedule timeline, and progress bars on Mobile & TV HUDs.
+- **Phase 1 (Backend EPG Aggregator)**: Upgrade `cloudflare-worker/src/index.js` to implement `/v1/epg/now-next` multi-upstream harvesting with circuit breakers.
+- **Phase 2 (Mobile Subtitles & Audio Tap)**: Implement `ResamplingAudioProcessor` and Google ML Kit on-device translation in `MobilePlayerActivity`.
+- **Phase 3 (Mobile UI & Progress HUD)**: Wire Room `EpgDatabase` into `HomeChannelAdapter` cards and player overlay HUD.
 
 ## Non-Negotiable Invariants
 - **Default Startup Pillar**: Hindi (`🇮🇳 Hindi`) is the default active pillar on app launch so domestic viewers get instant access.

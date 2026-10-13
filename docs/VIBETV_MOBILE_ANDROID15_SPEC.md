@@ -59,34 +59,42 @@ VibeTV Mobile will be refined to feel like an **ultra-premium, gesture-driven na
 
 ---
 
-## 3. Subtitles & Live Translation Pipeline
+## 3. Subtitles & Live Translation Pipeline (Production Standard)
 
-### A. In-Stream Closed Captions (`[CC]` HUD Toggle)
-- Expose a visible `[CC]` toggle in the player HUD.
-- Queries Media3 `trackSelectionParameters` for embedded WebVTT / EIA-608 tracks and selects English (`en`).
+### A. In-Stream & Sidecar Closed Captions (`[CC]` HUD Toggle)
+- Exposed `[CC]` toggle in `MobilePlayerActivity` controls Media3 `trackSelectionParameters`.
+- Full demuxing support for embedded WebVTT, CEA-608, CEA-708, and TTML.
+- Dynamic sidecar subtitle ingestion via `MediaItem.SubtitleConfiguration` for live HLS streams.
+- Hardware-composited `SubtitleView` with custom `CaptionStyleCompat` (drop shadow, sans-serif medium typography, edge-to-edge safe area offsets).
 
-### B. 1-Tap Android 15 Live Caption / Live Translate Launcher
-- Foreign language channels (Tokyo MX, TV Tokyo, Fuji TV, Rai Italia) display an unobtrusive HUD badge:
-  `[ 💬 Live Subtitles ]`.
-- Tapping it triggers `Intent("com.android.settings.action.live_caption")` (or fallback `Settings.ACTION_CAPTIONING_SETTINGS`).
-- System-level Live Caption immediately transcribes and translates audio in real time via Android 15's native on-device audio model.
+### B. High-Fidelity On-Device Neural Audio Translation
+- Channels without embedded English (Tokyo MX, TV Tokyo, Fuji TV, Rai Italia) are translated in real time without external cloud dependencies:
+  1. Internal 16kHz PCM audio tap via Media3 `TeeAudioProcessor`.
+  2. Energy-based Voice Activity Detection (VAD) gating (silence/music discard).
+  3. Google ML Kit On-Device Translation (`com.google.mlkit:translate`) offline neural models (Japanese $\to$ English, Italian $\to$ English).
+  4. Native `LiveSubtitleOverlayView` HUD rendered directly over `SurfaceView`.
+- Auxiliary OS Live Caption integration available via Android 15 Accessibility Shortcut menu with runtime capability detection (`CaptioningManager`).
+- Complete technical specification detailed in [ARCHITECTURE_EPG_AND_SUBTITLES.md](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/ARCHITECTURE_EPG_AND_SUBTITLES.md).
 
 ---
 
-## 4. 114-Channel Micro-EPG Architecture
+## 4. 114-Channel Universal Micro-EPG Architecture
 
-### A. Cloudflare Worker Edge Aggregator (`/v1/epg/now-next`)
-- Runs automated periodic updates for our 114 channels across:
-  1. JioTV API (39 Indian entertainment/sports channels)
-  2. Pluto TV API (18 English comedy/drama feeds)
-  3. Samsung/Amagi Guide CDN (25 lifestyle/news channels)
-  4. IPTV-Org / EPGShare (Targeted Japanese/Italian channels)
-- Caches a single **~35 KB JSON payload** at the edge.
+### A. Cloudflare Edge Aggregator (`/v1/epg/now-next`)
+- Edge worker aggregates real-time schedules across all 114 curated channels from 6 upstream providers:
+  1. JioTV CDN (39 Indian entertainment/sports channels)
+  2. Pluto TV REST API (18 English FAST comedy/drama feeds)
+  3. Samsung TV Plus / Amagi Playout Guide CDN (25 lifestyle/news channels)
+  4. EPGShare / IPTV-Org Mirrors (16 international channels)
+  5. Syoboi Calendar / NHK Open API (8 Japan Tokyo flagship channels)
+  6. Rai Play Official EPG API (1 Italian cultural channel)
+- Normalizes all timezones (JST, CET, UTC, EST) to IST and Unix Epoch Milliseconds.
+- Compact single **~31.9 KB JSON** payload edge-cached in Cloudflare KV with Stale-While-Revalidate and 1500ms circuit breakers. Zero channels are dropped.
 
-### B. Client EPG Repository
-- Fetched asynchronously in background on app launch and cached in-memory (`EpgRepository.kt`).
-- Refreshes every 5 minutes with zero UI stutter.
-- Feeds live progress into both `HomeActivity` list items and `MobilePlayerActivity` player HUD.
+### B. Client Persistence & Local Mathematical Interpolation
+- Room SQLite database (`EpgDatabase`) with periodic background sync via Android Jetpack `WorkManager`.
+- 1-Second Choreographer ticker computes progress percentages and countdown timers locally with **zero network re-queries**.
+- Full offline survival and automatic show rollover in airplane mode.
 
 ---
 
