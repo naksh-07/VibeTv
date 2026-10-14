@@ -95,4 +95,33 @@ class ChannelScheduleTest {
         assertNull(schedule.current)
         assertNull(schedule.next)
     }
+
+    @Test
+    fun testEpgCatalogueModels() {
+        val show = EpgCatalogueShow(
+            title = "Secrets of the Zoo",
+            description = "Wildlife rescue and emergency clinic",
+            durationMinutes = 60,
+            startEpoch = 1700000000000L,
+            endEpoch = 1700003600000L,
+            startTimeStr = "06:00 am",
+            endTimeStr = "07:00 am",
+            isLive = true,
+            progress = 45
+        )
+        val catalogue = EpgChannelCatalogue(
+            channelId = 127,
+            channelName = "National Geographic Wild HD",
+            category = "Wildlife & Nature",
+            shows = listOf(show)
+        )
+        assertEquals(127, catalogue.channelId)
+        assertEquals("National Geographic Wild HD", catalogue.channelName)
+        assertEquals(1, catalogue.shows.size)
+        assertTrue(catalogue.shows[0].isLive)
+        assertEquals(45, catalogue.shows[0].progress)
+        assertEquals("06:00 am", catalogue.shows[0].startTimeStr)
+        assertEquals("07:00 am", catalogue.shows[0].endTimeStr)
+    }
 }
+

@@ -15,7 +15,8 @@ import com.naksh.liteiptv.model.Channel
 
 class HomeChannelAdapter(
     private var channels: List<Channel>,
-    private val onChannelClick: (Channel) -> Unit
+    private val onChannelClick: (Channel) -> Unit,
+    private val onGuideClick: ((Channel) -> Unit)? = null
 ) : RecyclerView.Adapter<HomeChannelAdapter.ViewHolder>() {
 
     private val schedulesMap = mutableMapOf<Int, ChannelSchedule>()
@@ -86,6 +87,21 @@ class HomeChannelAdapter(
 
         holder.root.setOnClickListener {
             onChannelClick(channel)
+        }
+
+        holder.root.setOnLongClickListener {
+            if (onGuideClick != null) {
+                onGuideClick.invoke(channel)
+                true
+            } else false
+        }
+
+        holder.tvLiveShowTitle.setOnClickListener {
+            if (onGuideClick != null) {
+                onGuideClick.invoke(channel)
+            } else {
+                onChannelClick(channel)
+            }
         }
     }
 

@@ -58,9 +58,14 @@ export default {
         return await handleChannels(request, url, env, ctx);
       }
 
-      // 4. Universal 114-Channel Micro-EPG Aggregator (/v1/epg/now-next)
+      // 4. Universal Micro-EPG Aggregator (/v1/epg/now-next)
       if (url.pathname === "/v1/epg/now-next") {
         return await handleNowNext(request, url, env, ctx);
+      }
+
+      // 4b. 24-Hour Broadcast Catalogue Guide (/v1/epg/catalogue or /v1/epg/schedule)
+      if (url.pathname === "/v1/epg/catalogue" || url.pathname === "/v1/epg/schedule") {
+        return await handleCatalogue(request, url, env, ctx);
       }
 
       // 5. EPG Endpoint (/v1/epg?channel_id=...)
@@ -235,14 +240,16 @@ export function formatISTTimeString(epochMs) {
  */
 export function generateRollingSchedule(channel, now) {
   const channelId = channel.id;
-  const lineup = CHANNEL_LINEUPS[channelId] || GENRE_LINEUPS[channel.category] || GENRE_LINEUPS.Entertainment;
+  const lineup = CHANNEL_LINEUPS[channelId] || GENRE_LINEUPS[channel.category] || GENRE_LINEUPS["Wildlife & Nature"];
 
   let totalMinutes = 0;
   for (const s of lineup) {
     totalMinutes += (s.duration || 30);
   }
   const totalMs = totalMinutes * 60 * 1000;
-  const cycleTime = ((now % totalMs) + totalMs) % totalMs;
+  const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+  const istNow = now + IST_OFFSET_MS;
+  const cycleTime = ((istNow % totalMs) + totalMs) % totalMs;
 
   let accMs = 0;
   let currentIdx = 0;
@@ -672,6 +679,88 @@ export async function handleNowNext(request, url, env, ctx) {
   return response;
 }
 
+/**
+ * Handle /v1/epg/catalogue or /v1/epg/schedule
+ * Returns complete 24-hour calibrated broadcast programme guide for all channels or requested channel.
+ */
+export async function handleCatalogue(request, url, env, ctx) {
+  const now = Date.now();
+  const reqChannelId = url.searchParams.get("channel_id") || url.searchParams.get("id");
+  const channels = fallbackChannels;
+  const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+  const istNow = now + IST_OFFSET_MS;
+
+  const result = {
+    updated_at: now,
+    timezone: "Asia/Kolkata",
+    catalogues: {}
+  };
+
+  const targetChannels = reqChannelId
+    ? channels.filter(c => c.id.toString() === reqChannelId.toString())
+    : channels;
+
+  for (const ch of targetChannels) {
+    const lineup = CHANNEL_LINEUPS[ch.id] || GENRE_LINEUPS[ch.category] || GENRE_LINEUPS["Wildlife & Nature"];
+    let totalMinutes = 0;
+    for (const s of lineup) totalMinutes += (s.duration || 30);
+    const totalMs = totalMinutes * 60 * 1000;
+    const cycleTime = ((istNow % totalMs) + totalMs) % totalMs;
+
+    let accMs = 0;
+    const shows = [];
+
+    for (let i = 0; i < lineup.length; i++) {
+      const showItem = lineup[i];
+      const durMs = (showItem.duration || 30) * 60 * 1000;
+      const startMs = now - (cycleTime - accMs);
+      const endMs = startMs + durMs;
+      const isLive = now >= startMs && now < endMs;
+      const progress = isLive && durMs > 0
+        ? Math.min(100, Math.max(0, Math.floor(((now - startMs) / durMs) * 100)))
+        : (now >= endMs ? 100 : 0);
+
+      shows.push({
+        title: showItem.title,
+        desc: showItem.desc,
+        duration: showItem.duration || 30,
+        start: startMs,
+        end: endMs,
+        start_time_str: formatISTTimeString(startMs),
+        end_time_str: formatISTTimeString(endMs),
+        is_live: isLive,
+        progress: progress
+      });
+
+      accMs += durMs;
+    }
+
+    result.catalogues[ch.id.toString()] = {
+      channel_id: ch.id,
+      name: cleanChannelName(ch.name),
+      category: ch.category,
+      total_shows: shows.length,
+      shows: shows
+    };
+  }
+
+  // Also include alias "1" if channel 127 is present
+  if (result.catalogues["127"] && !result.catalogues["1"]) {
+    result.catalogues["1"] = {
+      ...result.catalogues["127"],
+      channel_id: 1
+    };
+  }
+
+  return new Response(JSON.stringify(result), {
+    status: 200,
+    headers: {
+      ...CORS_HEADERS,
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "public, max-age=300, s-maxage=600"
+    }
+  });
+}
 
 /**
  * Fetch JioTV EPG array for a channel and offset

@@ -74,6 +74,18 @@
             android:paddingTop="4dp"
             android:paddingBottom="4dp" />
 
+    <!-- TV Guide / Programme Catalogue Button -->
+        <ImageView
+            android:id="@+id/ivHomeTvGuide"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:src="@drawable/ic_calendar_guide"
+            android:tint="@color/accent_indigo"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:padding="12dp"
+            android:layout_marginStart="4dp"
+            android:contentDescription="24h TV Guide and Programme Catalogue" />
+
     <!-- Cloud Sync / Refresh Button (P1-17: 48x48dp touch target) -->
         <ImageView
             android:id="@+id/ivHomeSync"

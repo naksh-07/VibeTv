@@ -1,0 +1,207 @@
+package com.naksh.liteiptv.mobile
+
+import android.content.Context
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageButton
+import android.widget.ProgressBar
+import android.widget.TextView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.naksh.liteiptv.R
+import com.naksh.liteiptv.data.EpgRepository
+import com.naksh.liteiptv.model.Channel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/**
+ * 24-Hour Programme Catalogue Bottom Sheet Dialog for VibeTV Mobile.
+ * Displays interactive channel selector across the 7 Elite channels,
+ * and renders full 24-hour programme timetable with live progress indicators.
+ */
+class EpgCatalogueBottomSheet(
+    context: Context,
+    private val allChannels: List<Channel>,
+    private var selectedChannelId: Int,
+    private val epgRepository: EpgRepository,
+    private val onChannelTuneRequested: ((Channel) -> Unit)? = null
+) : BottomSheetDialog(context, R.style.Theme_VibeTv) {
+
+    private lateinit var tvSubtitle: TextView
+    private lateinit var btnClose: ImageButton
+    private lateinit var rvChannels: RecyclerView
+    private lateinit var rvShows: RecyclerView
+    private lateinit var pbLoading: ProgressBar
+
+    private lateinit var catalogueAdapter: EpgCatalogueAdapter
+    private lateinit var tabAdapter: ChannelTabAdapter
+
+    private val dialogScope = CoroutineScope(Dispatchers.Main + Job())
+    private var loadJob: Job? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val view = LayoutInflater.from(context).inflate(R.layout.dialog_epg_catalogue, null)
+        setContentView(view)
+
+        tvSubtitle = view.findViewById(R.id.tvCatalogueSubtitle)
+        btnClose = view.findViewById(R.id.btnCatalogueClose)
+        rvChannels = view.findViewById(R.id.rvCatalogueChannels)
+        rvShows = view.findViewById(R.id.rvCatalogueShows)
+        pbLoading = view.findViewById(R.id.pbCatalogueLoading)
+
+        btnClose.setOnClickListener { dismiss() }
+
+        // Setup Channel Tabs
+        tabAdapter = ChannelTabAdapter(allChannels, selectedChannelId) { channel ->
+            selectedChannelId = channel.id
+            tabAdapter.setSelectedChannelId(channel.id)
+            loadCatalogue(channel)
+        }
+        rvChannels.layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
+        rvChannels.adapter = tabAdapter
+
+        // Setup Shows List
+        catalogueAdapter = EpgCatalogueAdapter(emptyList()) { show ->
+            // If user taps a show in catalogue, optionally tune if it's the current channel or notify
+            val currentChannel = allChannels.find { it.id == selectedChannelId }
+            if (currentChannel != null && onChannelTuneRequested != null) {
+                onChannelTuneRequested.invoke(currentChannel)
+                dismiss()
+            }
+        }
+        val layoutManager = LinearLayoutManager(context)
+        rvShows.layoutManager = layoutManager
+        rvShows.adapter = catalogueAdapter
+        rvShows.clipToPadding = false
+
+        ViewCompat.setOnApplyWindowInsetsListener(rvShows) { v, insets ->
+            val navBars = insets.getInsets(WindowInsetsCompat.Type.navigationBars())
+            val extraPadding = (16 * context.resources.displayMetrics.density).toInt()
+            v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, navBars.bottom + extraPadding)
+            insets
+        }
+
+        // Find initial channel
+        val initialChannel = allChannels.find { it.id == selectedChannelId } ?: allChannels.firstOrNull()
+        if (initialChannel != null) {
+            selectedChannelId = initialChannel.id
+            val tabIndex = allChannels.indexOf(initialChannel)
+            if (tabIndex != -1) {
+                rvChannels.scrollToPosition(tabIndex)
+            }
+            loadCatalogue(initialChannel)
+        }
+    }
+
+    private fun loadCatalogue(channel: Channel) {
+        tvSubtitle.text = "${channel.name} • ${channel.category}"
+        pbLoading.visibility = View.VISIBLE
+        catalogueAdapter.updateShows(emptyList())
+
+        loadJob?.cancel()
+        loadJob = dialogScope.launch {
+            val catalogue = withContext(Dispatchers.IO) {
+                epgRepository.getChannelCatalogue(channel.id, channel.name, channel.category)
+            }
+
+            pbLoading.visibility = View.GONE
+            if (catalogue != null && catalogue.shows.isNotEmpty()) {
+                catalogueAdapter.updateShows(catalogue.shows)
+                val liveIndex = catalogueAdapter.getLivePosition()
+                if (liveIndex != -1) {
+                    // Smoothly scroll to the currently live show
+                    rvShows.post {
+                        (rvShows.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(liveIndex, 40)
+                    }
+                }
+            }
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        val bottomSheet = findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+        bottomSheet?.let { sheet ->
+            val behavior = com.google.android.material.bottomsheet.BottomSheetBehavior.from(sheet)
+            val targetHeight = (context.resources.displayMetrics.heightPixels * 0.85).toInt()
+            sheet.layoutParams.height = targetHeight
+            behavior.peekHeight = targetHeight
+            behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
+            behavior.skipCollapsed = true
+            sheet.requestLayout()
+        }
+    }
+
+    override fun onDetachedFromWindow() {
+        super.onDetachedFromWindow()
+        loadJob?.cancel()
+    }
+
+    /**
+     * Inner adapter for horizontal channel selector tabs.
+     */
+    private class ChannelTabAdapter(
+        private val channels: List<Channel>,
+        private var selectedId: Int,
+        private val onSelect: (Channel) -> Unit
+    ) : RecyclerView.Adapter<ChannelTabAdapter.TabViewHolder>() {
+
+        class TabViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+            val root: View = view.findViewById(R.id.tabRoot)
+            val tvName: TextView = view.findViewById(R.id.tvTabChannelName)
+        }
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TabViewHolder {
+            val view = LayoutInflater.from(parent.context).inflate(R.layout.item_catalogue_channel_tab, parent, false)
+            return TabViewHolder(view)
+        }
+
+        override fun onBindViewHolder(holder: TabViewHolder, position: Int) {
+            val channel = channels[position]
+            val isSelected = channel.id == selectedId
+
+            holder.tvName.text = cleanTabName(channel.name)
+
+            if (isSelected) {
+                holder.root.setBackgroundResource(R.drawable.bg_chip_selected_light)
+                holder.tvName.setTextColor(0xFFFFFFFF.toInt())
+            } else {
+                holder.root.setBackgroundResource(R.drawable.bg_chip_unselected_light)
+                holder.tvName.setTextColor(0xFF111827.toInt())
+            }
+
+            holder.root.setOnClickListener {
+                if (channel.id != selectedId) {
+                    onSelect(channel)
+                }
+            }
+        }
+
+        fun setSelectedChannelId(newId: Int) {
+            selectedId = newId
+            notifyDataSetChanged()
+        }
+
+        override fun getItemCount(): Int = channels.size
+
+        private fun cleanTabName(raw: String): String {
+            return raw
+                .replace("National Geographic Wild HD", "Nat Geo Wild")
+                .replace("National Geographic HD", "Nat Geo HD")
+                .replace("Sony BBC Earth HD", "Sony BBC Earth")
+                .replace("Bloomberg Originals", "Bloomberg")
+                .replace("RT Documentary", "RT Doc")
+                .replace("Curiosity NOW", "Curiosity")
+                .trim()
+        }
+    }
+}

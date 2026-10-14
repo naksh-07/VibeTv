@@ -39,6 +39,7 @@ class HomeActivity : AppCompatActivity() {
 
     private lateinit var tvHomeTotalCount: TextView
     private lateinit var ivHomeSync: ImageView
+    private lateinit var ivHomeTvGuide: ImageView
     private lateinit var etHomeSearch: EditText
     private lateinit var ivHomeClearSearch: ImageView
     private lateinit var rvHomePillars: RecyclerView
@@ -65,6 +66,7 @@ class HomeActivity : AppCompatActivity() {
         // 1. Initialize Views
         tvHomeTotalCount = findViewById(R.id.tvHomeTotalCount)
         ivHomeSync = findViewById(R.id.ivHomeSync)
+        ivHomeTvGuide = findViewById(R.id.ivHomeTvGuide)
         etHomeSearch = findViewById(R.id.etHomeSearch)
         ivHomeClearSearch = findViewById(R.id.ivHomeClearSearch)
         rvHomePillars = findViewById(R.id.rvHomePillars)
@@ -105,6 +107,10 @@ class HomeActivity : AppCompatActivity() {
             syncChannelsFromCloud(showToast = true)
         }
 
+        ivHomeTvGuide.setOnClickListener {
+            showEpgCatalogue()
+        }
+
         // 2. Load Channels (Local Cache / Bundled Assets)
         repository = ChannelRepository(this)
         allChannels = repository.loadChannels()
@@ -130,9 +136,11 @@ class HomeActivity : AppCompatActivity() {
         rebuildCategoryChips()
 
         // 5. Setup Channel Grid (2 Columns, Vertical)
-        channelAdapter = HomeChannelAdapter(emptyList()) { channel ->
-            openPlayer(channel.id)
-        }
+        channelAdapter = HomeChannelAdapter(
+            channels = emptyList(),
+            onChannelClick = { channel -> openPlayer(channel.id) },
+            onGuideClick = { channel -> showEpgCatalogue(channel.id) }
+        )
         rvHomeChannels.layoutManager = GridLayoutManager(this, 2)
         rvHomeChannels.adapter = channelAdapter
         rvHomeChannels.setHasFixedSize(true)
@@ -387,5 +395,20 @@ class HomeActivity : AppCompatActivity() {
             putExtra(MobilePlayerActivity.EXTRA_CHANNEL_ID, channelId)
         }
         startActivity(intent)
+    }
+
+    private fun showEpgCatalogue(channelId: Int? = null) {
+        if (allChannels.isEmpty()) return
+        val targetId = channelId ?: lastWatchedChannel?.id ?: allChannels.first().id
+        val sheet = EpgCatalogueBottomSheet(
+            context = this,
+            allChannels = allChannels,
+            selectedChannelId = targetId,
+            epgRepository = epgRepository,
+            onChannelTuneRequested = { channel ->
+                openPlayer(channel.id)
+            }
+        )
+        sheet.show()
     }
 }

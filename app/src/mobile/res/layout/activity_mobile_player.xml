@@ -60,10 +60,13 @@
 
         <!-- Channel Info Pill -->
         <LinearLayout
+            android:id="@+id/llChannelInfoContainer"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:clickable="true"
+            android:focusable="true">
 
             <TextView
                 android:id="@+id/tvMobileChannelName"
@@ -173,6 +176,18 @@
             android:background="@drawable/bg_glass_pill"
             android:src="@drawable/ic_pip"
             android:contentDescription="Picture in Picture"
+            android:layout_marginEnd="6dp" />
+
+        <!-- TV Guide / Programme Catalogue Button -->
+        <ImageButton
+            android:id="@+id/btnTvGuide"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:padding="12dp"
+            android:scaleType="fitCenter"
+            android:background="@drawable/bg_glass_pill"
+            android:src="@drawable/ic_calendar_guide"
+            android:contentDescription="24h TV Guide and Programme Catalogue"
             android:layout_marginEnd="6dp" />
 
         <!-- Channel Drawer Trigger Button (P0-UX-03: 48x48dp touch target) -->

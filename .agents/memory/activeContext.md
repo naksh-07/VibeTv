@@ -4,9 +4,9 @@
 
 # Active Context: VibeTv (LiteIPTV)
 
-## Current Status: Curated 7 Elite Knowledge Channels Deployed
+## Current Status: 7 Elite Channels & 24h TV Guide Deployed
 - **Platform Focus**: VibeTV Mobile on Android 15.
-- **Elite Curated Catalog**: Clamped catalog to exactly 7 high-prestige knowledge/documentary channels:
+- **Elite Curated Catalog**: Clamped catalog to exactly 7 knowledge/documentary channels:
   1. Nat Geo Wild HD (Priority Channel #1, Wildlife & Nature)
   2. National Geographic HD (Science & Exploration)
   3. Curiosity NOW (Knowledge & Discoveries)
@@ -14,22 +14,21 @@
   5. RT Documentary (History & Society)
   6. Sony BBC Earth HD (Nature & Science)
   7. Travelxp (Travel & Culture)
-- **Edge Worker Sync**: `cloudflare-worker/src/fallback_channels.json`, cache-busting `catalog_rev = 7_elite_curated_v1`, EPG lineups, and test suite (14/14 green).
-- **Client Sync**: `app/src/main/assets/channels.json` and `dist/` synchronized with all 7 channels.
+- **24h TV Guide / Programme Catalogue**:
+  - Implemented `EpgCatalogueBottomSheet`, `EpgCatalogueAdapter`, and `dialog_epg_catalogue.xml`.
+  - Added TV Guide button in `MobilePlayerActivity` HUD and `HomeActivity` header.
+  - Interactive channel selector tabs with live indicators, progress bar, and smooth auto-scroll to current live show.
+  - Edge Worker `/v1/epg/catalogue` + offline asset `epg_lineups.json` with IST midnight alignment.
+- **Tests**: Cloudflare Worker 15/15 green. ChannelSchedule unit tests passing.
 
 ## Completed Milestones
-- [x] Cloudflare Worker Edge Backend: Configured for 7 elite channels with instant EPG fast-path and JioTV live feed proxy.
-- [x] Stream Health Verification: 100% of the 7 channels verified live (200 OK) with fallback stream mirrors.
-- [x] Micro-EPG Aggregation: Deterministic schedule generation and live EPG mapping for all 7 channels.
-- [x] Automated Testing: Cloudflare Worker 14/14 tests passing.
-
-## Next Actions
-- Push `vibetv-mobile` branch changes to GitHub.
-- Trigger/deploy worker update on Cloudflare edge.
+- [x] Clamped catalog to 7 elite channels with Nat Geo Wild HD as Priority #1.
+- [x] Calibrated 24-hour EPG lineups (1,440 min) aligned to IST midnight.
+- [x] Created 24h TV Guide catalogue bottom sheet for Mobile Player & Home.
+- [x] Bundled `epg_lineups.json` for offline-first zero-latency guide access.
 
 ## Non-Negotiable Invariants
-- **Default Startup Pillar**: Hindi (`🇮🇳 Hindi`) is the default active pillar on app launch so domestic viewers get instant access.
-- **Universal UA**: `NetworkConfig.USER_AGENT` must remain Desktop Chrome to bypass Wurl/Amagi/Pluto FAST token blocks.
-- **Buffer Tuning**: Mobile buffer: `minBufferMs = 1500`, `maxBufferMs = 3500`, `bufferForPlaybackMs = 350`.
-- **Zero Plaintext Video**: Stored timeshift chunks and DVR recordings MUST be AES-128 encrypted `.enc` files on disk.
-- **Strict Storage Bounds**: Max 20 minutes rolling timeshift cache and 2-hour hard TTL auto-purge on DVR recordings.
+- **Default Startup Pillar**: Hindi (`🇮🇳 Hindi`) is the default active pillar on app launch.
+- **Universal UA**: `NetworkConfig.USER_AGENT` must remain Desktop Chrome to bypass FAST token blocks.
+- **Zero Plaintext Video**: Stored timeshift chunks and DVR recordings MUST be AES-128 encrypted.
+

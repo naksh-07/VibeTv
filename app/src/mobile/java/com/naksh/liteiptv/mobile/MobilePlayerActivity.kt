@@ -63,12 +63,14 @@ class MobilePlayerActivity : AppCompatActivity() {
     private lateinit var tvPlayerCurrentShow: TextView
     private lateinit var pbPlayerShowProgress: ProgressBar
     private lateinit var tvPlayerNextShow: TextView
+    private lateinit var llChannelInfoContainer: LinearLayout
 
     private lateinit var btnMobileBack: ImageButton
     private lateinit var btnAspectRatio: ImageButton
     private lateinit var btnSubtitles: ImageButton
     private lateinit var btnAudioTracks: ImageButton
     private lateinit var btnPip: ImageButton
+    private lateinit var btnTvGuide: ImageButton
     private lateinit var btnChannelsDrawer: ImageButton
 
     private lateinit var btnPrevChannel: ImageButton
@@ -155,6 +157,7 @@ class MobilePlayerActivity : AppCompatActivity() {
         pbPlayerShowProgress = findViewById(R.id.pbPlayerShowProgress)
         tvPlayerNextShow = findViewById(R.id.tvPlayerNextShow)
         tvSubtitleOverlay = findViewById(R.id.tvSubtitleOverlay)
+        llChannelInfoContainer = findViewById(R.id.llChannelInfoContainer)
 
         // P0-UX-01: Apply dynamic window insets so top controls never overlap camera punch hole
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content)) { _, insets ->
@@ -181,6 +184,7 @@ class MobilePlayerActivity : AppCompatActivity() {
         btnSubtitles = findViewById(R.id.btnSubtitles)
         btnAudioTracks = findViewById(R.id.btnAudioTracks)
         btnPip = findViewById(R.id.btnPip)
+        btnTvGuide = findViewById(R.id.btnTvGuide)
         btnChannelsDrawer = findViewById(R.id.btnChannelsDrawer)
 
         btnPrevChannel = findViewById(R.id.btnPrevChannel)
@@ -337,6 +341,22 @@ class MobilePlayerActivity : AppCompatActivity() {
 
         btnPip.setOnClickListener {
             enterPipMode()
+        }
+
+        btnTvGuide.setOnClickListener {
+            showEpgCatalogue()
+        }
+
+        llChannelInfoContainer.setOnClickListener {
+            showEpgCatalogue()
+        }
+
+        tvPlayerCurrentShow.setOnClickListener {
+            showEpgCatalogue()
+        }
+
+        tvPlayerNextShow.setOnClickListener {
+            showEpgCatalogue()
         }
 
         btnChannelsDrawer.setOnClickListener {
@@ -786,6 +806,25 @@ class MobilePlayerActivity : AppCompatActivity() {
                 tuneToChannel(idx)
             }
         }
+        sheet.show()
+    }
+
+    private fun showEpgCatalogue() {
+        hudHandler.removeCallbacks(hideHudRunnable)
+        if (channelList.isEmpty()) return
+        val currentChannel = channelList[currentIndex]
+        val sheet = EpgCatalogueBottomSheet(
+            context = this,
+            allChannels = channelList,
+            selectedChannelId = currentChannel.id,
+            epgRepository = epgRepository,
+            onChannelTuneRequested = { targetChannel ->
+                val targetIndex = channelList.indexOfFirst { it.id == targetChannel.id }
+                if (targetIndex != -1 && targetIndex != currentIndex) {
+                    tuneToChannel(targetIndex)
+                }
+            }
+        )
         sheet.show()
     }
 

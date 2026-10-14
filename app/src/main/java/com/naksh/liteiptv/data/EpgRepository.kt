@@ -5,6 +5,8 @@ import android.util.Log
 import com.naksh.liteiptv.data.epg.ChannelEpgRecord
 import com.naksh.liteiptv.data.epg.EpgDatabaseHelper
 import com.naksh.liteiptv.data.model.ChannelSchedule
+import com.naksh.liteiptv.data.model.EpgCatalogueShow
+import com.naksh.liteiptv.data.model.EpgChannelCatalogue
 import com.naksh.liteiptv.data.model.EpgShow
 import com.naksh.liteiptv.model.ChannelSchedule as LegacyChannelSchedule
 import com.naksh.liteiptv.model.EpgProgram as LegacyEpgProgram
@@ -44,9 +46,13 @@ class EpgRepository(context: Context? = null) {
     // Thread-safe legacy cache: jioId -> Pair(timestamp, LegacyChannelSchedule)
     private val legacyCache = ConcurrentHashMap<Int, Pair<Long, LegacyChannelSchedule>>()
 
+    // Thread-safe catalogue cache: channelId -> Pair(timestamp, EpgChannelCatalogue)
+    private val catalogueCache = ConcurrentHashMap<Int, Pair<Long, EpgChannelCatalogue>>()
+
     companion object {
         private const val TAG = "EpgRepository"
         private const val EPG_NOW_NEXT_URL = "https://vibetv-backend.riyasaksena502.workers.dev/v1/epg/now-next"
+        private const val EPG_CATALOGUE_URL = "https://vibetv-backend.riyasaksena502.workers.dev/v1/epg/catalogue"
         private const val JIO_EPG_BASE_URL = "https://jiotv.data.cdn.jio.com/apis/v1.3/getepg/get"
         private const val DEFAULT_USER_AGENT = "Mozilla/5.0 (Linux; Android 15; VibeTV Mobile) AppleWebKit/537.36"
         private const val NETWORK_TIMEOUT_MS = 3500
@@ -576,8 +582,176 @@ class EpgRepository(context: Context? = null) {
         }
     }
 
+    /**
+     * Retrieves full 24-hour programme catalogue for a specific channel.
+     * Checks in-memory cache, attempts remote fetch from edge worker,
+     * and falls back to bundled asset epg_lineups.json with deterministic IST alignment.
+     */
+    suspend fun getChannelCatalogue(
+        channelId: Int,
+        channelName: String = "",
+        category: String = ""
+    ): EpgChannelCatalogue? = withContext(Dispatchers.IO) {
+        val now = System.currentTimeMillis()
+        val cached = catalogueCache[channelId]
+        if (cached != null && (now - cached.first) < (2 * 60 * 1000L)) { // 2 minute cache
+            return@withContext cached.second
+        }
+
+        // 1. Attempt edge worker fetch
+        val remoteCatalogue = fetchRemoteCatalogue(channelId, channelName, category, now)
+        if (remoteCatalogue != null && remoteCatalogue.shows.isNotEmpty()) {
+            catalogueCache[channelId] = Pair(now, remoteCatalogue)
+            return@withContext remoteCatalogue
+        }
+
+        // 2. Offline fallback: Calculate from bundled epg_lineups.json
+        val localCatalogue = generateCatalogueFromAsset(channelId, channelName, category, now)
+        if (localCatalogue != null && localCatalogue.shows.isNotEmpty()) {
+            catalogueCache[channelId] = Pair(now, localCatalogue)
+            return@withContext localCatalogue
+        }
+
+        return@withContext null
+    }
+
+    private fun fetchRemoteCatalogue(
+        channelId: Int,
+        channelName: String,
+        category: String,
+        now: Long
+    ): EpgChannelCatalogue? {
+        var conn: HttpURLConnection? = null
+        try {
+            val url = URL("$EPG_CATALOGUE_URL?channel_id=$channelId")
+            conn = (url.openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = NETWORK_TIMEOUT_MS
+                readTimeout = NETWORK_TIMEOUT_MS
+                setRequestProperty("User-Agent", DEFAULT_USER_AGENT)
+                setRequestProperty("Accept", "application/json")
+            }
+
+            if (conn.responseCode == 200) {
+                val body = conn.inputStream.bufferedReader().use { it.readText() }
+                val root = JSONObject(body)
+                val catalogues = root.optJSONObject("catalogues") ?: return null
+                val chObj = catalogues.optJSONObject(channelId.toString())
+                    ?: catalogues.optJSONObject(if (channelId == 1) "127" else channelId.toString())
+                    ?: return null
+
+                val name = chObj.optString("name", channelName)
+                val cat = chObj.optString("category", category)
+                val showsArr = chObj.optJSONArray("shows") ?: JSONArray()
+                val showList = mutableListOf<EpgCatalogueShow>()
+
+                for (i in 0 until showsArr.length()) {
+                    val sObj = showsArr.getJSONObject(i)
+                    val start = sObj.optLong("start", 0L)
+                    val end = sObj.optLong("end", 0L)
+                    val isLive = now in start until end
+                    val dur = sObj.optInt("duration", 30)
+                    val durMs = dur * 60 * 1000L
+                    val progress = if (isLive && durMs > 0) {
+                        (((now - start) * 100) / durMs).toInt().coerceIn(0, 100)
+                    } else if (now >= end) 100 else 0
+
+                    showList.add(
+                        EpgCatalogueShow(
+                            title = sObj.optString("title", "Broadcast"),
+                            description = sObj.optString("desc").ifBlank { null },
+                            durationMinutes = dur,
+                            startEpoch = start,
+                            endEpoch = end,
+                            startTimeStr = sObj.optString("start_time_str", formatTimeIST(start)),
+                            endTimeStr = sObj.optString("end_time_str", formatTimeIST(end)),
+                            isLive = isLive,
+                            progress = progress
+                        )
+                    )
+                }
+
+                return EpgChannelCatalogue(channelId, name, cat, showList)
+            }
+        } catch (_: Exception) {
+        } finally {
+            conn?.disconnect()
+        }
+        return null
+    }
+
+    private fun generateCatalogueFromAsset(
+        channelId: Int,
+        channelName: String,
+        category: String,
+        now: Long
+    ): EpgChannelCatalogue? {
+        val context = appContext ?: return null
+        try {
+            val jsonStr = context.assets.open("epg_lineups.json").bufferedReader().use { it.readText() }
+            val root = JSONObject(jsonStr)
+            val effectiveKey = if (channelId == 1) "127" else channelId.toString()
+            val lineupArr = root.optJSONArray(effectiveKey)
+                ?: root.optJSONArray("127")
+                ?: return null
+
+            var totalMinutes = 0
+            for (i in 0 until lineupArr.length()) {
+                val item = lineupArr.getJSONObject(i)
+                totalMinutes += item.optInt("duration", 30)
+            }
+            if (totalMinutes <= 0) totalMinutes = 1440
+
+            val totalMs = totalMinutes * 60 * 1000L
+            val istOffsetMs = (5.5 * 3600 * 1000).toLong()
+            val istNow = now + istOffsetMs
+            val cycleTime = ((istNow % totalMs) + totalMs) % totalMs
+
+            var accMs = 0L
+            val shows = mutableListOf<EpgCatalogueShow>()
+
+            for (i in 0 until lineupArr.length()) {
+                val item = lineupArr.getJSONObject(i)
+                val durMinutes = item.optInt("duration", 30)
+                val durMs = durMinutes * 60 * 1000L
+                val startMs = now - (cycleTime - accMs)
+                val endMs = startMs + durMs
+                val isLive = now in startMs until endMs
+                val progress = if (isLive && durMs > 0) {
+                    (((now - startMs) * 100) / durMs).toInt().coerceIn(0, 100)
+                } else if (now >= endMs) 100 else 0
+
+                shows.add(
+                    EpgCatalogueShow(
+                        title = item.optString("title", "Broadcast"),
+                        description = item.optString("desc").ifBlank { null },
+                        durationMinutes = durMinutes,
+                        startEpoch = startMs,
+                        endEpoch = endMs,
+                        startTimeStr = formatTimeIST(startMs),
+                        endTimeStr = formatTimeIST(endMs),
+                        isLive = isLive,
+                        progress = progress
+                    )
+                )
+                accMs += durMs
+            }
+
+            return EpgChannelCatalogue(
+                channelId = channelId,
+                channelName = channelName.ifBlank { "Channel $channelId" },
+                category = category.ifBlank { "Knowledge" },
+                shows = shows
+            )
+        } catch (e: Exception) {
+            Log.w(TAG, "Error generating catalogue from asset: ${e.message}")
+            return null
+        }
+    }
+
     fun clearCache() {
         memoryCache.clear()
         legacyCache.clear()
+        catalogueCache.clear()
     }
 }
