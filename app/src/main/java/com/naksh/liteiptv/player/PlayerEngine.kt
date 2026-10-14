@@ -85,12 +85,14 @@ class PlayerEngine(
             setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_OFF)
         }
 
-        // 3. Track Constraint
+        // 3. Track Constraint & Native CaptioningManager Integration
         val trackSelector = DefaultTrackSelector(context).apply {
             setParameters(
                 buildUponParameters()
                     .setMaxVideoSize(maxVideoWidth, maxVideoHeight)
                     .setForceHighestSupportedBitrate(false)
+                    .setPreferredTextLanguageAndRoleFlagsToCaptioningManagerSettings(this@PlayerEngine.context)
+                    .setSelectUndeterminedTextLanguage(true)
             )
         }
 

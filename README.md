@@ -3,7 +3,7 @@
 > **Next-Gen, Zero-Bloat Native IPTV Player Built for Android 15 Smartphones**
 
 ### 📥 Downloads
-- 📱 **[VibeTv Mobile v1.0 (release/VibeTv-Mobile-v1.0.apk)](release/VibeTv-Mobile-v1.0.apk)** — **4.01 MB** (Active Development: Android 8.0 to Android 15, Touch Gestures, PiP, Subtitles, Micro-EPG, Encrypted Timeshift & DVR)
+- 📱 **[VibeTv Mobile v1.3.0 (release/VibeTv-Mobile-v1.0.apk)](release/VibeTv-Mobile-v1.0.apk)** — **67.2 MB** (Active Development: Android 8.0 to Android 15, Touch Gestures, PiP, Native Subtitles, Live Caption Integration, Canonical Micro-EPG, Encrypted Timeshift & DVR)
 - 📺 **[VibeTv TV v1.0 (release/VibeTv-TV-v1.0.apk)](release/VibeTv-TV-v1.0.apk)** — **6.48 MB** (✅ **Completed & Frozen**: Android TV 9+ / D-Pad Remote DTH Edition)
 
 > [!IMPORTANT]
@@ -19,8 +19,8 @@
 | **CPU Architecture** | Modern 64-bit (`arm64-v8a`) + universal fallback (`armeabi-v7a`, `x86_64`) |
 | **Display Support** | High refresh rates (90Hz / 120Hz / 144Hz AMOLED), Edge-to-Edge, Display cutouts / Punch-holes |
 | **Input UX** | 100% Touch-First: Vertical swipe for brightness & volume, double-tap seek, pinch-to-zoom aspect ratios |
-| **Subtitles** | Embedded WebVTT/CEA-608 track toggle + 1-Tap shortcut to Android 10–15 System Live Caption & Live Translate |
-| **Micro-EPG** | Live "Now Playing" progress bars + "Next Up" preview powered by 35KB Edge Worker API |
+| **Subtitles** | In-stream WebVTT/CEA-608 with Android `CaptioningManager` integration + Universal Volume Key Live Caption guide |
+| **Micro-EPG** | Canonical 114-channel "Now Playing" progress bars + "Next Up" preview powered by 35KB Edge Worker API |
 | **Multitasking** | Seamless Picture-in-Picture (PiP) on swipe up/home gesture |
 | **Offline DVR** | AES-128/CTR encrypted timeshifting & local recording with 2-hour hard auto-purge |
 

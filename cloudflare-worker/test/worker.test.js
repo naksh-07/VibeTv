@@ -66,16 +66,16 @@ test("GET /v1/channels injects HOT_CHANNELS at the top of playlist and merges up
     const channels = await res.json();
     assert.equal(channels.length, 3);
 
-    // 1. First channel must be the hot channel
-    assert.equal(channels[0].id, 1);
+    // 1. First channel must be the hot channel with unique ID 9001
+    assert.equal(channels[0].id, 9001);
     assert.equal(channels[0].name, "LIVE: IND vs AUS Special");
     assert.equal(channels[0].isHot, true);
 
-    // 2. Upstream channels are renumbered sequentially
-    assert.equal(channels[1].id, 2);
+    // 2. Upstream channels preserve their canonical IDs
+    assert.equal(channels[1].id, 1);
     assert.equal(channels[1].name, "Colors Cineplex");
 
-    assert.equal(channels[2].id, 3);
+    assert.equal(channels[2].id, 2);
     assert.equal(channels[2].name, "Star Gold");
   } finally {
     globalThis.fetch = originalFetch;

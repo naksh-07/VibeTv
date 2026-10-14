@@ -677,23 +677,27 @@
     "url": "https://amg00405-rakutentv-cgtndocumentary-rakuten-0ql8j.amagi.tv/master.m3u8"
   },
   {
-    "name": "History Asia",
+    "name": "History TV18",
     "category": "Wildlife",
-    "streamUrl": "https://freem3u.xyz/api/live/play.m3u8?vid=9856",
+    "streamUrl": "https://amg01448-amg01448c16-samsung-in-3495.playouts.now.amagi.tv/playlist/amg01448-samsungindia-historychannelenglish-samsungin/playlist.m3u8",
     "logo": null,
-    "country": "US",
+    "country": "IN",
     "quality": "720p",
     "source": "iptv-org-api",
     "channel_id": "HistoryAsia.us",
     "language": "eng",
     "target_lang": "English",
     "id": 1517,
-    "backupUrls": [],
+    "backupUrls": [
+      "https://ldsaaaaaa-timeline-samsungau-awedz.amagi.tv/playlist/ldsAAAAAA-timeline-samsungau/playlist.m3u8",
+      "https://jmp2.uk/plu-5a4d35dfa5c02e717a234f86.m3u8"
+    ],
     "isHealthy": true,
     "rank_score": 91,
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
-    "url": "https://freem3u.xyz/api/live/play.m3u8?vid=9856"
+    "url": "https://freem3u.xyz/api/live/play.m3u8?vid=9856",
+    "isSubtitled": true
   },
   {
     "name": "Crunchyroll",
@@ -1261,9 +1265,9 @@
     "url": "http://190.197.41.183/USA_NETWORK/index.m3u8"
   },
   {
-    "name": "SYFY",
+    "name": "Pluto TV Sci-Fi",
     "category": "Movies",
-    "streamUrl": "http://23.237.104.106:8080/USA_SYFY/index.m3u8",
+    "streamUrl": "https://jmp2.uk/plu-60ed498c4248a400077c0b9d.m3u8",
     "logo": null,
     "country": "US",
     "quality": "720p",
@@ -1272,12 +1276,15 @@
     "language": "eng",
     "target_lang": "English",
     "id": 597,
-    "backupUrls": [],
+    "backupUrls": [
+      "https://dqi7ayt2o24fn.cloudfront.net/playlist.m3u8"
+    ],
     "isHealthy": true,
     "rank_score": 85,
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
-    "url": "http://23.237.104.106:8080/USA_SYFY/index.m3u8"
+    "url": "http://23.237.104.106:8080/USA_SYFY/index.m3u8",
+    "isSubtitled": true
   },
   {
     "name": "Sony Sports Ten 1 HD",

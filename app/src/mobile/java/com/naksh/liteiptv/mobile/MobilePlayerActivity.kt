@@ -243,6 +243,8 @@ class MobilePlayerActivity : AppCompatActivity() {
 
         playerView.player = playerEngine.player
         playerView.gestureOverlay = gestureOverlay
+        playerView.subtitleView?.setUserDefaultStyle()
+        playerView.subtitleView?.setUserDefaultTextSize()
         updatePipParams()
 
         // 3. Load Channels
@@ -697,10 +699,35 @@ class MobilePlayerActivity : AppCompatActivity() {
         val items = mutableListOf<String>()
         val actions = mutableListOf<() -> Unit>()
 
-        // Option 1: In-App Live Neural Translation (ML Kit Offline)
+        // Option 1: In-Stream Subtitles / Closed Captions
+        val actualTracks = subtitleTracks.filter { it.trackIndex != -1 }
+        if (actualTracks.isNotEmpty()) {
+            subtitleTracks.forEach { track ->
+                val prefix = if (track.isSelected) "✓ " else ""
+                val title = if (track.trackIndex == -1) "Off (Disable Subtitles)" else "CC: ${track.title}"
+                items.add("$prefix$title")
+                actions.add {
+                    playerEngine.selectSubtitleTrack(track)
+                    Toast.makeText(this, "Subtitles: ${track.title}", Toast.LENGTH_SHORT).show()
+                }
+            }
+        } else {
+            items.add("ℹ️ No In-Stream CC in this stream")
+            actions.add {
+                Toast.makeText(this, "This live stream has no embedded CEA-608/WebVTT. Use Android Live Caption below.", Toast.LENGTH_LONG).show()
+            }
+        }
+
+        // Option 2: Android System Live Caption (Volume Key Shortcut & Accessibility)
+        items.add("💬 Android System Live Caption (Volume Key Guide)")
+        actions.add {
+            launchLiveCaptionSettings()
+        }
+
+        // Option 3: In-App Live Neural Translation (ML Kit Offline)
         val translationPrefix = if (liveSubtitleEngine.isLiveTranslationActive) "✓ " else ""
         val translationSuffix = if (liveSubtitleEngine.isLiveTranslationActive) " (Active)" else ""
-        items.add("${translationPrefix}🧠 In-App Live Neural Translation (ML Kit Offline)$translationSuffix")
+        items.add("${translationPrefix}🧠 On-Device Neural Translation (ML Kit)$translationSuffix")
         actions.add {
             if (liveSubtitleEngine.isLiveTranslationActive) {
                 liveSubtitleEngine.stopCaptionStream()
@@ -709,25 +736,7 @@ class MobilePlayerActivity : AppCompatActivity() {
             } else {
                 if (currentChannel != null) {
                     startLiveSubtitleTranslation(currentChannel)
-                    Toast.makeText(this, "🧠 Live Neural Translation: ON (ML Kit)", Toast.LENGTH_SHORT).show()
-                }
-            }
-        }
-
-        // Option 2: Android Live Caption & Translate (System-Wide)
-        items.add("💬 Android Live Caption & Translate (System-Wide)")
-        actions.add {
-            launchLiveCaptionSettings()
-        }
-
-        // Option 3: In-Stream Closed Caption Tracks
-        if (subtitleTracks.isNotEmpty()) {
-            subtitleTracks.forEach { track ->
-                val prefix = if (track.isSelected) "✓ CC: " else "CC: "
-                items.add("$prefix${track.title}")
-                actions.add {
-                    playerEngine.selectSubtitleTrack(track)
-                    Toast.makeText(this, "Subtitles: ${track.title}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "🧠 Live Translation: ON (${currentChannel.language ?: "Foreign"} -> English)", Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -742,17 +751,29 @@ class MobilePlayerActivity : AppCompatActivity() {
     }
 
     private fun launchLiveCaptionSettings() {
-        try {
-            val intent = android.content.Intent("com.android.settings.action.live_caption")
-            startActivity(intent)
-        } catch (_: Exception) {
-            try {
-                val fallback = android.content.Intent(android.provider.Settings.ACTION_CAPTIONING_SETTINGS)
-                startActivity(fallback)
-            } catch (_: Exception) {
-                Toast.makeText(this, "Live Caption settings not accessible on this device", Toast.LENGTH_SHORT).show()
+        AlertDialog.Builder(this, R.style.Theme_VibeTv)
+            .setTitle("💬 Android Live Caption")
+            .setMessage("Android 10+ has system-wide Live Caption for any live audio:\n\n1. Press the Volume Up or Down button on your phone.\n2. Tap the Live Caption icon [ 💬 ] below the volume slider.\n\nCaptions will instantly appear on your screen for this live channel.")
+            .setPositiveButton("Accessibility Settings") { _, _ ->
+                try {
+                    startActivity(android.content.Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                } catch (_: Exception) {
+                    try {
+                        startActivity(android.content.Intent(android.provider.Settings.ACTION_CAPTIONING_SETTINGS))
+                    } catch (_: Exception) {
+                        Toast.makeText(this, "Could not open system settings", Toast.LENGTH_SHORT).show()
+                    }
+                }
             }
-        }
+            .setNeutralButton("Caption Preferences") { _, _ ->
+                try {
+                    startActivity(android.content.Intent(android.provider.Settings.ACTION_CAPTIONING_SETTINGS))
+                } catch (_: Exception) {
+                    Toast.makeText(this, "Caption preferences not available", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton("Got It", null)
+            .show()
     }
 
     private fun updatePipParams() {

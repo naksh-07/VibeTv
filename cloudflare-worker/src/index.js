@@ -95,7 +95,7 @@ async function handleChannels(request, url, env, ctx) {
   const cache = (typeof caches !== "undefined" && caches.default) ? caches.default : null;
   // Versioned cache key busts legacy 2400-channel cache immediately across all edge locations
   const cacheUrl = new URL(url.toString());
-  cacheUrl.searchParams.set("catalog_rev", "403_v1");
+  cacheUrl.searchParams.set("catalog_rev", "114_canonical_v3");
   const cacheKey = new Request(cacheUrl.toString(), request);
 
   if (cache) {
@@ -136,13 +136,13 @@ async function handleChannels(request, url, env, ctx) {
     }
   }
 
-  // Prepend hot channels to the top with sequential numbering
+  // Prepend hot channels with unique IDs (9001+) and preserve canonical channel IDs for all curated channels
   const combined = [];
-  let currentId = 1;
+  let hotId = 9001;
 
   for (const hot of hotChannels) {
     combined.push({
-      id: currentId++,
+      id: hot.id || hotId++,
       name: hot.name || "Live Special",
       category: hot.category || "Sports",
       streamUrl: hot.streamUrl,
@@ -158,7 +158,7 @@ async function handleChannels(request, url, env, ctx) {
   for (const ch of channels) {
     combined.push({
       ...ch,
-      id: currentId++
+      id: ch.id
     });
   }
 

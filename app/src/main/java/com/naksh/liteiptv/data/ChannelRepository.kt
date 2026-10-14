@@ -40,10 +40,15 @@ class ChannelRepository(private val context: Context) {
             try {
                 val jsonStr = cacheFile.readText()
                 val parsed = parseChannelsJson(jsonStr)
-                if (parsed.isNotEmpty()) {
+                // Corruption guard: if cache was written by legacy sequential numbering (1, 2, 3...)
+                // where channel 506 became 1, invalidate cache so canonical IDs take precedence
+                val isCorruptedLegacy = parsed.size > 2 && parsed[0].id == 1 && parsed[1].id == 2 && parsed[2].id == 3
+                if (parsed.isNotEmpty() && !isCorruptedLegacy) {
                     channels.clear()
                     channels.addAll(parsed)
                     return channels
+                } else if (isCorruptedLegacy) {
+                    cacheFile.delete()
                 }
             } catch (e: Exception) {
                 e.printStackTrace()

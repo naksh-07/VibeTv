@@ -31,10 +31,11 @@
 - [x] Android SQLite EPG Engine & Live Progress UI: Native `EpgDatabaseHelper` with compiled statements, O(1) lookups, batch upserts, and mathematical progress interpolation. Wired live show titles and dynamic progress bars into `HomeChannelAdapter` cards and `MobilePlayerActivity` HUD for all 114 channels.
 - [x] On-Device Neural Translation & Custom Overlay HUD: `LiveSubtitleEngine` integrated with Google ML Kit offline translation (JP/IT/DE/FR to EN), custom translucent `#99000000` pill overlay HUD, in-stream CC tracks, and Release APK packaged (`release/VibeTv-Mobile-v1.0.apk`).
 - [x] Adversarial Multi-Expert Audit & Full Remediation: Executed deep 4-expert audit (Concurrency, Android 15 UX, Media3 Streaming, Cloudflare Edge) identifying 41 defects in `docs/AUDIT_FINDINGS_LEDGER.md`. Remediated 100% of P0 & P1 flaws across 4 tracks: MediaCodec exhaustion resolved via `player.stop()` on zap; native SQLite statements closed in `.use {}` with write locks; Android 15 `shortEdges` cutout, 40dp back-gesture guard, 48dp touch targets, and window insets applied; Cloudflare subrequests clamped to $\le 16$, fast-path instant schedule implemented, midnight IST rollover added, and SSRF domain allowlist enforced. Unit test suites 100% green (14/14 Node tests, full Gradle test suite) and fresh optimized Release APK assembled (`release/VibeTv-Mobile-v1.0.apk`: 64.1 MB).
+- [x] Ponytail Stream & EPG Root-Cause Remediation: Probed all 114 channels concurrently (healed dead streams #597 SYFY & #1517 History with verified high-fidelity streams); resolved root cause of EPG channel mismatch by preserving canonical channel IDs in Cloudflare Worker `handleChannels` and adding Android cache corruption guard; resolved subtitle system failure by connecting Media3 `DefaultTrackSelector` and `SubtitleView` to native Android `CaptioningManager` and adding an intuitive Volume Key shortcut guide. Re-tested all 36 tests (14 Node, 22 Android) 100% green and assembled fresh Release APK (`release/VibeTv-Mobile-v1.0.apk`: 67.2 MB).
 
 ## Next Actions
 - Verify field deployment on Android 15 test devices.
-- Monitor Cloudflare Edge telemetry and cache hit ratios on `/v1/epg/now-next`.
+- Deploy updated Cloudflare Edge Worker (`npx wrangler deploy`).
 
 ## Non-Negotiable Invariants
 - **Default Startup Pillar**: Hindi (`🇮🇳 Hindi`) is the default active pillar on app launch so domestic viewers get instant access.
