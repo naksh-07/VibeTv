@@ -3,9 +3,11 @@ package com.naksh.liteiptv.mobile
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
+import coil.load
 import com.naksh.liteiptv.R
 import com.naksh.liteiptv.model.Channel
 
@@ -17,6 +19,7 @@ class MobileChannelAdapter(
 
     class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val tvId: TextView = view.findViewById(R.id.tvMobileChannelId)
+        val ivLogo: ImageView = view.findViewById(R.id.ivMobileRowLogo)
         val tvName: TextView = view.findViewById(R.id.tvMobileRowName)
         val tvCategory: TextView = view.findViewById(R.id.tvMobileRowCategory)
         val tvPlaying: TextView = view.findViewById(R.id.tvMobileNowPlaying)
@@ -32,6 +35,17 @@ class MobileChannelAdapter(
         holder.tvId.text = channel.id.toString()
         holder.tvName.text = channel.name
         holder.tvCategory.text = channel.category
+
+        if (!channel.logo.isNullOrBlank()) {
+            holder.ivLogo.visibility = View.VISIBLE
+            holder.ivLogo.load(channel.logo) {
+                crossfade(true)
+                placeholder(R.drawable.bg_pill_light)
+                error(R.drawable.bg_pill_light)
+            }
+        } else {
+            holder.ivLogo.visibility = View.GONE
+        }
 
         if (channel.id == activeChannelId) {
             holder.tvPlaying.visibility = View.VISIBLE

@@ -37,6 +37,8 @@ class ChannelRepositoryTest {
             assertTrue("Category cannot be blank", category.isNotBlank())
             assertTrue("Stream URL must be valid stream or redirect endpoint: $url", 
                 url.startsWith("http://") || url.startsWith("https://") || url.startsWith("srt://"))
+            val logo = obj.optString("logo")
+            assertTrue("Channel $id ($name) must have a valid logo URL", logo.isNotBlank() && (logo.startsWith("http://") || logo.startsWith("https://")))
         }
     }
 

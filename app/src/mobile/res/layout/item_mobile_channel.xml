@@ -24,7 +24,18 @@
         android:textColor="@color/text_secondary"
         android:textSize="12sp"
         android:textStyle="bold"
-        android:layout_marginEnd="12dp" />
+        android:layout_marginEnd="10dp" />
+
+    <!-- Channel Logo -->
+    <ImageView
+        android:id="@+id/ivMobileRowLogo"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:scaleType="fitCenter"
+        android:background="@drawable/bg_pill_light"
+        android:padding="3dp"
+        android:layout_marginEnd="10dp"
+        android:contentDescription="Channel Logo" />
 
     <!-- Channel Name & Category -->
     <LinearLayout

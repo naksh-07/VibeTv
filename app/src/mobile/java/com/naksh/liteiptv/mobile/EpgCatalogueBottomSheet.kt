@@ -6,12 +6,14 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import coil.load
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.naksh.liteiptv.R
 import com.naksh.liteiptv.data.EpgRepository
@@ -157,6 +159,7 @@ class EpgCatalogueBottomSheet(
 
         class TabViewHolder(view: View) : RecyclerView.ViewHolder(view) {
             val root: View = view.findViewById(R.id.tabRoot)
+            val ivLogo: ImageView = view.findViewById(R.id.ivTabLogo)
             val tvName: TextView = view.findViewById(R.id.tvTabChannelName)
         }
 
@@ -170,6 +173,15 @@ class EpgCatalogueBottomSheet(
             val isSelected = channel.id == selectedId
 
             holder.tvName.text = cleanTabName(channel.name)
+
+            if (!channel.logo.isNullOrBlank()) {
+                holder.ivLogo.visibility = View.VISIBLE
+                holder.ivLogo.load(channel.logo) {
+                    crossfade(true)
+                }
+            } else {
+                holder.ivLogo.visibility = View.GONE
+            }
 
             if (isSelected) {
                 holder.root.setBackgroundResource(R.drawable.bg_chip_selected_light)
