@@ -20,7 +20,7 @@
 | **Display Support** | High refresh rates (90Hz / 120Hz / 144Hz AMOLED), Edge-to-Edge, Display cutouts / Punch-holes |
 | **Input UX** | 100% Touch-First: Vertical swipe for brightness & volume, double-tap seek, pinch-to-zoom aspect ratios |
 | **Subtitles** | In-stream WebVTT/CEA-608 with Android `CaptioningManager` integration + Universal Volume Key Live Caption guide |
-| **Micro-EPG** | Canonical 114-channel "Now Playing" progress bars + "Next Up" preview powered by 35KB Edge Worker API |
+| **Micro-EPG & 24h TV Guide** | Calibrated 24h programme timetable + "Now Playing" live progress + "Next Up" + Full interactive Programme Catalogue Bottom Sheet |
 | **Multitasking** | Seamless Picture-in-Picture (PiP) on swipe up/home gesture |
 | **Offline DVR** | AES-128/CTR encrypted timeshifting & local recording with 2-hour hard auto-purge |
 
@@ -72,10 +72,12 @@ val loadControl = DefaultLoadControl.Builder()
 - **2-Hour Hard TTL Auto-Purge**: Background janitor permanently purges expired DVR recordings after 2 hours.
 - *Detailed Architecture & Math*: See **[docs/TIMESHIFT_AND_DVR_ENGINE.md](docs/TIMESHIFT_AND_DVR_ENGINE.md)**.
 
-### 8. Universal 114-Channel Micro-EPG Engine
-- **Multi-Upstream Edge Aggregation**: Cloudflare Worker aggregates real-time schedules across all 114 channels from 6 upstream sources (JioTV CDN, Pluto TV API, Samsung TV Plus/Amagi, EPGShare, Syoboi/NHK Japan, and Rai Italy).
-- **Consolidated ~31.9 KB Edge Payload**: Caches a single Brotli-compressed JSON payload in Cloudflare KV with Stale-While-Revalidate and 1500ms circuit breakers. Zero channels are omitted during upstream outages.
-- **Zero-Network Mathematical Progress Interpolation**: Android client Room database + 1-second Choreographer ticker computes progress percentages and countdown timers locally with zero battery drain and complete offline survival.
+### 8. Production 24-Hour Micro-EPG & Programme Guide Engine
+- **Calibrated 24-Hour Broadcast Lineups**: All 7 channels are calibrated to exact 1,440-minute daily schedules aligned with Indian Standard Time (IST, UTC+5:30) midnight, eliminating legacy open-CDN metadata drift.
+- **Interactive 24-Hour TV Guide Programme Catalogue**: Tapping the calendar button (`@drawable/ic_calendar_guide`) in the Player HUD (`btnTvGuide`) or Home header (`ivHomeTvGuide`), or tapping the channel info pill, opens the interactive `EpgCatalogueBottomSheet`.
+- **Full Timetable Features**: Switch between all 7 elite channels via top tabs, view full program descriptions and duration pills, see real-time `● LIVE NOW` highlights with progress bars, and benefit from smooth auto-scroll to the current broadcast.
+- **Dual-Source Zero-Latency Fetching**: Fetches live schedules from Cloudflare Worker edge endpoint `/v1/epg/catalogue`, with instant fallback to bundled asset `epg_lineups.json` for complete offline operation.
+- *Detailed Architecture & Schedules*: See **[docs/7_ELITE_KNOWLEDGE_CHANNELS_AND_24H_EPG.md](docs/7_ELITE_KNOWLEDGE_CHANNELS_AND_24H_EPG.md)**.
 
 ### 9. High-Fidelity Subtitle & Translation Engine
 - **Media3 Native Demuxing**: Full hardware-composited demuxing for WebVTT, CEA-608, CEA-708, and TTML with custom high-contrast typography and drop shadows.
@@ -114,25 +116,25 @@ Instant Zapping     Toggle Translucent      If Drawer Open:
 
 ---
 
-## 📺 Universal Elite Channel Lineup (114 Handpicked Channels)
+## 📺 Curated 7 Elite Knowledge Channels (Locked & Verified Lineup)
 
-VibeTv features a handpicked, verified, bloat-free catalog of **114 Universal Elite Channels** spanning 8 curated categories:
+VibeTV Mobile features a laser-focused, verified, bloat-free catalog of **7 Elite Knowledge & Documentary Channels** with **National Geographic Wild HD as Priority Channel #1**:
 
-| Category | Count | Key Featured Channels |
-| :--- | :---: | :--- |
-| 🎭 **Entertainment** | **29** | Sony SAB HD (TMKOC), Sony TV HD, Colors HD, Zee TV HD, Star Bharat, BBC Drama, BBC Brit, Hell's Kitchen, Mythbusters, Mr Bean, Top Gear, Just for Laughs, Tokyo MX, TV Tokyo, Fuji TV, Nippon TV |
-| 🧸 **Kids & Anime** | **16** | Crunchyroll, Naruto (24/7), One Piece (24/7), Hungama TV, Super Hungama, Animax Asia India, Tom & Jerry (24/7), Totally Turtles, Disney Junior, Nick Jr, Disney International |
-| 🦁 **Wildlife & Doc** | **14** | Sony BBC Earth HD, Nat Geo Wild HD, Nat Geo HD, Curiosity NOW, Love Nature (NatureTime), Terra Mater WILD, Pluto TV History, Bloomberg Originals, RT Documentary |
-| ⚽ **Sports** | **14** | Sony Sports Ten 1 HD (WWE/UCL), Star Sports 2 Hindi HD, Star Sports Select 1 HD, ESPN, Fox Sports 1, F1 Channel (24/7), Cricket Gold (24/7), DD Sports |
-| 🎬 **Movies** | **13** | Star Gold HD, Sony Max HD, Zee Cinema HD, Colors Cineplex HD, Star Movies HD, Star Movies Select HD, AMC, Warner TV Asia, USA Network, SYFY |
-| 🎵 **Music** | **11** | MTV Biggest Pop, XITE Hits, Deluxe Dance, Music Box 80s, Mastiii, B4U Music, 9X Jalwa, Zoom, YRF Music |
-| 📰 **News** | **9** | DW (Deutsche Welle), Bloomberg TV, CNA (Channel NewsAsia), Al Jazeera English, Euronews, ABC News Live, CBS News 24/7, NHK General Tokyo, Weathernews LiVE |
-| ✈️ **Lifestyle & Food** | **8** | Travelxp, NDTV Good Times, Tastemade, PBS Travel, NBC LX Home, The Design Network, Superyacht TV |
+| # | Channel Name | Category | Primary Origin & Infrastructure | Audio / Subtitles |
+|---|---|---|---|---|
+| **1** | **National Geographic Wild HD** *(Priority #1)* | Wildlife & Nature | 🇮🇳 India (Mumbai DTH Relay `103.185.24.134:3001`) | Hindi / English Dual Audio |
+| **2** | **National Geographic HD** | Science & Exploration | 🇮🇳 India (Mumbai DTH Relay `103.185.24.134:3001`) | Hindi / English Dual Audio |
+| **3** | **Curiosity NOW** | Knowledge & Discoveries | 🇬🇧 UK / 🇩🇪 Germany (Amagi Global CDN / Samsung TV Plus UK) | English Audio + Embedded Subtitles |
+| **4** | **Bloomberg Originals** | AI & Technology | 🇺🇸 USA (New York, Wurl/Bloomberg Global Edge CDN) | English Audio |
+| **5** | **RT Documentary** | History & Society | 🇷🇺 Global / Moscow (`rt-rtd.rttv.com` Global CDN) | Hindi / English Dual Streams |
+| **6** | **Sony BBC Earth HD** | Nature & Science | 🇮🇳 India (Mumbai DTH Relay `103.185.24.134:3001`) | Hindi / English Dual Audio |
+| **7** | **Travelxp** | Travel & Culture | 🇮🇳 India (Amagi Cloud CDN / Samsung TV Plus India) | Hindi / English |
 
 ### 🗄️ Multi-Tier Catalog Architecture
-- 📱 **Universal Default (`app/assets/channels.json` & `dist/channels.json`)**: 114 handpicked channels (0 dead, 0 bloat, 0 Godi media, 100% active).
-- 📺 **TV Extended Catalog (`dist/channels_tv.json`)**: 403 active channels tailored for Android TV D-Pad navigation.
-- 🏛️ **Master Archive (`dist/master_catalog.backup_full.json`)**: 2,435 fully indexed international feeds for archival & future retrieval.
+- 📱 **Mobile Active Catalog (`app/src/main/assets/channels.json` & `dist/channels_mobile.json`)**: Strictly clamped to the 7 Elite Knowledge Channels.
+- ⚡ **Edge Worker Sync (`cloudflare-worker/src/fallback_channels.json`)**: Synchronized with edge cache key `catalog_rev = 7_elite_curated_v1`.
+- 🏛️ **Master Archive (`dist/master_catalog.backup_full.json`)**: Fully indexed international feeds for archival reference.
+- 📋 **Detailed 24h Program Schedules**: See **[docs/7_ELITE_KNOWLEDGE_CHANNELS_AND_24H_EPG.md](docs/7_ELITE_KNOWLEDGE_CHANNELS_AND_24H_EPG.md)**.
 
 ---
 
