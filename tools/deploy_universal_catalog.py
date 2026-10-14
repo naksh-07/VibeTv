@@ -10,20 +10,25 @@ DIST_CHANNELS_JSON = os.path.join(DIST_DIR, "channels.json")
 DIST_MASTER_JSON = os.path.join(DIST_DIR, "master_catalog.json")
 DIST_MASTER_M3U8 = os.path.join(DIST_DIR, "master_catalog.m3u8")
 
-with open(MOBILE_JSON, "r", encoding="utf-8") as f:
+with open(WORKER_FALLBACK_JSON, "r", encoding="utf-8") as f:
     channels = json.load(f)
 
 print(f"Deploying {len(channels)} universal channels...")
 
-# 1. Update app assets
+# 1. Update channels_mobile.json
+with open(MOBILE_JSON, "w", encoding="utf-8") as f:
+    json.dump(channels, f, indent=2, ensure_ascii=False)
+print(f"Updated {MOBILE_JSON}")
+
+# 2. Update app assets
 with open(APP_ASSETS_JSON, "w", encoding="utf-8") as f:
     json.dump(channels, f, indent=2, ensure_ascii=False)
 print(f"Updated {APP_ASSETS_JSON}")
 
-# 2. Update worker fallback
-with open(WORKER_FALLBACK_JSON, "w", encoding="utf-8") as f:
+# 3. Update worker mobile fallback
+with open("cloudflare-worker/src/fallback_channels_mobile.json", "w", encoding="utf-8") as f:
     json.dump(channels, f, indent=2, ensure_ascii=False)
-print(f"Updated {WORKER_FALLBACK_JSON}")
+print("Updated cloudflare-worker/src/fallback_channels_mobile.json")
 
 # 3. Update dist/channels.json
 with open(DIST_CHANNELS_JSON, "w", encoding="utf-8") as f:
@@ -50,4 +55,4 @@ with open(DIST_MASTER_M3U8, "w", encoding="utf-8") as f:
     f.write("\n".join(m3u8_lines) + "\n")
 print(f"Updated {DIST_MASTER_M3U8}")
 
-print("\nUniversal Catalog Deployment Complete! All platforms synced to 114 Elite channels.")
+print("\nUniversal Catalog Deployment Complete! All platforms synced to 7 Elite channels.")

@@ -93,9 +93,9 @@ export default {
  */
 async function handleChannels(request, url, env, ctx) {
   const cache = (typeof caches !== "undefined" && caches.default) ? caches.default : null;
-  // Versioned cache key busts legacy 2400-channel cache immediately across all edge locations
+  // Versioned cache key busts legacy cache immediately across all edge locations
   const cacheUrl = new URL(url.toString());
-  cacheUrl.searchParams.set("catalog_rev", "114_canonical_v3");
+  cacheUrl.searchParams.set("catalog_rev", "7_elite_curated_v1");
   const cacheKey = new Request(cacheUrl.toString(), request);
 
   if (cache) {
@@ -551,13 +551,13 @@ export async function aggregateAllChannels(channels, now) {
     };
   }
 
-  // Channel "1" alias for Sony SAB HD if "1" is not already occupied
-  if (!channelsObj["1"] && channelsObj["77"]) {
+  // Channel "1" alias for Nat Geo Wild HD if "1" is not already occupied
+  if (!channelsObj["1"] && channelsObj["127"]) {
     channelsObj["1"] = {
       channel_id: 1,
-      name: channelsObj["77"].name,
-      current: { ...channelsObj["77"].current },
-      next: { ...channelsObj["77"].next }
+      name: channelsObj["127"].name,
+      current: { ...channelsObj["127"].current },
+      next: { ...channelsObj["127"].next }
     };
   }
 
@@ -587,12 +587,12 @@ export function generateInstantSchedule(channels, now) {
       next: schedule.next
     };
   }
-  if (!channelsObj["1"] && channelsObj["77"]) {
+  if (!channelsObj["1"] && channelsObj["127"]) {
     channelsObj["1"] = {
       channel_id: 1,
-      name: channelsObj["77"].name,
-      current: { ...channelsObj["77"].current },
-      next: { ...channelsObj["77"].next }
+      name: channelsObj["127"].name,
+      current: { ...channelsObj["127"].current },
+      next: { ...channelsObj["127"].next }
     };
   }
   return {
