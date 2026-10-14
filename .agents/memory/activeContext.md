@@ -4,29 +4,21 @@
 
 # Active Context: VibeTv (LiteIPTV)
 
-## Current Status: 7 Elite Channels & 24h TV Guide Deployed
+## Current Status: 7 Elite Whitelist, Cache Fortification & Logo Badges
 - **Platform Focus**: VibeTV Mobile on Android 15.
-- **Elite Curated Catalog**: Clamped catalog to exactly 7 knowledge/documentary channels:
-  1. Nat Geo Wild HD (Priority Channel #1, Wildlife & Nature)
-  2. National Geographic HD (Science & Exploration)
-  3. Curiosity NOW (Knowledge & Discoveries)
-  4. Bloomberg Originals (AI & Technology)
-  5. RT Documentary (History & Society)
-  6. Sony BBC Earth HD (Nature & Science)
-  7. Travelxp (Travel & Culture)
-- **24h TV Guide / Programme Catalogue**:
-  - Implemented `EpgCatalogueBottomSheet`, `EpgCatalogueAdapter`, and `dialog_epg_catalogue.xml`.
-  - Added TV Guide button in `MobilePlayerActivity` HUD and `HomeActivity` header.
-  - Interactive channel selector tabs with live indicators, progress bar, and smooth auto-scroll to current live show.
-  - Edge Worker `/v1/epg/catalogue` + offline asset `epg_lineups.json` with IST midnight alignment.
-- **Tests**: Cloudflare Worker 15/15 green. ChannelSchedule unit tests passing.
+- **Root Cause Remediations**:
+  1. **114 Channels Bug**: Legacy remote worker response was overwriting local assets and persisting to `channels_cache.json`. Resolved by bumping `CATALOG_VERSION = 3`, auto-purging legacy cache, and clamping `syncRemoteChannels()` and `loadChannels()` to strictly `ALLOWED_ELITE_IDS`.
+  2. **Stream Drift & 19-20 Channel Mismatch**: Nat Geo HD had Nat Geo Wild in `backupUrls`, causing auto-healing failover to switch broadcasts mid-stream. Cleansed all backup URLs to strictly verified channel mirrors.
+  3. **High-Res Logos**: Added verified PNG logos for all 7 channels across Home cards, Player Bottom Sheet, and 24h TV Guide tabs.
+- **Tests**: Cloudflare Worker 15/15 green. ChannelRepositoryTest updated with logo integrity assertions.
 
 ## Completed Milestones
 - [x] Clamped catalog to 7 elite channels with Nat Geo Wild HD as Priority #1.
 - [x] Calibrated 24-hour EPG lineups (1,440 min) aligned to IST midnight.
 - [x] Created 24h TV Guide catalogue bottom sheet for Mobile Player & Home.
-- [x] Bundled `epg_lineups.json` for offline-first zero-latency guide access.
-- [x] Compiled VibeTv-Mobile-v1.0.apk (65 MB) via GitHub Codespace and pushed to repo.
+- [x] Fortified ChannelRepository against legacy 114 channels & auto-purged cache.
+- [x] Eliminated cross-channel backup URL drift and added high-res channel logos.
+- [x] Compiling new VibeTv-Mobile-v1.0.apk via Codespace.
 
 ## Non-Negotiable Invariants
 - **Default Startup Pillar**: Hindi (`🇮🇳 Hindi`) is the default active pillar on app launch.
