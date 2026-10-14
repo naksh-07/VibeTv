@@ -1,4 +1,4 @@
-# VibeTV Mobile — 7 Elite Knowledge Channels & 24-Hour EPG Catalogue Specification
+# VibeTV Mobile — 12 Elite Knowledge & Lifestyle Channels & 24-Hour EPG Catalogue Specification
 
 > **Document Type**: Technical Specification & Architecture Manual  
 > **Target Version**: VibeTV Mobile 1.3+ (Android 15 / API 35 Ready)  
@@ -10,12 +10,14 @@
 
 ## 1. Executive Summary & Catalog Lock
 
-In accordance with user requirements, the VibeTV Mobile catalog has been clamped down to strictly **7 Elite Knowledge & Documentary Channels**, with **National Geographic Wild HD designated as the #1 Priority Channel** (Channel ID 127, Alias 1). All entertainment, sports, movie, and filler feeds have been excised from the active playlist.
+In accordance with user requirements, the VibeTV Mobile catalog has been calibrated strictly to **12 Elite Channels across Knowledge, Wildlife, Science, History, Travel, and Indian Food & Lifestyle**, with **National Geographic Wild HD designated as the #1 Priority Channel** (Channel ID 127, Alias 1).
 
-Furthermore, previous metadata anomalies (where open-CDN Indian movie titles drifted onto documentary channels) have been eliminated by:
-1. Clearing mismatched JioTV channel mappings.
-2. Calibrating deterministic 24-hour (1,440-minute) broadcast lineups anchored to Indian Standard Time (IST, UTC+5:30) midnight.
-3. Introducing an interactive **24-Hour TV Guide Programme Catalogue Bottom Sheet** (`EpgCatalogueBottomSheet`) accessible directly from the Player HUD and Home discovery screen.
+Key additions and upgrades:
+1. **Food Food (ID 158)**: 24/7 authentic Indian culinary channel featuring chefs Sanjeev Kapoor, Ranveer Brar, and Harpal Singh Sokhi.
+2. **Animal Planet HD (ID 1503)** & **Discovery HD (ID 844)**: Premium wildlife and exploration feeds with full GPCDN HLS master streams.
+3. **History TV18 HD (ID 121)** & **Discovery Science (ID 279)**: Global history, aerospace, and physics feeds.
+4. **Player HUD Logo Badge**: Direct logo branding inside `MobilePlayerActivity` top bar next to channel name to eliminate visual stream ambiguity.
+5. **Calibrated 24-Hour EPG Lineups**: Exact 1,440-minute lineups aligned to IST midnight for all 12 channels, accessible via the interactive **24-Hour TV Guide Programme Catalogue Bottom Sheet** (`EpgCatalogueBottomSheet`).
 
 ---
 
@@ -30,6 +32,11 @@ Furthermore, previous metadata anomalies (where open-CDN Indian movie titles dri
 | **5** | **RT Documentary** | History & Society | 🇷🇺 **Global / Moscow** (`rt-rtd.rttv.com` Global CDN) | **Hindi / English** Dual Audio | Direct high-throughput HLS edge |
 | **6** | **Sony BBC Earth HD** | Nature & Science | 🇮🇳 **India** (Mumbai DTH Relay `103.185.24.134:3001`) | **Hindi / English** Dual Audio | BBC Studios India Relay (`.m3u8`) |
 | **7** | **Travelxp** | Travel & Culture | 🇮🇳 **India** (Amagi Cloud CDN / Samsung TV Plus India) | **Hindi / English** | 1080p 60fps Travel & Culture Stream |
+| **8** | **Animal Planet HD** | Wildlife & Nature | 🇮🇳 **India** (`gpcdn.net` High-Throughput HLS) | **Hindi / English** | 1080p ABR Adaptive Stream |
+| **9** | **Discovery HD** | Science & Exploration | 🇮🇳 **India** (`gpcdn.net` High-Throughput HLS) | **Hindi / English** | 1080p ABR Adaptive Stream |
+| **10** | **Food Food** | Lifestyle & Food | 🇮🇳 **India** (TangoTV Mumbai CDN / PiShow OTT) | **Hindi** (Sanjeev Kapoor / Ranveer Brar) | 1080p HLS Live Food Stream |
+| **11** | **History TV18 HD** | History & Society | 🇮🇳 **India** (Amagi Cloud CDN / Samsung TV Plus India) | **Hindi / English** | 1080p HLS High-Bitrate Stream |
+| **12** | **Discovery Science** | Science & Exploration | 🇮🇳 **India** (`gpcdn.net` High-Throughput HLS) | **Hindi / English** | 1080p ABR Adaptive Stream |
 
 ---
 

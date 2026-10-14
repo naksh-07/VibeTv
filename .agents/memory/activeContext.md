@@ -4,21 +4,19 @@
 
 # Active Context: VibeTv (LiteIPTV)
 
-## Current Status: 7 Elite Whitelist, Cache Fortification & Logo Badges
+## Current Status: 12 Elite Channels (Incl. Food Food) & Player HUD Logo Badge
 - **Platform Focus**: VibeTV Mobile on Android 15.
-- **Root Cause Remediations**:
-  1. **114 Channels Bug**: Legacy remote worker response was overwriting local assets and persisting to `channels_cache.json`. Resolved by bumping `CATALOG_VERSION = 3`, auto-purging legacy cache, and clamping `syncRemoteChannels()` and `loadChannels()` to strictly `ALLOWED_ELITE_IDS`.
-  2. **Stream Drift & 19-20 Channel Mismatch**: Nat Geo HD had Nat Geo Wild in `backupUrls`, causing auto-healing failover to switch broadcasts mid-stream. Cleansed all backup URLs to strictly verified channel mirrors.
-  3. **High-Res Logos**: Added verified PNG logos for all 7 channels across Home cards, Player Bottom Sheet, and 24h TV Guide tabs.
-- **Tests**: Cloudflare Worker 15/15 green. ChannelRepositoryTest updated with logo integrity assertions.
+- **Curated 12 Elite Channels**: Added Food Food (Sanjeev Kapoor & Ranveer Brar 24/7), Animal Planet HD, Discovery HD, History TV18 HD, Discovery Science alongside original 7.
+- **Player HUD Logo Badge**: Direct channel logo (`ivPlayerChannelLogo`) bound in Player HUD to eliminate stream confusion.
+- **EPG Calibration & Cache**: All 12 channels calibrated to 1,440-minute IST midnight lineups; `CATALOG_VERSION = 4` set to auto-purge stale cache.
+- **Tests**: Cloudflare Worker 15/15 tests passing.
 
 ## Completed Milestones
-- [x] Clamped catalog to 7 elite channels with Nat Geo Wild HD as Priority #1.
-- [x] Calibrated 24-hour EPG lineups (1,440 min) aligned to IST midnight.
-- [x] Created 24h TV Guide catalogue bottom sheet for Mobile Player & Home.
-- [x] Fortified ChannelRepository against legacy 114 channels & auto-purged cache.
-- [x] Eliminated cross-channel backup URL drift and added high-res channel logos.
-- [x] Compiling new VibeTv-Mobile-v1.0.apk via Codespace.
+- [x] Expanded catalog to 12 elite channels (including Food Food, Animal Planet, Discovery, History, Disc Science).
+- [x] Calibrated 24-hour EPG lineups (1,440 min) aligned to IST midnight for all 12 channels.
+- [x] Added `ivPlayerChannelLogo` to `activity_mobile_player.xml` and bound in `MobilePlayerActivity.kt`.
+- [x] Bumped `CURRENT_CATALOG_VERSION = 4` in `ChannelRepository.kt`.
+- [x] Cloudflare Worker tests updated and verified 15/15 passing.
 
 ## Non-Negotiable Invariants
 - **Default Startup Pillar**: Hindi (`🇮🇳 Hindi`) is the default active pillar on app launch.

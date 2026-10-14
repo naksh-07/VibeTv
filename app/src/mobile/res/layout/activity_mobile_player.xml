@@ -58,6 +58,18 @@
             android:tint="@color/white"
             android:layout_marginEnd="4dp" />
 
+        <!-- Channel Logo in Player HUD -->
+        <ImageView
+            android:id="@+id/ivPlayerChannelLogo"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:scaleType="fitCenter"
+            android:background="@drawable/bg_glass_pill"
+            android:padding="4dp"
+            android:layout_marginEnd="10dp"
+            android:contentDescription="Channel Logo"
+            android:visibility="gone" />
+
         <!-- Channel Info Pill -->
         <LinearLayout
             android:id="@+id/llChannelInfoContainer"

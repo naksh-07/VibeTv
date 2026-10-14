@@ -20,7 +20,7 @@ class ChannelRepositoryTest {
         val content = assetFile.readText()
         val jsonArray = JSONArray(content)
 
-        assertTrue("Curated favorites bank must have at least 7 channels", jsonArray.length() >= 7)
+        assertTrue("Curated favorites bank must have at least 12 channels", jsonArray.length() >= 12)
 
         val ids = mutableSetOf<Int>()
         for (i in 0 until jsonArray.length()) {

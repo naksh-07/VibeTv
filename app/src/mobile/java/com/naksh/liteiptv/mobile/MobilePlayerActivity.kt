@@ -14,6 +14,7 @@ import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -21,6 +22,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import coil.load
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.ui.AspectRatioFrameLayout
@@ -58,6 +60,7 @@ class MobilePlayerActivity : AppCompatActivity() {
     // Floating HUD
     private lateinit var topControlsHud: LinearLayout
     private lateinit var bottomControlsHud: LinearLayout
+    private lateinit var ivPlayerChannelLogo: ImageView
     private lateinit var tvChannelName: TextView
     private lateinit var tvChannelCategory: TextView
     private lateinit var tvPlayerCurrentShow: TextView
@@ -151,6 +154,7 @@ class MobilePlayerActivity : AppCompatActivity() {
 
         topControlsHud = findViewById(R.id.topControlsHud)
         bottomControlsHud = findViewById(R.id.bottomControlsHud)
+        ivPlayerChannelLogo = findViewById(R.id.ivPlayerChannelLogo)
         tvChannelName = findViewById(R.id.tvMobileChannelName)
         tvChannelCategory = findViewById(R.id.tvMobileChannelCategory)
         tvPlayerCurrentShow = findViewById(R.id.tvPlayerCurrentShow)
@@ -205,6 +209,16 @@ class MobilePlayerActivity : AppCompatActivity() {
                 val ch = channelList[currentIndex]
                 tvChannelName.text = ch.name
                 tvChannelCategory.text = "${ch.category} • LIVE"
+                if (!ch.logo.isNullOrBlank()) {
+                    ivPlayerChannelLogo.visibility = View.VISIBLE
+                    ivPlayerChannelLogo.load(ch.logo) {
+                        crossfade(true)
+                        placeholder(R.drawable.bg_glass_pill)
+                        error(R.drawable.bg_glass_pill)
+                    }
+                } else {
+                    ivPlayerChannelLogo.visibility = View.GONE
+                }
                 timeshiftHudRow.visibility = View.GONE
                 btnGoLive.text = "🔴 GO LIVE"
                 Toast.makeText(this, "Returned to Live Broadcast: ${ch.name}", Toast.LENGTH_SHORT).show()
@@ -500,6 +514,17 @@ class MobilePlayerActivity : AppCompatActivity() {
         tvChannelName.text = channel.name
         tvChannelCategory.text = "${channel.category} • LIVE"
 
+        if (!channel.logo.isNullOrBlank()) {
+            ivPlayerChannelLogo.visibility = View.VISIBLE
+            ivPlayerChannelLogo.load(channel.logo) {
+                crossfade(true)
+                placeholder(R.drawable.bg_glass_pill)
+                error(R.drawable.bg_glass_pill)
+            }
+        } else {
+            ivPlayerChannelLogo.visibility = View.GONE
+        }
+
         // Reset Healing, Unrecoverable, and Timeshift overlays
         healingHudPill.visibility = View.GONE
         unrecoverableOverlay.visibility = View.GONE
@@ -712,6 +737,7 @@ class MobilePlayerActivity : AppCompatActivity() {
     private fun playDvrRecording(rec: com.naksh.liteiptv.player.timeshift.DvrRecording) {
         try {
             playerEngine.playRecording(rec)
+            ivPlayerChannelLogo.visibility = View.GONE
             tvChannelName.text = "▶ [REC] ${rec.channelName}"
             val ttlMin = rec.getRemainingTtlSeconds() / 60
             tvChannelCategory.text = "DVR Vault • Expires in ${ttlMin}m"

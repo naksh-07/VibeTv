@@ -73,9 +73,10 @@ val loadControl = DefaultLoadControl.Builder()
 - *Detailed Architecture & Math*: See **[docs/TIMESHIFT_AND_DVR_ENGINE.md](docs/TIMESHIFT_AND_DVR_ENGINE.md)**.
 
 ### 8. Production 24-Hour Micro-EPG & Programme Guide Engine
-- **Calibrated 24-Hour Broadcast Lineups**: All 7 channels are calibrated to exact 1,440-minute daily schedules aligned with Indian Standard Time (IST, UTC+5:30) midnight, eliminating legacy open-CDN metadata drift.
+- **Calibrated 24-Hour Broadcast Lineups**: All 12 channels (including Nat Geo Wild, Nat Geo HD, Discovery HD, Animal Planet HD, Food Food with Sanjeev Kapoor & Ranveer Brar, History TV18 HD, Discovery Science, Sony BBC Earth, Curiosity NOW, Bloomberg Originals, RT Documentary, Travelxp) are calibrated to exact 1,440-minute daily schedules aligned with Indian Standard Time (IST, UTC+5:30) midnight.
+- **Player HUD Logo Badge & Visual Stream Verification**: The player HUD displays the authentic channel logo directly adjacent to the channel name, eliminating stream/metadata ambiguity.
 - **Interactive 24-Hour TV Guide Programme Catalogue**: Tapping the calendar button (`@drawable/ic_calendar_guide`) in the Player HUD (`btnTvGuide`) or Home header (`ivHomeTvGuide`), or tapping the channel info pill, opens the interactive `EpgCatalogueBottomSheet`.
-- **Full Timetable Features**: Switch between all 7 elite channels via top tabs, view full program descriptions and duration pills, see real-time `● LIVE NOW` highlights with progress bars, and benefit from smooth auto-scroll to the current broadcast.
+- **Full Timetable Features**: Switch between all 12 elite channels via top tabs, view full program descriptions and duration pills, see real-time `● LIVE NOW` highlights with progress bars, and benefit from smooth auto-scroll to the current broadcast.
 - **Dual-Source Zero-Latency Fetching**: Fetches live schedules from Cloudflare Worker edge endpoint `/v1/epg/catalogue`, with instant fallback to bundled asset `epg_lineups.json` for complete offline operation.
 - *Detailed Architecture & Schedules*: See **[docs/7_ELITE_KNOWLEDGE_CHANNELS_AND_24H_EPG.md](docs/7_ELITE_KNOWLEDGE_CHANNELS_AND_24H_EPG.md)**.
 
