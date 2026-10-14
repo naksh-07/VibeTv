@@ -53,6 +53,10 @@ class PlayerEngine(
 
     var isTimeshiftingMode: Boolean = false
         private set
+    var isPlayingRecording: Boolean = false
+        private set
+    var activeRecording: com.naksh.liteiptv.player.timeshift.DvrRecording? = null
+        private set
     var pauseTimestampMs: Long = 0L
         private set
 
@@ -183,6 +187,11 @@ class PlayerEngine(
                 }
             }
         })
+
+        // 7. Wire DVR live recording progress ticker to UI listener
+        dvrManager.onRecordingProgress = { rec, elapsedSeconds ->
+            onDvrStateChanged?.invoke(true, elapsedSeconds, rec.getRemainingTtlSeconds())
+        }
     }
 
     private fun buildFailoverStages(channel: Channel, forceProxy: Boolean): List<HealingStage> {
@@ -268,6 +277,8 @@ class PlayerEngine(
     }
 
     fun playChannel(channel: Channel, forceProxy: Boolean = false) {
+        isPlayingRecording = false
+        activeRecording = null
         currentSessionId++
         val sessionId = currentSessionId
 
@@ -451,6 +462,9 @@ class PlayerEngine(
     fun pauseWithTimeshift() {
         pauseTimestampMs = System.currentTimeMillis()
         player.pause()
+        if (isPlayingRecording || isTimeshiftingMode) {
+            return
+        }
         val channel = currentChannel ?: return
         if (!timeshiftRecorder.isCapturing.get()) {
             val stage = getCurrentStage()
@@ -460,37 +474,51 @@ class PlayerEngine(
     }
 
     fun resumeWithTimeshift() {
+        if (isPlayingRecording) {
+            player.play()
+            return
+        }
+
+        if (isTimeshiftingMode) {
+            player.play()
+            onTimeshiftOffsetChanged?.invoke(getBehindLiveOffsetSeconds(), true)
+            return
+        }
+
         val pausedDurationMs = System.currentTimeMillis() - pauseTimestampMs
-        if (pausedDurationMs < 15_000L && !isTimeshiftingMode) {
+        if (pausedDurationMs < 15_000L) {
             // Short pause (< 15 seconds): resume normal playback directly
             player.play()
             onTimeshiftOffsetChanged?.invoke(0L, false)
             return
         }
 
-        // Extended pause (> 15 seconds): switch to local encrypted timeshift playlist!
-        if (!isTimeshiftingMode) {
-            val playlist = timeshiftRecorder.playlistFile
-            if (playlist.exists() && timeshiftRecorder.getTotalBufferedDuration() > 0) {
-                isTimeshiftingMode = true
-                val mediaItem = MediaItem.Builder()
-                    .setUri(android.net.Uri.fromFile(playlist))
-                    .setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8)
-                    .build()
-                player.setMediaItem(mediaItem)
-                player.prepare()
-                player.play()
-                onTimeshiftOffsetChanged?.invoke(getBehindLiveOffsetSeconds(), true)
-            } else {
-                player.play()
-            }
-        } else {
+        // Extended pause (>= 15 seconds): switch to local encrypted timeshift playlist if segments captured
+        val playlist = timeshiftRecorder.playlistFile
+        if (playlist.exists() && timeshiftRecorder.getTotalBufferedDuration() > 0) {
+            isTimeshiftingMode = true
+            currentSessionId = System.currentTimeMillis()
+            val mediaItem = MediaItem.Builder()
+                .setUri(android.net.Uri.fromFile(playlist))
+                .setMediaId("$currentSessionId:timeshift")
+                .setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8)
+                .build()
+            player.setMediaItem(mediaItem)
+            player.prepare()
             player.play()
             onTimeshiftOffsetChanged?.invoke(getBehindLiveOffsetSeconds(), true)
+        } else {
+            // Fallback to normal live playback
+            player.play()
+            onTimeshiftOffsetChanged?.invoke(0L, false)
         }
     }
 
     fun jumpToLive() {
+        if (isPlayingRecording) {
+            returnToLiveStream()
+            return
+        }
         if (isTimeshiftingMode) {
             isTimeshiftingMode = false
             timeshiftRecorder.stopCapture()
@@ -503,6 +531,40 @@ class PlayerEngine(
             player.play()
             onTimeshiftOffsetChanged?.invoke(0L, false)
         }
+    }
+
+    fun playRecording(recording: com.naksh.liteiptv.player.timeshift.DvrRecording) {
+        val playlistFile = java.io.File(recording.directoryPath, "playlist.m3u8")
+        if (!playlistFile.exists()) {
+            throw java.io.FileNotFoundException("Recording playlist not found: ${playlistFile.absolutePath}")
+        }
+
+        if (timeshiftRecorder.isCapturing.get()) {
+            timeshiftRecorder.stopCapture()
+            timeshiftRecorder.clearStorage()
+        }
+
+        isPlayingRecording = true
+        isTimeshiftingMode = false
+        activeRecording = recording
+
+        currentSessionId = System.currentTimeMillis()
+        val mediaItem = MediaItem.Builder()
+            .setUri(android.net.Uri.fromFile(playlistFile))
+            .setMediaId("$currentSessionId:dvr:${recording.id}")
+            .setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8)
+            .build()
+
+        player.setMediaItem(mediaItem)
+        player.prepare()
+        player.play()
+    }
+
+    fun returnToLiveStream() {
+        isPlayingRecording = false
+        activeRecording = null
+        val channel = currentChannel ?: return
+        playChannel(channel)
     }
 
     fun startDvrRecording(): com.naksh.liteiptv.player.timeshift.DvrRecording? {

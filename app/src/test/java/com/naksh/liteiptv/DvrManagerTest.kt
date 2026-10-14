@@ -102,4 +102,45 @@ class DvrManagerTest {
         assertFalse("Directory must be deleted upon manual delete", dir.exists())
         assertEquals(0, dvrManager.getAllRecordings().size)
     }
+
+    @Test
+    fun testDvrRecordingPlaylistFinalizationAndMetadata() {
+        val tempVault = Files.createTempDirectory("dvr_finalization_test").toFile()
+        tempVault.deleteOnExit()
+
+        val dvrManager = DvrManager(
+            cipherEngine = cipherEngine,
+            defaultTtlMillis = 7200_000L,
+            customVaultDir = tempVault
+        )
+
+        val channel = com.naksh.liteiptv.model.Channel(
+            id = 501,
+            name = "Zee Cinema",
+            category = "Movies",
+            streamUrl = "http://cdn/stream.m3u8"
+        )
+
+        val rec = dvrManager.startRecording(channel)
+        assertTrue(dvrManager.isRecordingActive())
+        assertEquals("501", rec.channelId)
+        assertEquals("Zee Cinema", rec.channelName)
+        assertTrue(rec.getRemainingTtlSeconds() > 7000L)
+        assertFalse(rec.isExpired())
+
+        // Simulate write of playlist
+        val playlist = File(rec.directoryPath, "playlist.m3u8")
+        playlist.writeText("#EXTM3U\n#EXT-X-VERSION:3\n#EXTINF:4.0,\nseg_1.enc\n")
+
+        val stoppedRec = dvrManager.stopRecording()
+        assertFalse(dvrManager.isRecordingActive())
+        assertTrue(stoppedRec != null)
+        assertTrue(playlist.readText().contains("#EXT-X-ENDLIST"))
+
+        val all = dvrManager.getAllRecordings()
+        assertEquals(1, all.size)
+        assertEquals("Zee Cinema", all[0].channelName)
+
+        dvrManager.release()
+    }
 }

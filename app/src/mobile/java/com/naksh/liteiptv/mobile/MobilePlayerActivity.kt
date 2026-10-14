@@ -196,14 +196,47 @@ class MobilePlayerActivity : AppCompatActivity() {
         tvDvrStatusText = findViewById(R.id.tvDvrStatusText)
 
         btnGoLive.setOnClickListener {
-            playerEngine.jumpToLive()
-            timeshiftHudRow.visibility = View.GONE
+            if (playerEngine.isPlayingRecording) {
+                playerEngine.returnToLiveStream()
+                val ch = channelList[currentIndex]
+                tvChannelName.text = ch.name
+                tvChannelCategory.text = "${ch.category} • LIVE"
+                timeshiftHudRow.visibility = View.GONE
+                btnGoLive.text = "🔴 GO LIVE"
+                Toast.makeText(this, "Returned to Live Broadcast: ${ch.name}", Toast.LENGTH_SHORT).show()
+            } else {
+                playerEngine.jumpToLive()
+                timeshiftHudRow.visibility = View.GONE
+            }
             scheduleHudHide()
         }
 
         btnRecord.setOnClickListener {
             toggleDvrRecording()
             scheduleHudHide()
+        }
+
+        btnRecord.setOnLongClickListener {
+            showDvrRecordingsDialog()
+            true
+        }
+
+        dvrStatusPill.setOnClickListener {
+            if (playerEngine.dvrManager.isRecordingActive()) {
+                AlertDialog.Builder(this, R.style.Theme_VibeTv)
+                    .setTitle("🔴 Active Recording")
+                    .setMessage("Recording is currently active. Do you want to stop recording and save it?")
+                    .setPositiveButton("Stop & Save") { _, _ ->
+                        toggleDvrRecording()
+                    }
+                    .setNegativeButton("Keep Recording", null)
+                    .setNeutralButton("View Vault") { _, _ ->
+                        showDvrRecordingsDialog()
+                    }
+                    .show()
+            } else {
+                showDvrRecordingsDialog()
+            }
         }
 
         // Self-Healing Views
@@ -419,7 +452,8 @@ class MobilePlayerActivity : AppCompatActivity() {
             runOnUiThread {
                 if (isRecording) {
                     dvrStatusPill.visibility = View.VISIBLE
-                    btnRecord.setColorFilter(android.graphics.Color.RED)
+                    btnRecord.setImageResource(R.drawable.ic_stop)
+                    btnRecord.contentDescription = "Stop Recording"
                     val elapsedMin = elapsedSec / 60
                     val elapsedS = elapsedSec % 60
                     val ttlHours = ttlSec / 3600
@@ -427,7 +461,8 @@ class MobilePlayerActivity : AppCompatActivity() {
                     tvDvrStatusText.text = String.format("● REC %02d:%02d (Purges in %dh %02dm)", elapsedMin, elapsedS, ttlHours, ttlMin)
                 } else {
                     dvrStatusPill.visibility = View.GONE
-                    btnRecord.clearColorFilter()
+                    btnRecord.setImageResource(R.drawable.ic_record)
+                    btnRecord.contentDescription = "Record Live TV (Tap to Record, Long-press for Saved Vault)"
                 }
             }
         }
@@ -600,28 +635,129 @@ class MobilePlayerActivity : AppCompatActivity() {
         val player = playerEngine.player
         if (player.isPlaying) {
             playerEngine.pauseWithTimeshift()
+            Toast.makeText(this, "⏸ Paused", Toast.LENGTH_SHORT).show()
         } else {
             playerEngine.resumeWithTimeshift()
+            Toast.makeText(this, "▶ Playing", Toast.LENGTH_SHORT).show()
         }
         updatePlayPauseIcon()
     }
 
     private fun toggleDvrRecording() {
+        if (playerEngine.isPlayingRecording) {
+            Toast.makeText(this, "Cannot record while playing a saved DVR recording.", Toast.LENGTH_SHORT).show()
+            return
+        }
         if (playerEngine.dvrManager.isRecordingActive()) {
             val rec = playerEngine.stopDvrRecording()
-            Toast.makeText(this, "Recording saved: ${rec?.channelName} (${rec?.durationSeconds}s)\nEncrypted, auto-purges in 2 hours.", Toast.LENGTH_LONG).show()
+            btnRecord.setImageResource(R.drawable.ic_record)
+            dvrStatusPill.visibility = View.GONE
+            val durationText = rec?.durationSeconds?.let { "${it / 60}m ${it % 60}s" } ?: ""
+            AlertDialog.Builder(this, R.style.Theme_VibeTv)
+                .setTitle("✅ Recording Saved")
+                .setMessage("Show: ${rec?.channelName}\nDuration: $durationText\n\nEncrypted in private app vault. Auto-purged after 2 hours.")
+                .setPositiveButton("Watch Now") { _, _ ->
+                    if (rec != null) {
+                        playDvrRecording(rec)
+                    }
+                }
+                .setNegativeButton("Done", null)
+                .setNeutralButton("View Vault") { _, _ ->
+                    showDvrRecordingsDialog()
+                }
+                .show()
         } else {
             val rec = playerEngine.startDvrRecording()
             if (rec != null) {
-                Toast.makeText(this, "🔴 Recording started for ${rec.channelName} (Auto-purges in 2h)", Toast.LENGTH_SHORT).show()
+                btnRecord.setImageResource(R.drawable.ic_stop)
+                dvrStatusPill.visibility = View.VISIBLE
+                tvDvrStatusText.text = "● REC 00:00 (Expires in 2h)"
+                Toast.makeText(this, "🔴 Recording started for ${rec.channelName}\nTap Stop when done, hold to view vault.", Toast.LENGTH_LONG).show()
             }
         }
     }
 
     private fun updatePlayPauseIcon() {
         val isPlaying = playerEngine.player.isPlaying
-        // Uses simple rotation / alpha feedback
-        btnPlayPause.alpha = if (isPlaying) 1.0f else 0.6f
+        if (isPlaying) {
+            btnPlayPause.setImageResource(R.drawable.ic_pause)
+            btnPlayPause.contentDescription = "Pause"
+        } else {
+            btnPlayPause.setImageResource(R.drawable.ic_play_arrow)
+            btnPlayPause.contentDescription = "Play"
+        }
+        btnPlayPause.alpha = 1.0f
+    }
+
+    private fun playDvrRecording(rec: com.naksh.liteiptv.player.timeshift.DvrRecording) {
+        try {
+            playerEngine.playRecording(rec)
+            tvChannelName.text = "▶ [REC] ${rec.channelName}"
+            val ttlMin = rec.getRemainingTtlSeconds() / 60
+            tvChannelCategory.text = "DVR Vault • Expires in ${ttlMin}m"
+            timeshiftHudRow.visibility = View.VISIBLE
+            tvTimeshiftOffset.text = "📁 DVR Recording (${rec.durationSeconds}s)"
+            btnGoLive.text = "🔴 RETURN TO LIVE"
+            // Hide live EPG progress since this is a recorded show
+            tvPlayerCurrentShow.visibility = View.GONE
+            pbPlayerShowProgress.visibility = View.GONE
+            tvPlayerNextShow.visibility = View.GONE
+            showHud()
+            scheduleHudHide(4000L)
+            Toast.makeText(this, "Playing recorded show: ${rec.channelName}", Toast.LENGTH_SHORT).show()
+        } catch (e: Exception) {
+            Toast.makeText(this, "Failed to play recording: ${e.message}", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun showDvrRecordingsDialog() {
+        val recordings = playerEngine.dvrManager.getAllRecordings()
+        if (recordings.isEmpty()) {
+            AlertDialog.Builder(this, R.style.Theme_VibeTv)
+                .setTitle("📁 DVR Vault (Empty)")
+                .setMessage("No saved recordings.\n\nTo record live TV, tap the 🔴 Record button at the bottom while watching any channel. Recordings are encrypted and auto-purged after 2 hours.")
+                .setPositiveButton("OK", null)
+                .show()
+            return
+        }
+
+        val items = recordings.map { rec ->
+            val durationMin = rec.durationSeconds / 60
+            val durationSec = rec.durationSeconds % 60
+            val sizeMb = String.format(java.util.Locale.US, "%.1f MB", rec.fileSizeBytes / (1024.0 * 1024.0))
+            val ttlMin = rec.getRemainingTtlSeconds() / 60
+            val timeStr = formatTimeIST(rec.startTimestampMs)
+            "● ${rec.channelName} • ${durationMin}m ${durationSec}s\n  $sizeMb • $timeStr • Expires in ${ttlMin}m"
+        }.toTypedArray()
+
+        AlertDialog.Builder(this, R.style.Theme_VibeTv)
+            .setTitle("📁 DVR Vault (${recordings.size} Recordings)")
+            .setItems(items) { _, which ->
+                val selectedRec = recordings[which]
+                showRecordingActionDialog(selectedRec)
+            }
+            .setNegativeButton("Close", null)
+            .show()
+    }
+
+    private fun showRecordingActionDialog(rec: com.naksh.liteiptv.player.timeshift.DvrRecording) {
+        val durationMin = rec.durationSeconds / 60
+        val durationSec = rec.durationSeconds % 60
+        val ttlMin = rec.getRemainingTtlSeconds() / 60
+        val sizeMb = String.format(java.util.Locale.US, "%.1f MB", rec.fileSizeBytes / (1024.0 * 1024.0))
+
+        AlertDialog.Builder(this, R.style.Theme_VibeTv)
+            .setTitle(rec.channelName)
+            .setMessage("Duration: ${durationMin}m ${durationSec}s\nSize: $sizeMb\nExpires in: $ttlMin minutes\nPrivate App Vault: Encrypted AES-128")
+            .setPositiveButton("▶ Play") { _, _ ->
+                playDvrRecording(rec)
+            }
+            .setNeutralButton("🗑 Delete") { _, _ ->
+                playerEngine.dvrManager.deleteRecording(rec.id)
+                Toast.makeText(this, "Deleted recording: ${rec.channelName}", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     private fun cycleAspectRatio() {
