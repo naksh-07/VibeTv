@@ -26,6 +26,7 @@
 - [x] Calibrated 24-hour EPG lineups (1,440 min) aligned to IST midnight.
 - [x] Created 24h TV Guide catalogue bottom sheet for Mobile Player & Home.
 - [x] Bundled `epg_lineups.json` for offline-first zero-latency guide access.
+- [x] Compiled VibeTv-Mobile-v1.0.apk (65 MB) via GitHub Codespace and pushed to repo.
 
 ## Non-Negotiable Invariants
 - **Default Startup Pillar**: Hindi (`🇮🇳 Hindi`) is the default active pillar on app launch.
