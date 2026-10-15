@@ -17,10 +17,11 @@
 - [x] Corrected `JIO_CHANNEL_MAP` in Worker with verified authentic live JioTV Infotainment IDs.
 - [x] Integrated Tata Play 1080p 50fps multi-audio stream (Hindi/Eng/Tam/Tel) for Nat Geo Wild HD.
 - [x] Bumped `CURRENT_CATALOG_VERSION = 6` in `ChannelRepository.kt`.
-- [x] Regenerated self-contained worker bundle and verified 15/15 tests passing.
+- [x] Deployed Cloudflare Worker to edge (`v1177f067-92df-493d-adc9-fd238e00d69e`) via Codespace.
+- [x] Compiled `VibeTv-Mobile-v1.0.apk` via Codespace and synced to phone Download folder.
 
 ## Immediate Next Steps
-- [ ] Push changes to git and deploy worker / compile APK via Codespace as instructed.
+- [ ] User testing on Android hardware (verify Hindi audio, Discovery playback, and EPG match).
 
 ## Non-Negotiable Invariants
 - **Default Startup Pillar**: Hindi (`🇮🇳 Hindi`) is the default active pillar on app launch.
