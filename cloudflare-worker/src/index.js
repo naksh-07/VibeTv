@@ -506,8 +506,8 @@ export async function aggregateAllChannels(channels, now) {
     }
   }
 
-  // 3. Prioritize flagship channels and clamp to max 16 live channels to stay safely below 50 subrequests
-  const priorityIds = new Set([77, 1444, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 21, 22, 23, 24]);
+  // 3. Prioritize elite curated channels and clamp to max 16 live channels to stay safely below 50 subrequests
+  const priorityIds = new Set([127, 125, 2282, 1506, 478, 480, 506, 1503, 844, 158, 121, 279, 505]);
   liveTasks.sort((a, b) => {
     const aPrio = priorityIds.has(a.channelId) ? 0 : 1;
     const bPrio = priorityIds.has(b.channelId) ? 0 : 1;
@@ -959,6 +959,10 @@ const ALLOWED_PROXY_DOMAINS = [
   "bbc.com",
   "euronews.com",
   "bloomberg.com",
+  "gpcdn.net",
+  "rttv.com",
+  "tangotv.in",
+  "pishow.tv",
   "cdn.com",
   "other.com"
 ];

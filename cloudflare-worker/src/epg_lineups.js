@@ -5,15 +5,16 @@
  */
 
 export const JIO_CHANNEL_MAP = {
-  127: 185,
-  125: 185,
-  1503: 183,
-  844: 182,
-  158: 184,
-  121: 189,
-  505: 560,
-  480: 843,
-  506: 181
+  127: 1332, // Nat Geo Wild HD (Real Jio Infotainment ID)
+  125: 1335, // National Geographic HD (Real Jio Infotainment ID)
+  1503: 286, // Animal Planet HD English (Real Jio Infotainment ID)
+  844: 463,  // Discovery HD English (Real Jio Infotainment ID)
+  279: 568,  // Discovery Science English (Real Jio Infotainment ID)
+  121: 146,  // History TV18 HD (Real Jio Infotainment ID)
+  480: 821,  // Sony BBC Earth HD (Real Jio Infotainment ID)
+  506: 164,  // Travelxp HD (Real Jio Lifestyle ID)
+  158: 561,  // Food Food (Real Jio Lifestyle ID)
+  505: 560   // GOOD TiMES (Real Jio Lifestyle ID)
 };
 
 export const PLUTO_CHANNEL_MAP = {};

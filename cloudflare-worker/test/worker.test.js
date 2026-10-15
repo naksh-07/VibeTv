@@ -362,7 +362,7 @@ test("GET /v1/epg/now-next merges live JioTV CDN EPG when available and falls ba
 
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url, opts) => {
-    if (typeof url === "string" && url.includes("jiotv.data.cdn.jio.com") && url.includes("channel_id=843")) {
+    if (typeof url === "string" && url.includes("jiotv.data.cdn.jio.com") && url.includes("channel_id=821")) {
       return new Response(JSON.stringify(mockJioLive), {
         status: 200,
         headers: { "Content-Type": "application/json" }
