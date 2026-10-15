@@ -4,18 +4,20 @@
 
 # Active Context: VibeTv (LiteIPTV)
 
-## Current Status: 12 Elite Channels (Incl. Food Food) & Player HUD Logo Badge
+## Current Status: 13 Elite Channels (Incl. Food Food & GOOD TiMES) & New APK
 - **Platform Focus**: VibeTV Mobile on Android 15.
-- **Curated 12 Elite Channels**: Added Food Food (Sanjeev Kapoor & Ranveer Brar 24/7), Animal Planet HD, Discovery HD, History TV18 HD, Discovery Science alongside original 7.
-- **Player HUD Logo Badge**: Direct channel logo (`ivPlayerChannelLogo`) bound in Player HUD to eliminate stream confusion.
-- **EPG Calibration & Cache**: All 12 channels calibrated to 1,440-minute IST midnight lineups; `CATALOG_VERSION = 4` set to auto-purge stale cache.
+- **Curated 13 Elite Channels**: Added GOOD TiMES (NDTV Good Times HD 1080p: Rocky & Mayur, Kunal Kapur, Vicky Ratnani) alongside Food Food and original knowledge channels.
+- **EPG Calibration & Cache**: All 13 channels calibrated to 1,440-minute IST midnight lineups; `CATALOG_VERSION = 5` set to auto-purge stale cache.
+- **Release APK**: Compiled in Codespace and synced to phone `/storage/emulated/0/Download/VibeTv-Mobile-v1.0.apk`.
+- **Worker Bundle**: 100% self-contained single-file bundle generated at `/storage/emulated/0/Documents/Termux/Reports/vibetv_worker_bundle.js`.
 - **Tests**: Cloudflare Worker 15/15 tests passing.
 
 ## Completed Milestones
-- [x] Expanded catalog to 12 elite channels (including Food Food, Animal Planet, Discovery, History, Disc Science).
-- [x] Calibrated 24-hour EPG lineups (1,440 min) aligned to IST midnight for all 12 channels.
-- [x] Added `ivPlayerChannelLogo` to `activity_mobile_player.xml` and bound in `MobilePlayerActivity.kt`.
-- [x] Bumped `CURRENT_CATALOG_VERSION = 4` in `ChannelRepository.kt`.
+- [x] Integrated GOOD TiMES (NDTV Good Times HD - channel 505) with 1080p Akamai CDN stream.
+- [x] Calibrated 24h EPG schedule (1,440 min) aligned to IST midnight for GOOD TiMES.
+- [x] Bumped `CURRENT_CATALOG_VERSION = 5` in `ChannelRepository.kt`.
+- [x] Compiled release APK in Codespace and copied to phone Download folder.
+- [x] Generated self-contained single-file bundle for Cloudflare worker deployment.
 - [x] Cloudflare Worker tests updated and verified 15/15 passing.
 
 ## Non-Negotiable Invariants
