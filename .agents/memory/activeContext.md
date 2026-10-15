@@ -4,24 +4,24 @@
 
 # Active Context: VibeTv (LiteIPTV)
 
-## Current Status: 13 Elite Channels (Catalog v6, Authentic EPG & Stream Fixes)
+## Current Status: 13 Elite Channels (Catalog v7, Direct Jio EPG Engine, English Nat Geo)
 - **Platform Focus**: VibeTV Mobile on Android 15.
-- **Curated 13 Elite Channels**: Real JioTV EPG mappings, Tata Play multi-audio Nat Geo Wild HD (Hindi/Eng/Tam/Tel), Rakuten US CuriosityStream, and GPCDN proxy authorization.
-- **EPG Calibration & Cache**: All 10 broadcast channels mapped to verified JioTV Infotainment/Lifestyle IDs; `CATALOG_VERSION = 6` set to auto-purge stale cache.
-- **Worker Bundle**: 100% self-contained single-file bundle updated at `/storage/emulated/0/Documents/Termux/Reports/vibetv_worker_bundle.js`.
-- **Tests**: Cloudflare Worker 15/15 tests passing.
+- **TV-Level EPG Engine**: Direct-from-device high-precision JioTV CDN query engine implemented in `EpgRepository.kt`, bypassing Cloudflare datacenter HTTP 450 blocks.
+- **Nat Geo Audio Fix**: Swapped Nat Geo & Nat Geo Wild to verified 720p 60fps English streams (`198.58.104.90`), demoting Bengali NBox operator feed to backup.
+- **ExoPlayer Audio Priority**: Configured `.setPreferredAudioLanguages("hin", "hi", "eng", "en")` in `PlayerEngine.kt`.
+- **Cache & Versioning**: `CURRENT_CATALOG_VERSION = 7` with automatic SQLite EPG table purge on startup.
 
 ## Completed Milestones
-- [x] Swapped Curiosity NOW (2282) to authentic US Rakuten CuriosityStream feed.
-- [x] Added `gpcdn.net` to Worker `ALLOWED_PROXY_DOMAINS` for Discovery streams.
-- [x] Corrected `JIO_CHANNEL_MAP` in Worker with verified authentic live JioTV Infotainment IDs.
-- [x] Integrated Tata Play 1080p 50fps multi-audio stream (Hindi/Eng/Tam/Tel) for Nat Geo Wild HD.
-- [x] Bumped `CURRENT_CATALOG_VERSION = 6` in `ChannelRepository.kt`.
-- [x] Deployed Cloudflare Worker to edge (`v1177f067-92df-493d-adc9-fd238e00d69e`) via Codespace.
-- [x] Compiled `VibeTv-Mobile-v1.0.apk` via Codespace and synced to phone Download folder.
+- [x] Swapped Nat Geo HD (125) and Wild HD (127) to 720p 60fps English streams (Bengali issue solved).
+- [x] Added `setPreferredAudioLanguages("hin", "hi", "eng", "en")` to `PlayerEngine.kt`.
+- [x] Implemented direct Jio CDN fetch in `EpgRepository.kt` (`fetchLiveChannelSchedule` & `syncJioCdnChannels`).
+- [x] Wired `MobilePlayerActivity.kt` to trigger direct live schedule on channel tune.
+- [x] Bumped `CURRENT_CATALOG_VERSION = 7` and added auto-purge for stale SQLite EPG database.
+- [x] Re-deployed Cloudflare Worker (`ce90e094-e26a-49bc-8eea-190b77e8b791`) and passed 15/15 tests.
+- [x] Compiled `VibeTv-Mobile-v1.0.apk` via Codespace and copied to phone Download folder.
 
 ## Immediate Next Steps
-- [ ] User testing on Android hardware (verify Hindi audio, Discovery playback, and EPG match).
+- [ ] User testing on phone hardware.
 
 ## Non-Negotiable Invariants
 - **Default Startup Pillar**: Hindi (`🇮🇳 Hindi`) is the default active pillar on app launch.
