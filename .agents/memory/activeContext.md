@@ -31,14 +31,15 @@
      - Support for `KEYCODE_INFO` and `KEYCODE_GUIDE` to inspect channel and EPG banner.
 
 ## Completed Milestones
-- [x] Fixed Nat Geo HD & Nat Geo Wild Bengali audio bug: Replaced SK-Digital Kolkata relays with Tata Play 1080p DTH multi-track stream (`http://103.151.60.162:2122/play/a01f/index.m3u8?hls`) with Hindi mp2 + English eac3 tracks.
-- [x] Aligned 24-Hour TV Guide with authentic JioTV CDN schedule: Implemented `fetchJioChannelCatalogue()` in `EpgRepository.kt` with DB & memory cache sync across Home cards, Player HUD, and `EpgCatalogueBottomSheet`.
-- [x] Verified on non-rooted Android 15 emulator (`Pixel7_API35_PlayStore`): Captured screenshots proving live Jio schedule ("Africa's Deadliest", "World's Biggest Festival: Kumbh Mela") and 1080p Tata Play playback.
-- [x] User's rooted emulator (`emulator-5556`) strictly untouched.
-- [x] Deployed updated Cloudflare Worker to edge production.
+- [x] Restored Nat Geo Wild HD (#127) to working 1080p AAC stream (`http://103.185.24.134:3001/NATGEO-WILD-HD/index.m3u8`).
+- [x] Restored Nat Geo HD (#125) to 1080p AAC stream (`http://103.185.24.134:3001/NATGEO-HD/index.m3u8`), purged broken Tata Play streams (`103.151.60.162:2122`) that were cutting off and missing audio.
+- [x] Bumped `CURRENT_CATALOG_VERSION` to 13 in `ChannelRepository.kt` to force immediate stale cache invalidation on installed apps.
+- [x] Removed hardcoded Tata Play rewrite logic from `ChannelRepository.kt` and `cloudflare-worker/src/index.js`.
+- [x] Redeployed Cloudflare Worker to edge production (`vibetv-backend.riyasaksena502.workers.dev`).
+- [x] Rebuilt release APKs for both Mobile (`VibeTv-Mobile-v1.0.apk`) and Android TV (`VibeTv-TV-v1.0.apk`) and pushed to `vibetv-mobile`.
 
 ## Immediate Next Steps
-- [ ] Commit and push changes to branch `vibetv-mobile`.
+- [ ] User testing on non-rooted device/emulator.
 
 ## Non-Negotiable Invariants
 - **1GB RAM TV Budget**: Total PSS $\le 35$MB on TV flavor; no heavy ML Kit or background daemon tasks.
