@@ -161,13 +161,8 @@ async function handleChannels(request, url, env, ctx) {
   }
 
   for (const ch of channels) {
-    let cleanStream = ch.streamUrl;
-    if ((ch.id === 125 || ch.id === 127) && cleanStream && cleanStream.includes("103.185.24.134")) {
-      cleanStream = "http://103.151.60.162:2122/play/a01f/index.m3u8?hls";
-    }
     combined.push({
       ...ch,
-      streamUrl: cleanStream,
       id: ch.id
     });
   }
