@@ -442,13 +442,15 @@ class MobilePlayerActivity : AppCompatActivity() {
                 healingHudPill.visibility = View.GONE
                 unrecoverableOverlay.visibility = View.GONE
                 val shieldBadge = if (isProxied) " • 🛡️ EDGE SHIELD" else ""
-                tvChannelCategory.text = "${channel.category} • LIVE$shieldBadge"
+                val country = channel.country?.uppercase() ?: if (channel.language == "hin" || channel.target_lang == "Hindi") "IN" else "GL"
+                tvChannelCategory.text = "${channel.category} • $country • LIVE$shieldBadge"
             }
         }
 
         playerEngine.onProxyFallbackActivated = { channel, _ ->
             runOnUiThread {
-                tvChannelCategory.text = "${channel.category} • 🛡️ PROXY SHIELD"
+                val country = channel.country?.uppercase() ?: if (channel.language == "hin" || channel.target_lang == "Hindi") "IN" else "GL"
+                tvChannelCategory.text = "${channel.category} • $country • 🛡️ PROXY SHIELD"
             }
         }
 
@@ -512,7 +514,8 @@ class MobilePlayerActivity : AppCompatActivity() {
         val channel = channelList[currentIndex]
 
         tvChannelName.text = channel.name
-        tvChannelCategory.text = "${channel.category} • LIVE"
+        val country = channel.country?.uppercase() ?: if (channel.language == "hin" || channel.target_lang == "Hindi") "IN" else "GL"
+        tvChannelCategory.text = "${channel.category} • $country • LIVE"
 
         if (!channel.logo.isNullOrBlank()) {
             ivPlayerChannelLogo.visibility = View.VISIBLE

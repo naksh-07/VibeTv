@@ -93,7 +93,7 @@ class PlayerEngine(
         val trackSelector = DefaultTrackSelector(context).apply {
             setParameters(
                 buildUponParameters()
-                    .setMaxVideoSize(maxVideoWidth, maxVideoHeight)
+                    .setMaxVideoSize(maxOf(maxVideoWidth, 3840), maxOf(maxVideoHeight, 2160))
                     .setForceHighestSupportedBitrate(false)
                     .setPreferredAudioLanguages("hin", "hi", "eng", "en")
                     .setPreferredTextLanguageAndRoleFlagsToCaptioningManagerSettings(this@PlayerEngine.context)
@@ -103,8 +103,8 @@ class PlayerEngine(
 
         // 4. Tuned HTTP & Encrypted Local DataSource (Zero Plaintext on Disk)
         val httpDataSourceFactory = DefaultHttpDataSource.Factory()
-            .setConnectTimeoutMs(5000)
-            .setReadTimeoutMs(5000)
+            .setConnectTimeoutMs(10000)
+            .setReadTimeoutMs(15000)
             .setKeepPostFor302Redirects(true)
             .setAllowCrossProtocolRedirects(true)
             .setUserAgent(userAgent)
@@ -144,8 +144,27 @@ class PlayerEngine(
                 }
             }
 
+            override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
+                val channel = currentChannel ?: return
+                // Check if video track exists in stream but is NOT supported (e.g. MPEG-2 on devices without MPEG-2 decoder)
+                val videoGroups = tracks.groups.filter { it.type == androidx.media3.common.C.TRACK_TYPE_VIDEO }
+                if (videoGroups.isNotEmpty()) {
+                    val anyVideoSupported = videoGroups.any { it.isSupported }
+                    if (!anyVideoSupported) {
+                        android.util.Log.w("PlayerEngine", "Channel ${channel.name} video track is unsupported by hardware/software decoder! Advancing failover...")
+                        val unsupportedException = androidx.media3.common.PlaybackException(
+                            "Video codec unsupported by platform MediaCodec",
+                            null,
+                            androidx.media3.common.PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED
+                        )
+                        advanceToNextFailoverStage(channel, unsupportedException)
+                    }
+                }
+            }
+
             override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
                 val channel = currentChannel ?: return
+                android.util.Log.e("PlayerEngine", "PlayerError on ${channel.name}: ${error.message} (code: ${error.errorCode})", error)
                 val activeMediaId = player.currentMediaItem?.mediaId ?: ""
                 val expectedPrefix = "$currentSessionId:"
                 if (!activeMediaId.startsWith(expectedPrefix)) {
@@ -162,30 +181,7 @@ class PlayerEngine(
                 }
 
                 // Check 2: Multi-stage failover cascade
-                currentStageIndex++
-                if (currentStageIndex < failoverStages.size) {
-                    val nextStage = failoverStages[currentStageIndex]
-                    isCurrentlyProxied = nextStage.isProxied
-                    onHealingProgress?.invoke(
-                        channel,
-                        nextStage.description,
-                        nextStage.stageNumber,
-                        nextStage.totalStages
-                    )
-
-                    if (nextStage.isProxied) {
-                        onProxyFallbackActivated?.invoke(channel, nextStage.url)
-                    }
-
-                    val mediaItem = createMediaItem(nextStage.url)
-                    player.setMediaItem(mediaItem)
-                    player.prepare()
-                    player.play()
-                } else {
-                    // All direct & edge proxy mirrors exhausted
-                    onStreamFailed?.invoke(channel, error)
-                    onStreamUnrecoverable?.invoke(channel, error)
-                }
+                advanceToNextFailoverStage(channel, error)
             }
         })
 
@@ -277,6 +273,35 @@ class PlayerEngine(
         return if (currentStageIndex in failoverStages.indices) failoverStages[currentStageIndex] else null
     }
 
+    private fun advanceToNextFailoverStage(channel: Channel, error: androidx.media3.common.PlaybackException) {
+        currentStageIndex++
+        if (currentStageIndex < failoverStages.size) {
+            val nextStage = failoverStages[currentStageIndex]
+            isCurrentlyProxied = nextStage.isProxied
+            android.util.Log.i("PlayerEngine", "Failing over #${channel.id} to stage ${nextStage.stageNumber}/${nextStage.totalStages}: ${nextStage.url} (proxied=${nextStage.isProxied})")
+            onHealingProgress?.invoke(
+                channel,
+                nextStage.description,
+                nextStage.stageNumber,
+                nextStage.totalStages
+            )
+
+            if (nextStage.isProxied) {
+                onProxyFallbackActivated?.invoke(channel, nextStage.url)
+            }
+
+            val mediaItem = createMediaItem(nextStage.url, currentSessionId, channel.id)
+            player.setMediaItem(mediaItem)
+            player.prepare()
+            player.play()
+        } else {
+            // All direct & edge proxy mirrors exhausted
+            android.util.Log.e("PlayerEngine", "All mirrors exhausted for ${channel.name}: ${error.message}")
+            onStreamFailed?.invoke(channel, error)
+            onStreamUnrecoverable?.invoke(channel, error)
+        }
+    }
+
     fun playChannel(channel: Channel, forceProxy: Boolean = false) {
         isPlayingRecording = false
         activeRecording = null
@@ -304,6 +329,7 @@ class PlayerEngine(
             return
         }
 
+        android.util.Log.i("PlayerEngine", "playChannel: #${channel.id} ${channel.name} -> ${firstStage.url} (proxied=${firstStage.isProxied})")
         isCurrentlyProxied = firstStage.isProxied
         onHealingProgress?.invoke(channel, firstStage.description, 1, failoverStages.size)
 

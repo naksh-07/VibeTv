@@ -1,15 +1,27 @@
 #EXTM3U
-#EXTINF:-1 tvg-id="127" tvg-name="National Geographic Wild HD" tvg-logo="" group-title="Wildlife & Nature",National Geographic Wild HD
+#EXTINF:-1 tvg-id="127" tvg-name="National Geographic Wild HD" tvg-logo="https://i.imgur.com/MFeyj6q.png" group-title="Wildlife & Nature",National Geographic Wild HD
 http://103.185.24.134:3001/NATGEO-WILD-HD/index.m3u8
-#EXTINF:-1 tvg-id="125" tvg-name="National Geographic HD" tvg-logo="" group-title="Science & Exploration",National Geographic HD
+#EXTINF:-1 tvg-id="125" tvg-name="National Geographic HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Natgeologo.svg/960px-Natgeologo.svg.png" group-title="Science & Exploration",National Geographic HD
 http://103.185.24.134:3001/NATGEO-HD/index.m3u8
-#EXTINF:-1 tvg-id="2282" tvg-name="Curiosity NOW" tvg-logo="" group-title="Knowledge & Discoveries",Curiosity NOW
-https://amg00170-amg00170c4-samsung-gb-4232.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="1506" tvg-name="Bloomberg Originals" tvg-logo="" group-title="AI & Technology",Bloomberg Originals
-https://e96a7526.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWV1X0Jsb29tYmVyZ09yaWdpbmFsc19ITFM/playlist.m3u8
-#EXTINF:-1 tvg-id="478" tvg-name="RT Documentary" tvg-logo="" group-title="History & Society",RT Documentary
+#EXTINF:-1 tvg-id="2282" tvg-name="Curiosity NOW" tvg-logo="https://i.imgur.com/gJ9eMaG.png" group-title="Knowledge & Discoveries",Curiosity NOW
+https://amg00170-curiositystream-amg00170c3-rakuten-us-2289.playouts.now.amagi.tv/playlist/amg00170-curiositystreamllcfast-curiositynowrow-rakutenus/playlist.m3u8
+#EXTINF:-1 tvg-id="1506" tvg-name="Bloomberg Originals" tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/Bloomberg_Originals.png" group-title="AI & Technology",Bloomberg Originals
+https://www.bloomberg.com/media-manifest/streams/originals-global.m3u8
+#EXTINF:-1 tvg-id="478" tvg-name="RT Documentary" tvg-logo="https://i.imgur.com/aeu5zIC.png" group-title="History & Society",RT Documentary
 https://rt-rtd.rttv.com/dvr/rtdoc/playlist.m3u8
 #EXTINF:-1 tvg-id="480" tvg-name="Sony BBC Earth HD" tvg-logo="https://i.imgur.com/XVUGLxa.png" group-title="Nature & Science",Sony BBC Earth HD
 http://103.185.24.134:3001/SONY-BBC/index.m3u8
-#EXTINF:-1 tvg-id="506" tvg-name="Travelxp" tvg-logo="" group-title="Travel & Culture",Travelxp
+#EXTINF:-1 tvg-id="506" tvg-name="Travelxp" tvg-logo="https://i.imgur.com/HUWEnc5.png" group-title="Travel & Culture",Travelxp
 https://amg00416-amg00416c9-samsung-in-4882.playouts.now.amagi.tv/playlist/amg00416-travelxp-travelxphd-samsungin/playlist.m3u8
+#EXTINF:-1 tvg-id="1503" tvg-name="Animal Planet HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/2018_Animal_Planet_logo.svg/960px-2018_Animal_Planet_logo.svg.png" group-title="Wildlife & Nature",Animal Planet HD
+https://drk6xq0vhn.gpcdn.net/live/animal_planet_hd_abr/index.m3u8
+#EXTINF:-1 tvg-id="844" tvg-name="Discovery HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/2019_Discovery_logo.svg/960px-2019_Discovery_logo.svg.png" group-title="Science & Exploration",Discovery HD
+https://drk6xq0vhn.gpcdn.net/live/discovery_hd_abr/index.m3u8
+#EXTINF:-1 tvg-id="158" tvg-name="Food Food" tvg-logo="https://i.imgur.com/J930pA1.png" group-title="Lifestyle & Food",Food Food
+https://cdn.pishow.tv/ott/live/267/master.m3u8
+#EXTINF:-1 tvg-id="121" tvg-name="History TV18 HD" tvg-logo="https://i.imgur.com/zNJKdRf.png" group-title="History & Society",History TV18 HD
+https://amg01448-amg01448c16-samsung-in-3495.playouts.now.amagi.tv/playlist/amg01448-samsungindia-historychannelenglish-samsungin/playlist.m3u8
+#EXTINF:-1 tvg-id="279" tvg-name="Discovery Science" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Discovery_Science_-_Logo_2017.svg/960px-Discovery_Science_-_Logo_2017.svg.png" group-title="Science & Exploration",Discovery Science
+https://drk6xq0vhn.gpcdn.net/live/discovery_science_abr/index.m3u8
+#EXTINF:-1 tvg-id="505" tvg-name="GOOD TiMES" tvg-logo="https://jiotv.catchup.cdn.jio.com/dare_images/images/NDTV_Good_Times.png" group-title="Lifestyle & Food",GOOD TiMES
+https://ndtvgoodtimeselemarchana.akamaized.net/hls/live/2093902-b/ndtvgoodtimes/ndtvgt/playlist.m3u8

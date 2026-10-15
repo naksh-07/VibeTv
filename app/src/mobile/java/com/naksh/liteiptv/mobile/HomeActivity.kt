@@ -199,14 +199,12 @@ class HomeActivity : AppCompatActivity() {
 
     private fun isHindiChannel(channel: Channel): Boolean {
         return channel.language == "hin" ||
-                channel.target_lang.equals("Hindi", ignoreCase = true) ||
-                channel.country.equals("IN", ignoreCase = true)
+                channel.target_lang.equals("Hindi", ignoreCase = true)
     }
 
     private fun isEnglishChannel(channel: Channel): Boolean {
         return channel.language == "eng" ||
-                channel.target_lang.equals("English", ignoreCase = true) ||
-                channel.country in setOf("US", "UK", "GB", "CA", "AU", "NZ")
+                channel.target_lang.equals("English", ignoreCase = true)
     }
 
     private fun getChannelsForActivePillar(): List<Channel> {

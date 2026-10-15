@@ -117,23 +117,29 @@ Instant Zapping     Toggle Translucent      If Drawer Open:
 
 ---
 
-## 📺 Curated 7 Elite Knowledge Channels (Locked & Verified Lineup)
+## 📺 Curated 13 Elite Knowledge & Infotainment Channels (Locked & Verified Lineup)
 
-VibeTV Mobile features a laser-focused, verified, bloat-free catalog of **7 Elite Knowledge & Documentary Channels** with **National Geographic Wild HD as Priority Channel #1**:
+VibeTV Mobile features a laser-focused, verified, bloat-free catalog of **13 Elite Infotainment, Documentary & Lifestyle Channels** configured for Android 15 smartphones:
 
-| # | Channel Name | Category | Primary Origin & Infrastructure | Audio / Subtitles |
-|---|---|---|---|---|
-| **1** | **National Geographic Wild HD** *(Priority #1)* | Wildlife & Nature | 🇮🇳 India (Mumbai DTH Relay `103.185.24.134:3001`) | Hindi / English Dual Audio |
-| **2** | **National Geographic HD** | Science & Exploration | 🇮🇳 India (Mumbai DTH Relay `103.185.24.134:3001`) | Hindi / English Dual Audio |
-| **3** | **Curiosity NOW** | Knowledge & Discoveries | 🇬🇧 UK / 🇩🇪 Germany (Amagi Global CDN / Samsung TV Plus UK) | English Audio + Embedded Subtitles |
-| **4** | **Bloomberg Originals** | AI & Technology | 🇺🇸 USA (New York, Wurl/Bloomberg Global Edge CDN) | English Audio |
-| **5** | **RT Documentary** | History & Society | 🇷🇺 Global / Moscow (`rt-rtd.rttv.com` Global CDN) | Hindi / English Dual Streams |
-| **6** | **Sony BBC Earth HD** | Nature & Science | 🇮🇳 India (Mumbai DTH Relay `103.185.24.134:3001`) | Hindi / English Dual Audio |
-| **7** | **Travelxp** | Travel & Culture | 🇮🇳 India (Amagi Cloud CDN / Samsung TV Plus India) | Hindi / English |
+| # | Channel Name | Category | Origin | Audio Lang | Target Stream | Subtitles | Stream Infrastructure |
+|---|---|---|:---:|:---:|:---:|:---:|---|
+| **127** | **National Geographic Wild HD** *(Priority #1)* | Wildlife & Nature | 🇮🇳 IN | Hindi (`hin`) | India (IN) | — | 1080p H.264 Tata Play Playout (`103.185.24.134:3001`) |
+| **125** | **National Geographic HD** | Science & Exploration | 🇮🇳 IN | Hindi (`hin`) | India (IN) | — | 1080p H.264 Tata Play Playout (`103.185.24.134:3001`) |
+| **480** | **Sony BBC Earth HD** | Nature & Science | 🇮🇳 IN | Hindi (`hin`) | India (IN) | — | 1080p H.264 SPNI Playout (`103.185.24.134:3001`) |
+| **1503** | **Animal Planet HD** | Wildlife & Nature | 🇮🇳 IN | Hindi (`hin`) | India (IN) | — | 1080p H.264 JioTV CDN (`drk6xq0vhn.gpcdn.net`) |
+| **844** | **Discovery HD** | Science & Exploration | 🇮🇳 IN | Hindi (`hin`) | India (IN) | — | 1080p H.264 JioTV CDN (`drk6xq0vhn.gpcdn.net`) |
+| **279** | **Discovery Science** | Science & Exploration | 🇮🇳 IN | Hindi (`hin`) | India (IN) | — | 1080p H.264 JioTV CDN (`drk6xq0vhn.gpcdn.net`) |
+| **158** | **Food Food** | Lifestyle & Food | 🇮🇳 IN | Hindi (`hin`) | India (IN) | — | 1080p H.264 PiShow CDN (`cdn.pishow.tv`) |
+| **505** | **GOOD TiMES** | Lifestyle & Food | 🇮🇳 IN | Hindi (`hin`) | India (IN) | — | 1080p H.264 Akamai Live Edge (`akamaized.net`) |
+| **506** | **Travelxp** | Travel & Culture | 🇮🇳 IN | Hindi (`hin`) | India (IN) | **Yes** (SUB) | 1080p H.264 Amagi Samsung TV Plus India |
+| **121** | **History TV18 HD** | History & Society | 🇮🇳 IN | English (`eng`) | India (IN) | — | 1080p H.264 Amagi Samsung TV Plus India |
+| **2282** | **Curiosity NOW** | Knowledge & Discoveries | 🇺🇸 US | English (`eng`) | India (IN) | **Yes** (SUB) | 1080p H.264 Amagi Rakuten FAST US |
+| **1506** | **Bloomberg Originals** | AI & Technology | 🇺🇸 US | English (`eng`) | India (IN) | — | 1080p H.264 Bloomberg Global HLS Edge |
+| **478** | **RT Documentary** | History & Society | 🇷🇺 RU | English (`eng`) | India (IN) | **Yes** (SUB) | 1080p H.264 RT Global Live DVR Feed |
 
 ### 🗄️ Multi-Tier Catalog Architecture
-- 📱 **Mobile Active Catalog (`app/src/main/assets/channels.json` & `dist/channels_mobile.json`)**: Strictly clamped to the 7 Elite Knowledge Channels.
-- ⚡ **Edge Worker Sync (`cloudflare-worker/src/fallback_channels.json`)**: Synchronized with edge cache key `catalog_rev = 7_elite_curated_v1`.
+- 📱 **Mobile Active Catalog (`app/src/main/assets/channels.json` & `dist/channels_mobile.json`)**: Curated 13 Elite Channels with `CURRENT_CATALOG_VERSION = 11`.
+- ⚡ **Edge Worker Sync (`cloudflare-worker/src/fallback_channels.json`)**: Synchronized and deployed on Cloudflare Workers (`vibetv-backend.riyasaksena502.workers.dev`) with cache key `catalog_rev = 7_elite_curated_v2`.
 - 🏛️ **Master Archive (`dist/master_catalog.backup_full.json`)**: Fully indexed international feeds for archival reference.
 - 📋 **Detailed 24h Program Schedules**: See **[docs/7_ELITE_KNOWLEDGE_CHANNELS_AND_24H_EPG.md](docs/7_ELITE_KNOWLEDGE_CHANNELS_AND_24H_EPG.md)**.
 
