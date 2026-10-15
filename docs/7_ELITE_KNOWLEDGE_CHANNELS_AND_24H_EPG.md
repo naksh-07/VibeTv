@@ -26,7 +26,7 @@ Key additions and upgrades:
 | # | Channel Name | Category | Origin Country & Infrastructure | Audio / Subtitles | Relay & Protocol |
 |---|---|---|---|---|---|
 | **1** | **National Geographic Wild HD** *(Priority #1)* | Wildlife & Nature | 🇮🇳 **India** (High-throughput HLS Relay `103.185.24.134:3001`) | **English / Hindi** (AAC Stereo 48kHz) | 1080p HLS live `.m3u8`, Sub-400ms startup |
-| **2** | **National Geographic HD** | Science & Exploration | 🇮🇳 **India** (High-throughput HLS Relay `103.185.24.134:3001`) | **Regional WB Downlink** (AAC Stereo 48kHz) | 1080p HLS live `.m3u8`, Sub-400ms startup |
+| **2** | **National Geographic HD** | Science & Exploration | 🇺🇸 **Global (US/Americas)** (Global Cable HLS `181.119.66.28:8081`) | **English Broadcast** (AAC Stereo 48kHz, Auto-Track Selected) | 1080p HLS live `.m3u8`, 6.3x Throughput |
 | **3** | **Curiosity NOW** | Knowledge & Discoveries | 🇬🇧 **UK / Germany** (Amagi Global CDN / Samsung TV Plus) | **English Audio** + Embedded WebVTT | Multi-bitrate 1080p HLS FAST Stream |
 | **4** | **Bloomberg Originals** | AI & Technology | 🇺🇸 **USA (New York)** (Wurl / Bloomberg Global Edge) | **English Audio** | 1080p HLS FAST Stream |
 | **5** | **RT Documentary** | History & Society | 🇷🇺 **Global / Moscow** (`rt-rtd.rttv.com` Global CDN) | **Hindi / English** Dual Audio | Direct high-throughput HLS edge |
