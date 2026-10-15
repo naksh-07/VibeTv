@@ -31,15 +31,16 @@
      - Support for `KEYCODE_INFO` and `KEYCODE_GUIDE` to inspect channel and EPG banner.
 
 ## Completed Milestones
-- [x] Restored Nat Geo Wild HD (#127) to working 1080p AAC stream (`http://103.185.24.134:3001/NATGEO-WILD-HD/index.m3u8`).
-- [x] Restored Nat Geo HD (#125) to 1080p AAC stream (`http://103.185.24.134:3001/NATGEO-HD/index.m3u8`), purged broken Tata Play streams (`103.151.60.162:2122`) that were cutting off and missing audio.
-- [x] Bumped `CURRENT_CATALOG_VERSION` to 13 in `ChannelRepository.kt` to force immediate stale cache invalidation on installed apps.
-- [x] Removed hardcoded Tata Play rewrite logic from `ChannelRepository.kt` and `cloudflare-worker/src/index.js`.
-- [x] Redeployed Cloudflare Worker to edge production (`vibetv-backend.riyasaksena502.workers.dev`).
-- [x] Rebuilt release APKs for both Mobile (`VibeTv-Mobile-v1.0.apk`) and Android TV (`VibeTv-TV-v1.0.apk`) and pushed to `vibetv-mobile`.
+- [x] Switched Nat Geo HD (#125) to authentic 1080p English Broadcast feed (`http://181.119.66.28:8081/NATGEO-HD/index.m3u8`) with automatic English AAC audio track selection (`hin`/`eng`).
+- [x] Verified Nat Geo Wild HD (#127) remains untouched on original working 1080p stream (`http://103.185.24.134:3001/NATGEO-WILD-HD/index.m3u8`).
+- [x] Bumped `CURRENT_CATALOG_VERSION` to 14 in `ChannelRepository.kt` to force immediate stale cache invalidation on installed apps.
+- [x] Redeployed Cloudflare Worker to edge production (`vibetv-backend.riyasaksena502.workers.dev`) with passing tests.
+- [x] Verified 24-hour EPG ("mpeg") calibration for Nat Geo HD (#125) and all 13 channels in `Asia/Kolkata` timezone with live indicators and progress.
+- [x] Built release APKs for Mobile (`VibeTv-Mobile-v1.0.apk`, 67.2 MB) and Android TV (`VibeTv-TV-v1.0.apk`, 18.5 MB).
+- [x] Pushed all commits to `origin/vibetv-mobile` and uploaded both release binaries to GitHub Release `v1.6.0`.
 
 ## Immediate Next Steps
-- [ ] User testing on non-rooted device/emulator.
+- [ ] User testing on device/non-rooted emulator.
 
 ## Non-Negotiable Invariants
 - **1GB RAM TV Budget**: Total PSS $\le 35$MB on TV flavor; no heavy ML Kit or background daemon tasks.
