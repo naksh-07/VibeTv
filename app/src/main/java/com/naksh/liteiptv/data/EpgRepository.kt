@@ -310,7 +310,7 @@ class EpgRepository(context: Context? = null) {
                 nextEnd = (nextShow?.startEpoch ?: currentShow.endEpoch) + 30 * 60 * 1000L,
                 updatedAt = now
             )
-            dbHelper?.upsertSchedule(record)
+            dbHelper?.upsertBatch(listOf(record))
         }
         schedule
     }
