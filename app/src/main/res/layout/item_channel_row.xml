@@ -43,6 +43,42 @@
         android:paddingEnd="8dp"
         android:duplicateParentState="true" />
 
+    <!-- Subtitle Pill -->
+    <TextView
+        android:id="@+id/tvRowSub"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="SUB"
+        android:textSize="9sp"
+        android:textStyle="bold"
+        android:textColor="@color/white"
+        android:background="@drawable/badge_background"
+        android:backgroundTint="#FF9500"
+        android:paddingStart="5dp"
+        android:paddingEnd="5dp"
+        android:paddingTop="1dp"
+        android:paddingBottom="1dp"
+        android:layout_marginEnd="6dp"
+        android:visibility="gone"
+        android:duplicateParentState="true" />
+
+    <!-- Country Pill -->
+    <TextView
+        android:id="@+id/tvRowCountry"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="IN"
+        android:textSize="10sp"
+        android:textStyle="bold"
+        android:textColor="@color/tv_item_title_color"
+        android:background="@drawable/badge_background"
+        android:paddingStart="6dp"
+        android:paddingEnd="6dp"
+        android:paddingTop="2dp"
+        android:paddingBottom="2dp"
+        android:layout_marginEnd="6dp"
+        android:duplicateParentState="true" />
+
     <!-- Category Pill -->
     <TextView
         android:id="@+id/tvChannelCategory"
@@ -53,6 +89,10 @@
         android:textStyle="bold"
         android:textColor="@color/tv_item_sub_color"
         android:background="@drawable/badge_background"
+        android:paddingStart="6dp"
+        android:paddingEnd="6dp"
+        android:paddingTop="2dp"
+        android:paddingBottom="2dp"
         android:duplicateParentState="true" />
 
 </LinearLayout>

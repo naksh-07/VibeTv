@@ -50,11 +50,11 @@
         <!-- Channel Number Pill -->
         <TextView
             android:id="@+id/tvBannerNumber"
-            android:layout_width="40dp"
-            android:layout_height="32dp"
+            android:layout_width="48dp"
+            android:layout_height="36dp"
             android:gravity="center"
-            android:text="01"
-            android:textSize="14sp"
+            android:text="127"
+            android:textSize="15sp"
             android:textStyle="bold"
             android:textColor="@color/apple_text_primary"
             android:background="@drawable/number_badge_background" />
@@ -73,7 +73,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Channel Name"
-                android:textSize="18sp"
+                android:textSize="20sp"
                 android:textStyle="bold"
                 android:textColor="@color/apple_text_primary"
                 android:singleLine="true" />
@@ -84,6 +84,40 @@
                 android:orientation="horizontal"
                 android:layout_marginTop="4dp"
                 android:gravity="center_vertical">
+
+                <!-- Origin Country Badge -->
+                <TextView
+                    android:id="@+id/tvBannerCountry"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="IN"
+                    android:textSize="10sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/apple_text_primary"
+                    android:background="@drawable/badge_background"
+                    android:paddingStart="6dp"
+                    android:paddingEnd="6dp"
+                    android:paddingTop="2dp"
+                    android:paddingBottom="2dp"
+                    android:layout_marginEnd="8dp" />
+
+                <!-- Subtitle Badge -->
+                <TextView
+                    android:id="@+id/tvBannerSub"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="SUB"
+                    android:textSize="10sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/white"
+                    android:background="@drawable/badge_background"
+                    android:backgroundTint="#FF9500"
+                    android:paddingStart="6dp"
+                    android:paddingEnd="6dp"
+                    android:paddingTop="2dp"
+                    android:paddingBottom="2dp"
+                    android:layout_marginEnd="8dp"
+                    android:visibility="gone" />
 
                 <TextView
                     android:id="@+id/tvBannerCategory"
@@ -105,6 +139,50 @@
                     android:textColor="@color/apple_live_red"
                     android:layout_marginStart="12dp" />
             </LinearLayout>
+
+            <!-- Live Program Info Row -->
+            <LinearLayout
+                android:id="@+id/llBannerShowRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="6dp"
+                android:gravity="center_vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tvBannerShowTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Live Program Title"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/white"
+                    android:singleLine="true"
+                    android:ellipsize="end" />
+
+                <TextView
+                    android:id="@+id/tvBannerShowTime"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="18:00 - 19:00"
+                    android:textSize="11sp"
+                    android:textColor="@color/apple_text_secondary"
+                    android:layout_marginStart="8dp" />
+            </LinearLayout>
+
+            <!-- Mini Progress Bar -->
+            <ProgressBar
+                android:id="@+id/pbBannerProgress"
+                style="@android:style/Widget.ProgressBar.Horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="3dp"
+                android:layout_marginTop="4dp"
+                android:max="100"
+                android:progress="50"
+                android:progressTint="@color/apple_live_red"
+                android:visibility="gone" />
         </LinearLayout>
 
         <!-- Navigation Hint -->
@@ -115,6 +193,25 @@
             android:textSize="12sp"
             android:textColor="@color/apple_text_secondary" />
     </LinearLayout>
+
+    <!-- 6. Floating DTH Numeric Keypad Channel Dialing Pill -->
+    <TextView
+        android:id="@+id/tvDirectChannelNumber"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="32dp"
+        android:layout_marginEnd="48dp"
+        android:background="@drawable/hud_background"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="12dp"
+        android:text="[ 127 ]"
+        android:textColor="@color/apple_text_primary"
+        android:textSize="26sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
 
     <!-- 4. Left Channel Drawer (Apple tvOS Sidebar style) -->
     <LinearLayout

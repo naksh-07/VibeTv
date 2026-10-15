@@ -48,11 +48,16 @@ class ChannelAdapter(
         private val tvNumber: TextView = itemView.findViewById(R.id.tvChannelNumber)
         private val tvName: TextView = itemView.findViewById(R.id.tvChannelName)
         private val tvCategory: TextView = itemView.findViewById(R.id.tvChannelCategory)
+        private val tvCountry: TextView = itemView.findViewById(R.id.tvRowCountry)
+        private val tvSub: TextView = itemView.findViewById(R.id.tvRowSub)
 
         fun bind(channel: Channel, isPlaying: Boolean) {
-            tvNumber.text = String.format("%02d", channel.id)
+            tvNumber.text = channel.id.toString()
             tvName.text = channel.name
             tvCategory.text = channel.category.uppercase()
+            val country = channel.country?.uppercase() ?: if (channel.language == "hin" || channel.target_lang == "Hindi") "IN" else "GL"
+            tvCountry.text = country
+            tvSub.visibility = if (channel.isSubtitled) View.VISIBLE else View.GONE
             itemView.isSelected = isPlaying
 
             itemView.setOnClickListener {
