@@ -95,6 +95,7 @@ class PlayerEngine(
                 buildUponParameters()
                     .setMaxVideoSize(maxVideoWidth, maxVideoHeight)
                     .setForceHighestSupportedBitrate(false)
+                    .setPreferredAudioLanguages("hin", "hi", "eng", "en")
                     .setPreferredTextLanguageAndRoleFlagsToCaptioningManagerSettings(this@PlayerEngine.context)
                     .setSelectUndeterminedTextLanguage(true)
             )

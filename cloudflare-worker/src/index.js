@@ -963,6 +963,7 @@ const ALLOWED_PROXY_DOMAINS = [
   "rttv.com",
   "tangotv.in",
   "pishow.tv",
+  "198.58.104.90",
   "cdn.com",
   "other.com"
 ];

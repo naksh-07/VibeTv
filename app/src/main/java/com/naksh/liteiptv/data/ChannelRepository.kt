@@ -23,7 +23,7 @@ class ChannelRepository(private val context: Context) {
         private const val KEY_LAST_CHANNEL_ID = "key_last_channel_id"
         private const val KEY_LAST_SYNC_TIME = "key_last_sync_time"
         private const val KEY_CATALOG_VERSION = "key_catalog_version"
-        private const val CURRENT_CATALOG_VERSION = 6
+        private const val CURRENT_CATALOG_VERSION = 7
         private const val CACHE_FILE_NAME = "channels_cache.json"
 
         // Canonical 13 Elite Channels (including Food Food & GOOD TiMES) strictly locked for VibeTV Mobile
@@ -41,10 +41,13 @@ class ChannelRepository(private val context: Context) {
 
         val cacheFile = File(context.filesDir, CACHE_FILE_NAME)
 
-        // Version check: if app was updated from legacy 114 catalog, wipe stale cache immediately
+        // Version check: if app was updated from legacy catalog, wipe stale cache immediately
         val savedVersion = prefs.getInt(KEY_CATALOG_VERSION, 0)
         if (savedVersion < CURRENT_CATALOG_VERSION) {
             if (cacheFile.exists()) cacheFile.delete()
+            try {
+                com.naksh.liteiptv.data.epg.EpgDatabaseHelper.getInstance(context).clearAll()
+            } catch (_: Exception) {}
             prefs.edit().putInt(KEY_CATALOG_VERSION, CURRENT_CATALOG_VERSION).apply()
         }
 

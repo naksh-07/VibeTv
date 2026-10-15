@@ -4,7 +4,7 @@
     "name": "National Geographic Wild HD",
     "category": "Wildlife & Nature",
     "description": "Priority Channel • Wildlife & Nature",
-    "streamUrl": "http://103.151.60.162:2122/play/a01f/index.m3u8?hls",
+    "streamUrl": "http://198.58.104.90:8989/natgeowild/index.m3u8",
     "logo": "https://i.imgur.com/MFeyj6q.png",
     "country": "IN",
     "language": "hin",
@@ -28,7 +28,7 @@
     "name": "National Geographic HD",
     "category": "Science & Exploration",
     "description": "Science aur exploration",
-    "streamUrl": "http://103.185.24.134:3001/NATGEO-HD/index.m3u8",
+    "streamUrl": "http://198.58.104.90:8989/natgeo/index.m3u8",
     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Natgeologo.svg/960px-Natgeologo.svg.png",
     "country": "IN",
     "language": "hin",
@@ -38,7 +38,7 @@
     "source": "curated_baseline",
     "quality": "1080p",
     "backupUrls": [
-      "http://103.151.60.162:2122/play/a01f/index.m3u8?hls"
+      "http://103.185.24.134:3001/NATGEO-HD/index.m3u8"
     ],
     "isHealthy": true,
     "rank_score": 95,

@@ -555,9 +555,12 @@ class MobilePlayerActivity : AppCompatActivity() {
             tvSubtitleOverlay.visibility = View.GONE
         }
 
-        // Asynchronously load real-time EPG for ALL 114 channels on IO thread
+        // Asynchronously load real-time broadcast EPG with TV-level precision on IO thread
         channelTuneJob = lifecycleScope.launch {
-            var schedule = withContext(Dispatchers.IO) {
+            val liveSchedule = withContext(Dispatchers.IO) {
+                epgRepository.fetchLiveChannelSchedule(channel.id, channel.jioId)
+            }
+            var schedule = liveSchedule ?: withContext(Dispatchers.IO) {
                 epgRepository.getScheduleForChannel(channel.id)
             }
             if (schedule == null) {

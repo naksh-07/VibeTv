@@ -57,6 +57,19 @@ class EpgRepository(context: Context? = null) {
         private const val DEFAULT_USER_AGENT = "Mozilla/5.0 (Linux; Android 15; VibeTV Mobile) AppleWebKit/537.36"
         private const val NETWORK_TIMEOUT_MS = 3500
         private const val CACHE_TTL_MS = 15 * 60 * 1000L // 15 minutes
+
+        val JIO_CHANNEL_MAP = mapOf(
+            127 to 1332, // Nat Geo Wild HD
+            125 to 1335, // National Geographic HD
+            1503 to 286, // Animal Planet HD
+            844 to 463,  // Discovery HD
+            279 to 568,  // Discovery Science
+            121 to 146,  // History TV18 HD
+            480 to 821,  // Sony BBC Earth HD
+            506 to 164,  // Travelxp HD
+            158 to 561,  // Food Food
+            505 to 560   // GOOD TiMES
+        )
     }
 
     /**
@@ -132,6 +145,22 @@ class EpgRepository(context: Context? = null) {
             Log.w(TAG, "Failed to fetch remote EPG: ${e.message}")
         } finally {
             conn?.disconnect()
+        }
+
+        // Direct-from-Device JioTV Live Sync:
+        // Indian broadcast channels query authentic live schedules directly from Jio CDN
+        try {
+            val jioRecords = syncJioCdnChannels(now)
+            if (jioRecords.isNotEmpty()) {
+                dbHelper?.upsertBatch(jioRecords)
+                for (record in jioRecords) {
+                    memoryCache[record.channelId] = recordToSchedule(record, now)
+                }
+                remoteSuccess = true
+                Log.i(TAG, "Successfully synced ${jioRecords.size} authentic schedules directly from Jio CDN")
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Direct Jio sync warning: ${e.message}")
         }
 
         if (remoteSuccess) {
@@ -227,6 +256,89 @@ class EpgRepository(context: Context? = null) {
         )
         memoryCache[channelId] = updated
         return updated
+    }
+
+    /**
+     * Direct-from-Device Live Schedule Fetcher:
+     * Queries JioTV CDN directly for authentic, on-screen broadcast schedule matching TV with 100% precision.
+     */
+    suspend fun fetchLiveChannelSchedule(channelId: Int, jioId: Int? = null): ChannelSchedule? = withContext(Dispatchers.IO) {
+        val effectiveJioId = jioId ?: JIO_CHANNEL_MAP[channelId] ?: return@withContext null
+        val now = System.currentTimeMillis()
+        val legacy = fetchFromJioCdn(effectiveJioId, now) ?: return@withContext null
+
+        val currentShow = legacy.currentShow
+        val nextShow = legacy.nextShow
+
+        val currentTotal = (currentShow?.endEpoch ?: 0L) - (currentShow?.startEpoch ?: 0L)
+        val progress = if (currentTotal > 0 && currentShow != null) {
+            (((now - currentShow.startEpoch) * 100) / currentTotal).toInt().coerceIn(0, 100)
+        } else 0
+
+        val schedule = ChannelSchedule(
+            channelId = channelId,
+            current = currentShow?.let {
+                EpgShow(
+                    title = it.title,
+                    startEpoch = it.startEpoch,
+                    endEpoch = it.endEpoch,
+                    progress = progress,
+                    description = it.description,
+                    posterUrl = it.posterUrl
+                )
+            },
+            next = nextShow?.let {
+                EpgShow(
+                    title = it.title,
+                    startEpoch = it.startEpoch,
+                    endEpoch = it.startEpoch + 30 * 60 * 1000L,
+                    progress = 0,
+                    description = it.description
+                )
+            }
+        )
+
+        memoryCache[channelId] = schedule
+        if (currentShow != null) {
+            val record = ChannelEpgRecord(
+                channelId = channelId,
+                currentTitle = currentShow.title,
+                currentStart = currentShow.startEpoch,
+                currentEnd = currentShow.endEpoch,
+                nextTitle = nextShow?.title,
+                nextStart = nextShow?.startEpoch ?: currentShow.endEpoch,
+                nextEnd = (nextShow?.startEpoch ?: currentShow.endEpoch) + 30 * 60 * 1000L,
+                updatedAt = now
+            )
+            dbHelper?.upsertSchedule(record)
+        }
+        schedule
+    }
+
+    private fun syncJioCdnChannels(now: Long): List<ChannelEpgRecord> {
+        val records = mutableListOf<ChannelEpgRecord>()
+        for ((channelId, jioId) in JIO_CHANNEL_MAP) {
+            try {
+                val legacy = fetchFromJioCdn(jioId, now) ?: continue
+                val cur = legacy.currentShow
+                val nxt = legacy.nextShow
+                if (cur != null) {
+                    records.add(
+                        ChannelEpgRecord(
+                            channelId = channelId,
+                            currentTitle = cur.title,
+                            currentStart = cur.startEpoch,
+                            currentEnd = cur.endEpoch,
+                            nextTitle = nxt?.title,
+                            nextStart = nxt?.startEpoch ?: cur.endEpoch,
+                            nextEnd = (nxt?.startEpoch ?: cur.endEpoch) + 30 * 60 * 1000L,
+                            updatedAt = now
+                        )
+                    )
+                }
+            } catch (_: Exception) {}
+        }
+        return records
     }
 
     /**
