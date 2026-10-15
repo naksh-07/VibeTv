@@ -253,7 +253,7 @@ test("GET /v1/epg/now-next returns 200 with proper JSON structure and covers 12 
   const data = await res.json();
   assert.ok(typeof data.updated_at === "number");
   assert.ok(data.updated_at > 0);
-  assert.equal(data.total_channels, 12);
+  assert.equal(data.total_channels, 13);
   assert.ok(data.channels && typeof data.channels === "object");
 
   // Verify priority channel exists: Nat Geo Wild HD (127)
@@ -390,8 +390,8 @@ test("GET /v1/epg/now-next merges live JioTV CDN EPG when available and falls ba
     assert.equal(earth.current.poster_url, "https://jiotv.data.cdn.jio.com/dare_images/shows/planet_earth_special.jpg");
     assert.equal(earth.current.progress, 25); // 15 mins into 60 mins = 25%
 
-    // 2. All 12 channels must still have valid rolling schedules (100% coverage)
-    assert.equal(data.total_channels, 12);
+    // 2. All 13 channels must still have valid rolling schedules (100% coverage)
+    assert.equal(data.total_channels, 13);
     const natgeo = data.channels["125"];
     assert.ok(natgeo && natgeo.current && natgeo.current.title);
 
@@ -402,15 +402,15 @@ test("GET /v1/epg/now-next merges live JioTV CDN EPG when available and falls ba
   }
 });
 
-test("GET /v1/epg/now-next provides rolling schedules with 100% coverage across all 12 channels", async () => {
+test("GET /v1/epg/now-next provides rolling schedules with 100% coverage across all 13 channels", async () => {
   const req = new Request("https://worker.local/v1/epg/now-next", { method: "GET" });
   const res = await worker.fetch(req, {}, {});
 
   assert.equal(res.status, 200);
   const data = await res.json();
 
-  assert.equal(data.total_channels, 12);
-  const expectedIds = ["127", "125", "2282", "1506", "478", "480", "506", "1503", "844", "158", "121", "279"];
+  assert.equal(data.total_channels, 13);
+  const expectedIds = ["127", "125", "2282", "1506", "478", "480", "506", "1503", "844", "158", "121", "279", "505"];
   for (const id of expectedIds) {
     const ch = data.channels[id];
     assert.ok(ch, `Channel ${id} must exist in schedule`);

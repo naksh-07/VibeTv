@@ -23,11 +23,11 @@ class ChannelRepository(private val context: Context) {
         private const val KEY_LAST_CHANNEL_ID = "key_last_channel_id"
         private const val KEY_LAST_SYNC_TIME = "key_last_sync_time"
         private const val KEY_CATALOG_VERSION = "key_catalog_version"
-        private const val CURRENT_CATALOG_VERSION = 4
+        private const val CURRENT_CATALOG_VERSION = 5
         private const val CACHE_FILE_NAME = "channels_cache.json"
 
-        // Canonical 12 Elite Knowledge Channels strictly locked for VibeTV Mobile
-        val ALLOWED_ELITE_IDS = setOf(127, 125, 2282, 1506, 478, 480, 506, 1503, 844, 158, 121, 279)
+        // Canonical 13 Elite Channels (including Food Food & GOOD TiMES) strictly locked for VibeTV Mobile
+        val ALLOWED_ELITE_IDS = setOf(127, 125, 2282, 1506, 478, 480, 506, 1503, 844, 158, 121, 279, 505)
     }
 
     /**

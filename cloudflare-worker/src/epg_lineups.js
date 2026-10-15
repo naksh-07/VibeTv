@@ -11,6 +11,7 @@ export const JIO_CHANNEL_MAP = {
   844: 182,
   158: 184,
   121: 189,
+  505: 560,
   480: 843,
   506: 181
 };
@@ -411,6 +412,34 @@ export const CHANNEL_LINEUPS = {
     { "title": "NASA Unexplained Files: Cosmic Radiation Storms", "duration": 60, "desc": "Coronal mass ejections and geomagnetic solar storms striking satellite constellations." },
     { "title": "Space Deepest Secrets: The Fate of the Sun", "duration": 60, "desc": "Hydrogen depletion, red giant expansion, and the ultimate white dwarf transformation." },
     { "title": "Quantum Leap: Supercomputing Horizons", "duration": 60, "desc": "Qubit superposition and quantum supremacy solving cryptographic complexities." }
+  ],
+
+  // 13. GOOD TiMES (Channel 505) [1,440 min = 24.0h]
+  "505": [
+    { "title": "Highway On My Plate: Punjab & Delhi Dhabas", "duration": 60, "desc": "Rocky & Mayur track iconic butter chicken and stuffed parathas along GT Road." },
+    { "title": "My Yellow Table: Modern Punjabi Feast", "duration": 60, "desc": "Chef Kunal Kapur cooks rich dal makhani, paneer tikka and garlic naan." },
+    { "title": "Get Fit With Rocky and Mayur: Nutritious Street Gems", "duration": 60, "desc": "Hidden culinary gems serving wholesome, nutritious Indian delicacies." },
+    { "title": "Vicky Goes Veg: Gourmet Coastal Recipes", "duration": 60, "desc": "Chef Vicky Ratnani crafts modern vegetarian coastal curries and coconut rice." },
+    { "title": "Chakh Le India: Royal Rajasthani Flavors", "duration": 60, "desc": "Chef Aditya Bal explores authentic dal baati churma and ker sangri in Jodhpur." },
+    { "title": "Guuude Food: Contemporary Indian Street Eats", "duration": 60, "desc": "Chef Gautam Mehrishi reinvents Delhi chaat, pav bhaji and fusion kathi rolls." },
+    { "title": "Highway On My Plate: Coastal Seafood Trail", "duration": 60, "desc": "Rocky & Mayur feast on Konkani fish thalis and Mangalorean ghee roast." },
+    { "title": "My Yellow Table: Kashmiri Wazwan Masterclass", "duration": 60, "desc": "Chef Kunal Kapur prepares aromatic rogan josh, dum aloo and saffron pulao." },
+    { "title": "Ten Things To Do: Culinary Capitals", "duration": 60, "desc": "Rasik Chopra journeys through iconic spice bazaars and street food alleys." },
+    { "title": "Vicky Goes Veg: Fusion Monsoon Curries", "duration": 60, "desc": "Warm monsoon curries, lotus stem chips, and spiced spiced buttermilk." },
+    { "title": "Chakh Le India: Street Delicacies of Lucknow", "duration": 60, "desc": "Aditya Bal samples melt-in-mouth galouti kebabs and sheermal bread in Aminabad." },
+    { "title": "Highway On My Plate: Hills & Highway Eateries", "duration": 60, "desc": "Rocky & Mayur explore roadside Maggie points and pahadi food in Himachal." },
+    { "title": "My Yellow Table: Royal Awadhi Biryani", "duration": 60, "desc": "Chef Kunal Kapur demonstrates slow dum cooking techniques for royal biryani." },
+    { "title": "Get Fit With Rocky and Mayur: Guilt-Free Indian Desserts", "duration": 60, "desc": "Healthy jaggery sweets, fruit kheer, and baked healthy gulab jamun." },
+    { "title": "Vicky Goes Veg: Modern Millet Revolution", "duration": 60, "desc": "Nutritious ragi dosas, bajra khichdi, and quinoa bhel with Chef Vicky." },
+    { "title": "Chakh Le India: Kerala Spice Trail", "duration": 60, "desc": "Appam, stew, and Malabar coconut curry prepared fresh on backwater houseboats." },
+    { "title": "Guuude Food: Street Dhabas of North India", "duration": 60, "desc": "Clay oven tandoori specials and slow-simmered black lentils at highway dhabas." },
+    { "title": "Highway On My Plate: Old Delhi Street Food Secrets", "duration": 60, "desc": "Chandni Chowk jalebis, paranthe wali gali, and spicy chole bhature." },
+    { "title": "My Yellow Table: Banarasi Street Food & Sweets", "duration": 60, "desc": "Chef Kunal Kapur discovers tamatar chaat, malaiyo, and Banarasi paan." },
+    { "title": "Ten Things To Do: Spice Markets of India", "duration": 60, "desc": "Cardamom hills, pepper plantations, and historic port city trading docks." },
+    { "title": "Vicky Goes Veg: Royal Gujarati Thali", "duration": 60, "desc": "Undhiyu, khandvi, dhokla and sweet-savory Gujarati delicacies crafted with flair." },
+    { "title": "Chakh Le India: Hyderabadi Nizami Feasts", "duration": 60, "desc": "Aditya Bal explores mirchi ka salan, khatti dal, and traditional double ka meetha." },
+    { "title": "Highway On My Plate: Midnight Highway Eateries", "duration": 60, "desc": "Rocky & Mayur review late-night highway parathas, chai spots, and truckers joints." },
+    { "title": "My Yellow Table: Chef Signature Dinner", "duration": 60, "desc": "Grand finale three-course modern Indian banquet curated by Chef Kunal Kapur." }
   ]
 };
 

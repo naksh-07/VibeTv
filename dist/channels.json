@@ -248,5 +248,27 @@
     "rank_score": 86,
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile"
+  },
+  {
+    "id": 505,
+    "name": "GOOD TiMES",
+    "category": "Lifestyle & Food",
+    "description": "Rocky & Mayur, Chef Kunal Kapur & Vicky Ratnani Modern Food",
+    "streamUrl": "https://ndtvgoodtimeselemarchana.akamaized.net/hls/live/2093902-b/ndtvgoodtimes/ndtvgt/playlist.m3u8",
+    "logo": "https://jiotv.catchup.cdn.jio.com/dare_images/images/NDTV_Good_Times.png",
+    "country": "IN",
+    "language": "hin",
+    "target_lang": "Hindi",
+    "jioId": 560,
+    "tvgId": "NDTVGoodTimes.in",
+    "quality": "1080p",
+    "source": "akamaized",
+    "backupUrls": [
+      "https://amg01448-samsungin-ndtvgoodtimes-samsungin-ad-gp.amagi.tv/playlist/amg01448-samsungin-ndtvgoodtimes-samsungin/playlist.m3u8"
+    ],
+    "isHealthy": true,
+    "rank_score": 90,
+    "popularity_tier": "TIER_1_ELITE",
+    "device_target": "mobile"
   }
 ]
