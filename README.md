@@ -73,11 +73,11 @@ val loadControl = DefaultLoadControl.Builder()
 - *Detailed Architecture & Math*: See **[docs/TIMESHIFT_AND_DVR_ENGINE.md](docs/TIMESHIFT_AND_DVR_ENGINE.md)**.
 
 ### 8. Production 24-Hour Micro-EPG & Programme Guide Engine
-- **Calibrated 24-Hour Broadcast Lineups**: All 12 channels (including Nat Geo Wild, Nat Geo HD, Discovery HD, Animal Planet HD, Food Food with Sanjeev Kapoor & Ranveer Brar, History TV18 HD, Discovery Science, Sony BBC Earth, Curiosity NOW, Bloomberg Originals, RT Documentary, Travelxp) are calibrated to exact 1,440-minute daily schedules aligned with Indian Standard Time (IST, UTC+5:30) midnight.
+- **Authentic Real-Time JioTV 24h Programme Schedules**: Built-in direct client query engine (`fetchJioChannelCatalogue`) pulls official 24-hour schedules straight from the JioTV CDN (`jiotv.data.cdn.jio.com`) with zero caching lag, synchronizing Home screen channel cards, Player HUD banners, and the 24-hour TV Guide bottom sheet into a single source of truth.
 - **Player HUD Logo Badge & Visual Stream Verification**: The player HUD displays the authentic channel logo directly adjacent to the channel name, eliminating stream/metadata ambiguity.
-- **Interactive 24-Hour TV Guide Programme Catalogue**: Tapping the calendar button (`@drawable/ic_calendar_guide`) in the Player HUD (`btnTvGuide`) or Home header (`ivHomeTvGuide`), or tapping the channel info pill, opens the interactive `EpgCatalogueBottomSheet`.
-- **Full Timetable Features**: Switch between all 12 elite channels via top tabs, view full program descriptions and duration pills, see real-time `● LIVE NOW` highlights with progress bars, and benefit from smooth auto-scroll to the current broadcast.
-- **Dual-Source Zero-Latency Fetching**: Fetches live schedules from Cloudflare Worker edge endpoint `/v1/epg/catalogue`, with instant fallback to bundled asset `epg_lineups.json` for complete offline operation.
+- **Interactive 24-Hour TV Guide Programme Catalogue**: Tapping the calendar button (`@drawable/ic_calendar_guide`) in the Player HUD (`btnTvGuide`) or Home header (`ivHomeTvGuide`), or long-pressing any channel card, opens the interactive `EpgCatalogueBottomSheet`.
+- **Full Timetable Features**: Switch between channels via top tabs, view full program descriptions and duration pills, see real-time `● LIVE NOW` highlights with live progress bars, and benefit from smooth auto-scroll to the current broadcast.
+- **Dual-Source Zero-Latency Fetching**: Direct JioTV API integration on device with automatic edge fallback via Cloudflare Worker (`/v1/epg/catalogue`) and bundled asset `epg_lineups.json` for resilient offline operation.
 - *Detailed Architecture & Schedules*: See **[docs/7_ELITE_KNOWLEDGE_CHANNELS_AND_24H_EPG.md](docs/7_ELITE_KNOWLEDGE_CHANNELS_AND_24H_EPG.md)**.
 
 ### 9. High-Fidelity Subtitle & Translation Engine
@@ -123,8 +123,8 @@ VibeTV Mobile features a laser-focused, verified, bloat-free catalog of **13 Eli
 
 | # | Channel Name | Category | Origin | Audio Lang | Target Stream | Subtitles | Stream Infrastructure |
 |---|---|---|:---:|:---:|:---:|:---:|---|
-| **127** | **National Geographic Wild HD** *(Priority #1)* | Wildlife & Nature | 🇮🇳 IN | Hindi (`hin`) | India (IN) | — | 1080p H.264 Tata Play Playout (`103.185.24.134:3001`) |
-| **125** | **National Geographic HD** | Science & Exploration | 🇮🇳 IN | Hindi (`hin`) | India (IN) | — | 1080p H.264 Tata Play Playout (`103.185.24.134:3001`) |
+| **127** | **National Geographic Wild HD** *(Priority #1)* | Wildlife & Nature | 🇮🇳 IN | Hindi (`hin`) | India (IN) | — | 1080p H.264 Tata Play DTH Relay (`103.151.60.162:2122`) Multi-Track (`hin` mp2, `eng` eac3) |
+| **125** | **National Geographic HD** | Science & Exploration | 🇮🇳 IN | Hindi (`hin`) | India (IN) | — | 1080p H.264 Tata Play DTH Relay (`103.151.60.162:2122`) Multi-Track (`hin` mp2, `eng` eac3) |
 | **480** | **Sony BBC Earth HD** | Nature & Science | 🇮🇳 IN | Hindi (`hin`) | India (IN) | — | 1080p H.264 SPNI Playout (`103.185.24.134:3001`) |
 | **1503** | **Animal Planet HD** | Wildlife & Nature | 🇮🇳 IN | Hindi (`hin`) | India (IN) | — | 1080p H.264 JioTV CDN (`drk6xq0vhn.gpcdn.net`) |
 | **844** | **Discovery HD** | Science & Exploration | 🇮🇳 IN | Hindi (`hin`) | India (IN) | — | 1080p H.264 JioTV CDN (`drk6xq0vhn.gpcdn.net`) |
@@ -138,8 +138,8 @@ VibeTV Mobile features a laser-focused, verified, bloat-free catalog of **13 Eli
 | **478** | **RT Documentary** | History & Society | 🇷🇺 RU | English (`eng`) | India (IN) | **Yes** (SUB) | 1080p H.264 RT Global Live DVR Feed |
 
 ### 🗄️ Multi-Tier Catalog Architecture
-- 📱 **Mobile Active Catalog (`app/src/main/assets/channels.json` & `dist/channels_mobile.json`)**: Curated 13 Elite Channels with `CURRENT_CATALOG_VERSION = 11`.
-- ⚡ **Edge Worker Sync (`cloudflare-worker/src/fallback_channels.json`)**: Synchronized and deployed on Cloudflare Workers (`vibetv-backend.riyasaksena502.workers.dev`) with cache key `catalog_rev = 7_elite_curated_v2`.
+- 📱 **Mobile Active Catalog (`app/src/main/assets/channels.json` & `dist/channels_mobile.json`)**: Curated 13 Elite Channels with `CURRENT_CATALOG_VERSION = 12`.
+- ⚡ **Edge Worker Sync (`cloudflare-worker/src/fallback_channels.json`)**: Synchronized and deployed on Cloudflare Workers (`vibetv-backend.riyasaksena502.workers.dev`) with cache key `catalog_rev = 7_elite_curated_v3`.
 - 🏛️ **Master Archive (`dist/master_catalog.backup_full.json`)**: Fully indexed international feeds for archival reference.
 - 📋 **Detailed 24h Program Schedules**: See **[docs/7_ELITE_KNOWLEDGE_CHANNELS_AND_24H_EPG.md](docs/7_ELITE_KNOWLEDGE_CHANNELS_AND_24H_EPG.md)**.
 

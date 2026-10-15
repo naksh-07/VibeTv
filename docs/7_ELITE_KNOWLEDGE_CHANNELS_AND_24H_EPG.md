@@ -25,8 +25,8 @@ Key additions and upgrades:
 
 | # | Channel Name | Category | Origin Country & Infrastructure | Audio / Subtitles | Relay & Protocol |
 |---|---|---|---|---|---|
-| **1** | **National Geographic Wild HD** *(Priority #1)* | Wildlife & Nature | 🇮🇳 **India** (Mumbai DTH Relay `103.185.24.134:3001`) | **Hindi / English** Dual Audio | HLS live `.m3u8`, Sub-400ms startup |
-| **2** | **National Geographic HD** | Science & Exploration | 🇮🇳 **India** (Mumbai DTH Relay `103.185.24.134:3001`) | **Hindi / English** Dual Audio | HLS live `.m3u8`, Sub-400ms startup |
+| **1** | **National Geographic Wild HD** *(Priority #1)* | Wildlife & Nature | 🇮🇳 **India** (Tata Play DTH Relay `103.151.60.162:2122`) | **Hindi / English** Multi-Track (`hin` mp2, `eng` eac3) | HLS live `.m3u8`, Sub-400ms startup |
+| **2** | **National Geographic HD** | Science & Exploration | 🇮🇳 **India** (Tata Play DTH Relay `103.151.60.162:2122`) | **Hindi / English** Multi-Track (`hin` mp2, `eng` eac3) | HLS live `.m3u8`, Sub-400ms startup |
 | **3** | **Curiosity NOW** | Knowledge & Discoveries | 🇬🇧 **UK / Germany** (Amagi Global CDN / Samsung TV Plus) | **English Audio** + Embedded WebVTT | Multi-bitrate 1080p HLS FAST Stream |
 | **4** | **Bloomberg Originals** | AI & Technology | 🇺🇸 **USA (New York)** (Wurl / Bloomberg Global Edge) | **English Audio** | 1080p HLS FAST Stream |
 | **5** | **RT Documentary** | History & Society | 🇷🇺 **Global / Moscow** (`rt-rtd.rttv.com` Global CDN) | **Hindi / English** Dual Audio | Direct high-throughput HLS edge |
