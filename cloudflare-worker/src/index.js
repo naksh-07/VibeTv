@@ -100,7 +100,7 @@ async function handleChannels(request, url, env, ctx) {
   const cache = (typeof caches !== "undefined" && caches.default) ? caches.default : null;
   // Versioned cache key busts legacy cache immediately across all edge locations
   const cacheUrl = new URL(url.toString());
-  cacheUrl.searchParams.set("catalog_rev", "7_elite_curated_v2");
+  cacheUrl.searchParams.set("catalog_rev", "7_elite_curated_v3");
   const cacheKey = new Request(cacheUrl.toString(), request);
 
   if (cache) {
@@ -161,8 +161,13 @@ async function handleChannels(request, url, env, ctx) {
   }
 
   for (const ch of channels) {
+    let cleanStream = ch.streamUrl;
+    if ((ch.id === 125 || ch.id === 127) && cleanStream && cleanStream.includes("103.185.24.134")) {
+      cleanStream = "http://103.151.60.162:2122/play/a01f/index.m3u8?hls";
+    }
     combined.push({
       ...ch,
+      streamUrl: cleanStream,
       id: ch.id
     });
   }
@@ -701,38 +706,84 @@ export async function handleCatalogue(request, url, env, ctx) {
     : channels;
 
   for (const ch of targetChannels) {
-    const lineup = CHANNEL_LINEUPS[ch.id] || GENRE_LINEUPS[ch.category] || GENRE_LINEUPS["Wildlife & Nature"];
-    let totalMinutes = 0;
-    for (const s of lineup) totalMinutes += (s.duration || 30);
-    const totalMs = totalMinutes * 60 * 1000;
-    const cycleTime = ((istNow % totalMs) + totalMs) % totalMs;
+    const jioId = ch.jioId || JIO_CHANNEL_MAP[ch.id] || (ch.id === 1 ? JIO_CHANNEL_MAP[127] : null);
+    let shows = [];
 
-    let accMs = 0;
-    const shows = [];
+    if (jioId) {
+      try {
+        let epgItems = await fetchJioEpg(jioId, 0);
+        if (epgItems && epgItems.length > 0) {
+          const remainingToday = epgItems.filter(item => item.endEpoch > now).length;
+          if (remainingToday < 12) {
+            try {
+              const nextDayItems = await fetchJioEpg(jioId, 1);
+              if (nextDayItems && nextDayItems.length > 0) {
+                epgItems = epgItems.concat(nextDayItems);
+              }
+            } catch (_) {}
+          }
 
-    for (let i = 0; i < lineup.length; i++) {
-      const showItem = lineup[i];
-      const durMs = (showItem.duration || 30) * 60 * 1000;
-      const startMs = now - (cycleTime - accMs);
-      const endMs = startMs + durMs;
-      const isLive = now >= startMs && now < endMs;
-      const progress = isLive && durMs > 0
-        ? Math.min(100, Math.max(0, Math.floor(((now - startMs) / durMs) * 100)))
-        : (now >= endMs ? 100 : 0);
+          for (const item of epgItems) {
+            const startMs = item.startEpoch;
+            const endMs = item.endEpoch;
+            if (!startMs || !endMs || endMs <= startMs) continue;
 
-      shows.push({
-        title: showItem.title,
-        desc: showItem.desc,
-        duration: showItem.duration || 30,
-        start: startMs,
-        end: endMs,
-        start_time_str: formatISTTimeString(startMs),
-        end_time_str: formatISTTimeString(endMs),
-        is_live: isLive,
-        progress: progress
-      });
+            const durMs = endMs - startMs;
+            const durMin = item.duration || Math.max(1, Math.round(durMs / 60000));
+            const isLive = now >= startMs && now < endMs;
+            const progress = isLive && durMs > 0
+              ? Math.min(100, Math.max(0, Math.floor(((now - startMs) / durMs) * 100)))
+              : (now >= endMs ? 100 : 0);
 
-      accMs += durMs;
+            shows.push({
+              title: item.showname || "Live Broadcast",
+              desc: item.description || item.episode_desc || null,
+              duration: durMin,
+              start: startMs,
+              end: endMs,
+              start_time_str: formatISTTimeString(startMs),
+              end_time_str: formatISTTimeString(endMs),
+              is_live: isLive,
+              progress: progress
+            });
+          }
+        }
+      } catch (_) {}
+    }
+
+    if (shows.length === 0) {
+      const lineup = CHANNEL_LINEUPS[ch.id] || GENRE_LINEUPS[ch.category] || GENRE_LINEUPS["Wildlife & Nature"];
+      let totalMinutes = 0;
+      for (const s of lineup) totalMinutes += (s.duration || 30);
+      const totalMs = totalMinutes * 60 * 1000;
+      const cycleTime = ((istNow % totalMs) + totalMs) % totalMs;
+
+      let accMs = 0;
+
+      for (let i = 0; i < lineup.length; i++) {
+        const showItem = lineup[i];
+        const durMs = (showItem.duration || 30) * 60 * 1000;
+        const startMs = now - (cycleTime - accMs);
+        const endMs = startMs + durMs;
+        const isLive = now >= startMs && now < endMs;
+        const progress = isLive && durMs > 0
+          ? Math.min(100, Math.max(0, Math.floor(((now - startMs) / durMs) * 100)))
+          : (now >= endMs ? 100 : 0);
+
+        shows.push({
+          title: showItem.title,
+          desc: showItem.desc,
+          duration: showItem.duration || 30,
+          start: startMs,
+          end: endMs,
+          start_time_str: formatISTTimeString(startMs),
+          end_time_str: formatISTTimeString(endMs),
+          is_live: isLive,
+          progress: progress
+        });
+
+        accMs += durMs;
+      }
     }
 
     result.catalogues[ch.id.toString()] = {

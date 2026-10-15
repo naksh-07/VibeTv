@@ -23,7 +23,7 @@ class ChannelRepository(private val context: Context) {
         private const val KEY_LAST_CHANNEL_ID = "key_last_channel_id"
         private const val KEY_LAST_SYNC_TIME = "key_last_sync_time"
         private const val KEY_CATALOG_VERSION = "key_catalog_version"
-        private const val CURRENT_CATALOG_VERSION = 11
+        private const val CURRENT_CATALOG_VERSION = 12
         private const val CACHE_FILE_NAME = "channels_cache.json"
 
         // Canonical 13 Elite Channels (including Food Food & GOOD TiMES) strictly locked for VibeTV Mobile
@@ -114,14 +114,19 @@ class ChannelRepository(private val context: Context) {
                     if (u.isNotBlank()) backups.add(u)
                 }
             }
+            val chId = obj.getInt("id")
+            var stream = obj.getString("streamUrl")
+            if ((chId == 125 || chId == 127) && stream.contains("103.185.24.134")) {
+                stream = "http://103.151.60.162:2122/play/a01f/index.m3u8?hls"
+            }
             val isHealthy = obj.optBoolean("isHealthy", true)
 
             list.add(
                 Channel(
-                    id = obj.getInt("id"),
+                    id = chId,
                     name = obj.getString("name"),
                     category = obj.getString("category"),
-                    streamUrl = obj.getString("streamUrl"),
+                    streamUrl = stream,
                     logo = if (obj.has("logo") && !obj.isNull("logo")) obj.getString("logo") else null,
                     jioId = if (obj.has("jioId") && !obj.isNull("jioId")) obj.getInt("jioId") else null,
                     tvgId = tvg,

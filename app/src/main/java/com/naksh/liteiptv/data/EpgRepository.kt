@@ -696,8 +696,8 @@ class EpgRepository(context: Context? = null) {
 
     /**
      * Retrieves full 24-hour programme catalogue for a specific channel.
-     * Checks in-memory cache, attempts remote fetch from edge worker,
-     * and falls back to bundled asset epg_lineups.json with deterministic IST alignment.
+     * Checks in-memory cache, queries authentic JioTV CDN schedule for mapped channels,
+     * attempts remote fetch from edge worker, and falls back to bundled asset epg_lineups.json.
      */
     suspend fun getChannelCatalogue(
         channelId: Int,
@@ -710,14 +710,24 @@ class EpgRepository(context: Context? = null) {
             return@withContext cached.second
         }
 
-        // 1. Attempt edge worker fetch
+        // 1. Direct authentic JioTV Catalogue for mapped channels
+        val effectiveJioId = JIO_CHANNEL_MAP[channelId] ?: (if (channelId == 1) JIO_CHANNEL_MAP[127] else null)
+        if (effectiveJioId != null) {
+            val jioCatalogue = fetchJioChannelCatalogue(channelId, effectiveJioId, channelName, category, now)
+            if (jioCatalogue != null && jioCatalogue.shows.isNotEmpty()) {
+                catalogueCache[channelId] = Pair(now, jioCatalogue)
+                return@withContext jioCatalogue
+            }
+        }
+
+        // 2. Attempt edge worker fetch
         val remoteCatalogue = fetchRemoteCatalogue(channelId, channelName, category, now)
         if (remoteCatalogue != null && remoteCatalogue.shows.isNotEmpty()) {
             catalogueCache[channelId] = Pair(now, remoteCatalogue)
             return@withContext remoteCatalogue
         }
 
-        // 2. Offline fallback: Calculate from bundled epg_lineups.json
+        // 3. Offline fallback: Calculate from bundled epg_lineups.json
         val localCatalogue = generateCatalogueFromAsset(channelId, channelName, category, now)
         if (localCatalogue != null && localCatalogue.shows.isNotEmpty()) {
             catalogueCache[channelId] = Pair(now, localCatalogue)
@@ -725,6 +735,123 @@ class EpgRepository(context: Context? = null) {
         }
 
         return@withContext null
+    }
+
+    /**
+     * Retrieves authentic 24-hour programme catalogue directly from Jio CDN for mapped channels.
+     * Combines today (offset=0) and tomorrow (offset=1) for seamless 24-48h coverage,
+     * calculates real-time progress for live show, and also updates memoryCache / SQLite
+     * so that Home cards and Player HUD are 100% aligned with the 24-hour guide.
+     */
+    private fun fetchJioChannelCatalogue(
+        channelId: Int,
+        jioId: Int,
+        channelName: String,
+        category: String,
+        now: Long
+    ): EpgChannelCatalogue? {
+        try {
+            val itemsToday = fetchEpgArray(jioId, 0)
+            if (itemsToday.isEmpty()) return null
+
+            val allItems = mutableListOf<JSONObject>()
+            allItems.addAll(itemsToday)
+
+            // Also fetch tomorrow if fewer than 12 upcoming shows left today
+            val remainingToday = itemsToday.count { it.optLong("endEpoch", 0L) > now }
+            if (remainingToday < 12) {
+                try {
+                    val itemsTomorrow = fetchEpgArray(jioId, 1)
+                    allItems.addAll(itemsTomorrow)
+                } catch (_: Exception) {}
+            }
+
+            val shows = mutableListOf<EpgCatalogueShow>()
+            var currentLiveShow: EpgCatalogueShow? = null
+            var nextUpcomingShow: EpgCatalogueShow? = null
+
+            for (item in allItems) {
+                val title = item.optString("showname", "Broadcast").ifBlank { "Broadcast" }
+                val desc = item.optString("description").ifEmpty { item.optString("episode_desc") }.ifBlank { null }
+                val start = item.optLong("startEpoch", 0L)
+                val end = item.optLong("endEpoch", 0L)
+                if (start <= 0 || end <= start) continue
+
+                val isLive = now in start until end
+                val durMs = end - start
+                val durMinutes = (durMs / (60 * 1000L)).toInt().coerceAtLeast(1)
+                val progress = if (isLive && durMs > 0) {
+                    (((now - start) * 100) / durMs).toInt().coerceIn(0, 100)
+                } else if (now >= end) 100 else 0
+
+                val catShow = EpgCatalogueShow(
+                    title = title,
+                    description = desc,
+                    durationMinutes = durMinutes,
+                    startEpoch = start,
+                    endEpoch = end,
+                    startTimeStr = formatTimeIST(start),
+                    endTimeStr = formatTimeIST(end),
+                    isLive = isLive,
+                    progress = progress
+                )
+                shows.add(catShow)
+
+                if (isLive) {
+                    currentLiveShow = catShow
+                } else if (start >= now && nextUpcomingShow == null && currentLiveShow != null) {
+                    nextUpcomingShow = catShow
+                }
+            }
+
+            if (shows.isEmpty()) return null
+
+            // Align memory cache and SQLite with this authentic live show so all views agree!
+            if (currentLiveShow != null) {
+                val epgSchedule = ChannelSchedule(
+                    channelId = channelId,
+                    current = EpgShow(
+                        title = currentLiveShow.title,
+                        startEpoch = currentLiveShow.startEpoch,
+                        endEpoch = currentLiveShow.endEpoch,
+                        progress = currentLiveShow.progress,
+                        description = currentLiveShow.description
+                    ),
+                    next = nextUpcomingShow?.let {
+                        EpgShow(
+                            title = it.title,
+                            startEpoch = it.startEpoch,
+                            endEpoch = it.endEpoch,
+                            progress = 0,
+                            description = it.description
+                        )
+                    }
+                )
+                memoryCache[channelId] = epgSchedule
+
+                val record = ChannelEpgRecord(
+                    channelId = channelId,
+                    currentTitle = currentLiveShow.title,
+                    currentStart = currentLiveShow.startEpoch,
+                    currentEnd = currentLiveShow.endEpoch,
+                    nextTitle = nextUpcomingShow?.title,
+                    nextStart = nextUpcomingShow?.startEpoch ?: currentLiveShow.endEpoch,
+                    nextEnd = nextUpcomingShow?.endEpoch ?: (currentLiveShow.endEpoch + 30 * 60 * 1000L),
+                    updatedAt = now
+                )
+                dbHelper?.upsertBatch(listOf(record))
+            }
+
+            return EpgChannelCatalogue(
+                channelId = channelId,
+                channelName = channelName.ifBlank { "Channel $channelId" },
+                category = category.ifBlank { "Knowledge" },
+                shows = shows
+            )
+        } catch (e: Exception) {
+            Log.w(TAG, "Error fetching Jio channel catalogue: ${e.message}")
+            return null
+        }
     }
 
     private fun fetchRemoteCatalogue(

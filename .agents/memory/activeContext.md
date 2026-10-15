@@ -31,19 +31,14 @@
      - Support for `KEYCODE_INFO` and `KEYCODE_GUIDE` to inspect channel and EPG banner.
 
 ## Completed Milestones
-- [x] Booted and tested on non-root Android 15 emulator (`Pixel7_API35_PlayStore`).
-- [x] Identified and eliminated MPEG-2 stream URLs and failover traps.
-- [x] Built and deployed resilient multi-mirror failover & codec detection in `PlayerEngine`.
-- [x] Replaced dead/broken stream URLs with high-bitrate H.264 streams.
-- [x] Audited origin vs streaming target countries and aligned all 13 channels.
-- [x] Re-bundled and deployed Cloudflare Worker to edge production (`vibetv-backend.riyasaksena502.workers.dev`).
-- [x] Verified full 1080p video playback and accurate UI metadata on-device.
-- [x] Shipped mobile release APK (`VibeTv-Mobile-v1.0.apk`) on GitHub Release v1.5.0.
-- [x] Locked TV app to 13 Elite Channels and implemented 1GB RAM TV features (DTH direct dialing, aspect ratio toggle, channel recall, EPG mini-banner, remote rockers).
-- [x] Assembled TV release APK `release/VibeTv-TV-v1.0.apk` (18.5 MB).
+- [x] Fixed Nat Geo HD & Nat Geo Wild Bengali audio bug: Replaced SK-Digital Kolkata relays with Tata Play 1080p DTH multi-track stream (`http://103.151.60.162:2122/play/a01f/index.m3u8?hls`) with Hindi mp2 + English eac3 tracks.
+- [x] Aligned 24-Hour TV Guide with authentic JioTV CDN schedule: Implemented `fetchJioChannelCatalogue()` in `EpgRepository.kt` with DB & memory cache sync across Home cards, Player HUD, and `EpgCatalogueBottomSheet`.
+- [x] Verified on non-rooted Android 15 emulator (`Pixel7_API35_PlayStore`): Captured screenshots proving live Jio schedule ("Africa's Deadliest", "World's Biggest Festival: Kumbh Mela") and 1080p Tata Play playback.
+- [x] User's rooted emulator (`emulator-5556`) strictly untouched.
+- [x] Deployed updated Cloudflare Worker to edge production.
 
 ## Immediate Next Steps
-- [ ] Commit and push TV features to branch `vibetv-mobile` and merge to `master`.
+- [ ] Commit and push changes to branch `vibetv-mobile`.
 
 ## Non-Negotiable Invariants
 - **1GB RAM TV Budget**: Total PSS $\le 35$MB on TV flavor; no heavy ML Kit or background daemon tasks.
