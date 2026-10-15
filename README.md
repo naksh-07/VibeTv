@@ -3,8 +3,8 @@
 > **Next-Gen, Zero-Bloat Native IPTV Player Built for Android 15 Smartphones**
 
 ### 📥 Downloads
-- 📱 **[VibeTv Mobile v1.3.0 (release/VibeTv-Mobile-v1.0.apk)](release/VibeTv-Mobile-v1.0.apk)** — **67.2 MB** (Active Development: Android 8.0 to Android 15, Touch Gestures, PiP, Native Subtitles, Live Caption Integration, Canonical Micro-EPG, Encrypted Timeshift & DVR)
-- 📺 **[VibeTv TV v1.0 (release/VibeTv-TV-v1.0.apk)](release/VibeTv-TV-v1.0.apk)** — **6.48 MB** (✅ **Completed & Frozen**: Android TV 9+ / D-Pad Remote DTH Edition)
+- 📱 **[VibeTv Mobile v1.6.0 (release/VibeTv-Mobile-v1.0.apk)](release/VibeTv-Mobile-v1.0.apk)** — **67.2 MB** (Active Development: Android 8.0 to Android 15, Touch Gestures, PiP, Native Subtitles, Live Caption Integration, JioTV Synchronized 24h EPG, Encrypted Timeshift & DVR)
+- 📺 **[VibeTv TV v1.0 (release/VibeTv-TV-v1.0.apk)](release/VibeTv-TV-v1.0.apk)** — **18.5 MB** (✅ **Completed & Frozen**: Android TV 9+ / 1GB RAM DTH Remote Edition)
 
 > [!IMPORTANT]
 > **TV Platform Status**: The Android TV edition is **100% complete, stable, and frozen**. All ongoing active development is strictly dedicated to **VibeTV Mobile** for modern Android smartphones.
