@@ -1010,6 +1010,8 @@ const ALLOWED_PROXY_DOMAINS = [
   "tangotv.in",
   "pishow.tv",
   "198.58.104.90",
+  "88.212.15.29",
+  "103.185.24.134",
   "cdn.com",
   "other.com"
 ];

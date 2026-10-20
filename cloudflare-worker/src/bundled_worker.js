@@ -8,7 +8,7 @@
  *  - GET /v1/proxy         (Lightweight HLS manifest/header proxy)
  */
 
-const fallbackChannels = [{"id": 127, "name": "National Geographic Wild HD", "category": "Wildlife & Nature", "description": "Priority Channel • Wildlife & Nature", "streamUrl": "http://103.185.24.134:3001/NATGEO-WILD-HD/index.m3u8", "logo": "https://i.imgur.com/MFeyj6q.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "jioId": 1332, "tvgId": "NatGeo.in", "source": "curated_baseline", "quality": "1080p", "backupUrls": [], "isHealthy": true, "rank_score": 100, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "isPriority": true, "isHot": true}, {"id": 125, "name": "National Geographic HD", "category": "Science & Exploration", "description": "Science aur exploration", "streamUrl": "http://103.185.24.134:3001/NATGEO-HD/index.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Natgeologo.svg/960px-Natgeologo.svg.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "jioId": 1335, "tvgId": "NatGeo.in", "source": "curated_baseline", "quality": "1080p", "backupUrls": [], "isHealthy": true, "rank_score": 95, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile"}, {"id": 2282, "name": "Curiosity NOW", "category": "Knowledge & Discoveries", "description": "Knowledge aur discoveries", "streamUrl": "https://amg00170-curiositystream-amg00170c3-rakuten-us-2289.playouts.now.amagi.tv/playlist/amg00170-curiositystreamllcfast-curiositynowrow-rakutenus/playlist.m3u8", "logo": "https://i.imgur.com/gJ9eMaG.png", "country": "US", "language": "eng", "target_lang": "English", "quality": "1080p", "source": "iptv-org-api", "channel_id": "CuriosityNOW.de", "is_subtitled_or_dual": true, "isSubtitled": true, "backupUrls": ["https://amg00170-amg00170c4-samsung-gb-4232.playouts.now.amagi.tv/playlist.m3u8"], "isHealthy": true, "rank_score": 90, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile"}, {"id": 1506, "name": "Bloomberg Originals", "category": "AI & Technology", "description": "AI aur technology", "streamUrl": "https://www.bloomberg.com/media-manifest/streams/originals-global.m3u8", "logo": "https://jiotvimages.cdn.jio.com/dare_images/images/Bloomberg_Originals.png", "country": "US", "language": "eng", "target_lang": "English", "quality": "1080p", "source": "iptv-org-api", "channel_id": "BloombergOriginals.us", "backupUrls": ["https://86fdc85a.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/TEctZ2JfQmxvb21iZXJnT3JpZ2luYWxzX0hMUw/playlist.m3u8"], "isHealthy": true, "rank_score": 85, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile"}, {"id": 478, "name": "RT Documentary", "category": "History & Society", "description": "History aur society", "streamUrl": "https://rt-rtd.rttv.com/dvr/rtdoc/playlist.m3u8", "logo": "https://i.imgur.com/aeu5zIC.png", "country": "RU", "language": "eng", "target_lang": "English", "quality": "1080p", "source": "iptv-org-api", "channel_id": "RTDocumentary.ru", "is_subtitled_or_dual": true, "isSubtitled": true, "backupUrls": [], "isHealthy": true, "rank_score": 80, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile"}, {"id": 480, "name": "Sony BBC Earth HD", "category": "Nature & Science", "description": "Nature aur science", "streamUrl": "http://103.185.24.134:3001/SONY-BBC/index.m3u8", "logo": "https://i.imgur.com/XVUGLxa.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "jioId": 821, "tvgId": "SonyBBCEarth.in@HD", "quality": "1080p", "source": "deep2772_hindi_punjabi", "backupUrls": [], "isHealthy": true, "rank_score": 75, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile"}, {"id": 506, "name": "Travelxp", "category": "Travel & Culture", "description": "Travel aur culture", "streamUrl": "https://amg00416-amg00416c9-samsung-in-4882.playouts.now.amagi.tv/playlist/amg00416-travelxp-travelxphd-samsungin/playlist.m3u8", "logo": "https://i.imgur.com/HUWEnc5.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "jioId": 164, "channel_id": "Travelxp.in", "quality": "1080p", "source": "iptv-org-api", "is_subtitled_or_dual": true, "isSubtitled": true, "backupUrls": [], "isHealthy": true, "rank_score": 70, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile"}, {"id": 1503, "name": "Animal Planet HD", "category": "Wildlife & Nature", "description": "Wildlife aur nature", "streamUrl": "https://drk6xq0vhn.gpcdn.net/live/animal_planet_hd_abr/index.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/2018_Animal_Planet_logo.svg/960px-2018_Animal_Planet_logo.svg.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "jioId": 286, "quality": "1080p", "source": "gpcdn", "backupUrls": ["http://23.239.31.26:8989/animalplanet/index.m3u8"], "isHealthy": true, "rank_score": 92, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile"}, {"id": 844, "name": "Discovery HD", "category": "Science & Exploration", "description": "Science aur exploration", "streamUrl": "https://drk6xq0vhn.gpcdn.net/live/discovery_hd_abr/index.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/2019_Discovery_logo.svg/960px-2019_Discovery_logo.svg.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "jioId": 463, "quality": "1080p", "source": "gpcdn", "backupUrls": [], "isHealthy": true, "rank_score": 93, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile"}, {"id": 158, "name": "Food Food", "category": "Lifestyle & Food", "description": "Sanjeev Kapoor & Ranveer Brar 24/7 Food Special", "streamUrl": "https://cdn.pishow.tv/ott/live/267/master.m3u8", "logo": "https://i.imgur.com/J930pA1.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "jioId": 561, "quality": "1080p", "source": "pishow", "backupUrls": ["https://mumt03.tangotv.in/Dsly5z3HFOODFOOD/index.m3u8"], "isHealthy": true, "rank_score": 88, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile"}, {"id": 121, "name": "History TV18 HD", "category": "History & Society", "description": "History aur society", "streamUrl": "https://amg01448-amg01448c16-samsung-in-3495.playouts.now.amagi.tv/playlist/amg01448-samsungindia-historychannelenglish-samsungin/playlist.m3u8", "logo": "https://i.imgur.com/zNJKdRf.png", "country": "IN", "language": "eng", "target_lang": "English", "jioId": 146, "quality": "1080p", "source": "amagi", "backupUrls": [], "isHealthy": true, "rank_score": 87, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile"}, {"id": 279, "name": "Discovery Science", "category": "Science & Exploration", "description": "Science aur exploration", "streamUrl": "https://drk6xq0vhn.gpcdn.net/live/discovery_science_abr/index.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Discovery_Science_-_Logo_2017.svg/960px-Discovery_Science_-_Logo_2017.svg.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "quality": "1080p", "source": "gpcdn", "backupUrls": [], "isHealthy": true, "rank_score": 86, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "jioId": 568}, {"id": 505, "name": "GOOD TiMES", "category": "Lifestyle & Food", "description": "Rocky & Mayur, Chef Kunal Kapur & Vicky Ratnani Modern Food", "streamUrl": "https://ndtvgoodtimeselemarchana.akamaized.net/hls/live/2093902-b/ndtvgoodtimes/ndtvgt/playlist.m3u8", "logo": "https://jiotv.catchup.cdn.jio.com/dare_images/images/NDTV_Good_Times.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "jioId": 560, "tvgId": "NDTVGoodTimes.in", "quality": "1080p", "source": "akamaized", "backupUrls": ["https://amg01448-samsungin-ndtvgoodtimes-samsungin-ad-gp.amagi.tv/playlist/amg01448-samsungin-ndtvgoodtimes-samsungin/playlist.m3u8"], "isHealthy": true, "rank_score": 90, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile"}];
+const fallbackChannels = [{"id": 127, "name": "National Geographic Wild HD", "category": "Wildlife & Nature", "description": "Priority Channel • Wildlife & Nature", "streamUrl": "http://103.185.24.134:3001/NATGEO-WILD-HD/index.m3u8", "logo": "https://i.imgur.com/MFeyj6q.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "jioId": 1332, "tvgId": "NatGeo.in", "source": "curated_baseline", "quality": "1080p", "backupUrls": ["http://88.212.15.29/live/test_ngw/playlist.m3u8"], "isHealthy": true, "rank_score": 100, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "isPriority": true, "isHot": true}, {"id": 125, "name": "National Geographic HD", "category": "Science & Exploration", "description": "Science aur exploration (Hindi Broadcast)", "streamUrl": "http://103.185.24.134:3001/NATGEO-HD/index.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Natgeologo.svg/960px-Natgeologo.svg.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "jioId": 1335, "tvgId": "NatGeo.in", "source": "curated_baseline", "quality": "1080p", "backupUrls": [], "isHealthy": true, "rank_score": 95, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile"}, {"id": 2282, "name": "Curiosity NOW", "category": "Knowledge & Discoveries", "description": "Knowledge aur discoveries", "streamUrl": "https://amg00170-curiositystream-amg00170c3-rakuten-us-2289.playouts.now.amagi.tv/playlist/amg00170-curiositystreamllcfast-curiositynowrow-rakutenus/playlist.m3u8", "logo": "https://i.imgur.com/gJ9eMaG.png", "country": "US", "language": "eng", "target_lang": "English", "quality": "1080p", "source": "iptv-org-api", "channel_id": "CuriosityNOW.de", "is_subtitled_or_dual": true, "isSubtitled": true, "backupUrls": ["https://amg00170-amg00170c4-samsung-gb-4232.playouts.now.amagi.tv/playlist.m3u8"], "isHealthy": true, "rank_score": 90, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile"}, {"id": 1506, "name": "Bloomberg Originals", "category": "AI & Technology", "description": "AI aur technology", "streamUrl": "https://www.bloomberg.com/media-manifest/streams/originals-global.m3u8", "logo": "https://jiotvimages.cdn.jio.com/dare_images/images/Bloomberg_Originals.png", "country": "US", "language": "eng", "target_lang": "English", "quality": "1080p", "source": "iptv-org-api", "channel_id": "BloombergOriginals.us", "backupUrls": ["https://86fdc85a.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/TEctZ2JfQmxvb21iZXJnT3JpZ2luYWxzX0hMUw/playlist.m3u8"], "isHealthy": true, "rank_score": 85, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile"}, {"id": 478, "name": "RT Documentary", "category": "History & Society", "description": "History aur society", "streamUrl": "https://rt-rtd.rttv.com/dvr/rtdoc/playlist.m3u8", "logo": "https://i.imgur.com/aeu5zIC.png", "country": "RU", "language": "eng", "target_lang": "English", "quality": "1080p", "source": "iptv-org-api", "channel_id": "RTDocumentary.ru", "is_subtitled_or_dual": true, "isSubtitled": true, "backupUrls": [], "isHealthy": true, "rank_score": 80, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile"}, {"id": 480, "name": "Sony BBC Earth HD", "category": "Nature & Science", "description": "Nature aur science (Hindi Broadcast)", "streamUrl": "http://103.185.24.134:3001/SONY-BBC/index.m3u8", "logo": "https://i.imgur.com/XVUGLxa.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "jioId": 821, "tvgId": "SonyBBCEarth.in@HD", "quality": "1080p", "source": "deep2772_hindi_punjabi", "backupUrls": ["http://88.212.15.29/live/test_bbc_eartch_hevc/playlist.m3u8"], "isHealthy": true, "rank_score": 75, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile"}, {"id": 506, "name": "Travelxp", "category": "Travel & Culture", "description": "Travel aur culture (Hindi Broadcast)", "streamUrl": "https://amg00416-amg00416c9-samsung-in-4882.playouts.now.amagi.tv/playlist/amg00416-travelxp-travelxphd-samsungin/playlist.m3u8", "logo": "https://i.imgur.com/HUWEnc5.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "jioId": 164, "channel_id": "Travelxp.in", "quality": "1080p", "source": "iptv-org-api", "is_subtitled_or_dual": true, "isSubtitled": true, "backupUrls": [], "isHealthy": true, "rank_score": 70, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile"}, {"id": 1503, "name": "Animal Planet HD", "category": "Wildlife & Nature", "description": "Wildlife aur nature", "streamUrl": "https://drk6xq0vhn.gpcdn.net/live/animal_planet_hd_abr/index.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/2018_Animal_Planet_logo.svg/960px-2018_Animal_Planet_logo.svg.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "jioId": 286, "quality": "720p", "source": "gpcdn", "backupUrls": ["http://23.239.31.26:8989/animalplanet/index.m3u8"], "isHealthy": true, "rank_score": 92, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile"}, {"id": 844, "name": "Discovery HD", "category": "Science & Exploration", "description": "Science aur exploration", "streamUrl": "https://drk6xq0vhn.gpcdn.net/live/discovery_hd_abr/index.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/2019_Discovery_logo.svg/960px-2019_Discovery_logo.svg.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "jioId": 463, "quality": "720p", "source": "gpcdn", "backupUrls": [], "isHealthy": true, "rank_score": 93, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile"}, {"id": 158, "name": "Food Food", "category": "Lifestyle & Food", "description": "Sanjeev Kapoor & Ranveer Brar 24/7 Food Special", "streamUrl": "https://cdn.pishow.tv/ott/live/267/master.m3u8", "logo": "https://i.imgur.com/J930pA1.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "jioId": 561, "quality": "576p", "source": "pishow", "backupUrls": ["https://mumt03.tangotv.in/Dsly5z3HFOODFOOD/index.m3u8"], "isHealthy": true, "rank_score": 88, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile"}, {"id": 121, "name": "History TV18 HD", "category": "History & Society", "description": "History aur society (Hindi Broadcast)", "streamUrl": "https://amg01448-amg01448c16-samsung-in-3495.playouts.now.amagi.tv/playlist/amg01448-samsungindia-historychannelhindi-samsungin/playlist.m3u8", "logo": "https://i.imgur.com/zNJKdRf.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "jioId": 146, "quality": "1080p", "source": "amagi", "backupUrls": ["https://amg01448-amg01448c16-samsung-in-3495.playouts.now.amagi.tv/playlist/amg01448-samsungindia-historychannelenglish-samsungin/playlist.m3u8"], "isHealthy": true, "rank_score": 87, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile"}, {"id": 279, "name": "Discovery Science", "category": "Science & Exploration", "description": "Science aur exploration", "streamUrl": "https://drk6xq0vhn.gpcdn.net/live/discovery_science_abr/index.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Discovery_Science_-_Logo_2017.svg/960px-Discovery_Science_-_Logo_2017.svg.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "quality": "720p", "source": "gpcdn", "backupUrls": [], "isHealthy": true, "rank_score": 86, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "jioId": 568}, {"id": 505, "name": "GOOD TiMES", "category": "Lifestyle & Food", "description": "Rocky & Mayur, Chef Kunal Kapur & Vicky Ratnani Modern Food", "streamUrl": "https://amg01448-samsungin-ndtvgoodtimes-samsungin-ad-gp.amagi.tv/playlist/amg01448-samsungin-ndtvgoodtimes-samsungin/playlist.m3u8", "logo": "https://jiotv.catchup.cdn.jio.com/dare_images/images/NDTV_Good_Times.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "jioId": 560, "tvgId": "NDTVGoodTimes.in", "quality": "1080p", "source": "amagi", "backupUrls": ["https://ndtvgoodtimeselemarchana.akamaized.net/hls/live/2093902-b/ndtvgoodtimes/ndtvgt/playlist.m3u8"], "isHealthy": true, "rank_score": 90, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile"}];
 /**
  * VibeTV Micro-EPG Lineups & Upstream Channel Mappings
  * Calibrated 24-Hour Production Schedules for the 7 Elite Knowledge Channels.
@@ -548,7 +548,7 @@ async function handleChannels(request, url, env, ctx) {
   const cache = (typeof caches !== "undefined" && caches.default) ? caches.default : null;
   // Versioned cache key busts legacy cache immediately across all edge locations
   const cacheUrl = new URL(url.toString());
-  cacheUrl.searchParams.set("catalog_rev", "7_elite_curated_v2");
+  cacheUrl.searchParams.set("catalog_rev", "7_elite_curated_v3");
   const cacheKey = new Request(cacheUrl.toString(), request);
 
   if (cache) {
@@ -1149,38 +1149,84 @@ export async function handleCatalogue(request, url, env, ctx) {
     : channels;
 
   for (const ch of targetChannels) {
-    const lineup = CHANNEL_LINEUPS[ch.id] || GENRE_LINEUPS[ch.category] || GENRE_LINEUPS["Wildlife & Nature"];
-    let totalMinutes = 0;
-    for (const s of lineup) totalMinutes += (s.duration || 30);
-    const totalMs = totalMinutes * 60 * 1000;
-    const cycleTime = ((istNow % totalMs) + totalMs) % totalMs;
+    const jioId = ch.jioId || JIO_CHANNEL_MAP[ch.id] || (ch.id === 1 ? JIO_CHANNEL_MAP[127] : null);
+    let shows = [];
 
-    let accMs = 0;
-    const shows = [];
+    if (jioId) {
+      try {
+        let epgItems = await fetchJioEpg(jioId, 0);
+        if (epgItems && epgItems.length > 0) {
+          const remainingToday = epgItems.filter(item => item.endEpoch > now).length;
+          if (remainingToday < 12) {
+            try {
+              const nextDayItems = await fetchJioEpg(jioId, 1);
+              if (nextDayItems && nextDayItems.length > 0) {
+                epgItems = epgItems.concat(nextDayItems);
+              }
+            } catch (_) {}
+          }
 
-    for (let i = 0; i < lineup.length; i++) {
-      const showItem = lineup[i];
-      const durMs = (showItem.duration || 30) * 60 * 1000;
-      const startMs = now - (cycleTime - accMs);
-      const endMs = startMs + durMs;
-      const isLive = now >= startMs && now < endMs;
-      const progress = isLive && durMs > 0
-        ? Math.min(100, Math.max(0, Math.floor(((now - startMs) / durMs) * 100)))
-        : (now >= endMs ? 100 : 0);
+          for (const item of epgItems) {
+            const startMs = item.startEpoch;
+            const endMs = item.endEpoch;
+            if (!startMs || !endMs || endMs <= startMs) continue;
 
-      shows.push({
-        title: showItem.title,
-        desc: showItem.desc,
-        duration: showItem.duration || 30,
-        start: startMs,
-        end: endMs,
-        start_time_str: formatISTTimeString(startMs),
-        end_time_str: formatISTTimeString(endMs),
-        is_live: isLive,
-        progress: progress
-      });
+            const durMs = endMs - startMs;
+            const durMin = item.duration || Math.max(1, Math.round(durMs / 60000));
+            const isLive = now >= startMs && now < endMs;
+            const progress = isLive && durMs > 0
+              ? Math.min(100, Math.max(0, Math.floor(((now - startMs) / durMs) * 100)))
+              : (now >= endMs ? 100 : 0);
 
-      accMs += durMs;
+            shows.push({
+              title: item.showname || "Live Broadcast",
+              desc: item.description || item.episode_desc || null,
+              duration: durMin,
+              start: startMs,
+              end: endMs,
+              start_time_str: formatISTTimeString(startMs),
+              end_time_str: formatISTTimeString(endMs),
+              is_live: isLive,
+              progress: progress
+            });
+          }
+        }
+      } catch (_) {}
+    }
+
+    if (shows.length === 0) {
+      const lineup = CHANNEL_LINEUPS[ch.id] || GENRE_LINEUPS[ch.category] || GENRE_LINEUPS["Wildlife & Nature"];
+      let totalMinutes = 0;
+      for (const s of lineup) totalMinutes += (s.duration || 30);
+      const totalMs = totalMinutes * 60 * 1000;
+      const cycleTime = ((istNow % totalMs) + totalMs) % totalMs;
+
+      let accMs = 0;
+
+      for (let i = 0; i < lineup.length; i++) {
+        const showItem = lineup[i];
+        const durMs = (showItem.duration || 30) * 60 * 1000;
+        const startMs = now - (cycleTime - accMs);
+        const endMs = startMs + durMs;
+        const isLive = now >= startMs && now < endMs;
+        const progress = isLive && durMs > 0
+          ? Math.min(100, Math.max(0, Math.floor(((now - startMs) / durMs) * 100)))
+          : (now >= endMs ? 100 : 0);
+
+        shows.push({
+          title: showItem.title,
+          desc: showItem.desc,
+          duration: showItem.duration || 30,
+          start: startMs,
+          end: endMs,
+          start_time_str: formatISTTimeString(startMs),
+          end_time_str: formatISTTimeString(endMs),
+          is_live: isLive,
+          progress: progress
+        });
+
+        accMs += durMs;
+      }
     }
 
     result.catalogues[ch.id.toString()] = {
@@ -1412,6 +1458,8 @@ const ALLOWED_PROXY_DOMAINS = [
   "tangotv.in",
   "pishow.tv",
   "198.58.104.90",
+  "88.212.15.29",
+  "103.185.24.134",
   "cdn.com",
   "other.com"
 ];
