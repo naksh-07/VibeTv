@@ -4,7 +4,7 @@
     "name": "National Geographic Wild HD",
     "category": "Wildlife & Nature",
     "description": "Priority Channel • Wildlife & Nature",
-    "streamUrl": "http://103.185.24.134:3001/NATGEO-WILD-HD/index.m3u8",
+    "streamUrl": "http://198.58.104.90:8989/natgeowild/index.m3u8",
     "logo": "https://i.imgur.com/MFeyj6q.png",
     "country": "IN",
     "language": "hin",
@@ -13,7 +13,9 @@
     "tvgId": "NatGeo.in",
     "source": "curated_baseline",
     "quality": "1080p",
-    "backupUrls": [],
+    "backupUrls": [
+      "http://103.185.24.134:3001/NATGEO-WILD-HD/index.m3u8"
+    ],
     "isHealthy": true,
     "rank_score": 100,
     "popularity_tier": "TIER_1_ELITE",
@@ -113,7 +115,7 @@
     "name": "Sony BBC Earth HD",
     "category": "Nature & Science",
     "description": "Nature aur science",
-    "streamUrl": "http://103.185.24.134:3001/SONY-BBC/index.m3u8",
+    "streamUrl": "http://88.212.15.29/live/test_bbc_eartch_hevc/playlist.m3u8",
     "logo": "https://i.imgur.com/XVUGLxa.png",
     "country": "IN",
     "language": "hin",
@@ -122,7 +124,9 @@
     "tvgId": "SonyBBCEarth.in@HD",
     "quality": "1080p",
     "source": "deep2772_hindi_punjabi",
-    "backupUrls": [],
+    "backupUrls": [
+      "http://103.185.24.134:3001/SONY-BBC/index.m3u8"
+    ],
     "isHealthy": true,
     "rank_score": 75,
     "popularity_tier": "TIER_1_ELITE",

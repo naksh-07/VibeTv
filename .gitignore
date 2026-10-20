@@ -26,3 +26,7 @@ __pycache__/
 
 # Local audit snapshots
 audit_snapshots/
+
+# PC binaries & Release archives (>100MB)
+release/VibeTV-PC*
+*.zip

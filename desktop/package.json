@@ -1,0 +1,55 @@
+{
+  "name": "vibetv-pc",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "VibeTV PC - Premium Live IPTV & 24h EPG Guide for Windows",
+  "author": "Suraj <naksh-07>",
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "package:win": "npm run build && electron-builder --win dir",
+    "package:zip": "npm run package:win && powershell Compress-Archive -Force -Path dist-release/win-unpacked/* -DestinationPath dist-release/VibeTV-PC-v1.0-Portable.zip"
+  },
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "hls.js": "^1.5.17",
+    "lucide-react": "^0.475.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tailwind-merge": "^2.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.19",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "electron": "^34.2.0",
+    "electron-builder": "^25.1.8",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0",
+    "vite-plugin-electron": "^0.29.0",
+    "vite-plugin-electron-renderer": "^0.14.6"
+  },
+  "build": {
+    "appId": "com.naksh.vibetv",
+    "productName": "VibeTV",
+    "directories": {
+      "output": "dist-release"
+    },
+    "win": {
+      "target": "dir",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
