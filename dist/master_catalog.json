@@ -27,21 +27,24 @@
     "id": 125,
     "name": "National Geographic HD",
     "category": "Science & Exploration",
-    "description": "Science aur exploration (Hindi Broadcast)",
-    "streamUrl": "http://103.185.24.134:3001/NATGEO-HD/index.m3u8",
+    "description": "Authentic National Geographic HD (English)",
+    "streamUrl": "http://23.237.104.106:8080/USA_NAT_GEO/index.m3u8",
     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Natgeologo.svg/960px-Natgeologo.svg.png",
-    "country": "IN",
-    "language": "hin",
-    "target_lang": "Hindi",
-    "jioId": 1335,
-    "tvgId": "NatGeo.in",
+    "country": "US",
+    "language": "eng",
+    "target_lang": "English",
+    "tvgId": "NationalGeographic.us",
     "source": "curated_baseline",
     "quality": "1080p",
-    "backupUrls": [],
+    "backupUrls": [
+      "http://15.204.246.24:8080/NatGeoHD/index.m3u8"
+    ],
     "isHealthy": true,
     "rank_score": 95,
     "popularity_tier": "TIER_1_ELITE",
-    "device_target": "mobile"
+    "device_target": "mobile",
+    "isSubtitled": true,
+    "is_subtitled_or_dual": true
   },
   {
     "id": 2282,
@@ -112,8 +115,8 @@
     "id": 480,
     "name": "Sony BBC Earth HD",
     "category": "Nature & Science",
-    "description": "Nature aur science (Hindi Broadcast)",
-    "streamUrl": "http://103.185.24.134:3001/SONY-BBC/index.m3u8",
+    "description": "Sony BBC Earth HD (Hindi & English Multi-Audio)",
+    "streamUrl": "http://live.balajibroadband.com:3500/live/821.m3u8",
     "logo": "https://i.imgur.com/XVUGLxa.png",
     "country": "IN",
     "language": "hin",
@@ -123,19 +126,21 @@
     "quality": "1080p",
     "source": "deep2772_hindi_punjabi",
     "backupUrls": [
-      "http://88.212.15.29/live/test_bbc_eartch_hevc/playlist.m3u8"
+      "http://103.185.24.134:3001/SONY-BBC/index.m3u8"
     ],
     "isHealthy": true,
     "rank_score": 75,
     "popularity_tier": "TIER_1_ELITE",
-    "device_target": "mobile"
+    "device_target": "mobile",
+    "isSubtitled": true,
+    "is_subtitled_or_dual": true
   },
   {
     "id": 506,
     "name": "Travelxp",
     "category": "Travel & Culture",
-    "description": "Travel aur culture (Hindi Broadcast)",
-    "streamUrl": "https://amg00416-amg00416c9-samsung-in-4882.playouts.now.amagi.tv/playlist/amg00416-travelxp-travelxphd-samsungin/playlist.m3u8",
+    "description": "Travelxp HD (Hindi Broadcast & Dual Audio)",
+    "streamUrl": "http://live.balajibroadband.com:3500/live/562.m3u8",
     "logo": "https://i.imgur.com/HUWEnc5.png",
     "country": "IN",
     "language": "hin",
@@ -146,7 +151,9 @@
     "source": "iptv-org-api",
     "is_subtitled_or_dual": true,
     "isSubtitled": true,
-    "backupUrls": [],
+    "backupUrls": [
+      "https://amg00416-amg00416c9-samsung-in-4882.playouts.now.amagi.tv/playlist/amg00416-travelxp-travelxphd-samsungin/playlist.m3u8"
+    ],
     "isHealthy": true,
     "rank_score": 70,
     "popularity_tier": "TIER_1_ELITE",
@@ -160,13 +167,13 @@
     "streamUrl": "https://drk6xq0vhn.gpcdn.net/live/animal_planet_hd_abr/index.m3u8",
     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/2018_Animal_Planet_logo.svg/960px-2018_Animal_Planet_logo.svg.png",
     "country": "IN",
-    "language": "hin",
+    "language": "eng",
     "target_lang": "Hindi",
     "jioId": 286,
-    "quality": "720p",
+    "quality": "720p HD",
     "source": "gpcdn",
     "backupUrls": [
-      "http://23.239.31.26:8989/animalplanet/index.m3u8"
+      "http://23.237.104.106:8080/USA_ANIMAL_PLANET/index.m3u8"
     ],
     "isHealthy": true,
     "rank_score": 92,
@@ -181,12 +188,14 @@
     "streamUrl": "https://drk6xq0vhn.gpcdn.net/live/discovery_hd_abr/index.m3u8",
     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/2019_Discovery_logo.svg/960px-2019_Discovery_logo.svg.png",
     "country": "IN",
-    "language": "hin",
-    "target_lang": "Hindi",
+    "language": "eng",
+    "target_lang": "English",
     "jioId": 463,
     "quality": "720p",
     "source": "gpcdn",
-    "backupUrls": [],
+    "backupUrls": [
+      "http://103.151.60.162:2122/play/a01k"
+    ],
     "isHealthy": true,
     "rank_score": 93,
     "popularity_tier": "TIER_1_ELITE",
@@ -227,6 +236,7 @@
     "quality": "1080p",
     "source": "amagi",
     "backupUrls": [
+      "http://live.balajibroadband.com:3500/live/578.m3u8",
       "https://amg01448-amg01448c16-samsung-in-3495.playouts.now.amagi.tv/playlist/amg01448-samsungindia-historychannelenglish-samsungin/playlist.m3u8"
     ],
     "isHealthy": true,
@@ -242,11 +252,13 @@
     "streamUrl": "https://drk6xq0vhn.gpcdn.net/live/discovery_science_abr/index.m3u8",
     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Discovery_Science_-_Logo_2017.svg/960px-Discovery_Science_-_Logo_2017.svg.png",
     "country": "IN",
-    "language": "hin",
-    "target_lang": "Hindi",
-    "quality": "720p",
+    "language": "eng",
+    "target_lang": "English",
+    "quality": "720p HD",
     "source": "gpcdn",
-    "backupUrls": [],
+    "backupUrls": [
+      "http://103.151.60.162:2122/play/a01j/index.m3u8"
+    ],
     "isHealthy": true,
     "rank_score": 86,
     "popularity_tier": "TIER_1_ELITE",
@@ -258,21 +270,22 @@
     "name": "GOOD TiMES",
     "category": "Lifestyle & Food",
     "description": "Rocky & Mayur, Chef Kunal Kapur & Vicky Ratnani Modern Food",
-    "streamUrl": "https://amg01448-samsungin-ndtvgoodtimes-samsungin-ad-gp.amagi.tv/playlist/amg01448-samsungin-ndtvgoodtimes-samsungin/playlist.m3u8",
+    "streamUrl": "https://ndtvgoodtimeselemarchana.akamaized.net/hls/live/2093902-b/ndtvgoodtimes/ndtvgt/playlist.m3u8",
     "logo": "https://jiotv.catchup.cdn.jio.com/dare_images/images/NDTV_Good_Times.png",
     "country": "IN",
-    "language": "hin",
-    "target_lang": "Hindi",
+    "language": "eng",
+    "target_lang": "English",
     "jioId": 560,
     "tvgId": "NDTVGoodTimes.in",
-    "quality": "1080p",
-    "source": "amagi",
+    "quality": "1080p FHD",
+    "source": "akamai",
     "backupUrls": [
-      "https://ndtvgoodtimeselemarchana.akamaized.net/hls/live/2093902-b/ndtvgoodtimes/ndtvgt/playlist.m3u8"
+      "https://amg01448-samsungin-ndtvgoodtimes-samsungin-ad-gp.amagi.tv/playlist/amg01448-samsungin-ndtvgoodtimes-samsungin/playlist.m3u8"
     ],
     "isHealthy": true,
     "rank_score": 90,
     "popularity_tier": "TIER_1_ELITE",
-    "device_target": "mobile"
+    "device_target": "mobile",
+    "is_subtitled_or_dual": true
   }
 ]

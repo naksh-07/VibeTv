@@ -1012,6 +1012,7 @@ const ALLOWED_PROXY_DOMAINS = [
   "198.58.104.90",
   "88.212.15.29",
   "103.185.24.134",
+  "balajibroadband.com",
   "cdn.com",
   "other.com"
 ];

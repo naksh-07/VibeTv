@@ -248,11 +248,19 @@ class PlayerEngine(
     }
 
     private fun createMediaItem(url: String, sessionId: Long = currentSessionId, channelId: Int = currentChannel?.id ?: 0): MediaItem {
-        return MediaItem.Builder()
+        val builder = MediaItem.Builder()
             .setMediaId("$sessionId:$channelId")
             .setUri(url)
-            .setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8)
-            .build()
+
+        val cleanUrl = url.lowercase().substringBefore("?")
+        if (cleanUrl.contains(".m3u8")) {
+            builder.setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8)
+        } else if (cleanUrl.contains(".mpd")) {
+            builder.setMimeType(androidx.media3.common.MimeTypes.APPLICATION_MPD)
+        } else if (cleanUrl.endsWith(".ts") || cleanUrl.contains("/play/")) {
+            builder.setMimeType(androidx.media3.common.MimeTypes.VIDEO_MP2T)
+        }
+        return builder.build()
     }
 
     fun getProxiedStreamUrl(originalUrl: String, country: String? = null): String {

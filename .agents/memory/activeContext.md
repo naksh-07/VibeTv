@@ -4,35 +4,56 @@
 
 # Active Context: VibeTv (LiteIPTV)
 
-## Current Status: 13-Channel Full Scale Audit & High-Reliability Overhaul Complete
-- **Platform Coverage**:
-  - **VibeTV Mobile**: Shipped and updated at `release/VibeTv-Mobile-v1.0.apk` (67.2 MB, Catalog v15).
-  - **VibeTV Android TV**: Built and assembled as `release/VibeTv-TV-v1.0.apk` (18.5 MB) [PERMANENTLY FROZEN].
-  - **VibeTV PC**: Full 1:1 portable release at `release/VibeTV-PC-v1.0-Portable/VibeTV.exe`.
-  - **Cloudflare Edge Worker**: Deployed to production (`vibetv-backend.riyasaksena502.workers.dev`).
-
-## 13-Channel Audit & Calibration Matrix (Catalog v15)
-- [x] **History TV18 HD (#121)**: Upgraded from English stream to authentic **1080p Full HD Hindi** (`historychannelhindi-samsungin` on Amagi Samsung TV Plus India) with 1080p English as instant auto-failover.
-- [x] **GOOD TiMES (#505)**: Promoted from 360p potato feed (`ndtvgoodtimeselemarchana.akamaized.net`) to authentic **1080p Full HD** (`amg01448-samsungin-ndtvgoodtimes-samsungin` on Amagi).
-- [x] **National Geographic HD (#125)**: Purged dead primary IP (`181.119.66.28:8081`), set working **1080p H.264 Hindi** feed (`103.185.24.134:3001/NATGEO-HD/index.m3u8`).
-- [x] **National Geographic Wild HD (#127)**: Retained verified **1080p H.264 Hindi** stream with live 1080p HEVC backup on `:80`.
-- [x] **Sony BBC Earth HD (#480)**: Verified **1080p H.264 Hindi** stream with live backup on `:80`.
-- [x] **Travelxp (#506)**: Verified **1080p Full HD Hindi** stream on Amagi Samsung TV Plus India.
-- [x] **Discovery HD (#844) & Animal Planet HD (#1503) & Discovery Science (#279)**: Verified stable **720p H.264** streams on `gpcdn.net`.
-- [x] **Food Food (#158)**: Verified **576p SD (1024x576, 2.34 Mbps)** Hindi cooking broadcast on PiShow OTT.
-- [x] **Curiosity NOW (#2282), Bloomberg (#1506), RT Doc (#478)**: Verified pristine **1080p Full HD** English feeds with subtitles.
-
-## Infrastructure & Edge Resilience
-- [x] **Cloudflare Edge Worker (`vibetv-backend`)**:
-  - Expanded `ALLOWED_PROXY_DOMAINS` to include `88.212.15.29` and `103.185.24.134`.
-  - All 15 unit tests passed (`test/worker.test.js`).
-  - Deployed to live production edge (`vibetv-backend.riyasaksena502.workers.dev`).
-  - Edge endpoint `/v1/channels` verified live (HTTP 200, 13 channels returned).
-- [x] **Client Catalog Version Bump**:
-  - Bumped `CURRENT_CATALOG_VERSION = 15` in `ChannelRepository.kt` to force immediate stale cache invalidation across all installed Android apps.
-  - Synchronized `app/src/main/assets/channels.json`, `cloudflare-worker/src/fallback_channels.json`, `cloudflare-worker/src/fallback_channels_mobile.json`, and `dist/master_catalog.json`.
-- [x] **Mobile Release Assembly**:
-  - Successfully built `app-mobile-release.apk` (67.2 MB) and updated `release/VibeTv-Mobile-v1.0.apk`.
+## Current Sprint: Live Channel-by-Channel Interactive Verification (Rooted Emulator)
+- **Methodology**: Systematic 1-by-1 live verification on `emulator-5554` (Pixel 7 API 34 Rooted) in GUI with Suraj. Checking video smoothness, connection stability, authentic Hindi audio, and track selection.
+- **Track Progress**:
+  - [x] **Channel #1: National Geographic Wild HD (#127)**: **VERIFIED & LOCKED**. Primary stream `http://103.185.24.134:3001/NATGEO-WILD-HD/index.m3u8` running silky smooth with authentic Hindi audio. Verified live by Suraj.
+  - [x] **Channel #2: National Geographic HD (#125)**: **VERIFIED & LOCKED**.
+    - Stream: `http://23.237.104.106:8080/USA_NAT_GEO/index.m3u8` (1080p H.264 @ 30fps, AAC Stereo, English Audio).
+    - Backup: `http://15.204.246.24:8080/NatGeoHD/index.m3u8`
+    - Metadata/EPG: Set to `country: "US"`, `tvgId: "NationalGeographic.us"`, synced across all JSON catalogs and live Cloudflare Worker EPG backend.
+  - [x] **Channel #3: Curiosity NOW (#2282)**: **VERIFIED & LOCKED**.
+    - Stream: `https://amg00170-curiositystream-amg00170c3-rakuten-us-2289.playouts.now.amagi.tv/playlist/...` (1080p Amagi CDN, English Audio, WebVTT/CC Subtitles).
+    - Status: Silky smooth playback confirmed live by Suraj.
+  - [x] **Channel #4: Bloomberg Originals (#1506)**: **VERIFIED & LOCKED**.
+    - Stream: `https://www.bloomberg.com/media-manifest/streams/originals-global.m3u8` (1080p Akamai Edge CDN, English Audio).
+    - Status: Silky smooth playback confirmed live by Suraj.
+  - [x] **Channel #5: RT Documentary (#478)**: **VERIFIED & LOCKED**.
+    - Stream: `https://rt-rtd.rttv.com/dvr/rtdoc/playlist.m3u8` (1080p RT CDN, English Audio).
+    - Status: Silky smooth playback confirmed live by Suraj.
+  - [x] **Channel #6: Sony BBC Earth HD (#480)**: **DISCOVERED & CONFIGURED HINDI MULTI-AUDIO (WITH FROZEN ENGLISH BACKUP)**.
+    - Primary: `http://live.balajibroadband.com:3500/live/821.m3u8` (1080p Full HD, Broadpeak HLS, Hindi Default + English/Tamil/Telugu Multi-Audio).
+    - Frozen English Backup: `http://103.185.24.134:3001/SONY-BBC/index.m3u8` (1080p Sun Direct HD DTH feed, English Audio).
+    - Verified on Emulator: Frame captured (`balaji_821_frame.png` & `emulator_screen_ch6_hindi.png`), Hindi audio clip extracted (`check_sony_bbc_hindi_audio.mp3`).
+  - [x] **Channel #7: Travelxp (#506)**: **DISCOVERED & CONFIGURED HINDI BROADCAST (WITH FROZEN ENGLISH BACKUP)**.
+    - Primary: `http://live.balajibroadband.com:3500/live/562.m3u8` (1080p Full HD, Broadpeak HLS, Hindi Default + English Dual Audio).
+    - Frozen English Backup: `https://amg00416-amg00416c9-samsung-in-4882.playouts.now.amagi.tv/playlist/amg00416-travelxp-travelxphd-samsungin/playlist.m3u8` (1080p Samsung TV Plus India, English Narration).
+    - Verified on Emulator: Frame captured (`balaji_562_frame.png` & `emulator_screen_ch7_hindi.png`), Hindi audio clip extracted (`check_travelxp_hindi_audio.mp3`).
+  - [x] **Channel #8: Animal Planet HD (#1503)**: **VERIFIED & LOCKED**.
+    - Primary: https://drk6xq0vhn.gpcdn.net/live/animal_planet_hd_abr/index.m3u8 (720p English, butter smooth playback confirmed by Suraj).
+    - Backup: http://23.237.104.106:8080/USA_ANIMAL_PLANET/index.m3u8 (1080p English backup).
+  - [x] **Channel #9: Discovery HD (#844)**: **VERIFIED & LOCKED (ENGLISH 720p SMOOTH)**.
+    - Diagnostics & Resolution:
+      - Blacklisted http://103.185.24.134:3001/Discovery/index.m3u8: Geo-located to Chittagong, Bangladesh (CONNECT 3 ISP) with hardcoded Bengali AAC audio (0x1c79). Permanently purged!
+      - Primary locked to verified rock-solid feed: https://drk6xq0vhn.gpcdn.net/live/discovery_hd_abr/index.m3u8 (720p HD, pristine English AAC, buttery smooth 0 buffer).
+      - Language tags locked to eng / English.
+      - Backup: http://103.151.60.162:2122/play/a01k (raw multi-audio TS).
+      - Deployed to Cloudflare Worker (version 768f0f65-7f82-4b6e-86d7-de44c7be5ecd) & built in debug APK.
+  - [x] **Channel #10: Food Food (#158)**: **VERIFIED & LOCKED**.
+    - Primary: https://cdn.pishow.tv/ott/live/267/master.m3u8 (576p SD, authentic Hindi cooking shows, AAC audio, verified smooth by Suraj).
+    - Backup: https://mumt03.tangotv.in/Dsly5z3HFOODFOOD/index.m3u8 (360p Tango TV fallback).
+  - [x] **Channel #11: History TV18 HD (#121)**: **VERIFIED & LOCKED**.
+    - Primary: https://amg01448-amg01448c16-samsung-in-3495.playouts.now.amagi.tv/playlist/amg01448-samsungindia-historychannelhindi-samsungin/playlist.m3u8 (1080p Full HD, authentic Hindi audio, confirmed smooth by Suraj).
+    - Backup 1: http://live.balajibroadband.com:3500/live/578.m3u8 (1080p Full HD Broadpeak relay, Hindi).
+    - Backup 2: https://amg01448-amg01448c16-samsung-in-3495.playouts.now.amagi.tv/playlist/amg01448-samsungindia-historychannelenglish-samsungin/playlist.m3u8 (1080p English feed).
+  - [x] **Channel #12: Discovery Science (#279)**: **VERIFIED & LOCKED**.
+    - Primary: https://drk6xq0vhn.gpcdn.net/live/discovery_science_abr/index.m3u8 (720p HD @ 25fps, AAC audio crystal clear, 0-buffer GPCDN, verified by Suraj).
+    - Backup: http://103.151.60.162:2122/play/a01j/index.m3u8 (Tata Play DTH relay).
+  - [x] **Channel #13: GOOD TiMES (#505)**: **VERIFIED & LOCKED (ENGLISH LIFESTYLE 1080p)**.
+    - Classification: 1080p Full HD English lifestyle & food channel (Indian origin, English broadcast, locked as per user directive).
+    - Primary: https://ndtvgoodtimeselemarchana.akamaized.net/hls/live/2093902-b/ndtvgoodtimes/ndtvgt/playlist.m3u8 (1080p Full HD Direct Akamai CDN, crystal clear AAC audio).
+    - Backup: https://amg01448-samsungin-ndtvgoodtimes-samsungin-ad-gp.amagi.tv/playlist/amg01448-samsungin-ndtvgoodtimes-samsungin/playlist.m3u8 (Amagi FAST).
+  - [x] **MILESTONE COMPLETE**: All 13 Initial Infotainment & Knowledge Channels 100% Tested on Hardware & Locked.
 
 ## Non-Negotiable Invariants
 - **TV Status**: Android TV app is frozen.

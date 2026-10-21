@@ -6,7 +6,6 @@
 
 export const JIO_CHANNEL_MAP = {
   127: 1332, // Nat Geo Wild HD (Real Jio Infotainment ID)
-  125: 1335, // National Geographic HD (Real Jio Infotainment ID)
   1503: 286, // Animal Planet HD English (Real Jio Infotainment ID)
   844: 463,  // Discovery HD English (Real Jio Infotainment ID)
   279: 568,  // Discovery Science English (Real Jio Infotainment ID)
