@@ -54,11 +54,11 @@
     - Primary: https://ndtvgoodtimeselemarchana.akamaized.net/hls/live/2093902-b/ndtvgoodtimes/ndtvgt/playlist.m3u8 (1080p Full HD Direct Akamai CDN, crystal clear AAC audio).
     - Backup: https://amg01448-samsungin-ndtvgoodtimes-samsungin-ad-gp.amagi.tv/playlist/amg01448-samsungin-ndtvgoodtimes-samsungin/playlist.m3u8 (Amagi FAST).
   - [x] **MILESTONE COMPLETE**: All 13 Initial Infotainment & Knowledge Channels 100% Tested on Hardware & Locked.
-  - [x] **LINEUP RESTRICTED STRICTLY TO USER SPECIFICATION (33 CHANNELS ONLY)**:
+  - [x] **LINEUP EXPANDED STRICTLY WITH 6 REQUESTED CHANNELS (39 CHANNELS TOTAL)**:
     - **13 Locked Original**: Nat Geo Wild HD (#127), Nat Geo HD (#125), Curiosity NOW (#2282), Bloomberg Originals (#1506), RT Documentary (#478), Sony BBC Earth HD (#480), Travelxp (#506), Animal Planet HD (#1503), Discovery HD (#844), Food Food (#158), History TV18 HD (#121), Discovery Science (#279), GOOD TiMES (#505).
-    - **User Requested Retained**: Epic TV (#2000), 9XM (#1009), The Q (Curated) (#1225), CNBC FAST / Make It (#1447), DocuBay (#2040), Bloomberg TV+ HD (#1474), Animax FAST (#1276), AutoCar India (#1230), Red Bull TV (#4609), Reuters Now (#4574), WaterBear Network (#4502), Top Gear (#2515), WildEarth Live (#3533), Love Nature 4K (#3532), beIN SPORTS XTRA (#2372), RetroCrush (#3207), DUST (#3050), Fuel TV (#2400), Nautical Channel (#2450), NOVA / PBS America (#3565).
-    - **Purged Unrequested**: Epic Bharat (#2001), Foodxp (#2106), Zee Cine Classic (#1008), The Movie Club (#1001), Aaj Tak HD (#1000), FIFA+ (#1903), Cricket Gold (#1900) permanently wiped!
-    - **Deployment**: Edge Worker v`d70c9cfd-b2be-48b6-98c4-139e6a2e9b91` deployed; catalog revision bumped to `fast_elite_curated_v5` / client `CURRENT_CATALOG_VERSION = 17`. Android debug APK built and installed on emulator.
+    - **FAST Lineup Retained**: Epic TV (#2000), 9XM (#1009), The Q (Curated) (#1225), CNBC FAST / Make It (#1447), DocuBay (#2040), Bloomberg TV+ HD (#1474), Animax FAST (#1276), AutoCar India (#1230), Red Bull TV (#4609), Reuters Now (#4574), WaterBear Network (#4502), Top Gear (#2515), WildEarth Live (#3533), Love Nature 4K (#3532), beIN SPORTS XTRA (#2372), RetroCrush (#3207), DUST (#3050), Fuel TV (#2400), Nautical Channel (#2450), NOVA / PBS America (#3565).
+    - **6 New Verified Additions**: Foodxp (#2106 1080p), The Movie Club (#1001 1080p Hindi), Hollywood Desi (#1123 1080p Hindi Dubbed), Paramount Movie Channel (#1250 720p Pluto), WB TV Movies (Warner Bros) (#1050 720p Pluto), Sony Cine / Sony Canal (#1080 720p KlowdTV).
+    - **Deployment**: Edge Worker v`f4ba4edf-add7-44ca-a02d-b75881ac1023` deployed; catalog revision bumped to `fast_elite_curated_v6` / client `CURRENT_CATALOG_VERSION = 18`. Android debug APK built and installed on emulator.
 
 ## Non-Negotiable Invariants
 - **TV Status**: Android TV app is frozen.
