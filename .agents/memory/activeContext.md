@@ -54,11 +54,11 @@
     - Primary: https://ndtvgoodtimeselemarchana.akamaized.net/hls/live/2093902-b/ndtvgoodtimes/ndtvgt/playlist.m3u8 (1080p Full HD Direct Akamai CDN, crystal clear AAC audio).
     - Backup: https://amg01448-samsungin-ndtvgoodtimes-samsungin-ad-gp.amagi.tv/playlist/amg01448-samsungin-ndtvgoodtimes-samsungin/playlist.m3u8 (Amagi FAST).
   - [x] **MILESTONE COMPLETE**: All 13 Initial Infotainment & Knowledge Channels 100% Tested on Hardware & Locked.
-  - [x] **SAMSUNG TV PLUS / AMAGI FAST EXPANSION (39 CHANNELS LIVE)**:
-    - **Category 1 (Direct India IP - Hindi)**: Epic TV (#2000 1080p), Epic Bharat (#2001 1080p), 9XM (#1009 1080p), Foodxp (#2106 1080p), The Q India (#1225 576p), Zee Cine Classic (#1008 1080p), The Movie Club (#1001 1080p), CNBC AWAAZ (#1447 1080p), Aaj Tak HD (#1000 1080p).
-    - **Category 2 (Direct India IP - English/Dual/Intl)**: DocuBay (#2040 1080p dual), Bloomberg TV (#1474 1080p), Animax FAST (#1276 1080p jpn/eng sub), Auto Live (#1230 1080p), Red Bull TV (#4609 1080p), Reuters Now (#4574 1080p), FIFA+ (#1903 1080p), Cricket Gold (#1900 1080p), WaterBear (#4502 1080p).
-    - **Category 3 (Global / US Networks - Direct Bypassed)**: Top Gear (#2515 Pluto 720p ABR + WebVTT), WildEarth Live (#3533 1080p), Love Nature 4K (#3532 4K/1080p), beIN SPORTS XTRA (#2372 1080p), RetroCrush (#3207 1080p), DUST (#3050 1080p), Fuel TV (#2400 1080p), Nautical Channel (#2450 720p).
-    - **Deployment**: Edge Worker v`b70ec03c-b411-479d-89c2-09df4b1074f0` deployed; catalog revision bumped to `fast_elite_curated_v4` / client `CURRENT_CATALOG_VERSION = 16`. Build successful in 35s.
+  - [x] **LINEUP RESTRICTED STRICTLY TO USER SPECIFICATION (33 CHANNELS ONLY)**:
+    - **13 Locked Original**: Nat Geo Wild HD (#127), Nat Geo HD (#125), Curiosity NOW (#2282), Bloomberg Originals (#1506), RT Documentary (#478), Sony BBC Earth HD (#480), Travelxp (#506), Animal Planet HD (#1503), Discovery HD (#844), Food Food (#158), History TV18 HD (#121), Discovery Science (#279), GOOD TiMES (#505).
+    - **User Requested Retained**: Epic TV (#2000), 9XM (#1009), The Q (Curated) (#1225), CNBC FAST / Make It (#1447), DocuBay (#2040), Bloomberg TV+ HD (#1474), Animax FAST (#1276), AutoCar India (#1230), Red Bull TV (#4609), Reuters Now (#4574), WaterBear Network (#4502), Top Gear (#2515), WildEarth Live (#3533), Love Nature 4K (#3532), beIN SPORTS XTRA (#2372), RetroCrush (#3207), DUST (#3050), Fuel TV (#2400), Nautical Channel (#2450), NOVA / PBS America (#3565).
+    - **Purged Unrequested**: Epic Bharat (#2001), Foodxp (#2106), Zee Cine Classic (#1008), The Movie Club (#1001), Aaj Tak HD (#1000), FIFA+ (#1903), Cricket Gold (#1900) permanently wiped!
+    - **Deployment**: Edge Worker v`d70c9cfd-b2be-48b6-98c4-139e6a2e9b91` deployed; catalog revision bumped to `fast_elite_curated_v5` / client `CURRENT_CATALOG_VERSION = 17`. Android debug APK built and installed on emulator.
 
 ## Non-Negotiable Invariants
 - **TV Status**: Android TV app is frozen.

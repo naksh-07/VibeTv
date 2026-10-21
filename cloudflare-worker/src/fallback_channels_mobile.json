@@ -313,28 +313,6 @@
     "isHot": true
   },
   {
-    "id": 2001,
-    "name": "Epic Bharat",
-    "category": "Entertainment",
-    "description": "Desi kahaniya aur cultural entertainment",
-    "streamUrl": "https://jmp2.uk/stvp-IN1700011V7",
-    "logo": "https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/IN1700011V7_20230614T014740.png",
-    "country": "IN",
-    "language": "hin",
-    "target_lang": "Hindi",
-    "quality": "1080p",
-    "source": "samsung_fast",
-    "channel_id": "EpicBharat.in",
-    "tvgId": "EpicBharat.in",
-    "backupUrls": [
-      "https://d1mbzned5sqs2u.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-2umk3abbv7b2o/master.m3u8"
-    ],
-    "isHealthy": true,
-    "rank_score": 90,
-    "popularity_tier": "TIER_1_ELITE",
-    "device_target": "mobile"
-  },
-  {
     "id": 1009,
     "name": "9XM",
     "category": "Music",
@@ -358,30 +336,8 @@
     "isHot": true
   },
   {
-    "id": 2106,
-    "name": "Foodxp",
-    "category": "Lifestyle & Food",
-    "description": "Continental and Indian culinary masterpieces",
-    "streamUrl": "https://jmp2.uk/stvp-IN3000003QJ",
-    "logo": "https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/IN3000003QJ_20230614T014741.png",
-    "country": "IN",
-    "language": "hin",
-    "target_lang": "Hindi",
-    "quality": "1080p",
-    "source": "samsung_fast",
-    "channel_id": "Foodxp.in",
-    "tvgId": "Foodxp.in",
-    "backupUrls": [
-      "https://amg00416-amg00416c10-samsung-in-4883.playouts.now.amagi.tv/playlist/amg00416-travelxp-foodxp-samsungin/playlist.m3u8"
-    ],
-    "isHealthy": true,
-    "rank_score": 88,
-    "popularity_tier": "TIER_1_ELITE",
-    "device_target": "mobile"
-  },
-  {
     "id": 1225,
-    "name": "The Q India",
+    "name": "The Q (Curated)",
     "category": "Entertainment",
     "description": "Desi digital dramas aur comedy web series",
     "streamUrl": "http://103.175.73.12:8080/live/25/25_0.m3u8",
@@ -400,54 +356,8 @@
     "device_target": "mobile"
   },
   {
-    "id": 1008,
-    "name": "Zee Cine Classic",
-    "category": "Movies",
-    "description": "Golden era Hindi cinema blockbusters",
-    "streamUrl": "https://jmp2.uk/stvp-IN21000014R",
-    "logo": "https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/IN21000014R_20230614T014743.png",
-    "country": "IN",
-    "language": "hin",
-    "target_lang": "Hindi",
-    "quality": "1080p",
-    "source": "samsung_fast",
-    "channel_id": "ZeeCineClassic.in",
-    "tvgId": "ZeeCineClassic.in",
-    "backupUrls": [
-      "https://amg00862-amg00862c8-amgplt0016.playout.now3.amagi.tv/playlist/amg00862-a"
-    ],
-    "isHealthy": true,
-    "rank_score": 93,
-    "popularity_tier": "TIER_1_ELITE",
-    "device_target": "mobile",
-    "isPriority": true
-  },
-  {
-    "id": 1001,
-    "name": "The Movie Club",
-    "category": "Movies",
-    "description": "24/7 Action aur Bollywood Dhamaka movies in Hindi",
-    "streamUrl": "https://jmp2.uk/stvp-IN38000072R",
-    "logo": "https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/IN38000072R_20230614T014744.png",
-    "country": "IN",
-    "language": "hin",
-    "target_lang": "Hindi",
-    "quality": "1080p",
-    "source": "samsung_fast",
-    "channel_id": "TheMovieClub.in",
-    "tvgId": "TheMovieClub.in",
-    "backupUrls": [
-      "https://d2tiq0lnb179mp.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68"
-    ],
-    "isHealthy": true,
-    "rank_score": 94,
-    "popularity_tier": "TIER_1_ELITE",
-    "device_target": "mobile",
-    "isPriority": true
-  },
-  {
     "id": 1447,
-    "name": "CNBC AWAAZ",
+    "name": "CNBC FAST / Make It (Awaaz)",
     "category": "News",
     "description": "India ka number 1 Hindi business and stock market news",
     "streamUrl": "https://jmp2.uk/stvp-INBD1300007ST",
@@ -466,30 +376,6 @@
     "rank_score": 91,
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile"
-  },
-  {
-    "id": 1000,
-    "name": "Aaj Tak HD",
-    "category": "News",
-    "description": "Sabse Tez live Hindi breaking news",
-    "streamUrl": "https://jmp2.uk/stvp-IN3800001ZH",
-    "logo": "https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/IN3800001ZH_20230614T014746.png",
-    "country": "IN",
-    "language": "hin",
-    "target_lang": "Hindi",
-    "quality": "1080p",
-    "source": "samsung_fast",
-    "channel_id": "AajTak.in",
-    "tvgId": "AajTak.in",
-    "backupUrls": [
-      "https://d23os1ey7z7dfs.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68"
-    ],
-    "isHealthy": true,
-    "rank_score": 96,
-    "popularity_tier": "TIER_1_ELITE",
-    "device_target": "mobile",
-    "isPriority": true,
-    "isHot": true
   },
   {
     "id": 2040,
@@ -517,7 +403,7 @@
   },
   {
     "id": 1474,
-    "name": "Bloomberg TV",
+    "name": "Bloomberg TV+ HD",
     "category": "News",
     "description": "Global business, financial markets and macroeconomic news",
     "streamUrl": "https://jmp2.uk/stvp-INBA5100021WP",
@@ -565,7 +451,7 @@
   },
   {
     "id": 1230,
-    "name": "Auto Live",
+    "name": "AutoCar India",
     "category": "Entertainment",
     "description": "Supercars, track tests and automotive engineering",
     "streamUrl": "https://jmp2.uk/stvp-IN3600007DC",
@@ -630,54 +516,6 @@
     "rank_score": 90,
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile"
-  },
-  {
-    "id": 1903,
-    "name": "FIFA+",
-    "category": "Sports",
-    "description": "Official FIFA live football, documentaries, and archives",
-    "streamUrl": "https://jmp2.uk/stvp-IN270000230",
-    "logo": "https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/IN270000230_20230614T014753.png",
-    "country": "IN",
-    "language": "eng",
-    "target_lang": "English",
-    "quality": "1080p",
-    "source": "samsung_fast",
-    "channel_id": "FIFA.in",
-    "tvgId": "FIFA.in",
-    "backupUrls": [
-      "https://c822c659.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1pbl9GSUZBX0hMUw/playlist.m3u8"
-    ],
-    "isHealthy": true,
-    "rank_score": 96,
-    "popularity_tier": "TIER_1_ELITE",
-    "device_target": "mobile",
-    "isPriority": true,
-    "isHot": true
-  },
-  {
-    "id": 1900,
-    "name": "Cricket Gold",
-    "category": "Sports",
-    "description": "Historic Indian and international cricket matches and highlights",
-    "streamUrl": "https://jmp2.uk/stvp-IN1300001NN",
-    "logo": "https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/IN1300001NN_20230614T014754.png",
-    "country": "IN",
-    "language": "eng",
-    "target_lang": "English",
-    "quality": "1080p",
-    "source": "samsung_fast",
-    "channel_id": "CricketGold.in",
-    "tvgId": "CricketGold.in",
-    "backupUrls": [
-      "https://d2xffwemvr1ueu.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68"
-    ],
-    "isHealthy": true,
-    "rank_score": 95,
-    "popularity_tier": "TIER_1_ELITE",
-    "device_target": "mobile",
-    "isPriority": true,
-    "isHot": true
   },
   {
     "id": 4502,
@@ -883,6 +721,28 @@
     "isHealthy": true,
     "rank_score": 84,
     "popularity_tier": "TIER_2_CURATED",
+    "device_target": "mobile"
+  },
+  {
+    "id": 3565,
+    "name": "NOVA / PBS America",
+    "category": "Science & Exploration",
+    "description": "Hardcore science, technology, climate, and PBS Digital Studios documentaries",
+    "streamUrl": "https://jmp2.uk/stvp-USBB800001O7",
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/PBS_Logo_2019.svg/800px-PBS_Logo_2019.svg.png",
+    "country": "US",
+    "language": "eng",
+    "target_lang": "English",
+    "quality": "1080p",
+    "source": "samsung_fast",
+    "channel_id": "PBSAmerica.us",
+    "tvgId": "PBSAmerica.us",
+    "backupUrls": [
+      "https://d1l4qxz5lz9v2h.cloudfront.net/10501/88886029/hls/master.m3u8"
+    ],
+    "isHealthy": true,
+    "rank_score": 90,
+    "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile"
   }
 ]
