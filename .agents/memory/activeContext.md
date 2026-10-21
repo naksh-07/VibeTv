@@ -58,7 +58,13 @@
     - **13 Locked Original**: Nat Geo Wild HD (#127), Nat Geo HD (#125), Curiosity NOW (#2282), Bloomberg Originals (#1506), RT Documentary (#478), Sony BBC Earth HD (#480), Travelxp (#506), Animal Planet HD (#1503), Discovery HD (#844), Food Food (#158), History TV18 HD (#121), Discovery Science (#279), GOOD TiMES (#505).
     - **FAST Lineup Retained**: Epic TV (#2000), 9XM (#1009), The Q (Curated) (#1225), CNBC FAST / Make It (#1447), DocuBay (#2040), Bloomberg TV+ HD (#1474), Animax FAST (#1276), AutoCar India (#1230), Red Bull TV (#4609), Reuters Now (#4574), WaterBear Network (#4502), Top Gear (#2515), WildEarth Live (#3533), Love Nature 4K (#3532), beIN SPORTS XTRA (#2372), RetroCrush (#3207), DUST (#3050), Fuel TV (#2400), Nautical Channel (#2450), NOVA / PBS America (#3565).
     - **6 New Verified Additions**: Foodxp (#2106 1080p), The Movie Club (#1001 1080p Hindi), Hollywood Desi (#1123 1080p Hindi Dubbed), Paramount Movie Channel (#1250 720p Pluto), WB TV Movies (Warner Bros) (#1050 720p Pluto), Sony Cine / Sony Canal (#1080 720p KlowdTV).
-    - **Deployment**: Edge Worker v`f4ba4edf-add7-44ca-a02d-b75881ac1023` deployed; catalog revision bumped to `fast_elite_curated_v6` / client `CURRENT_CATALOG_VERSION = 18`. Android debug APK built and installed on emulator.
+    - **Independent Forensic Audit Completed**:
+      - Verified authentic Hindi audio on #2106 Foodxp, #1001 The Movie Club, and #1123 Hollywood Desi via acoustic STT capture.
+      - Discovered Sony Cine (#1080) is authentic Spanish (US Hispanic network).
+      - Multi-audio confirmed on Paramount (#1250) and WB TV (#1050) with English [Original] + Audio Description.
+      - WebVTT subtitles confirmed on #1001, #1250, and #1050.
+      - Critical defect caught: `ChannelRepository.ALLOWED_ELITE_IDS` was clamping catalog to 13 channels; needs expanding for all 39 channels.
+      - EPG fallback identified: Hollywood/Spanish channels showing generic Bollywood titles; needs dedicated lineups.
 
 ## Non-Negotiable Invariants
 - **TV Status**: Android TV app is frozen.
