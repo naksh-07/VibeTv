@@ -54,6 +54,11 @@
     - Primary: https://ndtvgoodtimeselemarchana.akamaized.net/hls/live/2093902-b/ndtvgoodtimes/ndtvgt/playlist.m3u8 (1080p Full HD Direct Akamai CDN, crystal clear AAC audio).
     - Backup: https://amg01448-samsungin-ndtvgoodtimes-samsungin-ad-gp.amagi.tv/playlist/amg01448-samsungin-ndtvgoodtimes-samsungin/playlist.m3u8 (Amagi FAST).
   - [x] **MILESTONE COMPLETE**: All 13 Initial Infotainment & Knowledge Channels 100% Tested on Hardware & Locked.
+  - [x] **SAMSUNG TV PLUS / AMAGI FAST EXPANSION (39 CHANNELS LIVE)**:
+    - **Category 1 (Direct India IP - Hindi)**: Epic TV (#2000 1080p), Epic Bharat (#2001 1080p), 9XM (#1009 1080p), Foodxp (#2106 1080p), The Q India (#1225 576p), Zee Cine Classic (#1008 1080p), The Movie Club (#1001 1080p), CNBC AWAAZ (#1447 1080p), Aaj Tak HD (#1000 1080p).
+    - **Category 2 (Direct India IP - English/Dual/Intl)**: DocuBay (#2040 1080p dual), Bloomberg TV (#1474 1080p), Animax FAST (#1276 1080p jpn/eng sub), Auto Live (#1230 1080p), Red Bull TV (#4609 1080p), Reuters Now (#4574 1080p), FIFA+ (#1903 1080p), Cricket Gold (#1900 1080p), WaterBear (#4502 1080p).
+    - **Category 3 (Global / US Networks - Direct Bypassed)**: Top Gear (#2515 Pluto 720p ABR + WebVTT), WildEarth Live (#3533 1080p), Love Nature 4K (#3532 4K/1080p), beIN SPORTS XTRA (#2372 1080p), RetroCrush (#3207 1080p), DUST (#3050 1080p), Fuel TV (#2400 1080p), Nautical Channel (#2450 720p).
+    - **Deployment**: Edge Worker v`b70ec03c-b411-479d-89c2-09df4b1074f0` deployed; catalog revision bumped to `fast_elite_curated_v4` / client `CURRENT_CATALOG_VERSION = 16`. Build successful in 35s.
 
 ## Non-Negotiable Invariants
 - **TV Status**: Android TV app is frozen.

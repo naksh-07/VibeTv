@@ -50,6 +50,30 @@ export const GENRE_LINEUPS = {
   "Lifestyle & Food": [
     { "title": "Khana Khazana: Royal Mughlai Zaika", "duration": 60, "desc": "Chef Sanjeev Kapoor reveals the authentic royal dum pukht biryani and galouti kebabs." },
     { "title": "Health Bhi Taste Bhi with Ranveer Brar", "duration": 60, "desc": "Chef Ranveer Brar crafts nutritious millet bowls and gluten-free gourmet dishes." }
+  ],
+  "Movies": [
+    { "title": "Bollywood Blockbuster Premiere", "duration": 150, "desc": "Action-packed Indian cinema masterpiece featuring superstar performances." },
+    { "title": "Golden Era Classic Cinema", "duration": 120, "desc": "Timeless Hindi retro blockbusters from legendary cinematic auteurs." }
+  ],
+  "Music": [
+    { "title": "Top 20 Bollywood Chartbusters", "duration": 60, "desc": "Continuous non-stop Bollywood smash hits and animated visualizers." },
+    { "title": "Retro Hits & Desi Beats", "duration": 60, "desc": "Classic party anthems, Punjabi beats, and high-energy music videos." }
+  ],
+  "Sports": [
+    { "title": "Live Matchday Action & Pre-Show", "duration": 90, "desc": "Live field sports, adrenaline-pumping racing highlights, and expert tactical breakdowns." },
+    { "title": "World Action Sports Championship", "duration": 60, "desc": "Extreme surfing, skateboarding, Dakar rally, and high-octane motorsport." }
+  ],
+  "News": [
+    { "title": "Prime Time Breaking News & Analysis", "duration": 60, "desc": "Unbiased ground reports, macroeconomic coverage, and geopolitics live." },
+    { "title": "Market Watch & Global Financial Terminal", "duration": 30, "desc": "Real-time stock indices, earnings calls, and global market telemetry." }
+  ],
+  "Entertainment": [
+    { "title": "Mega Web Series & Comedy Shorts", "duration": 45, "desc": "Premium viral web comedy series, anime episodes, and cinematic short films." },
+    { "title": "Pop Culture & Action Showcase", "duration": 45, "desc": "Award-winning dramas, iconic talk shows, and automotive adventures." }
+  ],
+  "History & Culture": [
+    { "title": "Raja Rasoi Aur Anya Kahaniya", "duration": 60, "desc": "Culinary heritage of Indian royal palaces and centuries-old culinary secrets." },
+    { "title": "Stories By Rabindranath Tagore", "duration": 60, "desc": "Classic literary adaptations directed with vintage cultural realism." }
   ]
 };
 
