@@ -282,18 +282,67 @@ Instead of waiting for an OS socket timeout (15 seconds), the engine cuts over t
 
 ---
 
+### Layer 5: The 4 Specialized "Jugaad Shields" (DTH Relays & Single-IP Uplinks)
+
+While official FAST platforms (Amagi, Pluto TV, Akamai, GPCDN) feature multi-bitrate ABR ladders and 60-second sliding windows, **"Jugaad" streams** (Sun Direct DTH `#127`, US East `#125`, Balaji Broadband `#480`/`#506`, PiShow `#158`, KlowdTV `#1080`) have unique vulnerabilities that require specialized defenses:
+
+```
++------------------------------------------------------------------------------------+
+|                         THE 4 SPECIALIZED JUGAAD SHIELDS                           |
++------------------------------------------------------------------------------------+
+|                                                                                    |
+|  [ SHIELD 1: 6-SECOND CHUNK ADAPTIVE BUFFER DEPTH (18s MOAT) ]                     |
+|  - Amagi chunks = 4s (12s buffer = 3 chunks).                                      |
+|  - Sun Direct / US East chunks = 6.0s - 6.5s! (12s buffer is only 2 chunks).       |
+|  - Adaptive Buffer: minBufferMs = 15,000ms - 18,000ms, maxBufferMs = 30,000ms.     |
+|  - Holds 3-5 full 6s chunks in RAM. 1 chunk taking 8s to load never stalls video.  |
+|                                                                                    |
+|  [ SHIELD 2: HEAD-OF-LINE SOCKET READ TIMEOUT (6s TCP CUTOFF) ]                    |
+|  - Single IP relays freeze on mobile packet drop due to exponential TCP backoff.   |
+|  - DefaultHttpDataSource.readTimeoutMs clamped to 6000ms (6s vs legacy 15s).       |
+|  - Aborts frozen TCP sockets in 6s and triggers instant fresh TCP reconnect.        |
+|                                                                                    |
+|  [ SHIELD 3: "HOT SPARE" MULTI-MIRROR AUTO-CUTOVER (SINGLE -> ABR) ]               |
+|  - Sun Direct #127 (Single 1080p) has Balaji #821 (5 ABR Renditions) as backup.   |
+|  - When single-bitrate stream buffer drops < 1200ms, Watchdog immediately cuts to  |
+|    ABR mirror, which automatically steps down to 720p/540p without dropping frames. |
+|                                                                                    |
+|  [ SHIELD 4: CHUNKLESS PREPARATION & DISCONTINUITY TOLERANCE ]                     |
+|  - Satellite transponder recalibrations insert PTS timestamp jumps.                |
+|  - HlsMediaSource.setAllowChunklessPreparation(true) + 2000ms backbuffer absorbs   |
+|    EXT-X-DISCONTINUITY tags smoothly without decoder crash or audio pops.          |
++------------------------------------------------------------------------------------+
+```
+
+1. **Adaptive Buffer Depth for 6-Second Chunks**:
+   - `minBufferMs = 15,000` (steady-state 15-18 seconds).
+   - `maxBufferMs = 30,000` (up to 30 seconds).
+   - `bufferForPlaybackMs = 400` (sub-400ms startup remains pristine).
+   - Guarantees 3–5 full 6.0s transport stream chunks in RAM.
+2. **Head-of-Line Socket Read Timeout (6s Cutoff)**:
+   - `readTimeoutMs = 6000` (instead of 15000ms).
+   - Drops hung single-IP TCP sockets after 6 seconds and reconnects with a fresh TCP handshake, bypassing cellular TCP window collapse.
+3. **Hot-Spare Single $\to$ ABR Failover**:
+   - Automatically utilizes ABR secondary mirrors (like Balaji Broadband) whenever single-bitrate DTH feeds experience network degradation.
+4. **Chunkless Preparation & PTS Discontinuity Guard**:
+   - Eliminates transponder timestamp jitter on live DTH uplinks.
+
+---
+
 ## 5. Before vs. After Comparative Matrix
 
 | Operational Dimension | "Before" Legacy Setup | "After" Zero-Buffer Perception Engine | Practical Real-World Impact |
 |:---|:---|:---|:---|
 | **Initial Channel Startup** | $\approx 500\text{ms} - 800\text{ms}$ | **$\le 400\text{ms}$ (`bufferForPlaybackMs = 400`)** | Instant zapping, zero black screen lag |
-| **Steady-State Buffer Depth** | $3.5\text{s}$ clamp | **$12.0\text{s} - 25.0\text{s}$ elastic moat** | $350\%$ increase in jitter absorption |
-| **Cellular Signal Dip Resilience** | Fails after $2.5\text{s}$ drop | **Survives $10\text{s} - 12\text{s}$ total signal blackout** | Can walk through elevators without stutter |
+| **Steady-State Buffer Depth** | $3.5\text{s}$ clamp | **$15.0\text{s} - 30.0\text{s}$ elastic moat** | Absorbs 3-5 full 6s Jugaad chunks & 4s FAST chunks |
+| **Cellular Signal Dip Resilience** | Fails after $2.5\text{s}$ drop | **Survives $12\text{s} - 15\text{s}$ total signal blackout** | Can walk through elevators without stutter |
 | **Playback Speed Adaptation** | Fixed $1.0\times$ (rigid) | **Dynamic $0.95\times - 1.05\times$ (Sonic WSOLA)** | Stretches buffer by $500\text{ms}$ per dip invisibly |
 | **Loading Spinner Appearance** | Instant at $t = 0\text{ms}$ | **Debounced by $800\text{ms}$** | $80\%$ of micro-jitters show **ZERO spinner** |
 | **Visual Stall Presentation** | Black screen / jarring spinner | **Ghost Frame Hold (smooth frame pause)** | Perceived as normal TV broadcast behavior |
 | **Audio Stall Quality** | Abrupt digital click/pop | **Graceful Hann Micro-Fade & buffer drain** | Crisp audio continuity without harsh clipping |
+| **Socket Read Timeout** | $15\text{s}$ OS default | **$6000\text{ms}$ (6s Head-of-Line TCP Cutoff)** | Drops hung single-IP DTH relays fast & reconnects |
 | **Mirror Failover Latency** | $8\text{s} - 15\text{s}$ HTTP socket timeout | **$1.5\text{s}$ Proactive Watchdog cutover** | $10\times$ faster recovery on dead uplinks |
+| **Hot-Spare Single to ABR** | None (crashes or stalls) | **Automatic ABR stepping fallback** | Smooth fallback to multi-rendition backup |
 | **Memory Footprint** | $\approx 4\text{MB}$ | **$\approx 7\text{MB} - 15\text{MB}$** | Negligible on modern 8GB+ smartphones |
 
 ---
@@ -302,12 +351,14 @@ Instead of waiting for an OS socket timeout (15 seconds), the engine cuts over t
 
 | Step | Target File | Scope of Change | Complexity |
 |:---:|:---|:---|:---:|
-| **1** | [`PlayerEngine.kt`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/app/src/main/java/com/naksh/liteiptv/player/PlayerEngine.kt) | Reconfigure `DefaultLoadControl` (12s/25s/400ms/1200ms) | Low |
-| **2** | [`PlayerEngine.kt`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/app/src/main/java/com/naksh/liteiptv/player/PlayerEngine.kt) | Inject `DefaultLivePlaybackSpeedControl` (0.95x - 1.05x WSOLA) | Medium |
-| **3** | [`MobilePlayerActivity.kt`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/app/src/mobile/java/com/naksh/liteiptv/mobile/MobilePlayerActivity.kt) | Pass tuned buffer params in constructor instantiation | Low |
-| **4** | [`MobilePlayerActivity.kt`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/app/src/mobile/java/com/naksh/liteiptv/mobile/MobilePlayerActivity.kt) | Implement 800ms debounce runnable for `bufferingProgress` | Low |
-| **5** | [`PlayerEngine.kt`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/app/src/main/java/com/naksh/liteiptv/player/PlayerEngine.kt) | Implement Proactive Head-of-Line Watchdog (1.5s starvation trigger) | Medium |
-| **6** | [`ClientFeatureAuditTest.kt`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/app/src/test/java/com/naksh/liteiptv/ClientFeatureAuditTest.kt) | Add unit tests verifying buffer parameters & debounce logic | Low |
+| **1** | [`PlayerEngine.kt`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/app/src/main/java/com/naksh/liteiptv/player/PlayerEngine.kt) | Reconfigure `DefaultLoadControl` (15s/30s/400ms/1200ms + 2000ms backbuffer) | Low |
+| **2** | [`PlayerEngine.kt`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/app/src/main/java/com/naksh/liteiptv/player/PlayerEngine.kt) | Configure `DefaultHttpDataSource.Factory` (8s connect, 6s read timeout for Jugaad Shield 2) | Low |
+| **3** | [`PlayerEngine.kt`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/app/src/main/java/com/naksh/liteiptv/player/PlayerEngine.kt) | Inject `DefaultLivePlaybackSpeedControl` (0.95x - 1.05x WSOLA) | Medium |
+| **4** | [`PlayerEngine.kt`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/app/src/main/java/com/naksh/liteiptv/player/PlayerEngine.kt) | Enable chunkless preparation & PTS discontinuity tolerance on `HlsMediaSource.Factory` | Low |
+| **5** | [`MobilePlayerActivity.kt`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/app/src/mobile/java/com/naksh/liteiptv/mobile/MobilePlayerActivity.kt) | Pass tuned buffer params in constructor instantiation | Low |
+| **6** | [`MobilePlayerActivity.kt`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/app/src/mobile/java/com/naksh/liteiptv/mobile/MobilePlayerActivity.kt) | Implement 800ms debounce runnable for `bufferingProgress` | Low |
+| **7** | [`PlayerEngine.kt`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/app/src/main/java/com/naksh/liteiptv/player/PlayerEngine.kt) | Implement Proactive Head-of-Line Watchdog (1.5s starvation trigger) | Medium |
+| **8** | [`ClientFeatureAuditTest.kt`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/app/src/test/java/com/naksh/liteiptv/ClientFeatureAuditTest.kt) | Add unit tests verifying buffer parameters & debounce logic | Low |
 
 ---
 

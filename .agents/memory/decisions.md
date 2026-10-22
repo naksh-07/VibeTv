@@ -71,5 +71,6 @@
   2. Inject `DefaultLivePlaybackSpeedControl` into `PlayerEngine.kt` to dynamically scale playback between $0.95\times$ and $1.05\times$ via pitch-preserving Sonic WSOLA, silently stretching buffer life during cellular network troughs.
   3. Implement an **800ms Debounce Window** on `STATE_BUFFERING` in `MobilePlayerActivity.kt` to hold the last decoded frame cleanly (Ghost Freezing), resolving 80% of micro-jitters without displaying a loading spinner.
   4. Implement a **Proactive Head-of-Line Watchdog** in `PlayerEngine.kt` to trigger backup mirror failover within 1.5s of persistent starvation instead of waiting for a 15-second HTTP timeout.
+  5. Implement **4 Jugaad Shields** for single-IP and 6s-chunk DTH relays: adaptive buffer depth (`minBufferMs = 15,000ms`, `maxBufferMs = 30,000ms`), 6s head-of-line socket read timeout (`readTimeoutMs = 6000`), single-to-ABR hot-spare failover, and chunkless preparation with PTS discontinuity tolerance.
 - **Consequence**: Complete elimination of perceived micro-buffering, $350\%$ deeper network jitter absorption on cellular LTE/5G, zero black-screen 15s death waits, and sub-400ms instant channel zapping preserved on modern Android 15 smartphones.
 

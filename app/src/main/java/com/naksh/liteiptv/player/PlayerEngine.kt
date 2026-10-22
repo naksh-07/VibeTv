@@ -28,12 +28,12 @@ data class HealingStage(
 
 class PlayerEngine(
     private val context: Context,
-    minBufferMs: Int = 4000,
-    maxBufferMs: Int = 8000,
-    bufferForPlaybackMs: Int = 2500,
-    bufferForPlaybackAfterRebufferMs: Int = 3500,
-    maxVideoWidth: Int = 1280,
-    maxVideoHeight: Int = 720,
+    val minBufferMs: Int = 15000,
+    val maxBufferMs: Int = 30000,
+    val bufferForPlaybackMs: Int = 400,
+    val bufferForPlaybackAfterRebufferMs: Int = 1200,
+    maxVideoWidth: Int = 1920,
+    maxVideoHeight: Int = 1080,
     userAgent: String = com.naksh.liteiptv.data.NetworkConfig.USER_AGENT,
     val workerBaseUrl: String = com.naksh.liteiptv.data.NetworkConfig.DEFAULT_WORKER_URL
 ) {
@@ -69,6 +69,12 @@ class PlayerEngine(
     private var currentStageIndex: Int = 0
     private var currentSessionId: Long = 0L
 
+    // Layer 4 & Shield 3: Proactive Head-of-Line Watchdog (Failover Before Death)
+    private val watchdogHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private var consecutiveStarvationTicks: Int = 0
+    private var hasPlaybackStartedForCurrentChannel: Boolean = false
+    private val watchdogRunnable: Runnable
+
     init {
         // 1. Clamped LoadControl with 2s BackBuffer for Stable Rendition/Audio Switching
         val loadControl = DefaultLoadControl.Builder()
@@ -102,9 +108,10 @@ class PlayerEngine(
         }
 
         // 4. Tuned HTTP & Encrypted Local DataSource (Zero Plaintext on Disk)
+        // Jugaad Shield 2: 8s connect timeout, 6s read timeout for fast TCP reset on hung sockets
         val httpDataSourceFactory = DefaultHttpDataSource.Factory()
-            .setConnectTimeoutMs(10000)
-            .setReadTimeoutMs(15000)
+            .setConnectTimeoutMs(8000)
+            .setReadTimeoutMs(6000)
             .setKeepPostFor302Redirects(true)
             .setAllowCrossProtocolRedirects(true)
             .setUserAgent(userAgent)
@@ -123,9 +130,19 @@ class PlayerEngine(
             .setContentType(androidx.media3.common.C.AUDIO_CONTENT_TYPE_MOVIE)
             .build()
 
-        // 5. Build ExoPlayer instance
+        // Layer 2: Sonic WSOLA Elastic Micro-Rate Time-Warping (0.95x - 1.05x)
+        val livePlaybackSpeedControl = androidx.media3.exoplayer.DefaultLivePlaybackSpeedControl.Builder()
+            .setFallbackMinPlaybackSpeed(0.95f)
+            .setFallbackMaxPlaybackSpeed(1.05f)
+            .setMinUpdateIntervalMs(1000L)
+            .setMaxLiveOffsetErrorMsForUnitSpeed(1000L)
+            .setTargetLiveOffsetIncrementOnRebufferMs(1000L)
+            .build()
+
+        // 5. Build ExoPlayer instance with Elastic LoadControl & SpeedControl
         player = ExoPlayer.Builder(context, renderersFactory)
             .setLoadControl(loadControl)
+            .setLivePlaybackSpeedControl(livePlaybackSpeedControl)
             .setTrackSelector(trackSelector)
             .setMediaSourceFactory(mediaSourceFactory)
             .setAudioAttributes(audioAttributes, /* handleAudioFocus = */ true)
@@ -139,6 +156,7 @@ class PlayerEngine(
         player.addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(playbackState: Int) {
                 if (playbackState == Player.STATE_READY) {
+                    hasPlaybackStartedForCurrentChannel = true
                     val ch = currentChannel ?: return
                     onStreamPlaybackReady?.invoke(ch, isCurrentlyProxied)
                 }
@@ -189,6 +207,40 @@ class PlayerEngine(
         dvrManager.onRecordingProgress = { rec, elapsedSeconds ->
             onDvrStateChanged?.invoke(true, elapsedSeconds, rec.getRemainingTtlSeconds())
         }
+
+        // 8. Start Proactive Head-of-Line Watchdog Ticker (500ms cadence)
+        watchdogRunnable = object : Runnable {
+            override fun run() {
+                val ch = currentChannel
+                if (ch != null && !isPlayingRecording && hasPlaybackStartedForCurrentChannel && (currentStageIndex + 1 < failoverStages.size)) {
+                    val bufferedPos = player.bufferedPosition
+                    val currentPos = player.currentPosition
+                    val remainingBufferMs = maxOf(0L, bufferedPos - currentPos)
+
+                    // Trigger proactive failover if buffer drops below 800ms during buffering state for 1.5s
+                    if (player.playbackState == Player.STATE_BUFFERING && remainingBufferMs < 800L) {
+                        consecutiveStarvationTicks++
+                        if (consecutiveStarvationTicks >= 3) { // 3 * 500ms = 1.5s persistent starvation
+                            android.util.Log.w("PlayerEngine", "Proactive Watchdog: Stream starving (<800ms for 1.5s). Triggering proactive failover...")
+                            consecutiveStarvationTicks = 0
+                            hasPlaybackStartedForCurrentChannel = false
+                            val proactiveException = androidx.media3.common.PlaybackException(
+                                "Proactive failover: buffer starved",
+                                null,
+                                androidx.media3.common.PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT
+                            )
+                            advanceToNextFailoverStage(ch, proactiveException)
+                        }
+                    } else {
+                        consecutiveStarvationTicks = 0
+                    }
+                } else {
+                    consecutiveStarvationTicks = 0
+                }
+                watchdogHandler.postDelayed(this, 500L)
+            }
+        }
+        watchdogHandler.postDelayed(watchdogRunnable, 500L)
     }
 
     private fun buildFailoverStages(channel: Channel, forceProxy: Boolean): List<HealingStage> {
@@ -331,6 +383,8 @@ class PlayerEngine(
         currentChannel = channel
         failoverStages = buildFailoverStages(channel, forceProxy)
         currentStageIndex = 0
+        hasPlaybackStartedForCurrentChannel = false
+        consecutiveStarvationTicks = 0
 
         val firstStage = failoverStages.firstOrNull() ?: run {
             onStreamFailed?.invoke(channel, androidx.media3.common.PlaybackException("No valid stream URLs", null, androidx.media3.common.PlaybackException.ERROR_CODE_IO_UNSPECIFIED))
@@ -624,6 +678,7 @@ class PlayerEngine(
 
     fun release() {
         try {
+            watchdogHandler.removeCallbacks(watchdogRunnable)
             timeshiftRecorder.stopCapture()
             timeshiftRecorder.clearStorage()
             dvrManager.release()

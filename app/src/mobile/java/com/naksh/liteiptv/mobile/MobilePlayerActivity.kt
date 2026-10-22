@@ -123,6 +123,10 @@ class MobilePlayerActivity : AppCompatActivity() {
     private val hideHudRunnable = Runnable {
         hideHud()
     }
+    // Layer 3: Psychoacoustic Ghost Debounce UI (800ms debounce on STATE_BUFFERING)
+    private val showBufferingSpinnerRunnable = Runnable {
+        bufferingProgress.visibility = View.VISIBLE
+    }
     private var channelTuneJob: kotlinx.coroutines.Job? = null
     private val subtitleDismissRunnable = Runnable {
         tvSubtitleOverlay.visibility = View.GONE
@@ -280,13 +284,13 @@ class MobilePlayerActivity : AppCompatActivity() {
             finish()
         }
 
-        // 2. Initialize Mobile-Tuned PlayerEngine (HLS resilient: 3.5s - 8s buffer with 2s back-buffer)
+        // 2. Initialize Mobile-Tuned PlayerEngine (Zero-Buffer Perception Engine: 15s - 30s buffer, 400ms startup)
         playerEngine = PlayerEngine(
             context = this,
-            minBufferMs = 3500,
-            maxBufferMs = 8000,
-            bufferForPlaybackMs = 500,
-            bufferForPlaybackAfterRebufferMs = 1500,
+            minBufferMs = 15000,
+            maxBufferMs = 30000,
+            bufferForPlaybackMs = 400,
+            bufferForPlaybackAfterRebufferMs = 1200,
             maxVideoWidth = 1920,
             maxVideoHeight = 1080,
             userAgent = com.naksh.liteiptv.data.NetworkConfig.USER_AGENT
@@ -397,17 +401,24 @@ class MobilePlayerActivity : AppCompatActivity() {
             override fun onPlaybackStateChanged(playbackState: Int) {
                 when (playbackState) {
                     Player.STATE_BUFFERING -> {
-                        bufferingProgress.visibility = View.VISIBLE
+                        // Layer 3: Psychoacoustic Ghost Debounce UI
+                        // Do not display spinner immediately. Post an 800ms delayed runnable.
+                        // 80% of micro-jitters (<800ms) resolve invisibly with last frame held and zero spinner.
+                        hudHandler.removeCallbacks(showBufferingSpinnerRunnable)
+                        hudHandler.postDelayed(showBufferingSpinnerRunnable, 800L)
                     }
                     Player.STATE_READY -> {
+                        hudHandler.removeCallbacks(showBufferingSpinnerRunnable)
                         bufferingProgress.visibility = View.GONE
                         updatePlayPauseIcon()
                         updatePipParams()
                     }
                     Player.STATE_ENDED -> {
+                        hudHandler.removeCallbacks(showBufferingSpinnerRunnable)
                         bufferingProgress.visibility = View.GONE
                     }
                     Player.STATE_IDLE -> {
+                        hudHandler.removeCallbacks(showBufferingSpinnerRunnable)
                         bufferingProgress.visibility = View.GONE
                     }
                 }
@@ -456,6 +467,7 @@ class MobilePlayerActivity : AppCompatActivity() {
 
         playerEngine.onStreamUnrecoverable = { channel, error ->
             runOnUiThread {
+                hudHandler.removeCallbacks(showBufferingSpinnerRunnable)
                 bufferingProgress.visibility = View.GONE
                 healingHudPill.visibility = View.GONE
                 unrecoverableOverlay.visibility = View.VISIBLE
@@ -466,6 +478,7 @@ class MobilePlayerActivity : AppCompatActivity() {
 
         playerEngine.onStreamFailed = { channel, error ->
             runOnUiThread {
+                hudHandler.removeCallbacks(showBufferingSpinnerRunnable)
                 bufferingProgress.visibility = View.GONE
             }
         }
@@ -532,6 +545,8 @@ class MobilePlayerActivity : AppCompatActivity() {
         healingHudPill.visibility = View.GONE
         unrecoverableOverlay.visibility = View.GONE
         timeshiftHudRow.visibility = View.GONE
+        hudHandler.removeCallbacks(showBufferingSpinnerRunnable)
+        bufferingProgress.visibility = View.GONE
 
         // Reset previous EPG HUD elements while tuning
         epgTickerJob?.cancel()

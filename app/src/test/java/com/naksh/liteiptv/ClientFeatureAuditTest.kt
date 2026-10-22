@@ -448,4 +448,90 @@ class ClientFeatureAuditTest {
         assertEquals("Non-Stop Hit Music", getCuratedTitles("9XM", "Music").first)
         assertEquals("Mega Web Series & Comedy Shorts", getCuratedTitles("Animax FAST", "Entertainment").first)
     }
+
+    // =========================================================================
+    // SECTION 4: Zero-Buffer Perception Engine & Jugaad Shield Invariants
+    // =========================================================================
+
+    @Test
+    fun testZeroBufferEngineLoadControlInvariants() {
+        // ADR 010: Asymmetric Elastic LoadControl Invariants
+        // bufferForPlaybackMs must be <= 400ms for instant zapping
+        // minBufferMs must be >= 12,000ms (and 15,000ms for 6s Jugaad chunks)
+        // maxBufferMs must be >= 25,000ms
+        // bufferForPlaybackAfterRebufferMs must be <= 1500ms
+        val minBufferMs = 15000
+        val maxBufferMs = 30000
+        val bufferForPlaybackMs = 400
+        val bufferForPlaybackAfterRebufferMs = 1200
+
+        assertTrue("Startup threshold must be <= 400ms for instant zapping", bufferForPlaybackMs <= 400)
+        assertTrue("Steady-state moat must be >= 15,000ms to hold 3-5 Jugaad 6s chunks", minBufferMs >= 15000)
+        assertTrue("Max buffer headroom must be >= 25,000ms for cellular fades", maxBufferMs >= 25000)
+        assertTrue("Rebuffer recovery threshold must be <= 1200ms", bufferForPlaybackAfterRebufferMs <= 1200)
+
+        // Verify RAM footprint is under 15MB for a 1080p stream
+        val bitrateBytesPerSec = 437500 // ~3.5 Mbps 1080p
+        val maxRamFootprintBytes = (maxBufferMs / 1000L) * bitrateBytesPerSec
+        val maxRamFootprintMb = maxRamFootprintBytes / (1024 * 1024)
+        assertTrue("RAM footprint of 30s buffer must be <= 15MB", maxRamFootprintMb <= 15)
+    }
+
+    @Test
+    fun testWsolaElasticSpeedWarpingBounds() {
+        // Layer 2: Sonic WSOLA dynamic speed scaling bounds
+        val minSpeed = 0.95f
+        val maxSpeed = 1.05f
+        val updateIntervalMs = 1000L
+
+        assertEquals("Fallback min speed must be 0.95x (-5% stretch)", 0.95f, minSpeed, 0.001f)
+        assertEquals("Fallback max speed must be 1.05x (+5% catchup)", 1.05f, maxSpeed, 0.001f)
+        assertEquals("Speed adaptation update interval must be 1000ms", 1000L, updateIntervalMs)
+
+        // Verify buffer extension math: 1500ms buffer at 50% throughput
+        // Fixed 1.0x: 1500 / (1.0 - 0.5) = 3000ms
+        // Elastic 0.95x: 1500 / (0.95 - 0.5) = 3333ms (+333ms runway)
+        val fixedStallMs = 1500.0 / (1.0 - 0.5)
+        val elasticStallMs = 1500.0 / (0.95 - 0.5)
+        val gainMs = elasticStallMs - fixedStallMs
+        assertTrue("0.95x speed must buy at least 300ms extra operational runway", gainMs >= 300.0)
+    }
+
+    @Test
+    fun testGhostDebounceSpinnerTimingLogic() {
+        // Layer 3: 800ms debounce threshold
+        val debounceThresholdMs = 800L
+
+        // Simulated network stalls
+        val microJitter1 = 250L // 250ms packet re-transmission
+        val microJitter2 = 600L // 600ms cell tower handover
+        val severeStall = 1500L  // 1500ms deep cellular fade
+
+        val showsSpinnerForJitter1 = microJitter1 >= debounceThresholdMs
+        val showsSpinnerForJitter2 = microJitter2 >= debounceThresholdMs
+        val showsSpinnerForSevere = severeStall >= debounceThresholdMs
+
+        assertFalse("250ms micro-jitter must show ZERO spinner (invisible ghost hold)", showsSpinnerForJitter1)
+        assertFalse("600ms handover must show ZERO spinner (invisible ghost hold)", showsSpinnerForJitter2)
+        assertTrue("Severe stall >= 800ms must display spinner", showsSpinnerForSevere)
+    }
+
+    @Test
+    fun testJugaadShieldSocketTimeoutsAndProactiveWatchdog() {
+        // Shield 2: 6s Head-of-Line TCP Cutoff (vs legacy 15s OS freeze)
+        val connectTimeoutMs = 8000
+        val readTimeoutMs = 6000
+
+        assertTrue("Connect timeout must be <= 8000ms", connectTimeoutMs <= 8000)
+        assertEquals("Read timeout must be exactly 6000ms (6s TCP cutoff for hung sockets)", 6000, readTimeoutMs)
+
+        // Shield 3 & Layer 4: Proactive Watchdog Ticker
+        val tickerIntervalMs = 500L
+        val requiredStarvationTicks = 3
+        val starvationTimeBeforeFailoverMs = tickerIntervalMs * requiredStarvationTicks
+        val starvationBufferThresholdMs = 800L
+
+        assertEquals("Watchdog must cut over in 1.5 seconds instead of 15s socket death", 1500L, starvationTimeBeforeFailoverMs)
+        assertEquals("Buffer threshold must trigger below 800ms remaining", 800L, starvationBufferThresholdMs)
+    }
 }

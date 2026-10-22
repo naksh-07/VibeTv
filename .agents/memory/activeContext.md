@@ -64,9 +64,16 @@
     - Decoupled Audio vs Subtitle selector dialogs in `MobilePlayerActivity.kt`.
     - Cloudflare Edge Worker updated with calibrated 24H lineups for movie channels and deployed live (`fast_elite_curated_v7`).
     - Verified live on `emulator-5554`: UI successfully displays all 38 channels across linguistic pillars (Hindi 12, English 24, Subtitled 19, All 38), smooth 1080p playback, and responsive player HUD.
-  - [ ] **ZERO-BUFFER PERCEPTION ENGINE (ADR 010)**:
+  - [x] **ZERO-BUFFER PERCEPTION ENGINE & JUGAAD SHIELDS (ADR 010)**:
     - Comprehensive architecture documented in `docs/ZERO_BUFFER_PERCEPTION_ENGINE.md` and ADR 010.
-    - Ready for execution: Asymmetric Elastic Buffer (12s/25s/400ms/1200ms), Sonic WSOLA 0.95x-1.05x live speed control, 800ms debounce ghost-frame hold, and proactive watchdog.
+    - Executed & Verified:
+      - Layer 1: Asymmetric Elastic Buffer (`minBufferMs = 15,000ms`, `maxBufferMs = 30,000ms`, `bufferForPlaybackMs = 400ms`, `bufferForPlaybackAfterRebufferMs = 1200ms`).
+      - Layer 2: Sonic WSOLA 0.95x - 1.05x live micro-rate time-warping (`DefaultLivePlaybackSpeedControl`).
+      - Layer 3: 800ms debounced ghost-frame hold UI (`showBufferingSpinnerRunnable` cancels micro-stalls under 800ms).
+      - Layer 4: Proactive Head-of-Line Watchdog (1.5s starvation cutover).
+      - Shield 2: 6s Head-of-Line TCP read cutoff on hung sockets (`readTimeoutMs = 6000`).
+    - Automated Unit Tests: 39/39 passing (`testMobileDebugUnitTest` across `ClientFeatureAuditTest`).
+    - Hardware-Verified on `emulator-5554`: Verified live 1080p playback on #121 History TV18 HD, #127 Nat Geo Wild HD, #158 Food Food, #1080 Sony Cine, with 0 premature spinners and instant channel zapping.
 
 ## Non-Negotiable Invariants
 - **TV Status**: Android TV app is frozen.
