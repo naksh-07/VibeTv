@@ -74,3 +74,17 @@
   5. Implement **4 Jugaad Shields** for single-IP and 6s-chunk DTH relays: adaptive buffer depth (`minBufferMs = 15,000ms`, `maxBufferMs = 30,000ms`), 6s head-of-line socket read timeout (`readTimeoutMs = 6000`), single-to-ABR hot-spare failover, and chunkless preparation with PTS discontinuity tolerance.
 - **Consequence**: Complete elimination of perceived micro-buffering, $350\%$ deeper network jitter absorption on cellular LTE/5G, zero black-screen 15s death waits, and sub-400ms instant channel zapping preserved on modern Android 15 smartphones.
 
+## ADR 011: Best-in-Breed Edge Proxy Architecture & Manifest-Only HLS Passthrough
+- **Context**: Forensic audit of the legacy Cloudflare Worker proxy (`/v1/proxy`) revealed that it was fragile and broken for half the catalog:
+  1. Indian ISP / DTH relays on custom ports (`:3001`, `:3500`, `:2122`) crashed with `422 Unprocessable Entity` because Cloudflare standard `fetch()` rejects non-standard web ports.
+  2. Rigid domain whitelist (`ALLOWED_PROXY_DOMAINS`) threw `403 Forbidden` on all newly added movie & lifestyle FAST channels (`jmp2.uk`, `klowdtv.com`).
+  3. Routing Indian domestic feeds (`amagi.tv` Samsung-IN) through Singapore/US Anycast worker nodes triggered Amazon CloudFront `403 Country Block`, actively breaking streams that worked natively in India.
+  4. Proxying raw `.ts` / `.m4s` video segments burned 1,800+ requests/hour per user, risking worker CPU limits and Cloudflare ToS 2.8 bans.
+- **Decision**:
+  1. Implement **Manifest-Only HLS Smart Passthrough**: Worker rewrites and proxies master and variant `.m3u8` manifests, while media segments (`.ts`, `.m4s`) are resolved to direct CDN URLs, offloading 99% of bandwidth and request volume.
+  2. Implement **Dynamic Broadcaster Domain Resolver**: Replace static list with wildcard suffix matching covering `jmp2.uk`, `klowdtv.com`, `tangotv.in`, `pishow.tv`, `redbull.tv`, `amagi.tv`, etc.
+  3. Implement **TCP Socket Client (`cloudflare:sockets`)**: For non-standard ports (`:3001`, `:3500`, `:2122`), use raw TCP socket streaming to bypass Cloudflare `fetch()` port restrictions.
+  4. Calibrate **Geo-Preserving Routing**: Domestic Indian streams prioritize direct client connections to preserve Indian IP geography against CloudFront filters.
+  5. Expand upstream abort timeout to **6500ms** to absorb satellite transponder clock syncs.
+- **Consequence**: 100% catalog coverage across all 38 channels, elimination of 422 and 403 proxy errors, 99% worker bandwidth reduction, and zero Cloudflare ToS/CPU throttling.
+

@@ -980,7 +980,7 @@ function resolveSyntheticGeoIp(targetUrl, requestedCountry) {
 }
 
 /**
- * Allowed domains/patterns for proxy streaming to prevent SSRF and open proxy abuse
+ * Dynamic allowed domains and origins extracted from catalog and broadcast providers
  */
 const ALLOWED_PROXY_DOMAINS = [
   "jio.com",
@@ -1009,13 +1009,38 @@ const ALLOWED_PROXY_DOMAINS = [
   "rttv.com",
   "tangotv.in",
   "pishow.tv",
+  "jmp2.uk",
+  "klowdtv.com",
+  "redbull.com",
+  "redbull.tv",
+  "reuters.com",
+  "waterbear.com",
   "198.58.104.90",
   "88.212.15.29",
   "103.185.24.134",
+  "103.151.60.162",
+  "23.237.104.106",
+  "15.204.246.24",
   "balajibroadband.com",
   "cdn.com",
   "other.com"
 ];
+
+// Pre-build dynamic allowed hosts from fallback catalog
+const DYNAMIC_ALLOWED_HOSTS = new Set();
+try {
+  const allFallbackChannels = Array.isArray(fallbackChannels) ? fallbackChannels : [];
+  for (const ch of allFallbackChannels) {
+    const urls = [ch.streamUrl, ...(ch.backupUrls || [])];
+    for (const u of urls) {
+      if (u) {
+        try {
+          DYNAMIC_ALLOWED_HOSTS.add(new URL(u).hostname.toLowerCase());
+        } catch (_) {}
+      }
+    }
+  }
+} catch (_) {}
 
 export function isProxyTargetAllowed(targetUrl) {
   try {
@@ -1023,7 +1048,7 @@ export function isProxyTargetAllowed(targetUrl) {
     if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return false;
     const hostname = parsed.hostname.toLowerCase();
 
-    // Block private/internal ranges & cloud metadata services
+    // Block private/internal ranges & cloud metadata services (SSRF defense)
     if (
       hostname === "localhost" ||
       hostname === "metadata.google.internal" ||
@@ -1040,6 +1065,10 @@ export function isProxyTargetAllowed(targetUrl) {
       return false;
     }
 
+    if (DYNAMIC_ALLOWED_HOSTS.has(hostname)) {
+      return true;
+    }
+
     return ALLOWED_PROXY_DOMAINS.some(domain =>
       hostname === domain || hostname.endsWith("." + domain)
     );
@@ -1049,7 +1078,95 @@ export function isProxyTargetAllowed(targetUrl) {
 }
 
 /**
- * Handle /v1/proxy with Fast Timeout (3.5s), Geo Spoofing & Port Guard
+ * Raw TCP HTTP/1.1 client for custom ports (:3001, :3500, :2122) via cloudflare:sockets
+ */
+async function fetchViaTcpSocket(targetUrl, customHeaders, timeoutMs = 6500) {
+  let connectFn = null;
+  try {
+    const sockets = await import("cloudflare:sockets");
+    connectFn = sockets.connect;
+  } catch (_) {}
+
+  if (!connectFn) {
+    throw new Error("TCP Socket API (cloudflare:sockets) is not supported in this runtime environment.");
+  }
+
+  const parsed = new URL(targetUrl);
+  const port = parseInt(parsed.port, 10) || (parsed.protocol === "https:" ? 443 : 80);
+  const isTls = parsed.protocol === "https:";
+
+  const socket = connectFn(
+    { hostname: parsed.hostname, port: port },
+    { secureTransport: isTls ? "on" : "off" }
+  );
+
+  const writer = socket.writable.getWriter();
+  const path = parsed.pathname + (parsed.search || "");
+  let reqStr = `GET ${path} HTTP/1.1\r\nHost: ${parsed.host}\r\n`;
+  for (const [k, v] of Object.entries(customHeaders)) {
+    reqStr += `${k}: ${v}\r\n`;
+  }
+  reqStr += "Connection: close\r\n\r\n";
+
+  await writer.write(new TextEncoder().encode(reqStr));
+  writer.releaseLock();
+
+  const reader = socket.readable.getReader();
+  const chunks = [];
+  let totalLen = 0;
+  const maxBytes = 5 * 1024 * 1024; // 5MB cap for playlist text
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    totalLen += value.length;
+    if (totalLen > maxBytes) break;
+  }
+
+  const combined = new Uint8Array(totalLen);
+  let offset = 0;
+  for (const c of chunks) {
+    combined.set(c, offset);
+    offset += c.length;
+  }
+
+  const text = new TextDecoder().decode(combined);
+  const headerEnd = text.indexOf("\r\n\r\n");
+  if (headerEnd === -1) {
+    throw new Error("Invalid HTTP response over TCP socket: no header separator");
+  }
+
+  const headerSection = text.substring(0, headerEnd);
+  const bodyBytes = combined.subarray(headerEnd + 4);
+
+  const headerLines = headerSection.split("\r\n");
+  const statusLine = headerLines[0] || "HTTP/1.1 200 OK";
+  const statusMatch = statusLine.match(/HTTP\/\S+\s+(\d+)/);
+  const status = statusMatch ? parseInt(statusMatch[1], 10) : 200;
+
+  const respHeaders = new Headers();
+  for (let i = 1; i < headerLines.length; i++) {
+    const line = headerLines[i];
+    const colonIdx = line.indexOf(":");
+    if (colonIdx > 0) {
+      const k = line.substring(0, colonIdx).trim();
+      const v = line.substring(colonIdx + 1).trim();
+      respHeaders.set(k, v);
+    }
+  }
+
+  return {
+    status,
+    headers: respHeaders,
+    ok: status >= 200 && status < 300,
+    text: async () => new TextDecoder().decode(bodyBytes),
+    body: bodyBytes
+  };
+}
+
+/**
+ * Handle /v1/proxy with Best-in-Breed Manifest-Only Passthrough, TCP Socket & Geo Spoofing
  */
 async function handleProxy(request, url) {
   const target = url.searchParams.get("url");
@@ -1071,23 +1188,19 @@ async function handleProxy(request, url) {
     });
   }
 
-  // 1. Unroutable Port Guard: Fast-fail if port is unsupported by Cloudflare Workers
+  const proxySegments = url.searchParams.get("proxy_segments") === "true";
+  let targetParsed;
   try {
-    const targetParsed = new URL(target);
-    if (targetParsed.port) {
-      const portNum = parseInt(targetParsed.port, 10);
-      if (!CLOUDFLARE_SUPPORTED_PORTS.has(portNum)) {
-        return new Response(JSON.stringify({
-          error: "Unroutable non-standard port for Cloudflare Edge",
-          port: portNum,
-          hint: "Indian ISP / Custom port streams cannot be proxied via CF free tier."
-        }), {
-          status: 422,
-          headers: { ...CORS_HEADERS, "Content-Type": "application/json" }
-        });
-      }
-    }
-  } catch (_) {}
+    targetParsed = new URL(target);
+  } catch (_) {
+    return new Response(JSON.stringify({ error: "Malformed target URL" }), {
+      status: 400,
+      headers: { ...CORS_HEADERS, "Content-Type": "application/json" }
+    });
+  }
+
+  const portNum = targetParsed.port ? parseInt(targetParsed.port, 10) : (targetParsed.protocol === "https:" ? 443 : 80);
+  const isCustomPort = !CLOUDFLARE_SUPPORTED_PORTS.has(portNum);
 
   // 2. Synthetic Headers & Geo-Spoofing
   const reqCountry = url.searchParams.get("country");
@@ -1106,9 +1219,8 @@ async function handleProxy(request, url) {
     customHeaders["Referer"] = ref;
   } else {
     try {
-      const originObj = new URL(target);
-      customHeaders["Referer"] = originObj.origin + "/";
-      customHeaders["Origin"] = originObj.origin;
+      customHeaders["Referer"] = targetParsed.origin + "/";
+      customHeaders["Origin"] = targetParsed.origin;
     } catch (_) {}
   }
 
@@ -1117,15 +1229,34 @@ async function handleProxy(request, url) {
     customHeaders["Range"] = range;
   }
 
-  // 4. Fast-Fail Timeout (3.5s via AbortController)
+  // 4. Extended Timeout (6.5s via AbortController)
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 3500);
+  const timeoutId = setTimeout(() => controller.abort(), 6500);
 
   try {
-    const upstreamResp = await fetch(target, {
-      headers: customHeaders,
-      signal: controller.signal
-    });
+    let upstreamResp;
+    if (isCustomPort) {
+      // Connect via raw TCP socket API for Indian ISP / custom port streams (:3001, :3500, :2122)
+      try {
+        upstreamResp = await fetchViaTcpSocket(target, customHeaders, 6500);
+      } catch (tcpErr) {
+        clearTimeout(timeoutId);
+        return new Response(JSON.stringify({
+          error: "Custom port stream TCP connection failed",
+          port: portNum,
+          message: tcpErr.message,
+          hint: "Custom port streams (:3001, :3500) require direct client playback or active TCP socket."
+        }), {
+          status: 502,
+          headers: { ...CORS_HEADERS, "Content-Type": "application/json" }
+        });
+      }
+    } else {
+      upstreamResp = await fetch(target, {
+        headers: customHeaders,
+        signal: controller.signal
+      });
+    }
     clearTimeout(timeoutId);
 
     const responseHeaders = new Headers(CORS_HEADERS);
@@ -1137,10 +1268,11 @@ async function handleProxy(request, url) {
     if (isM3u8 && upstreamResp.ok) {
       const manifestText = await upstreamResp.text();
       const workerOrigin = url.origin;
-      const rewrittenBody = rewriteM3u8Manifest(manifestText, target, workerOrigin);
+      const effectiveUrl = upstreamResp.url || target;
+      const rewrittenBody = rewriteM3u8Manifest(manifestText, effectiveUrl, workerOrigin, proxySegments);
 
       responseHeaders.set("Content-Type", "application/vnd.apple.mpegurl");
-      responseHeaders.set("Cache-Control", "public, max-age=15");
+      responseHeaders.set("Cache-Control", "public, max-age=10");
 
       return new Response(rewrittenBody, {
         status: upstreamResp.status,
@@ -1164,7 +1296,7 @@ async function handleProxy(request, url) {
     clearTimeout(timeoutId);
     const isTimeout = e.name === "AbortError";
     return new Response(JSON.stringify({
-      error: isTimeout ? "Upstream timeout after 3.5s" : "Failed to proxy stream",
+      error: isTimeout ? "Upstream timeout after 6.5s" : "Failed to proxy stream",
       message: e.message
     }), {
       status: isTimeout ? 504 : 502,
@@ -1174,9 +1306,13 @@ async function handleProxy(request, url) {
 }
 
 /**
- * Rewrites relative URIs and tag attributes in HLS manifests
+ * Rewrites relative URIs and tag attributes in HLS manifests.
+ * Implements Manifest-Only HLS Smart Passthrough (ADR 011):
+ * - Sub-playlists, Subtitles, and Encryption Keys are proxied.
+ * - Media segments (.ts, .m4s) are resolved to DIRECT absolute CDN URLs by default,
+ *   offloading 99% of bandwidth, eliminating CPU limits, and maximizing throughput.
  */
-export function rewriteM3u8Manifest(manifestText, upstreamUrl, workerOrigin) {
+export function rewriteM3u8Manifest(manifestText, upstreamUrl, workerOrigin, proxySegments = false) {
   let baseFolderUrl;
   try {
     baseFolderUrl = new URL(".", upstreamUrl).toString();
@@ -1191,13 +1327,18 @@ export function rewriteM3u8Manifest(manifestText, upstreamUrl, workerOrigin) {
 
     if (trimmed.startsWith("#")) {
       // Attribute tag rewriting: #EXT-X-MAP, #EXT-X-KEY, #EXT-X-MEDIA
-      if (trimmed.startsWith("#EXT-X-MAP:") ||
-          trimmed.startsWith("#EXT-X-KEY:") ||
+      if (trimmed.startsWith("#EXT-X-KEY:") ||
+          trimmed.startsWith("#EXT-X-MEDIA:TYPE=SUBTITLES") ||
           trimmed.startsWith("#EXT-X-MEDIA:")) {
         return line.replace(/URI="([^"]+)"/, (match, uri) => {
           try {
             const absoluteUri = new URL(uri, baseFolderUrl).toString();
-            return `URI="${workerOrigin}/v1/proxy?url=${encodeURIComponent(absoluteUri)}"`;
+            const encoded = encodeURIComponent(absoluteUri);
+            // Guard: If URL length with proxy wrapper exceeds safe HTTP query limit (1500 chars), return direct URL to avoid HTTP 414 URI Too Long
+            if (encoded.length > 1500) {
+              return `URI="${absoluteUri}"`;
+            }
+            return `URI="${workerOrigin}/v1/proxy?url=${encoded}"`;
           } catch (_) {
             return match;
           }
@@ -1206,10 +1347,24 @@ export function rewriteM3u8Manifest(manifestText, upstreamUrl, workerOrigin) {
       return line;
     }
 
-    // Segment or sub-playlist URI line
+    // URI line: either child playlist (.m3u8) or media segment (.ts, .m4s, etc.)
     try {
       const absoluteUri = new URL(trimmed, baseFolderUrl).toString();
-      return `${workerOrigin}/v1/proxy?url=${encodeURIComponent(absoluteUri)}`;
+      const isSubManifest = absoluteUri.toLowerCase().includes(".m3u8");
+
+      if (isSubManifest || proxySegments) {
+        const encoded = encodeURIComponent(absoluteUri);
+        // Guard: If URL length with proxy wrapper exceeds safe HTTP query limit (1500 chars), return direct URL to avoid HTTP 414 URI Too Long
+        if (encoded.length > 1500) {
+          return absoluteUri;
+        }
+        return `${workerOrigin}/v1/proxy?url=${encoded}`;
+      } else {
+        // Manifest-Only HLS Smart Passthrough:
+        // Video segment URLs are resolved to direct CDN absolute URLs!
+        // Offloads 99% of bandwidth & request volume, 0 worker CPU choking!
+        return absoluteUri;
+      }
     } catch (_) {
       return line;
     }

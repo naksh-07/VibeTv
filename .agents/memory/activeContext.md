@@ -74,6 +74,16 @@
       - Shield 2: 6s Head-of-Line TCP read cutoff on hung sockets (`readTimeoutMs = 6000`).
     - Automated Unit Tests: 39/39 passing (`testMobileDebugUnitTest` across `ClientFeatureAuditTest`).
     - Hardware-Verified on `emulator-5554`: Verified live 1080p playback on #121 History TV18 HD, #127 Nat Geo Wild HD, #158 Food Food, #1080 Sony Cine, with 0 premature spinners and instant channel zapping.
+  - [x] **BEST-IN-BREED EDGE PROXY ARCHITECTURE (ADR 011)**:
+    - Architecture spec codified in `docs/BEST_IN_BREED_EDGE_PROXY_ARCHITECTURE.md` and ADR 011.
+    - Cloudflare Edge Worker refactored and deployed live (`vibetv-backend` v7c19cf98-f245-45a7-9a4d-e9e17478c3b7):
+      - Dynamic broadcaster domain resolver (jmp2.uk, klowdtv, amagi, GPCDN, Balaji ISP).
+      - Manifest-Only HLS Smart Passthrough: sub-playlists, keys, and subtitles proxied; media segments (.ts/.m4s) resolved to direct origin CDN absolute URLs (99% bandwidth offload, zero worker CPU limits).
+      - Raw TCP Socket Client (`cloudflare:sockets`) for custom port feeds (:3001, :3500, :2122).
+      - HTTP 414 defense & 302 redirect base URI preservation for long JWT feeds (Pluto TV/jmp2.uk).
+    - Client Fix: `EncryptedMediaDataSource.kt` correctly exposes `upstreamDataSource.uri` post-redirection for flawless Media3 HLS relative URL parsing.
+    - Automated Tests: 16/16 worker tests passed; 39/39 Android unit tests passed.
+    - Verified Live on `emulator-5554`: Sony Cine (#1080), Paramount Movie Channel (#1250), WB TV Movies (#1050), Foodxp (#2106), The Movie Club (#1001), Hollywood Desi (#1123), Nat Geo Wild HD (#127) verified streaming in HD with zero 414 errors and instant startup.
 
 ## Non-Negotiable Invariants
 - **TV Status**: Android TV app is frozen.

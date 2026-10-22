@@ -172,7 +172,13 @@ class EncryptedMediaDataSource(
     }
 
     override fun getUri(): Uri? {
-        return currentDataSpec?.uri ?: upstreamDataSource.uri
+        // For network streams, upstreamDataSource.uri returns the final post-redirect URI
+        // which is required for Media3 HLS parsing to correctly resolve relative URIs.
+        return if (isEncryptedLocalFile || isPlainLocalFile) {
+            currentDataSpec?.uri
+        } else {
+            upstreamDataSource.uri ?: currentDataSpec?.uri
+        }
     }
 
     override fun close() {

@@ -194,10 +194,13 @@ test("GET /v1/channels supports query parameter filtering (category & lang)", as
   }
 });
 
-test("GET /v1/proxy fetches HLS manifest and rewrites relative segment URIs", async () => {
+test("GET /v1/proxy fetches HLS manifest with Manifest-Only Smart Passthrough (ADR 011)", async () => {
   const mockM3u8 = `#EXTM3U
 #EXT-X-VERSION:3
-#EXT-X-MAP:URI="init.mp4"
+#EXT-X-KEY:METHOD=AES-128,URI="enc.key"
+#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID="subs",NAME="English",DEFAULT=YES,URI="subs/en.m3u8"
+#EXT-X-STREAM-INF:BANDWIDTH=1280000
+variant/720p.m3u8
 #EXTINF:6.0,
 segment1.ts
 #EXTINF:6.0,
@@ -218,30 +221,42 @@ https://cdn.other.com/segment3.ts`;
 
   try {
     const targetUrl = "https://origin.cdn.com/live/master.m3u8";
-    const req = new Request(`https://worker.local/v1/proxy?url=${encodeURIComponent(targetUrl)}`, { method: "GET" });
-    const res = await worker.fetch(req, {}, {});
 
-    assert.equal(res.status, 200);
-    assert.equal(res.headers.get("content-type"), "application/vnd.apple.mpegurl");
-    assert.equal(res.headers.get("access-control-allow-origin"), "*");
+    // 1. Default mode: Manifest-Only Passthrough (Segments direct to CDN, playlists/keys/subs proxied)
+    const req1 = new Request(`https://worker.local/v1/proxy?url=${encodeURIComponent(targetUrl)}`, { method: "GET" });
+    const res1 = await worker.fetch(req1, {}, {});
 
-    const body = await res.text();
+    assert.equal(res1.status, 200);
+    assert.equal(res1.headers.get("content-type"), "application/vnd.apple.mpegurl");
+    assert.equal(res1.headers.get("access-control-allow-origin"), "*");
 
-    // 1. Check relative segment rewriting
-    assert.ok(body.includes("https://worker.local/v1/proxy?url=https%3A%2F%2Forigin.cdn.com%2Flive%2Fsegment1.ts"));
-    assert.ok(body.includes("https://worker.local/v1/proxy?url=https%3A%2F%2Forigin.cdn.com%2Flive%2Fchunk%2Fsegment2.ts"));
+    const body1 = await res1.text();
 
-    // 2. Check absolute segment wrapping
-    assert.ok(body.includes("https://worker.local/v1/proxy?url=https%3A%2F%2Fcdn.other.com%2Fsegment3.ts"));
+    // Key and Subtitles must be proxied
+    assert.ok(body1.includes('URI="https://worker.local/v1/proxy?url=https%3A%2F%2Forigin.cdn.com%2Flive%2Fenc.key"'));
+    assert.ok(body1.includes('URI="https://worker.local/v1/proxy?url=https%3A%2F%2Forigin.cdn.com%2Flive%2Fsubs%2Fen.m3u8"'));
 
-    // 3. Check tag URI attribute rewriting
-    assert.ok(body.includes('URI="https://worker.local/v1/proxy?url=https%3A%2F%2Forigin.cdn.com%2Flive%2Finit.mp4"'));
+    // Sub-manifests must be proxied
+    assert.ok(body1.includes("https://worker.local/v1/proxy?url=https%3A%2F%2Forigin.cdn.com%2Flive%2Fvariant%2F720p.m3u8"));
+
+    // Media segments (.ts) must be DIRECT absolute CDN URLs by default (99% bandwidth offload!)
+    assert.ok(body1.includes("https://origin.cdn.com/live/segment1.ts"));
+    assert.ok(body1.includes("https://origin.cdn.com/live/chunk/segment2.ts"));
+    assert.ok(body1.includes("https://cdn.other.com/segment3.ts"));
+
+    // 2. Explicit segment proxy mode: proxy_segments=true
+    const req2 = new Request(`https://worker.local/v1/proxy?url=${encodeURIComponent(targetUrl)}&proxy_segments=true`, { method: "GET" });
+    const res2 = await worker.fetch(req2, {}, {});
+    const body2 = await res2.text();
+
+    assert.ok(body2.includes("https://worker.local/v1/proxy?url=https%3A%2F%2Forigin.cdn.com%2Flive%2Fsegment1.ts"));
+    assert.ok(body2.includes("https://worker.local/v1/proxy?url=https%3A%2F%2Forigin.cdn.com%2Flive%2Fchunk%2Fsegment2.ts"));
   } finally {
     globalThis.fetch = originalFetch;
   }
 });
 
-test("GET /v1/epg/now-next returns 200 with proper JSON structure and covers 12 elite channels", async () => {
+test("GET /v1/epg/now-next returns 200 with proper JSON structure and covers 38 curated elite channels", async () => {
   const req = new Request("https://worker.local/v1/epg/now-next", { method: "GET" });
   const res = await worker.fetch(req, {}, {});
 
@@ -253,7 +268,7 @@ test("GET /v1/epg/now-next returns 200 with proper JSON structure and covers 12 
   const data = await res.json();
   assert.ok(typeof data.updated_at === "number");
   assert.ok(data.updated_at > 0);
-  assert.equal(data.total_channels, 13);
+  assert.equal(data.total_channels, 38);
   assert.ok(data.channels && typeof data.channels === "object");
 
   // Verify priority channel exists: Nat Geo Wild HD (127)
@@ -391,7 +406,7 @@ test("GET /v1/epg/now-next merges live JioTV CDN EPG when available and falls ba
     assert.equal(earth.current.progress, 25); // 15 mins into 60 mins = 25%
 
     // 2. All 13 channels must still have valid rolling schedules (100% coverage)
-    assert.equal(data.total_channels, 13);
+    assert.equal(data.total_channels, 38);
     const natgeo = data.channels["125"];
     assert.ok(natgeo && natgeo.current && natgeo.current.title);
 
@@ -402,14 +417,14 @@ test("GET /v1/epg/now-next merges live JioTV CDN EPG when available and falls ba
   }
 });
 
-test("GET /v1/epg/now-next provides rolling schedules with 100% coverage across all 13 channels", async () => {
+test("GET /v1/epg/now-next provides rolling schedules with 100% coverage across all 38 channels", async () => {
   const req = new Request("https://worker.local/v1/epg/now-next", { method: "GET" });
   const res = await worker.fetch(req, {}, {});
 
   assert.equal(res.status, 200);
   const data = await res.json();
 
-  assert.equal(data.total_channels, 13);
+  assert.equal(data.total_channels, 38);
   const expectedIds = ["127", "125", "2282", "1506", "478", "480", "506", "1503", "844", "158", "121", "279", "505"];
   for (const id of expectedIds) {
     const ch = data.channels[id];
@@ -457,3 +472,24 @@ test("GET /v1/epg/catalogue returns 24-hour programme guide with live indicators
 });
 
 
+
+test("GET /v1/proxy permits newly added broadcast domains (jmp2.uk, klowdtv.com, etc.)", async () => {
+  const allowedUrls = [
+    "https://jmp2.uk/stvp-IN3000003QJ",
+    "https://a-cdn.klowdtv.com/live1/cine_720p/playlist.m3u8",
+    "https://waterbear.com/live/master.m3u8",
+    "https://103.185.24.134:3001/stream.m3u8"
+  ];
+
+  for (const streamUrl of allowedUrls) {
+    const req = new Request(`https://worker.local/v1/proxy?url=${encodeURIComponent(streamUrl)}`, { method: "GET" });
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = async () => new Response("#EXTM3U", { status: 200, headers: { "Content-Type": "application/vnd.apple.mpegurl" } });
+    try {
+      const res = await worker.fetch(req, {}, {});
+      assert.notEqual(res.status, 403, `URL ${streamUrl} must not be blocked with 403 Forbidden`);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  }
+});
