@@ -91,11 +91,11 @@
     - DVR Integrity: Added channel zap auto-save committing active recording to private vault with user toast; suppressed floating pill in PiP mode.
     - Rapid Zapping Stress Test: 10 channels @ 1.2s intervals passed with 0 decoder leaks, 0 ANRs, 0 OOMs.
     - Verification: 16/16 worker tests passed; all Android unit tests passed; APK built and verified on emulator-5554.
-  - [x] **VIBETV MOBILE v1.7.0 PRODUCTION RELEASE (MILESTONE COMPLETE)**:
-    - Bumped `versionCode = 5`, `versionName = "1.7.0"` in `app/build.gradle.kts`.
-    - Production R8 minified & shrink-wrapped APK built (`release/VibeTv-Mobile-v1.7.0.apk`, 64.1MB).
+  - [x] **VIBETV MOBILE v1.8.0 PRODUCTION RELEASE (MILESTONE COMPLETE)**:
+    - Bumped `versionCode = 6`, `versionName = "1.8.0"` in `app/build.gradle.kts`.
+    - Production R8 minified & shrink-wrapped APK built (`release/VibeTv-Mobile-v1.8.0.apk`, 64.1MB).
     - Verified on `emulator-5554`: zero Proguard reflection crashes, instant HomeActivity launch, live stream playback.
-    - Tagged `v1.7.0` and published official GitHub Release with direct APK asset.
+    - Tagged `v1.8.0` and published official GitHub Release with direct APK asset.
 
 ## Non-Negotiable Invariants
 - **TV Status**: Android TV app is frozen.
