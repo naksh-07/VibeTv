@@ -347,4 +347,6 @@
 
     </LinearLayout>
 
+    <!-- 7. Full Discovery & 24h EPG Modal Overlay Hub -->
+    <include layout="@layout/layout_tv_discovery_hub" />
 </FrameLayout>
