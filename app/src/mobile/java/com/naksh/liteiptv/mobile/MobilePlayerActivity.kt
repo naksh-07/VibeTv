@@ -862,32 +862,19 @@ class MobilePlayerActivity : AppCompatActivity() {
 
     private fun showTrackSelectorDialog() {
         val audioTracks = playerEngine.getAudioTracks()
-        val subtitleTracks = playerEngine.getSubtitleTracks()
 
-        if (audioTracks.isEmpty() && subtitleTracks.isEmpty()) {
-            Toast.makeText(this, "No alternate audio or subtitle tracks available", Toast.LENGTH_SHORT).show()
+        if (audioTracks.isEmpty()) {
+            Toast.makeText(this, "No alternate audio tracks available", Toast.LENGTH_SHORT).show()
             return
         }
 
         val items = mutableListOf<String>()
         val actions = mutableListOf<() -> Unit>()
 
-        // Audio Tracks
-        if (audioTracks.isNotEmpty()) {
-            audioTracks.forEach { track ->
-                val prefix = if (track.isSelected) "✓ Audio: " else "Audio: "
-                items.add(prefix + track.title)
-                actions.add { playerEngine.selectAudioTrack(track) }
-            }
-        }
-
-        // Subtitle Tracks
-        if (subtitleTracks.isNotEmpty()) {
-            subtitleTracks.forEach { track ->
-                val prefix = if (track.isSelected) "✓ Sub: " else "Sub: "
-                items.add(prefix + track.title)
-                actions.add { playerEngine.selectSubtitleTrack(track) }
-            }
+        audioTracks.forEach { track ->
+            val prefix = if (track.isSelected) "✓ " else "  "
+            items.add(prefix + track.title)
+            actions.add { playerEngine.selectAudioTrack(track) }
         }
 
         AlertDialog.Builder(this, R.style.Theme_VibeTv)

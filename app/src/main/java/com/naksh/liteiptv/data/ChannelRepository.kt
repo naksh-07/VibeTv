@@ -23,11 +23,11 @@ class ChannelRepository(private val context: Context) {
         private const val KEY_LAST_CHANNEL_ID = "key_last_channel_id"
         private const val KEY_LAST_SYNC_TIME = "key_last_sync_time"
         private const val KEY_CATALOG_VERSION = "key_catalog_version"
-        private const val CURRENT_CATALOG_VERSION = 18
+        private const val CURRENT_CATALOG_VERSION = 19
         private const val CACHE_FILE_NAME = "channels_cache.json"
 
-        // Canonical 13 Elite Channels (including Food Food & GOOD TiMES) strictly locked for VibeTV Mobile
-        val ALLOWED_ELITE_IDS = setOf(127, 125, 2282, 1506, 478, 480, 506, 1503, 844, 158, 121, 279, 505)
+        // All active curated channels (formerly clamped to 13, now dynamic Edge-First)
+        val ALLOWED_ELITE_IDS = emptySet<Int>()
     }
 
     /**
@@ -37,7 +37,7 @@ class ChannelRepository(private val context: Context) {
      * 3. Fallback to bundled assets/channels.json
      */
     fun loadChannels(): List<Channel> {
-        if (channels.isNotEmpty() && channels.all { it.id in ALLOWED_ELITE_IDS }) return channels
+        if (channels.isNotEmpty()) return channels
 
         val cacheFile = File(context.filesDir, CACHE_FILE_NAME)
 
@@ -51,18 +51,16 @@ class ChannelRepository(private val context: Context) {
             prefs.edit().putInt(KEY_CATALOG_VERSION, CURRENT_CATALOG_VERSION).apply()
         }
 
-        // 1. Try disk cache first if valid and strictly containing only the 7 Elite Channels
+        // 1. Try disk cache first if valid
         if (cacheFile.exists() && cacheFile.length() > 0) {
             try {
                 val jsonStr = cacheFile.readText()
                 val parsed = parseChannelsJson(jsonStr)
-                val eliteOnly = parsed.filter { it.id in ALLOWED_ELITE_IDS }
-                if (eliteOnly.size == ALLOWED_ELITE_IDS.size && parsed.size == ALLOWED_ELITE_IDS.size) {
+                if (parsed.isNotEmpty()) {
                     channels.clear()
-                    channels.addAll(eliteOnly)
+                    channels.addAll(parsed)
                     return channels
                 } else {
-                    // Stale or legacy 114 channels detected: invalidate and delete
                     cacheFile.delete()
                 }
             } catch (e: Exception) {
@@ -75,9 +73,8 @@ class ChannelRepository(private val context: Context) {
             context.assets.open("channels.json").use { inputStream ->
                 val jsonStr = inputStream.bufferedReader().use { it.readText() }
                 val parsed = parseChannelsJson(jsonStr)
-                val eliteOnly = parsed.filter { it.id in ALLOWED_ELITE_IDS }
                 channels.clear()
-                channels.addAll(if (eliteOnly.isNotEmpty()) eliteOnly else parsed)
+                channels.addAll(parsed)
             }
         } catch (e: Exception) {
             e.printStackTrace()
@@ -171,10 +168,8 @@ class ChannelRepository(private val context: Context) {
                 if (conn.responseCode == HttpURLConnection.HTTP_OK) {
                     val jsonStr = conn.inputStream.bufferedReader().use { it.readText() }
                     val parsed = parseChannelsJson(jsonStr)
-                    val eliteOnly = parsed.filter { it.id in ALLOWED_ELITE_IDS }
 
-                    // Strict protection: ONLY accept remote update if it strictly matches the 7 Elite Channels
-                    if (eliteOnly.size == ALLOWED_ELITE_IDS.size && parsed.size <= ALLOWED_ELITE_IDS.size) {
+                    if (parsed.isNotEmpty()) {
                         // Atomic disk cache write
                         val cacheFile = File(context.filesDir, CACHE_FILE_NAME)
                         val tmpFile = File(context.filesDir, "$CACHE_FILE_NAME.tmp")
@@ -183,16 +178,11 @@ class ChannelRepository(private val context: Context) {
 
                         // Update in-memory state
                         channels.clear()
-                        channels.addAll(eliteOnly)
+                        channels.addAll(parsed)
                         setLastSyncTime(System.currentTimeMillis())
                         prefs.edit().putInt(KEY_CATALOG_VERSION, CURRENT_CATALOG_VERSION).apply()
 
-                        return@withContext Result.success(eliteOnly)
-                    } else {
-                        // Remote worker still serving legacy 114 channels or uncurated list.
-                        // Reject rogue payload and guarantee pristine 7 elite channels remain loaded.
-                        val currentElite = loadChannels()
-                        return@withContext Result.success(currentElite)
+                        return@withContext Result.success(parsed)
                     }
                 } else {
                     lastError = Exception("HTTP error: ${conn.responseCode} on $endpoint")

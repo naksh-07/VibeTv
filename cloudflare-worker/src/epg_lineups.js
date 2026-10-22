@@ -464,8 +464,78 @@ export const CHANNEL_LINEUPS = {
     { "title": "Chakh Le India: Hyderabadi Nizami Feasts", "duration": 60, "desc": "Aditya Bal explores mirchi ka salan, khatti dal, and traditional double ka meetha." },
     { "title": "Highway On My Plate: Midnight Highway Eateries", "duration": 60, "desc": "Rocky & Mayur review late-night highway parathas, chai spots, and truckers joints." },
     { "title": "My Yellow Table: Chef Signature Dinner", "duration": 60, "desc": "Grand finale three-course modern Indian banquet curated by Chef Kunal Kapur." }
+  ],
+  // Paramount Movie Channel (#1250) - 24H Blockbuster Cinema
+  "1250": [
+    { "title": "Clear and Present Danger", "duration": 140, "desc": "Harrison Ford stars as Jack Ryan investigating a covert cartel war." },
+    { "title": "Mission: Impossible - Fallout", "duration": 145, "desc": "Ethan Hunt and the IMF team race against time after a mission goes wrong." },
+    { "title": "Top Gun: Maverick", "duration": 130, "desc": "Maverick trains a detachment of graduates for a specialized mission." },
+    { "title": "The Godfather Part II", "duration": 200, "desc": "The early life and career of Vito Corleone and Michael Corleone's grip on the family." },
+    { "title": "Gladiator", "duration": 155, "desc": "A former Roman General sets out to exact vengeance against the corrupt emperor." },
+    { "title": "Transformers: Dark of the Moon", "duration": 150, "desc": "The Autobots learn of a Cybertronian spacecraft hidden on the moon." }
+  ],
+  // WB TV Movies (Warner Bros #1050) - Iconic Cinematic Universe
+  "1050": [
+    { "title": "The Dark Knight", "duration": 150, "desc": "Batman faces the Joker as chaos descends upon Gotham City." },
+    { "title": "Inception", "duration": 145, "desc": "Dom Cobb steals corporate secrets through the use of dream-sharing technology." },
+    { "title": "Mad Max: Fury Road", "duration": 120, "desc": "In a post-apocalyptic wasteland, Max teams up with Furiosa to escape a tyrant." },
+    { "title": "The Matrix", "duration": 135, "desc": "Neo discovers the truth about reality and his role in the war against machine controllers." },
+    { "title": "Goodfellas", "duration": 145, "desc": "Martin Scorsese's story of Henry Hill and his life in the mafia." },
+    { "title": "Blade Runner 2049", "duration": 160, "desc": "A young blade runner unearths a long-buried secret that could plunge society into chaos." }
+  ],
+  // Sony Cine / Sony Canal (#1080) - Cine Internacional en Espanol
+  "1080": [
+    { "title": "Cine de Accion: Rescate Extremo", "duration": 120, "desc": "Un grupo de fuerzas especiales lucha en una mision suicida contra el crimen organizado." },
+    { "title": "Noche de Estreno: Furia Callejera", "duration": 110, "desc": "Accion a toda velocidad en las calles mas peligrosas con autos de alto poder." },
+    { "title": "Clasicos de Hollywood en Espanol", "duration": 130, "desc": "Las mejores peliculas de accion y drama de Sony Pictures dobladas al espanol neutro." },
+    { "title": "Suspenso Mortal: Sin Salida", "duration": 115, "desc": "Un detective persigue a un asesino implacable en un juego psicologico letal." }
+  ],
+  // The Movie Club (#1001) - 24/7 Action & Bollywood Dhamaka
+  "1001": [
+    { "title": "Bollywood Action Dhamaka: Singham Returns", "duration": 150, "desc": "High-voltage cop action, thunderous punchlines and righteous justice." },
+    { "title": "Desi Masala Superhit: Rowdy Rathore", "duration": 140, "desc": "Akshay Kumar in double action packed with mass entertainment and romance." },
+    { "title": "South Action Storm: KGF Hindi Premiere", "duration": 155, "desc": "Rocky Bhai rises from the streets of Bombay to rule the gold fields." },
+    { "title": "Bollywood Classic Blockbuster: Sholay", "duration": 195, "desc": "The ultimate Jai-Veeru and Gabbar Singh legend in pristine digital remux." }
+  ],
+  // Hollywood Desi (#1123) - Hollywood Action Blockbusters in Hindi
+  "1123": [
+    { "title": "Fast & Furious: Raftaar Ka Junoon (Hindi)", "duration": 130, "desc": "Dominic Toretto and family in high-octane nitro street races and heists." },
+    { "title": "The Expendables: Aakhri Jung (Hindi)", "duration": 120, "desc": "Stallone, Statham and elite mercenaries take on an army with raw firepower." },
+    { "title": "Godzilla vs Kong: Maha Yudh (Hindi)", "duration": 115, "desc": "The two greatest titans clash in Hong Kong with earth-shattering fury." },
+    { "title": "Terminator 2: Mahakaal (Hindi)", "duration": 135, "desc": "T-800 protects John Connor against the shape-shifting liquid metal T-1000." }
+  ],
+  // Foodxp (#2106) - Continental & Indian Fusion Cooking
+  "2106": [
+    { "title": "The Chef's Special: Continental Classics", "duration": 45, "desc": "Modern European plating, pan-seared sauces and delicate herb infusions." },
+    { "title": "Desi Street to Table: Street Food Redefined", "duration": 45, "desc": "Authentic Indian street chaat, kathi rolls and kulchas with artisanal flair." },
+    { "title": "Baking Perfection: Artisan Bread & Desserts", "duration": 30, "desc": "Sourdough loaves, fruit tarts, and molten chocolate puddings." },
+    { "title": "Royal Mughlai Flavors: Dum Biryani & Kebabs", "duration": 60, "desc": "Aromatic slow-cooked saffron biryani, shami kebabs and warqi parathas." }
+  ],
+  // Top Gear (#2515) - British Motoring Adventure
+  "2515": [
+    { "title": "Top Gear Special: Vietnam Road Trip", "duration": 75, "desc": "Jeremy, Richard, and James journey 1,000 miles across Vietnam on motorbikes." },
+    { "title": "Supercar Shootout: Hybrid Hypercars", "duration": 60, "desc": "The holy trinity of hybrid hypercars tested to their limits on the test track." },
+    { "title": "Cheap Car Challenge: British Sports Cars", "duration": 60, "desc": "Buying classic British roadsters for 1,500 pounds and driving across the moors." }
+  ],
+  // DUST (#3050) - Sci-Fi Short Cinema
+  "3050": [
+    { "title": "Parallel Realities & Quantum Anomaly", "duration": 45, "desc": "Mind-bending encounters with alternate timelines and quantum mechanics." },
+    { "title": "AI Evolution: Synthetic Consciousness", "duration": 60, "desc": "Groundbreaking short films exploring sentient androids and digital souls." },
+    { "title": "Cyberpunk Noir: Neon Shadows", "duration": 45, "desc": "Dystopian detectives in cybernetic mega-cities investigating rogue memory dealers." }
+  ],
+  // Animax FAST (#1276) & RetroCrush (#3207) - Anime Classics & Blockbusters
+  "1276": [
+    { "title": "Naruto Shippuden: Battle for the Leaf", "duration": 30, "desc": "Shinobi combat and epic jutsu showdowns in the Hidden Leaf Village." },
+    { "title": "Bleach: Soul Reaper Chronicles", "duration": 30, "desc": "Ichigo Kurosaki protects Karakura Town against formidable Hollows." },
+    { "title": "Demon Slayer: Mugen Train Arc", "duration": 30, "desc": "Tanjiro and the Flame Hashira investigate mysterious train disappearances." }
+  ],
+  "3207": [
+    { "title": "City Hunter: Shinjuku Private Eyes", "duration": 45, "desc": "Ryo Saeba takes on dangerous syndicates in retro 1980s Tokyo." },
+    { "title": "Great Teacher Onizuka: Lesson in Rebellion", "duration": 30, "desc": "Former gang leader Eikichi Onizuka shakes up the classroom." },
+    { "title": "Fist of the North Star: Fist of Legend", "duration": 30, "desc": "Kenshiro wanders post-apocalyptic wastelands using Hokuto Shinken." }
   ]
 };
+
 
 // Map Channel 1 alias to Channel 127 (National Geographic Wild HD)
 CHANNEL_LINEUPS["1"] = CHANNEL_LINEUPS["127"];

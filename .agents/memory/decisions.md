@@ -53,3 +53,13 @@
   2. For Discovery Science (#279), deploy GPCDN 720p HD AAC (`https://drk6xq0vhn.gpcdn.net/live/discovery_science_abr/index.m3u8`) as primary with 100% audio reliability.
   3. Correctly classify GOOD TiMES (#505) as an authentic 1080p Full HD English lifestyle channel (Direct Akamai CDN `https://ndtvgoodtimeselemarchana.akamaized.net/...`) in the English Linguistic Pillar.
 - **Consequence**: Sub-300ms playback startup, 100% audible playback without decoder crashes, and pristine DTH-aligned channel presentation.
+
+
+## ADR 009: Cloudflare Edge Single-Source-of-Truth (SSoT) & Dynamic Android Dumb-Client
+- **Context**: Hardcoding channel lists, stream URLs, audio languages, and ID whitelists (`ALLOWED_ELITE_IDS`) inside the Android APK creates high maintenance friction (every stream change or channel addition requires an APK recompile). Furthermore, a hardcoded 13-channel whitelist caused a regression where 26 newly added FAST channels were silently dropped at runtime.
+- **Decision**:
+  1. Establish Cloudflare Worker (`vibetv-backend`) as the authoritative Single Source of Truth (SSoT) for catalog and EPG.
+  2. Transform Android app into a dynamic "dumb client": delete hardcoded `ALLOWED_ELITE_IDS` clamps in `ChannelRepository.kt` and load all curated channels directly from `/v1/channels`. Keep `channels_cache.json` and bundled asset strictly as offline failover fallbacks.
+  3. Purge dead stream `#1225 The Q (Curated)` and reclassify `#1080 Sony Cine` as Spanish (`spa`).
+  4. Separate audio track selection from subtitle dialogs in `MobilePlayerActivity.kt`.
+- **Consequence**: Zero-recompile catalog management (channels can be added, updated, or purged on Cloudflare Edge in 1 second without touching the Android app), elimination of client-side channel-drop bugs, and verified multi-worker scalability under Cloudflare free tier.

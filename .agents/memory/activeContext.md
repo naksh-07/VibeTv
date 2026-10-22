@@ -54,17 +54,16 @@
     - Primary: https://ndtvgoodtimeselemarchana.akamaized.net/hls/live/2093902-b/ndtvgoodtimes/ndtvgt/playlist.m3u8 (1080p Full HD Direct Akamai CDN, crystal clear AAC audio).
     - Backup: https://amg01448-samsungin-ndtvgoodtimes-samsungin-ad-gp.amagi.tv/playlist/amg01448-samsungin-ndtvgoodtimes-samsungin/playlist.m3u8 (Amagi FAST).
   - [x] **MILESTONE COMPLETE**: All 13 Initial Infotainment & Knowledge Channels 100% Tested on Hardware & Locked.
-  - [x] **LINEUP EXPANDED STRICTLY WITH 6 REQUESTED CHANNELS (39 CHANNELS TOTAL)**:
+  - [x] **LINEUP EXPANDED & AUDITED (38 ACTIVE CHANNELS TOTAL)**:
     - **13 Locked Original**: Nat Geo Wild HD (#127), Nat Geo HD (#125), Curiosity NOW (#2282), Bloomberg Originals (#1506), RT Documentary (#478), Sony BBC Earth HD (#480), Travelxp (#506), Animal Planet HD (#1503), Discovery HD (#844), Food Food (#158), History TV18 HD (#121), Discovery Science (#279), GOOD TiMES (#505).
-    - **FAST Lineup Retained**: Epic TV (#2000), 9XM (#1009), The Q (Curated) (#1225), CNBC FAST / Make It (#1447), DocuBay (#2040), Bloomberg TV+ HD (#1474), Animax FAST (#1276), AutoCar India (#1230), Red Bull TV (#4609), Reuters Now (#4574), WaterBear Network (#4502), Top Gear (#2515), WildEarth Live (#3533), Love Nature 4K (#3532), beIN SPORTS XTRA (#2372), RetroCrush (#3207), DUST (#3050), Fuel TV (#2400), Nautical Channel (#2450), NOVA / PBS America (#3565).
-    - **6 New Verified Additions**: Foodxp (#2106 1080p), The Movie Club (#1001 1080p Hindi), Hollywood Desi (#1123 1080p Hindi Dubbed), Paramount Movie Channel (#1250 720p Pluto), WB TV Movies (Warner Bros) (#1050 720p Pluto), Sony Cine / Sony Canal (#1080 720p KlowdTV).
-    - **Independent Forensic Audit Completed**:
-      - Verified authentic Hindi audio on #2106 Foodxp, #1001 The Movie Club, and #1123 Hollywood Desi via acoustic STT capture.
-      - Discovered Sony Cine (#1080) is authentic Spanish (US Hispanic network).
-      - Multi-audio confirmed on Paramount (#1250) and WB TV (#1050) with English [Original] + Audio Description.
-      - WebVTT subtitles confirmed on #1001, #1250, and #1050.
-      - Critical defect caught: `ChannelRepository.ALLOWED_ELITE_IDS` was clamping catalog to 13 channels; needs expanding for all 39 channels.
-      - EPG fallback identified: Hollywood/Spanish channels showing generic Bollywood titles; needs dedicated lineups.
+    - **FAST Lineup Retained (25 channels)**: Epic TV (#2000), 9XM (#1009), CNBC FAST / Make It (#1447), DocuBay (#2040), Bloomberg TV+ HD (#1474), Animax FAST (#1276), AutoCar India (#1230), Red Bull TV (#4609), Reuters Now (#4574), WaterBear Network (#4502), Top Gear (#2515), WildEarth Live (#3533), Love Nature 4K (#3532), beIN SPORTS XTRA (#2372), RetroCrush (#3207), DUST (#3050), Fuel TV (#2400), Nautical Channel (#2450), NOVA / PBS America (#3565), Foodxp (#2106), The Movie Club (#1001), Hollywood Desi (#1123), Paramount Movie Channel (#1250), WB TV Movies (#1050), Sony Cine / Sony Canal (#1080).
+    - **Dead Stream Purged**: #1225 The Q permanently purged after connection timeout.
+  - [x] **EDGE SSOT & DUMB-CLIENT ARCHITECTURE MIGRATION (ADR 009)**:
+    - Architected and documented Ponytail-standard Edge SSoT design in `docs/EDGE_SSOT_AND_DUMB_CLIENT_ARCHITECTURE.md`.
+    - Android client hardcoded ID clamp in `ChannelRepository.kt` eliminated; app dynamically consumes catalog and EPG from Edge Worker.
+    - Decoupled Audio vs Subtitle selector dialogs in `MobilePlayerActivity.kt`.
+    - Cloudflare Edge Worker updated with calibrated 24H lineups for movie channels and deployed live (`fast_elite_curated_v7`).
+    - Verified live on `emulator-5554`: UI successfully displays all 38 channels across linguistic pillars (Hindi 12, English 24, Subtitled 19, All 38), smooth 1080p playback, and responsive player HUD.
 
 ## Non-Negotiable Invariants
 - **TV Status**: Android TV app is frozen.

@@ -336,26 +336,6 @@
     "isHot": true
   },
   {
-    "id": 1225,
-    "name": "The Q (Curated)",
-    "category": "Entertainment",
-    "description": "Desi digital dramas aur comedy web series",
-    "streamUrl": "http://103.175.73.12:8080/live/25/25_0.m3u8",
-    "logo": "https://dtil.tmsimg.com/assets/s144002_ld_h15_aa.png?lock=720x540",
-    "country": "IN",
-    "language": "hin",
-    "target_lang": "Hindi",
-    "quality": "576p",
-    "source": "curated_relay",
-    "channel_id": "TheQ.in",
-    "tvgId": "TheQ.in",
-    "backupUrls": [],
-    "isHealthy": true,
-    "rank_score": 85,
-    "popularity_tier": "TIER_2_CURATED",
-    "device_target": "mobile"
-  },
-  {
     "id": 1447,
     "name": "CNBC FAST / Make It (Awaaz)",
     "category": "News",
@@ -421,7 +401,9 @@
     "isHealthy": true,
     "rank_score": 92,
     "popularity_tier": "TIER_1_ELITE",
-    "device_target": "mobile"
+    "device_target": "mobile",
+    "isSubtitled": true,
+    "is_subtitled_or_dual": true
   },
   {
     "id": 1276,
@@ -493,7 +475,9 @@
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
     "isPriority": true,
-    "isHot": true
+    "isHot": true,
+    "isSubtitled": true,
+    "is_subtitled_or_dual": true
   },
   {
     "id": 4574,
@@ -610,7 +594,9 @@
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
     "isPriority": true,
-    "isHot": true
+    "isHot": true,
+    "isSubtitled": true,
+    "is_subtitled_or_dual": true
   },
   {
     "id": 2372,
@@ -679,7 +665,9 @@
     "isHealthy": true,
     "rank_score": 92,
     "popularity_tier": "TIER_1_ELITE",
-    "device_target": "mobile"
+    "device_target": "mobile",
+    "isSubtitled": true,
+    "is_subtitled_or_dual": true
   },
   {
     "id": 2400,
@@ -701,7 +689,9 @@
     "isHealthy": true,
     "rank_score": 89,
     "popularity_tier": "TIER_1_ELITE",
-    "device_target": "mobile"
+    "device_target": "mobile",
+    "isSubtitled": true,
+    "is_subtitled_or_dual": true
   },
   {
     "id": 2450,
@@ -743,7 +733,9 @@
     "isHealthy": true,
     "rank_score": 90,
     "popularity_tier": "TIER_1_ELITE",
-    "device_target": "mobile"
+    "device_target": "mobile",
+    "isSubtitled": true,
+    "is_subtitled_or_dual": true
   },
   {
     "id": 2106,
@@ -789,7 +781,9 @@
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
     "isPriority": true,
-    "isHot": true
+    "isHot": true,
+    "isSubtitled": true,
+    "is_subtitled_or_dual": true
   },
   {
     "id": 1123,
@@ -871,8 +865,8 @@
     "streamUrl": "https://a-cdn.klowdtv.com/live1/cine_720p/playlist.m3u8",
     "logo": "https://static.wikia.nocookie.net/logopedia/images/f/fb/Sony_Cine_2021_Logo.png/revision/latest?cb=20210222022500&path-prefix=es",
     "country": "US",
-    "language": "eng",
-    "target_lang": "English",
+    "language": "spa",
+    "target_lang": "Spanish",
     "quality": "720p",
     "source": "klowd_fast",
     "channel_id": "SonyCine.us",
