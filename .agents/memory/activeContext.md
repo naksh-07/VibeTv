@@ -64,6 +64,9 @@
     - Decoupled Audio vs Subtitle selector dialogs in `MobilePlayerActivity.kt`.
     - Cloudflare Edge Worker updated with calibrated 24H lineups for movie channels and deployed live (`fast_elite_curated_v7`).
     - Verified live on `emulator-5554`: UI successfully displays all 38 channels across linguistic pillars (Hindi 12, English 24, Subtitled 19, All 38), smooth 1080p playback, and responsive player HUD.
+  - [ ] **ZERO-BUFFER PERCEPTION ENGINE (ADR 010)**:
+    - Comprehensive architecture documented in `docs/ZERO_BUFFER_PERCEPTION_ENGINE.md` and ADR 010.
+    - Ready for execution: Asymmetric Elastic Buffer (12s/25s/400ms/1200ms), Sonic WSOLA 0.95x-1.05x live speed control, 800ms debounce ghost-frame hold, and proactive watchdog.
 
 ## Non-Negotiable Invariants
 - **TV Status**: Android TV app is frozen.

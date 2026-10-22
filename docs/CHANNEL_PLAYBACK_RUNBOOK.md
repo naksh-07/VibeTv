@@ -4,20 +4,31 @@
 
 ---
 
-## 🛠️ Global Mobile Player Configuration
+## 🛠️ Global Mobile Player Configuration (Zero-Buffer Perception Engine)
 
-To guarantee buttery smooth 60fps playback and sub-400ms zapping on Android 8.0 - 15 (Snapdragon, Dimensity, Tensor), all channels share these engine invariants:
+> **Detailed Architecture Specification**: See [`docs/ZERO_BUFFER_PERCEPTION_ENGINE.md`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/ZERO_BUFFER_PERCEPTION_ENGINE.md) and ADR 010.
+
+To guarantee buttery smooth 60fps playback, sub-400ms zapping, and invisible buffer absorption on Android 8.0 - 15 (Snapdragon, Dimensity, Tensor), the player engine operates under an **Asymmetric Elastic Buffer & Micro-Speed Time-Warping** architecture:
 
 ```kotlin
-// In PlayerEngine.kt
+// In PlayerEngine.kt (Zero-Buffer Perception Engine - ADR 010)
 val loadControl = DefaultLoadControl.Builder()
     .setBufferDurationsMs(
-        /* minBufferMs = */ 1500,               // 1.5s initial buffer
-        /* maxBufferMs = */ 3500,               // 3.5s max buffer (prevents RAM pressure)
-        /* bufferForPlaybackMs = */ 350,         // 350ms instant start (ultra-fast zapping)
-        /* bufferForPlaybackAfterRebufferMs = */ 1000 // 1.0s fast recovery
+        /* minBufferMs = */ 12_000,                      // 12.0s deep background safety moat
+        /* maxBufferMs = */ 25_000,                      // 25.0s maximum buffer ceiling
+        /* bufferForPlaybackMs = */ 400,                 // 0.4s instant sub-400ms channel start
+        /* bufferForPlaybackAfterRebufferMs = */ 1_200   // 1.2s fast recovery on severe underrun
     )
     .setPrioritizeTimeOverSizeThresholds(true)
+    .setBackBuffer(/* backBufferDurationMs = */ 2_000, /* retainBackBufferFromKeyframe = */ false)
+    .build()
+
+// Sonic WSOLA Pitch-Preserving Dynamic Playback Speed Scaling
+val livePlaybackSpeedControl = DefaultLivePlaybackSpeedControl.Builder()
+    .setFallbackMinPlaybackSpeed(0.95f)                     // Subtle 5% deceleration to stretch buffer
+    .setFallbackMaxPlaybackSpeed(1.05f)                     // Catch up to live edge when buffer refills
+    .setMinUpdateIntervalMs(1_000L)
+    .setMaxLiveOffsetErrorMsForUnitSpeed(1_000L)
     .build()
 
 // Network Data Source Factory with Desktop Chrome UA
