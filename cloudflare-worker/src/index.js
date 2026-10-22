@@ -1200,7 +1200,8 @@ async function handleProxy(request, url) {
   }
 
   const portNum = targetParsed.port ? parseInt(targetParsed.port, 10) : (targetParsed.protocol === "https:" ? 443 : 80);
-  const isCustomPort = !CLOUDFLARE_SUPPORTED_PORTS.has(portNum);
+  const isRawIp = /^https?:\/\/\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}(:\d+)?/.test(target);
+  const isCustomPort = !CLOUDFLARE_SUPPORTED_PORTS.has(portNum) || isRawIp;
 
   // 2. Synthetic Headers & Geo-Spoofing
   const reqCountry = url.searchParams.get("country");
@@ -1260,6 +1261,16 @@ async function handleProxy(request, url) {
     clearTimeout(timeoutId);
 
     const responseHeaders = new Headers(CORS_HEADERS);
+
+    // Handle 301 / 302 Redirection (e.g. Broadpeak relay on :3500)
+    if (upstreamResp.status === 301 || upstreamResp.status === 302) {
+      const location = upstreamResp.headers.get("Location") || upstreamResp.headers.get("location");
+      if (location) {
+        const resolved = new URL(location, target).toString();
+        responseHeaders.set("Location", `${url.origin}/v1/proxy?url=${encodeURIComponent(resolved)}&country=${reqCountry || "IN"}`);
+      }
+      return new Response(null, { status: upstreamResp.status, headers: responseHeaders });
+    }
     const contentType = (upstreamResp.headers.get("Content-Type") || "").toLowerCase();
     const isM3u8 = target.toLowerCase().includes(".m3u8") ||
                    contentType.includes("mpegurl") ||

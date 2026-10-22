@@ -500,7 +500,10 @@ class MobilePlayerActivity : AppCompatActivity() {
         playerEngine.onDvrStateChanged = { isRecording, elapsedSec, ttlSec ->
             runOnUiThread {
                 if (isRecording) {
-                    dvrStatusPill.visibility = View.VISIBLE
+                    val inPip = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInPictureInPictureMode
+                    if (!inPip) {
+                        dvrStatusPill.visibility = View.VISIBLE
+                    }
                     btnRecord.setImageResource(R.drawable.ic_stop)
                     btnRecord.contentDescription = "Stop Recording"
                     val elapsedMin = elapsedSec / 60
@@ -523,6 +526,19 @@ class MobilePlayerActivity : AppCompatActivity() {
 
     private fun tuneToChannel(index: Int) {
         if (index !in channelList.indices) return
+
+        // Auto-save active DVR recording if switching to another channel
+        if (playerEngine.dvrManager.isRecordingActive() && currentIndex != index) {
+            val prevChannel = channelList.getOrNull(currentIndex)
+            playerEngine.stopDvrRecording()
+            dvrStatusPill.visibility = View.GONE
+            btnRecord.setImageResource(R.drawable.ic_record)
+            btnRecord.contentDescription = "Record Live TV (Tap to Record, Long-press for Saved Vault)"
+            if (prevChannel != null) {
+                Toast.makeText(this, "💾 Recording saved: ${prevChannel.name}", Toast.LENGTH_SHORT).show()
+            }
+        }
+
         currentIndex = index
         val channel = channelList[currentIndex]
 
@@ -1000,6 +1016,9 @@ class MobilePlayerActivity : AppCompatActivity() {
 
     private fun enterPipMode() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            hideHud()
+            dvrStatusPill.visibility = View.GONE
+            tvSubtitleOverlay.visibility = View.GONE
             val builder = PictureInPictureParams.Builder()
                 .setAspectRatio(Rational(16, 9))
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -1030,8 +1049,14 @@ class MobilePlayerActivity : AppCompatActivity() {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
         if (isInPictureInPictureMode) {
             hideHud()
+            dvrStatusPill.visibility = View.GONE
+            tvSubtitleOverlay.visibility = View.GONE
+            timeshiftHudRow.visibility = View.GONE
         } else {
             showHud()
+            if (playerEngine.dvrManager.isRecordingActive()) {
+                dvrStatusPill.visibility = View.VISIBLE
+            }
         }
     }
 
