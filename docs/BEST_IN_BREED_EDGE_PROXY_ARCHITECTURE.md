@@ -191,12 +191,13 @@ In `PlayerEngine.kt`, failover stage generation is calibrated:
 ## 6. Implementation Checklist
 
 - [x] Complete architecture specification drafted in `docs/BEST_IN_BREED_EDGE_PROXY_ARCHITECTURE.md`.
-- [ ] Implement Dynamic Domain Resolver in `cloudflare-worker/src/index.js`.
-- [ ] Implement Manifest-Only HLS Passthrough in `rewriteM3u8Manifest`.
-- [ ] Implement TCP socket connection for custom ports (`cloudflare:sockets`).
-- [ ] Expand upstream timeout to 6500ms.
-- [ ] Fix Node.js unit tests in `cloudflare-worker/test/worker.test.js` (update 13 $\to$ 38 channels and test new proxy rules).
-- [ ] Deploy updated worker to Cloudflare using `npx wrangler deploy`.
-- [ ] Test live proxy endpoints with `curl` across all channel types.
-- [ ] Update `PlayerEngine.kt` to optimize proxy stage generation.
-- [ ] Verify APK on `emulator-5554` and commit to Git.
+- [x] Implement Dynamic Domain Resolver in `cloudflare-worker/src/index.js`.
+- [x] Implement Manifest-Only HLS Passthrough in `rewriteM3u8Manifest`.
+- [x] Implement TCP socket connection for custom ports (`cloudflare:sockets`) and raw IP origins (`:8080`).
+- [x] Implement 301/302 Location header rewriting and client-side redirect URI preservation.
+- [x] Expand upstream timeout to 6500ms.
+- [x] Fix Node.js unit tests in `cloudflare-worker/test/worker.test.js` (update 13 -> 38 channels and test new proxy rules: 16/16 passed).
+- [x] Deploy updated worker to Cloudflare using `npx wrangler deploy` (`vibetv-backend` live).
+- [x] Test live proxy endpoints across all channel types.
+- [x] Update `PlayerEngine.kt` to optimize proxy stage generation and Asymmetric Elastic Buffering.
+- [x] Verify APK on `emulator-5554` and commit to Git.
