@@ -60,3 +60,32 @@ Baking channel lineups, stream URLs, audio track lists, hardcoded channel whitel
 2. **Worker & Catalog Update**: Purge #1225, fix #1080 language, add calibrated EPG lineups, deploy Cloudflare Worker.
 3. **Android Client Refactor**: Remove `ALLOWED_ELITE_IDS` clamp in `ChannelRepository.kt`, decouple player audio dialog in `MobilePlayerActivity.kt`.
 4. **Verification**: Run unit test suite (`ClientFeatureAuditTest.kt`), rebuild APK (`assembleMobileDebug`), and verify on emulator.
+
+---
+
+## 5. Regression Prevention & Non-Negotiable Developer Invariants
+
+To guarantee that future updates do NOT repeat these architectural mistakes, every developer and autonomous agent must strictly adhere to the following 5 rules:
+
+### Invariant 1: Zero Hardcoded Channel ID Sets in Client Code
+- **Rule**: `ChannelRepository.kt` must NEVER maintain hardcoded ID sets (`ALLOWED_ELITE_IDS`, `WHITE_LIST`, `FILTERED_IDS`).
+- **Why**: Hardcoding IDs in the client causes silent channel drops when backend catalogs expand, breaking dynamic updates without an app release.
+- **Contract**: The client UI is a pure "dumb renderer". If a channel is returned by the Edge Worker `/v1/channels` endpoint and passes basic URL validation, it MUST be rendered.
+
+### Invariant 2: Strict Decoupling of Audio and Subtitle Dialogs
+- **Rule**: Audio track selection (`♪`) and Subtitle/Closed Caption selection (`[CC]`) must remain two distinct UI actions and dialogs.
+- **Why**: Bundling subtitles into the audio selector causes user confusion, hides track labels, and breaks Media3's separate `TRACK_TYPE_AUDIO` and `TRACK_TYPE_TEXT` state machines.
+
+### Invariant 3: Mandatory Acoustic & Packet Probing Before Language Tagging
+- **Rule**: NEVER classify a channel's language based on channel name, branding, or assumptions.
+- **Why**: Channel `#1080 Sony Cine` was assumed to be English because of the "Sony" brand, but acoustic and packet analysis proved it is 100% Spanish. Channel `#844 Discovery HD` had an uplink in Bangladesh broadcasting Bengali.
+- **Protocol**: Extract audio packets via `ffmpeg -t 5 -vn -acodec copy ...` or probe with Whisper/STT to confirm spoken language before setting `language` or `target_lang`.
+
+### Invariant 4: Cloudflare Free-Tier Headroom & Subrequest Capping
+- **Rule**: The Cloudflare Edge Worker must never schedule more than 20 upstream subrequests per execution.
+- **Why**: Cloudflare Free Tier has a hard ceiling of 50 subrequests per execution. If upstream endpoints issue 302 redirects, each redirect consumes an additional subrequest. Capping live tasks to $\le 20$ guarantees $> 30$ subrequest safety headroom.
+
+### Invariant 5: Two-Tier Cache & Instant Fallback Safety
+- **Rule**: The client must always retain a local disk cache (`channels_cache.json`) and bundled fallback (`assets/channels.json`).
+- **Why**: If the mobile device is offline or Cloudflare Edge is unreachable, the app must load instantly from disk cache or asset fallback without a black screen or infinite loading spinner.
+

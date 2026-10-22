@@ -111,3 +111,40 @@
 16. **[P1-16] Black Notch Letterboxing in Video**: Missing `LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES`. Fix: Set attribute in window.
 17. **[P1-17] Undersized Search Clear & Sync Buttons**: 24dp / 32dp. Fix: Expand to 48dp.
 18. **[P1-18] Secondary Action Buttons Undersized**: `btnGoLive`, `btnRetry` 32–36dp. Fix: Set `minHeight="48dp"`.
+
+---
+
+## 4. Expanded FAST & Movie Channels Forensic Audit (2026-10-22)
+
+Following the initial 13-channel hardware lockdown, the catalog was expanded with 26 FAST and premium movie channels. An adversarial multi-subagent forensic audit uncovered the following flaws:
+
+### 1. **[P0-EXP-01] Hardcoded Ingestion Clamp in `ChannelRepository.kt`**
+- **Location**: [`ChannelRepository.kt:30`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/app/src/main/java/com/naksh/liteiptv/data/ChannelRepository.kt#L30)
+- **Defect**: `ALLOWED_ELITE_IDS` contained a static Set of the original 13 IDs (`setOf(127, 125, 2282, ...)`). Any channel fetched from Cloudflare Worker or bundled in `assets/channels.json` outside this set was silently dropped at runtime.
+- **Root Cause**: Premature whitelist clamp introduced during 13-channel verification that was never removed.
+- **Resolution**: Permanently deleted `ALLOWED_ELITE_IDS` filter. The repository now adopts a dynamic Edge-First dumb-client architecture.
+
+### 2. **[P0-EXP-02] Dead Stream Uplink on `#1225 The Q (Curated)`**
+- **Location**: `http://103.175.73.12:8080/live/25/25_0.m3u8`
+- **Defect**: Stream socket connection timed out after 5,000ms. Server completely dead.
+- **Resolution**: Permanently purged `#1225` from `dist/master_catalog.json`, `app/src/main/assets/channels.json`, Cloudflare Worker `fallback_channels.json`, and `fallback_channels_mobile.json`. Total active catalog locked to 38 channels.
+
+### 3. **[P1-EXP-01] Language Misclassification on `#1080 Sony Cine`**
+- **Location**: `https://a-cdn.klowdtv.com/live1/cine_720p/playlist.m3u8`
+- **Defect**: Channel was marked as `language: "eng"` and `target_lang: "English"` based on the Sony branding, but live acoustic STT and packet capture confirmed 100% Spanish spoken dialogue (*"triángulo de hierro de consejeros..."*).
+- **Resolution**: Corrected metadata across all catalogs to `language: "spa"` and `target_lang: "Spanish"`.
+
+### 4. **[P1-EXP-02] Conflated Audio & Subtitle Dialogs in `MobilePlayerActivity`**
+- **Location**: [`MobilePlayerActivity.kt:742`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/app/src/mobile/java/com/naksh/liteiptv/mobile/MobilePlayerActivity.kt#L742)
+- **Defect**: `showTrackSelectorDialog()` merged Media3 audio tracks and subtitle tracks into a single confusing menu under `"Audio Tracks"`.
+- **Resolution**: Decoupled dialogs so `showTrackSelectorDialog()` handles only `TRACK_TYPE_AUDIO`, and `showSubtitleSelectorDialog()` handles `TRACK_TYPE_TEXT` (WebVTT / CC).
+
+### 5. **[P1-EXP-03] Generic Indian EPG Titles Leaking onto Hollywood & Spanish Movie Channels**
+- **Location**: [`cloudflare-worker/src/epg_lineups.js`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/cloudflare-worker/src/epg_lineups.js)
+- **Defect**: Cloudflare Worker lacked schedule definitions for channels #1001, #1050, #1080, #1123, #1250, causing them to fall back to generic Bollywood entertainment titles (*"The Kapil Sharma Show"*).
+- **Resolution**: Implemented 24-hour calibrated schedule lineups with authentic Hollywood titles, classic Westerns, and Spanish cinema. Deployed live to Cloudflare Edge (`fast_elite_curated_v7`).
+
+### 6. **[P2-EXP-01] Missing WebVTT Closed Caption Flags on 11 Channels**
+- **Defect**: Channels #1001, #1474, #4609, #2515, #3532, #2400, #3565, #1250, #1050, #3207, #3050 had native WebVTT subtitle tracks in their HLS manifests, but were missing `isSubtitled: true` in catalog metadata, preventing the Subtitled filter chip and auto-selection from activating.
+- **Resolution**: Set `isSubtitled: true` across all 11 channels.
+

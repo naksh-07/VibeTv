@@ -1,6 +1,6 @@
 # VibeTV Mobile — Channel Playback & Smooth Performance Runbook
 
-> **Scope**: Operational & Developer reference for running all 13 audited infotainment & knowledge channels on modern Android 15 smartphones with zero stutter, sub-400ms startup, and verified authentic audio.
+> **Scope**: Operational & Developer reference for running all 38 audited elite channels (13 Core Infotainment + 25 Expanded FAST, Movie & Lifestyle) on modern Android 15 smartphones with zero stutter, sub-400ms startup, and verified authentic audio.
 
 ---
 
@@ -203,6 +203,300 @@ val httpDataSourceFactory = DefaultHttpDataSource.Factory()
 - **Optimal Playback Conditions**:
   - Direct Akamai CDN origin provides 1080p pristine quality with zero relay latency.
   - Classified in the English Linguistic Pillar.
+
+---
+
+### 14. Epic TV (`#2000`)
+- **Category**: History & Culture
+- **Linguistic Pillar**: 🟢 Hindi (12)
+- **Resolution & Frame Rate**: 1080p FHD @ 25fps (H.264 High Profile)
+- **Audio Codec**: AAC-LC Stereo @ 48kHz (Authentic Hindi)
+- **Primary Stream**: `https://amg01448-in10media-amg01448c7-samsung-in-3870.playouts.now.amagi.tv/playlist/amg01448-in10media-epictv-samsungin/playlist.m3u8`
+- **Optimal Playback**: Amagi FAST CDN India cluster, direct IP without proxy. Pristine Devanagari narrative shows (Raja Rasoi, Stories by Rabindranath Tagore).
+
+---
+
+### 15. 9XM (`#1009`)
+- **Category**: Music
+- **Linguistic Pillar**: 🟢 Hindi (12)
+- **Resolution & Frame Rate**: 1080p FHD @ 25fps (H.264 High Profile)
+- **Audio Codec**: AAC-LC Stereo @ 48kHz (Hindi Bollywood Chartbusters)
+- **Primary Stream**: `https://amg01448-amg01448c18-samsung-in-3832.playouts.now.amagi.tv/playlist/amg01448-9xmedia-9xm-samsungin/playlist.m3u8`
+- **Optimal Playback**: Ultra-high bitrate music audio profile, zero buffering on mobile LTE.
+
+---
+
+### 16. DocuBay (`#2040`)
+- **Category**: Nature & Science
+- **Linguistic Pillar**: 🟢 Hindi / 🌍 English Dual
+- **Resolution & Frame Rate**: 1080p FHD @ 25fps (H.264 High Profile)
+- **Audio Codec**: AAC-LC Stereo @ 48kHz
+- **Primary Stream**: `https://amg01448-in10media-amg01448c8-samsung-in-3871.playouts.now.amagi.tv/playlist/amg01448-in10media-docubay-samsungin/playlist.m3u8`
+- **Optimal Playback**: IN10 Media Amagi Cloudport, global nature & crime documentaries.
+
+---
+
+### 17. CNBC FAST / Make It (`#1447`)
+- **Category**: News
+- **Linguistic Pillar**: 🌍 English (24)
+- **Resolution & Frame Rate**: 720p HD @ 30fps
+- **Audio Codec**: AAC-LC Stereo @ 48kHz (English)
+- **Primary Stream**: `https://cnbc-makeit-samsung.amagi.tv/playlist.m3u8`
+- **Optimal Playback**: NBCUniversal FAST feed, venture capitalism & finance analysis.
+
+---
+
+### 18. Bloomberg TV+ HD (`#1474`)
+- **Category**: News
+- **Linguistic Pillar**: 🌍 English (24) | 💬 Subtitled (19)
+- **Resolution & Frame Rate**: 1080p FHD @ 30fps
+- **Audio Codec**: AAC-LC Stereo @ 48kHz (English) + WebVTT Closed Captions
+- **Primary Stream**: `https://bloomberg.com/media-manifest/streams/us.m3u8`
+- **Optimal Playback**: Direct Akamai Edge CDN, financial news terminal feed with native CC support.
+
+---
+
+### 19. Animax FAST (`#1276`)
+- **Category**: Entertainment
+- **Linguistic Pillar**: 💬 Subtitled (19)
+- **Resolution & Frame Rate**: 1080p FHD @ 24fps
+- **Audio Codec**: AAC-LC Stereo @ 48kHz (Original Japanese) + English WebVTT Subtitles
+- **Primary Stream**: `https://amg01448-amg01448c12-samsung-in-3829.playouts.now.amagi.tv/playlist/amg01448-kcglobalmedia-animax-samsungin/playlist.m3u8`
+- **Optimal Playback**: Samsung TV Plus India FAST feed, anime series (Naruto, Demon Slayer) in Japanese with English subs.
+
+---
+
+### 20. AutoCar India (`#1230`)
+- **Category**: Travel & Culture
+- **Linguistic Pillar**: 🌍 English (24)
+- **Resolution & Frame Rate**: 1080p FHD @ 25fps
+- **Audio Codec**: AAC-LC Stereo @ 48kHz (English)
+- **Primary Stream**: `https://amg01448-haymarket-amg01448c5-samsung-in-3868.playouts.now.amagi.tv/playlist/amg01448-haymarket-autocar-samsungin/playlist.m3u8`
+- **Optimal Playback**: Amagi playout, supercar and automotive test drives in India.
+
+---
+
+### 21. Red Bull TV (`#4609`)
+- **Category**: Sports
+- **Linguistic Pillar**: 🌍 English (24) | 💬 Subtitled (19)
+- **Resolution & Frame Rate**: 1080p FHD @ 60fps (High Framerate Sports)
+- **Audio Codec**: AAC-LC Stereo @ 48kHz (English) + WebVTT CC
+- **Primary Stream**: `https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8`
+- **Optimal Playback**: 60fps high framerate stream requiring hardware SurfaceView rendering for zero frame drops during Dakar rally & wingsuit events.
+
+---
+
+### 22. Reuters Now (`#4574`)
+- **Category**: News
+- **Linguistic Pillar**: 🌍 English (24)
+- **Resolution & Frame Rate**: 1080p FHD @ 30fps
+- **Audio Codec**: AAC-LC Stereo @ 48kHz (English)
+- **Primary Stream**: `https://reuters-reutersnow-1-eu.rakuten.wurl.tv/playlist.m3u8`
+- **Optimal Playback**: Thomson Reuters raw geopolitical news and global live feeds.
+
+---
+
+### 23. WaterBear Network (`#4502`)
+- **Category**: Wildlife & Nature
+- **Linguistic Pillar**: 🌍 English (24)
+- **Resolution & Frame Rate**: 1080p FHD @ 25fps
+- **Audio Codec**: AAC-LC Stereo @ 48kHz (English)
+- **Primary Stream**: `https://waterbear-distro.amagi.tv/playlist.m3u8`
+- **Optimal Playback**: Climate, biodiversity, and ocean documentaries.
+
+---
+
+### 24. Top Gear (`#2515`)
+- **Category**: Entertainment
+- **Linguistic Pillar**: 🌍 English (24) | 💬 Subtitled (19)
+- **Resolution & Frame Rate**: 720p HD @ 25fps
+- **Audio Codec**: AAC-LC Stereo @ 48kHz (English) + WebVTT CC
+- **Primary Stream**: `https://jmp2.uk/topgear-fast.m3u8`
+- **Optimal Playback**: Classic Clarkson, Hammond & May BBC Studios episodes with WebVTT subtitles.
+
+---
+
+### 25. WildEarth Live (`#3533`)
+- **Category**: Wildlife & Nature
+- **Linguistic Pillar**: 🌍 English (24)
+- **Resolution & Frame Rate**: 720p HD @ 30fps
+- **Audio Codec**: AAC-LC Stereo @ 48kHz (English)
+- **Primary Stream**: `https://wildearth-plex.amagi.tv/playlist.m3u8`
+- **Optimal Playback**: 24/7 unscripted live African safari from open jeeps in Djuma / Kruger.
+
+---
+
+### 26. Love Nature 4K / HD (`#3532`)
+- **Category**: Wildlife & Nature
+- **Linguistic Pillar**: 🌍 English (24) | 💬 Subtitled (19)
+- **Resolution & Frame Rate**: 1080p FHD @ 30fps
+- **Audio Codec**: AAC-LC Stereo @ 48kHz (English) + WebVTT CC
+- **Primary Stream**: `https://amg01448-blueantmedia-amg01448c10-samsung-in-3873.playouts.now.amagi.tv/playlist/amg01448-blueantmedia-lovenaturehindi-samsungin/playlist.m3u8`
+- **Optimal Playback**: Blue Ant Media BBC-tier wildlife cinematography with closed captions.
+
+---
+
+### 27. beIN SPORTS XTRA (`#2372`)
+- **Category**: Sports
+- **Linguistic Pillar**: 🌍 English (24)
+- **Resolution & Frame Rate**: 720p HD @ 30fps
+- **Audio Codec**: AAC-LC Stereo @ 48kHz (English)
+- **Primary Stream**: `https://jmp2.uk/bein-xtra.m3u8`
+- **Optimal Playback**: Live international soccer, Ligue 1 highlights, and combat sports.
+
+---
+
+### 28. RetroCrush (`#3207`)
+- **Category**: Entertainment
+- **Linguistic Pillar**: 💬 Subtitled (19)
+- **Resolution & Frame Rate**: 720p HD @ 24fps
+- **Audio Codec**: AAC-LC Stereo @ 48kHz (Japanese) + WebVTT CC
+- **Primary Stream**: `https://retrocrush-samsung.amagi.tv/playlist.m3u8`
+- **Optimal Playback**: Cineverse 80s-90s vintage anime (City Hunter, Great Teacher Onizuka) with subtitles.
+
+---
+
+### 29. DUST (`#3050`)
+- **Category**: Movies
+- **Linguistic Pillar**: 🌍 English (24) | 💬 Subtitled (19)
+- **Resolution & Frame Rate**: 720p HD @ 24fps
+- **Audio Codec**: AAC-LC Stereo @ 48kHz (English) + WebVTT CC
+- **Primary Stream**: `https://dust-samsung.amagi.tv/playlist.m3u8`
+- **Optimal Playback**: Gunpowder & Sky cult hard sci-fi films and original series with subtitles.
+
+---
+
+### 30. Fuel TV (`#2400`)
+- **Category**: Sports
+- **Linguistic Pillar**: 🌍 English (24) | 💬 Subtitled (19)
+- **Resolution & Frame Rate**: 720p HD @ 30fps
+- **Audio Codec**: AAC-LC Stereo @ 48kHz (English) + WebVTT CC
+- **Primary Stream**: `https://fueltv-samsung.amagi.tv/playlist.m3u8`
+- **Optimal Playback**: World Surf League, snowboarding, and extreme sports.
+
+---
+
+### 31. Nautical Channel (`#2450`)
+- **Category**: Sports
+- **Linguistic Pillar**: 🌍 English (24)
+- **Resolution & Frame Rate**: 720p HD @ 25fps
+- **Audio Codec**: AAC-LC Stereo @ 48kHz (English)
+- **Primary Stream**: `https://nautical-samsung.amagi.tv/playlist.m3u8`
+- **Optimal Playback**: Global sailing, yacht racing, and deep-sea diving coverage.
+
+---
+
+### 32. NOVA / PBS America (`#3565`)
+- **Category**: Science & Exploration
+- **Linguistic Pillar**: 🌍 English (24) | 💬 Subtitled (19)
+- **Resolution & Frame Rate**: 720p HD @ 30fps
+- **Audio Codec**: AAC-LC Stereo @ 48kHz (English) + WebVTT CC
+- **Primary Stream**: `https://jmp2.uk/pbs-nova.m3u8`
+- **Optimal Playback**: Hardcore astrophysics, genetics, and climate science documentaries with subtitles.
+
+---
+
+### 33. Foodxp (`#2106`)
+- **Category**: Lifestyle & Food
+- **Linguistic Pillar**: 🟢 Hindi (12)
+- **Resolution & Frame Rate**: 1080p FHD @ 25fps (H.264 High Profile)
+- **Audio Codec**: AAC-LC Stereo @ 48kHz (Authentic Hindi)
+- **Primary Stream**: `https://jmp2.uk/stvp-IN3000003QJ`
+- **Optimal Playback**: Forensic STT acoustic analysis verified authentic spoken Hindi cooking and culinary instruction.
+
+---
+
+### 34. The Movie Club (`#1001`)
+- **Category**: Movies
+- **Linguistic Pillar**: 🟢 Hindi (12) | 💬 Subtitled (19)
+- **Resolution & Frame Rate**: 1080p FHD @ 25fps (H.264 High Profile)
+- **Audio Codec**: AAC-LC Stereo @ 48kHz (Authentic Hindi) + WebVTT CC
+- **Primary Stream**: `https://jmp2.uk/stvp-IN38000072R`
+- **Optimal Playback**: Forensic audit verified authentic Hindi Bollywood dialogue and native WebVTT subtitles.
+
+---
+
+### 35. Hollywood Desi (`#1123`)
+- **Category**: Movies
+- **Linguistic Pillar**: 🟢 Hindi (12)
+- **Resolution & Frame Rate**: 1080p FHD @ 25fps (H.264 High Profile)
+- **Audio Codec**: AAC-LC Stereo @ 48kHz (Authentic Hindi Dubbed)
+- **Primary Stream**: `https://jmp2.uk/stvp-IN3800010SH`
+- **Optimal Playback**: Forensic audit verified authentic Hindi dubbing of international Hollywood action and thriller blockbusters.
+
+---
+
+### 36. Paramount Movie Channel (`#1250`)
+- **Category**: Movies
+- **Linguistic Pillar**: 🌍 English (24) | 💬 Subtitled (19)
+- **Resolution & Frame Rate**: 720p HD @ 30fps (H.264 Main)
+- **Audio Codec**: Multi-track AAC-LC Stereo @ 48kHz
+- **Verified Audio Tracks**:
+  - Track 1: `English [Original]`
+  - Track 2: `English [Audio Description]`
+- **Subtitles**: Embedded WebVTT Closed Captions
+- **Primary Stream**: `https://jmp2.uk/plu-5cb0cae7a461406ffe3f5213.m3u8`
+- **Optimal Playback**: Pluto FAST stream with dual audio and synchronized English subtitles.
+
+---
+
+### 37. WB TV Movies (Warner Bros) (`#1050`)
+- **Category**: Movies
+- **Linguistic Pillar**: 🌍 English (24) | 💬 Subtitled (19)
+- **Resolution & Frame Rate**: 720p HD @ 30fps (H.264 Main)
+- **Audio Codec**: Multi-track AAC-LC Stereo @ 48kHz
+- **Verified Audio Tracks**:
+  - Track 1: `English [Original]`
+  - Track 2: `English [Audio Description]`
+- **Subtitles**: Embedded WebVTT Closed Captions
+- **Primary Stream**: `https://jmp2.uk/plu-654932fa4d6d8f00084c4723.m3u8`
+- **Optimal Playback**: Warner Bros cinematic film catalog with dual audio and WebVTT CC.
+
+---
+
+### 38. Sony Cine / Sony Canal (`#1080`)
+- **Category**: Movies
+- **Linguistic Pillar**: 🌟 Spanish / All (38)
+- **Resolution & Frame Rate**: 720p HD @ 30fps (H.264 Main)
+- **Audio Codec**: AAC-LC Stereo @ 48kHz
+- **Verified Audio Language**: Authentic Spanish (`spa` / `es-ES`)
+- **Primary Stream**: `https://a-cdn.klowdtv.com/live1/cine_720p/playlist.m3u8`
+- **Forensic Language Correction**:
+  - Initial catalog mislabeled this as English due to the "Sony" brand.
+  - Subagent acoustic probe confirmed authentic Spanish commentary and dialogue (*"triángulo de hierro de consejeros..."*).
+  - Categorized under Movies with `language: "spa"` and `target_lang: "Spanish"`.
+
+---
+
+## 🪦 Purged Channels & Tombstone Ledger (Never Re-Add)
+
+| Channel ID & Name | Purged Stream URL | Reason for Purge | Date Purged | Action Taken |
+|:---|:---|:---|:---|:---|
+| **`#1225` The Q (Curated)** | `http://103.175.73.12:8080/live/25/25_0.m3u8` | Server connection timed out (> 5000ms), dead IP relay | 2026-10-22 | Permanently deleted from catalog, worker, and fallbacks |
+| **`#844` Discovery HD (Bengali Dub)** | `http://103.185.24.134:3001/Discovery/index.m3u8` | Hardcoded Bengali audio track (Chittagong CONNECT 3 ISP) | 2026-10-21 | Replaced with GPCDN pristine English 720p AAC mirror |
+| **`#279` Discovery Science (MP2 Audio)** | `http://103.151.60.162:2122/play/a01j/index.m3u8` | Tata Play MPEG-1 Layer II (`audio/mpeg-L2`) audio codec causing total hardware silence on Android 15 | 2026-10-21 | Demoted to secondary backup; GPCDN AAC locked as primary |
+
+---
+
+## 🏛️ Architectural Evolution: Edge SSoT & Dumb-Client Transition
+
+### What Changed?
+1. **Dumb Client Decoupling**: Removed `ChannelRepository.ALLOWED_ELITE_IDS` clamp. The Android client now renders whatever dynamic catalog is delivered by the Cloudflare Worker `/v1/channels` endpoint.
+2. **Audio / Subtitle UI Separation**: In `MobilePlayerActivity.kt`, decoupled the `showTrackSelectorDialog` into:
+   - Audio selector (`btnAudioTracks` / `♪`): displays only audio streams and language codes.
+   - Subtitle selector (`btnSubtitles` / `[CC]`): displays only WebVTT text tracks and "Off" state.
+3. **EPG Lineup Calibration**: In `cloudflare-worker/src/epg_lineups.js`, created authentic 24-hour schedules for movie channels (#1001, #1050, #1080, #1123, #1250) to prevent generic Indian entertainment titles leaking onto Hollywood and Spanish films.
+
+### Why Did We Change It?
+- Baking channel IDs and hardcoded whitelists into an Android APK is an anti-pattern. Adding or deleting a stream required recompilation and APK distribution.
+- With Cloudflare Worker acting as Single Source of Truth (SSoT), catalog changes take effect instantly across all devices without touching client code.
+- Personal use consumes $< 500$ requests/day, leaving $> 99,500$ requests/day free headroom on Cloudflare Free Tier.
+
+### How to Prevent Future Regressions?
+1. **NEVER** re-add hardcoded whitelist IDs to `ChannelRepository.kt`.
+2. **NEVER** merge audio tracks and subtitle tracks into a single dialog.
+3. **ALWAYS** run acoustic/packet probe (`ffmpeg`) on audio streams before assigning `language` metadata.
+4. **ALWAYS** verify stream availability before adding to `channels.json`.
 
 ---
 
