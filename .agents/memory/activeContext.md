@@ -84,6 +84,13 @@
     - Client Fix: `EncryptedMediaDataSource.kt` correctly exposes `upstreamDataSource.uri` post-redirection for flawless Media3 HLS relative URL parsing.
     - Automated Tests: 16/16 worker tests passed; 39/39 Android unit tests passed.
     - Verified Live on `emulator-5554`: Sony Cine (#1080), Paramount Movie Channel (#1250), WB TV Movies (#1050), Foodxp (#2106), The Movie Club (#1001), Hollywood Desi (#1123), Nat Geo Wild HD (#127) verified streaming in HD with zero 414 errors and instant startup.
+  - [x] **LIVE EMULATOR FORENSIC AUDIT & SURGICAL PONYTAIL FIXES (MILESTONE COMPLETE)**:
+    - 38-Channel Full Stream Audit: 38/38 playable (100%), verified multi-audio tracks & WebVTT/CEA-608 captions, purged dead backup URLs.
+    - Cloudflare Edge Proxy: Added direct IP origin socket routing (bypassing CF 1003 error) and 301/302 Location header rewriting. Deployed live (`v0f7596bf`).
+    - Mobile Player HUD Fixed: Resolved portrait HUD collapse via 2-tier ergonomic container (Tier 1 info/PiP, Tier 2 action buttons).
+    - DVR Integrity: Added channel zap auto-save committing active recording to private vault with user toast; suppressed floating pill in PiP mode.
+    - Rapid Zapping Stress Test: 10 channels @ 1.2s intervals passed with 0 decoder leaks, 0 ANRs, 0 OOMs.
+    - Verification: 16/16 worker tests passed; all Android unit tests passed; APK built and verified on emulator-5554.
 
 ## Non-Negotiable Invariants
 - **TV Status**: Android TV app is frozen.
