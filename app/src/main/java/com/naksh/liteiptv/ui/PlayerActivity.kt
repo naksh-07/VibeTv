@@ -88,6 +88,15 @@ class PlayerActivity : AppCompatActivity() {
         channelBanner.visibility = View.GONE
     }
 
+    // Layer 3: 800ms Debounced Ghost-Freezing for 1GB RAM TV
+    private val spinnerHandler = Handler(Looper.getMainLooper())
+    private val showBufferingSpinnerRunnable = Runnable {
+        if (::playerEngine.isInitialized && playerEngine.player.playbackState == Player.STATE_BUFFERING) {
+            bufferingProgress.visibility = View.VISIBLE
+            tvBannerStatus.text = getString(R.string.status_buffering)
+        }
+    }
+
     private var lastBackPressTime: Long = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -158,13 +167,32 @@ class PlayerActivity : AppCompatActivity() {
             } catch (_: Exception) {}
         }
 
-        // Initialize Player Engine (clamped buffer for 1GB RAM)
+        // Background remote catalog sync (Edge SSoT)
+        lifecycleScope.launch(Dispatchers.IO) {
+            try {
+                val syncResult = repository.syncRemoteChannels()
+                if (syncResult.isSuccess) {
+                    val updated = repository.loadChannels()
+                    if (updated.isNotEmpty()) {
+                        withContext(Dispatchers.Main) {
+                            if (!isFinishing && !isDestroyed) {
+                                channelList = updated
+                                channelAdapter.updateChannels(channelList)
+                                tvDrawerCount.text = "${channelList.size} Channels"
+                            }
+                        }
+                    }
+                }
+            } catch (_: Exception) {}
+        }
+
+        // Initialize Player Engine (clamped buffer for 1GB RAM: 2.5s-5s, 350ms startup)
         playerEngine = PlayerEngine(
             context = this,
             minBufferMs = 2500,
             maxBufferMs = 5000,
-            bufferForPlaybackMs = 500,
-            bufferForPlaybackAfterRebufferMs = 1500
+            bufferForPlaybackMs = 350,
+            bufferForPlaybackAfterRebufferMs = 1200
         )
         playerView.player = playerEngine.player
 
@@ -196,22 +224,26 @@ class PlayerActivity : AppCompatActivity() {
             override fun onPlaybackStateChanged(playbackState: Int) {
                 when (playbackState) {
                     Player.STATE_BUFFERING -> {
-                        bufferingProgress.visibility = View.VISIBLE
-                        tvBannerStatus.text = getString(R.string.status_buffering)
+                        // 800ms Ghost-Freezing Debounce (Perception Engine for 1GB RAM TV)
+                        spinnerHandler.removeCallbacks(showBufferingSpinnerRunnable)
+                        spinnerHandler.postDelayed(showBufferingSpinnerRunnable, 800)
                     }
                     Player.STATE_READY -> {
+                        spinnerHandler.removeCallbacks(showBufferingSpinnerRunnable)
                         bufferingProgress.visibility = View.GONE
                         if (trackDrawer.visibility == View.VISIBLE) {
                             refreshTrackDrawer()
                         }
                     }
                     Player.STATE_ENDED, Player.STATE_IDLE -> {
+                        spinnerHandler.removeCallbacks(showBufferingSpinnerRunnable)
                         bufferingProgress.visibility = View.GONE
                     }
                 }
             }
 
             override fun onPlayerError(error: PlaybackException) {
+                spinnerHandler.removeCallbacks(showBufferingSpinnerRunnable)
                 bufferingProgress.visibility = View.GONE
                 tvBannerStatus.text = "Retrying..."
                 bannerHandler.postDelayed({
@@ -229,6 +261,19 @@ class PlayerActivity : AppCompatActivity() {
         if (currentIndex != newIndex) {
             previousChannelIndex = currentIndex
         }
+
+        // Auto-save active DVR recording to prevent orphan background worker
+        if (::playerEngine.isInitialized && playerEngine.dvrManager.isRecordingActive() && currentIndex != newIndex) {
+            val prevChannel = channelList.getOrNull(currentIndex)
+            playerEngine.stopDvrRecording()
+            if (prevChannel != null) {
+                Toast.makeText(this, "💾 Recording saved: ${prevChannel.name}", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        spinnerHandler.removeCallbacks(showBufferingSpinnerRunnable)
+        bufferingProgress.visibility = View.GONE
+
         currentIndex = newIndex
         val channel = channelList[currentIndex]
 
@@ -524,6 +569,7 @@ class PlayerActivity : AppCompatActivity() {
         super.onDestroy()
         directDialHandler.removeCallbacksAndMessages(null)
         bannerHandler.removeCallbacksAndMessages(null)
+        spinnerHandler.removeCallbacksAndMessages(null)
         if (::playerEngine.isInitialized) {
             playerEngine.release()
         }

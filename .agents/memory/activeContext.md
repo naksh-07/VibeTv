@@ -96,6 +96,12 @@
     - Production R8 minified & shrink-wrapped APK built (`release/VibeTv-Mobile-v1.8.0.apk`, 64.1MB).
     - Verified on `emulator-5554`: zero Proguard reflection crashes, instant HomeActivity launch, live stream playback.
     - Tagged `v1.8.0` and published official GitHub Release with direct APK asset.
+  - [x] **VIBETV ANDROID TV v1.1.0 LEAN 1GB RAM UPGRADE (MILESTONE COMPLETE)**:
+    - Buffer Clamped for 1GB RAM: `minBufferMs = 2500`, `maxBufferMs = 5000`, `bufferForPlaybackMs = 350`, `bufferForPlaybackAfterRebufferMs = 1200`.
+    - Zero-Buffer Perception: Integrated 800ms debounced ghost-frame hold on buffering spinner; DVR auto-save on zap; background Edge SSoT catalog sync.
+    - Test Source Set Separation: Moved mobile tests to `src/testMobile`; 100% passes on both `testMobileDebugUnitTest` and `testTvDebugUnitTest`.
+    - Lean Production APK Built: `release/VibeTv-TV-v1.1.0.apk` (18.5 MB, 32-bit `armeabi-v7a`, R8 stripped MLKit/mobile UI).
+    - Verified Live on Physical TV (`10.94.172.184:5555` Realme Smart TV / MediaTek): 39.3 MB PSS, 0 KB Graphics VRAM, live 1080p playback verified.
 
 ## Non-Negotiable Invariants
 - **TV Status**: Android TV app is frozen.
