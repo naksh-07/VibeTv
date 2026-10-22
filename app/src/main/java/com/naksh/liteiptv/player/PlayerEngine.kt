@@ -305,12 +305,13 @@ class PlayerEngine(
             .setUri(url)
 
         val cleanUrl = url.lowercase().substringBefore("?")
-        if (cleanUrl.contains(".m3u8")) {
-            builder.setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8)
-        } else if (cleanUrl.contains(".mpd")) {
+        if (cleanUrl.contains(".mpd")) {
             builder.setMimeType(androidx.media3.common.MimeTypes.APPLICATION_MPD)
-        } else if (cleanUrl.endsWith(".ts") || cleanUrl.contains("/play/")) {
+        } else if (cleanUrl.endsWith(".ts") && !cleanUrl.contains(".m3u8")) {
             builder.setMimeType(androidx.media3.common.MimeTypes.VIDEO_MP2T)
+        } else {
+            // Default all live broadcast IPTV feeds (HLS .m3u8, jmp2.uk, CloudFront, FAST relays) to HLS
+            builder.setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8)
         }
         return builder.build()
     }

@@ -211,11 +211,14 @@ class PlayerActivity : AppCompatActivity() {
         playerEngine.onStreamPlaybackReady = { _, isProxied ->
             tvBannerStatus.text = if (isProxied) "LIVE (Shield)" else getString(R.string.status_live)
         }
+        playerEngine.onHealingProgress = { _, stageDesc, attempt, total ->
+            tvBannerStatus.text = if (attempt > 1) "$stageDesc ($attempt/$total)" else "Connecting..."
+        }
         playerEngine.onProxyFallbackActivated = { _, _ ->
             tvBannerStatus.text = "Shield Proxying..."
         }
-        playerEngine.onStreamUnrecoverable = { _, _ ->
-            tvBannerStatus.text = "Stream Offline"
+        playerEngine.onStreamUnrecoverable = { channel, _ ->
+            tvBannerStatus.text = "${channel.name} Offline"
         }
     }
 
@@ -245,12 +248,7 @@ class PlayerActivity : AppCompatActivity() {
             override fun onPlayerError(error: PlaybackException) {
                 spinnerHandler.removeCallbacks(showBufferingSpinnerRunnable)
                 bufferingProgress.visibility = View.GONE
-                tvBannerStatus.text = "Retrying..."
-                bannerHandler.postDelayed({
-                    if (!isFinishing && channelList.isNotEmpty()) {
-                        playerEngine.playChannel(channelList[currentIndex])
-                    }
-                }, 2000)
+                tvBannerStatus.text = "Healing Stream..."
             }
         })
     }
