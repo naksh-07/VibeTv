@@ -92,6 +92,19 @@
             android:paddingEnd="7dp"
             android:paddingTop="2dp"
             android:paddingBottom="2dp" />
+
+        <ImageView
+            android:id="@+id/ivHomeFavorite"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:padding="12dp"
+            android:layout_marginEnd="-10dp"
+            android:layout_marginTop="-10dp"
+            android:src="@drawable/ic_star_outline"
+            android:contentDescription="Favorite"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true" />
     </LinearLayout>
 
     <!-- Channel Logo & Name Header Row -->
@@ -132,26 +145,24 @@
         android:id="@+id/tvLiveShowTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Live Broadcast"
-        android:textColor="@color/text_primary"
+        android:text="Live Broadcast • 1080p"
+        android:textColor="@color/text_secondary"
         android:textSize="12sp"
-        android:textStyle="bold"
         android:ellipsize="end"
         android:maxLines="1"
-        android:visibility="gone"
-        android:layout_marginTop="2dp"
+        android:layout_marginTop="3dp"
         android:layout_marginBottom="2dp" />
 
-    <!-- Live Show Progress Bar (Nordic Accent Red) -->
+    <!-- Live Show Progress Bar (Cozy Ambient Red) -->
     <ProgressBar
         android:id="@+id/pbLiveProgress"
         style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
-        android:layout_height="4dp"
+        android:layout_height="3dp"
         android:progressDrawable="@drawable/progress_bar_live_light"
         android:max="100"
         android:progress="0"
-        android:visibility="gone"
+        android:visibility="invisible"
         android:layout_marginTop="2dp"
         android:layout_marginBottom="4dp" />
 

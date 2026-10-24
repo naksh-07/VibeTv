@@ -26,6 +26,8 @@ __pycache__/
 
 # Local audit snapshots
 audit_snapshots/
+release/*.png
+release/*.xml
 
 # PC Build & Binaries (committed on vibetv-pc branch)
 desktop/

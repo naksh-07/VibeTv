@@ -3,8 +3,8 @@
     "id": 127,
     "name": "National Geographic Wild HD",
     "category": "Wildlife & Nature",
-    "description": "Priority Channel • Wildlife & Nature",
-    "streamUrl": "http://103.185.24.134:3001/NATGEO-WILD-HD/index.m3u8",
+    "description": "National Geographic Wild HD (Pristine 60fps feed)",
+    "streamUrl": "http://23.237.104.106:8080/USA_NAT_GEO_WILD/index.m3u8",
     "logo": "https://i.imgur.com/MFeyj6q.png",
     "country": "IN",
     "language": "hin",
@@ -12,16 +12,17 @@
     "jioId": 1332,
     "tvgId": "NatGeo.in",
     "source": "curated_baseline",
-    "quality": "1080p",
+    "quality": "720p 60fps",
     "backupUrls": [
-      "http://88.212.15.29/live/test_ngw/playlist.m3u8"
+      "http://15.204.246.24:8080/NatGeoHD/index.m3u8"
     ],
     "isHealthy": true,
     "rank_score": 100,
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
     "isPriority": true,
-    "isHot": true
+    "isHot": true,
+    "stream_preset": "cable_jugaad"
   },
   {
     "id": 125,
@@ -44,7 +45,8 @@
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
     "isSubtitled": false,
-    "is_subtitled_or_dual": false
+    "is_subtitled_or_dual": false,
+    "stream_preset": "cable_jugaad"
   },
   {
     "id": 2282,
@@ -67,7 +69,8 @@
     "isHealthy": true,
     "rank_score": 90,
     "popularity_tier": "TIER_1_ELITE",
-    "device_target": "mobile"
+    "device_target": "mobile",
+    "stream_preset": "elite_fast"
   },
   {
     "id": 1506,
@@ -90,7 +93,8 @@
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
     "isSubtitled": true,
-    "is_subtitled_or_dual": true
+    "is_subtitled_or_dual": true,
+    "stream_preset": "elite_fast"
   },
   {
     "id": 478,
@@ -111,7 +115,8 @@
     "isHealthy": true,
     "rank_score": 80,
     "popularity_tier": "TIER_1_ELITE",
-    "device_target": "mobile"
+    "device_target": "mobile",
+    "stream_preset": "elite_fast"
   },
   {
     "id": 480,
@@ -127,15 +132,14 @@
     "tvgId": "SonyBBCEarth.in@HD",
     "quality": "1080p",
     "source": "deep2772_hindi_punjabi",
-    "backupUrls": [
-      "http://103.185.24.134:3001/SONY-BBC/index.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 75,
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
     "isSubtitled": false,
-    "is_subtitled_or_dual": false
+    "is_subtitled_or_dual": false,
+    "stream_preset": "cable_jugaad"
   },
   {
     "id": 506,
@@ -159,7 +163,8 @@
     "isHealthy": true,
     "rank_score": 70,
     "popularity_tier": "TIER_1_ELITE",
-    "device_target": "mobile"
+    "device_target": "mobile",
+    "stream_preset": "cable_jugaad"
   },
   {
     "id": 1503,
@@ -180,7 +185,8 @@
     "isHealthy": true,
     "rank_score": 92,
     "popularity_tier": "TIER_1_ELITE",
-    "device_target": "mobile"
+    "device_target": "mobile",
+    "stream_preset": "elite_fast"
   },
   {
     "id": 844,
@@ -201,7 +207,8 @@
     "isHealthy": true,
     "rank_score": 93,
     "popularity_tier": "TIER_1_ELITE",
-    "device_target": "mobile"
+    "device_target": "mobile",
+    "stream_preset": "elite_fast"
   },
   {
     "id": 158,
@@ -222,7 +229,8 @@
     "isHealthy": true,
     "rank_score": 88,
     "popularity_tier": "TIER_1_ELITE",
-    "device_target": "mobile"
+    "device_target": "mobile",
+    "stream_preset": "elite_fast"
   },
   {
     "id": 121,
@@ -238,13 +246,13 @@
     "quality": "1080p",
     "source": "amagi",
     "backupUrls": [
-      "http://live.balajibroadband.com:3500/live/578.m3u8",
-      "https://amg01448-amg01448c16-samsung-in-3495.playouts.now.amagi.tv/playlist/amg01448-samsungindia-historychannelenglish-samsungin/playlist.m3u8"
+      "http://live.balajibroadband.com:3500/live/578.m3u8"
     ],
     "isHealthy": true,
     "rank_score": 87,
     "popularity_tier": "TIER_1_ELITE",
-    "device_target": "mobile"
+    "device_target": "mobile",
+    "stream_preset": "elite_fast"
   },
   {
     "id": 279,
@@ -265,7 +273,8 @@
     "rank_score": 86,
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
-    "jioId": 568
+    "jioId": 568,
+    "stream_preset": "elite_fast"
   },
   {
     "id": 505,
@@ -289,7 +298,8 @@
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
     "is_subtitled_or_dual": false,
-    "isSubtitled": false
+    "isSubtitled": false,
+    "stream_preset": "elite_fast"
   },
   {
     "id": 2000,
@@ -311,7 +321,8 @@
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
     "isPriority": true,
-    "isHot": true
+    "isHot": true,
+    "stream_preset": "relay_managed"
   },
   {
     "id": 1009,
@@ -332,7 +343,8 @@
     "rank_score": 92,
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
-    "isHot": true
+    "isHot": true,
+    "stream_preset": "relay_managed"
   },
   {
     "id": 1447,
@@ -354,7 +366,8 @@
     "isHealthy": true,
     "rank_score": 91,
     "popularity_tier": "TIER_1_ELITE",
-    "device_target": "mobile"
+    "device_target": "mobile",
+    "stream_preset": "relay_managed"
   },
   {
     "id": 2040,
@@ -379,7 +392,8 @@
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
     "isPriority": true,
-    "isSubtitled": false
+    "isSubtitled": false,
+    "stream_preset": "relay_managed"
   },
   {
     "id": 1474,
@@ -403,7 +417,8 @@
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
     "isSubtitled": true,
-    "is_subtitled_or_dual": true
+    "is_subtitled_or_dual": true,
+    "stream_preset": "relay_managed"
   },
   {
     "id": 1276,
@@ -429,7 +444,8 @@
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
     "isPriority": true,
-    "isHot": true
+    "isHot": true,
+    "stream_preset": "relay_managed"
   },
   {
     "id": 1230,
@@ -451,7 +467,8 @@
     "isHealthy": true,
     "rank_score": 87,
     "popularity_tier": "TIER_2_CURATED",
-    "device_target": "mobile"
+    "device_target": "mobile",
+    "stream_preset": "relay_managed"
   },
   {
     "id": 4609,
@@ -477,7 +494,8 @@
     "isPriority": true,
     "isHot": true,
     "isSubtitled": true,
-    "is_subtitled_or_dual": true
+    "is_subtitled_or_dual": true,
+    "stream_preset": "relay_managed"
   },
   {
     "id": 4574,
@@ -501,7 +519,8 @@
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
     "isSubtitled": true,
-    "is_subtitled_or_dual": true
+    "is_subtitled_or_dual": true,
+    "stream_preset": "relay_managed"
   },
   {
     "id": 4502,
@@ -525,7 +544,8 @@
     "popularity_tier": "TIER_2_CURATED",
     "device_target": "mobile",
     "isSubtitled": true,
-    "is_subtitled_or_dual": true
+    "is_subtitled_or_dual": true,
+    "stream_preset": "relay_managed"
   },
   {
     "id": 2515,
@@ -551,7 +571,8 @@
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
     "isPriority": true,
-    "isHot": true
+    "isHot": true,
+    "stream_preset": "relay_managed"
   },
   {
     "id": 3533,
@@ -574,7 +595,8 @@
     "rank_score": 93,
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
-    "isPriority": true
+    "isPriority": true,
+    "stream_preset": "relay_managed"
   },
   {
     "id": 3532,
@@ -600,7 +622,8 @@
     "isPriority": true,
     "isHot": true,
     "isSubtitled": true,
-    "is_subtitled_or_dual": true
+    "is_subtitled_or_dual": true,
+    "stream_preset": "relay_managed"
   },
   {
     "id": 2372,
@@ -625,14 +648,15 @@
     "device_target": "mobile",
     "isPriority": true,
     "isSubtitled": true,
-    "is_subtitled_or_dual": true
+    "is_subtitled_or_dual": true,
+    "stream_preset": "elite_fast"
   },
   {
     "id": 3207,
     "name": "RetroCrush",
     "category": "Entertainment",
     "description": "80s and 90s classic retro anime with English subtitles",
-    "streamUrl": "https://jmp2.uk/stvp-USBC36000073J",
+    "streamUrl": "https://linear-899.frequency.stream/dist/cineverse/899/hls/master/playlist.m3u8",
     "logo": "https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/USBC36000073J_20230614T014758.png",
     "country": "US",
     "language": "jpn",
@@ -644,12 +668,13 @@
     "isSubtitled": true,
     "is_subtitled_or_dual": true,
     "backupUrls": [
-      "https://linear-899.frequency.stream/dist/cineverse/899/hls/master/playlist.m3u8"
+      "https://jmp2.uk/stvp-USBC36000073J"
     ],
     "isHealthy": true,
     "rank_score": 91,
     "popularity_tier": "TIER_1_ELITE",
-    "device_target": "mobile"
+    "device_target": "mobile",
+    "stream_preset": "elite_fast"
   },
   {
     "id": 3050,
@@ -673,7 +698,8 @@
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
     "isSubtitled": true,
-    "is_subtitled_or_dual": true
+    "is_subtitled_or_dual": true,
+    "stream_preset": "elite_fast"
   },
   {
     "id": 2400,
@@ -695,7 +721,8 @@
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
     "isSubtitled": true,
-    "is_subtitled_or_dual": true
+    "is_subtitled_or_dual": true,
+    "stream_preset": "elite_fast"
   },
   {
     "id": 2450,
@@ -717,7 +744,8 @@
     "popularity_tier": "TIER_2_CURATED",
     "device_target": "mobile",
     "isSubtitled": true,
-    "is_subtitled_or_dual": true
+    "is_subtitled_or_dual": true,
+    "stream_preset": "elite_fast"
   },
   {
     "id": 3565,
@@ -739,7 +767,8 @@
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
     "isSubtitled": true,
-    "is_subtitled_or_dual": true
+    "is_subtitled_or_dual": true,
+    "stream_preset": "relay_managed"
   },
   {
     "id": 2106,
@@ -761,7 +790,8 @@
     "isHealthy": true,
     "rank_score": 90,
     "popularity_tier": "TIER_1_ELITE",
-    "device_target": "mobile"
+    "device_target": "mobile",
+    "stream_preset": "relay_managed"
   },
   {
     "id": 1001,
@@ -785,7 +815,8 @@
     "isPriority": true,
     "isHot": true,
     "isSubtitled": true,
-    "is_subtitled_or_dual": true
+    "is_subtitled_or_dual": true,
+    "stream_preset": "relay_managed"
   },
   {
     "id": 1123,
@@ -807,7 +838,8 @@
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
     "isPriority": true,
-    "isHot": true
+    "isHot": true,
+    "stream_preset": "relay_managed"
   },
   {
     "id": 1250,
@@ -831,7 +863,8 @@
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
     "isPriority": true,
-    "isHot": true
+    "isHot": true,
+    "stream_preset": "relay_managed"
   },
   {
     "id": 1050,
@@ -855,7 +888,8 @@
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
     "isPriority": true,
-    "isHot": true
+    "isHot": true,
+    "stream_preset": "relay_managed"
   },
   {
     "id": 1080,
@@ -876,6 +910,7 @@
     "rank_score": 93,
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
-    "isPriority": true
+    "isPriority": true,
+    "stream_preset": "elite_fast"
   }
 ]

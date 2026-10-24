@@ -15,5 +15,6 @@ data class Channel(
     val source: String? = null,
     val isSubtitled: Boolean = false,
     val backupUrls: List<String> = emptyList(),
-    val isHealthy: Boolean = true
+    val isHealthy: Boolean = true,
+    val stream_preset: String? = null
 )

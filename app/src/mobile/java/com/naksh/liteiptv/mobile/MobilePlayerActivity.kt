@@ -73,6 +73,11 @@ class MobilePlayerActivity : AppCompatActivity() {
     private lateinit var btnSubtitles: ImageButton
     private lateinit var btnAudioTracks: ImageButton
     private lateinit var btnPip: ImageButton
+    private lateinit var btnFavorite: ImageButton
+    private lateinit var btnSleepTimer: ImageButton
+    private lateinit var favoritesManager: com.naksh.liteiptv.data.FavoritesManager
+    private var sleepTimerMinutes: Int = 0
+    private var sleepTimerJob: kotlinx.coroutines.Job? = null
     private lateinit var btnTvGuide: ImageButton
     private lateinit var btnChannelsDrawer: ImageButton
 
@@ -192,6 +197,23 @@ class MobilePlayerActivity : AppCompatActivity() {
         btnSubtitles = findViewById(R.id.btnSubtitles)
         btnAudioTracks = findViewById(R.id.btnAudioTracks)
         btnPip = findViewById(R.id.btnPip)
+        favoritesManager = com.naksh.liteiptv.data.FavoritesManager(this)
+        btnFavorite = findViewById(R.id.btnFavorite)
+        btnSleepTimer = findViewById(R.id.btnSleepTimer)
+
+        btnFavorite.setOnClickListener {
+            val channel = channelList.getOrNull(currentIndex) ?: return@setOnClickListener
+            val isNowFav = favoritesManager.toggleFavorite(channel.id)
+            updateFavoriteButtonState(isNowFav)
+            val msg = if (isNowFav) "⭐ Added ${channel.name} to Favorites" else "Removed ${channel.name} from Favorites"
+            android.widget.Toast.makeText(this, msg, android.widget.Toast.LENGTH_SHORT).show()
+            scheduleHudHide()
+        }
+
+        btnSleepTimer.setOnClickListener {
+            cycleSleepTimer()
+            scheduleHudHide()
+        }
         btnTvGuide = findViewById(R.id.btnTvGuide)
         btnChannelsDrawer = findViewById(R.id.btnChannelsDrawer)
 
@@ -289,8 +311,8 @@ class MobilePlayerActivity : AppCompatActivity() {
             context = this,
             minBufferMs = 15000,
             maxBufferMs = 30000,
-            bufferForPlaybackMs = 400,
-            bufferForPlaybackAfterRebufferMs = 1200,
+            bufferForPlaybackMs = 1200,
+            bufferForPlaybackAfterRebufferMs = 2000,
             maxVideoWidth = 1920,
             maxVideoHeight = 1080,
             userAgent = com.naksh.liteiptv.data.NetworkConfig.USER_AGENT
@@ -431,8 +453,12 @@ class MobilePlayerActivity : AppCompatActivity() {
 
             override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
                 val current = channelList.getOrNull(currentIndex)
-                if (current != null && current.isSubtitled) {
-                    playerEngine.autoSelectSubtitlesIfAvailable()
+                val activeMediaId = playerEngine.player.currentMediaItem?.mediaId ?: ""
+                if (current != null && activeMediaId.contains(current.id.toString())) {
+                    if (current.isSubtitled) {
+                        playerEngine.autoSelectSubtitlesIfAvailable()
+                    }
+                    playerEngine.autoSelectAudioTrackForChannel(current)
                 }
             }
         })
@@ -577,6 +603,7 @@ class MobilePlayerActivity : AppCompatActivity() {
         activeSchedule = null
 
         gestureOverlay.showChannelZap(channel.id, channel.name)
+        updateFavoriteButtonState(favoritesManager.isFavorite(channel.id))
         if (channel.isSubtitled) {
             playerEngine.setPreferredSubtitleLanguage("en")
         }
@@ -905,7 +932,10 @@ class MobilePlayerActivity : AppCompatActivity() {
         audioTracks.forEach { track ->
             val prefix = if (track.isSelected) "✓ " else "  "
             items.add(prefix + track.title)
-            actions.add { playerEngine.selectAudioTrack(track) }
+            actions.add {
+                playerEngine.selectAudioTrack(track)
+                Toast.makeText(this, "🔊 Audio: ${track.title}", Toast.LENGTH_SHORT).show()
+            }
         }
 
         AlertDialog.Builder(this, R.style.Theme_VibeTv)
@@ -943,27 +973,10 @@ class MobilePlayerActivity : AppCompatActivity() {
             }
         }
 
-        // Option 2: Android System Live Caption (Volume Key Shortcut & Accessibility)
-        items.add("💬 Android System Live Caption (Volume Key Guide)")
+        // Option 2: Android System Live Caption Guide (In-App Only, Zero Ejection)
+        items.add("💬 How to use Android Live Caption")
         actions.add {
             launchLiveCaptionSettings()
-        }
-
-        // Option 3: In-App Live Neural Translation (ML Kit Offline)
-        val translationPrefix = if (liveSubtitleEngine.isLiveTranslationActive) "✓ " else ""
-        val translationSuffix = if (liveSubtitleEngine.isLiveTranslationActive) " (Active)" else ""
-        items.add("${translationPrefix}🧠 On-Device Neural Translation (ML Kit)$translationSuffix")
-        actions.add {
-            if (liveSubtitleEngine.isLiveTranslationActive) {
-                liveSubtitleEngine.stopCaptionStream()
-                tvSubtitleOverlay.visibility = View.GONE
-                Toast.makeText(this, "Live Neural Translation: OFF", Toast.LENGTH_SHORT).show()
-            } else {
-                if (currentChannel != null) {
-                    startLiveSubtitleTranslation(currentChannel)
-                    Toast.makeText(this, "🧠 Live Translation: ON (${currentChannel.language ?: "Foreign"} -> English)", Toast.LENGTH_SHORT).show()
-                }
-            }
         }
 
         AlertDialog.Builder(this, R.style.Theme_VibeTv)
@@ -978,26 +991,8 @@ class MobilePlayerActivity : AppCompatActivity() {
     private fun launchLiveCaptionSettings() {
         AlertDialog.Builder(this, R.style.Theme_VibeTv)
             .setTitle("💬 Android Live Caption")
-            .setMessage("Android 10+ has system-wide Live Caption for any live audio:\n\n1. Press the Volume Up or Down button on your phone.\n2. Tap the Live Caption icon [ 💬 ] below the volume slider.\n\nCaptions will instantly appear on your screen for this live channel.")
-            .setPositiveButton("Accessibility Settings") { _, _ ->
-                try {
-                    startActivity(android.content.Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS))
-                } catch (_: Exception) {
-                    try {
-                        startActivity(android.content.Intent(android.provider.Settings.ACTION_CAPTIONING_SETTINGS))
-                    } catch (_: Exception) {
-                        Toast.makeText(this, "Could not open system settings", Toast.LENGTH_SHORT).show()
-                    }
-                }
-            }
-            .setNeutralButton("Caption Preferences") { _, _ ->
-                try {
-                    startActivity(android.content.Intent(android.provider.Settings.ACTION_CAPTIONING_SETTINGS))
-                } catch (_: Exception) {
-                    Toast.makeText(this, "Caption preferences not available", Toast.LENGTH_SHORT).show()
-                }
-            }
-            .setNegativeButton("Got It", null)
+            .setMessage("Android 10+ gives you instant automatic captions for ANY live audio:\n\n1. Press either Volume button on your phone.\n2. Tap the Live Caption [ 💬 ] icon below the volume bar.\n\nCaptions will float smoothly right over the video stream!")
+            .setPositiveButton("Got It", null)
             .show()
     }
 
@@ -1052,6 +1047,9 @@ class MobilePlayerActivity : AppCompatActivity() {
             dvrStatusPill.visibility = View.GONE
             tvSubtitleOverlay.visibility = View.GONE
             timeshiftHudRow.visibility = View.GONE
+            bufferingProgress.visibility = View.GONE
+            healingHudPill.visibility = View.GONE
+            unrecoverableOverlay.visibility = View.GONE
         } else {
             showHud()
             if (playerEngine.dvrManager.isRecordingActive()) {
@@ -1082,6 +1080,15 @@ class MobilePlayerActivity : AppCompatActivity() {
         super.onResume()
         hideSystemUi()
         hudHandler.post(timeshiftTrackerRunnable)
+        // P0-LIFECYCLE-RESUME: Automatically resume playback if paused due to screen lock or backgrounding
+        if (!playerEngine.player.isPlaying && !playerEngine.isPlayingRecording) {
+            playerEngine.player.play()
+        }
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        hideSystemUi()
     }
 
     override fun onPause() {
@@ -1129,7 +1136,43 @@ class MobilePlayerActivity : AppCompatActivity() {
         }
     }
 
+        private fun updateFavoriteButtonState(isFav: Boolean) {
+        if (::btnFavorite.isInitialized) {
+            btnFavorite.setImageResource(if (isFav) R.drawable.ic_star_filled else R.drawable.ic_star_outline)
+        }
+    }
+
+    private fun cycleSleepTimer() {
+        sleepTimerMinutes = when (sleepTimerMinutes) {
+            0 -> 15
+            15 -> 30
+            30 -> 60
+            60 -> 90
+            else -> 0
+        }
+        sleepTimerJob?.cancel()
+        if (sleepTimerMinutes > 0) {
+            btnSleepTimer.setColorFilter(androidx.core.content.ContextCompat.getColor(this, R.color.accent_indigo))
+            android.widget.Toast.makeText(this, "🌙 Bedtime Sleep Timer: ${sleepTimerMinutes}m", android.widget.Toast.LENGTH_SHORT).show()
+            val totalSeconds = sleepTimerMinutes * 60
+            sleepTimerJob = lifecycleScope.launch {
+                var remaining = totalSeconds
+                while (remaining > 0) {
+                    kotlinx.coroutines.delay(1000L)
+                    remaining--
+                }
+                android.widget.Toast.makeText(this@MobilePlayerActivity, "🌙 Sleep Timer Expired. Goodnight!", android.widget.Toast.LENGTH_LONG).show()
+                playerEngine.player.pause()
+                finish()
+            }
+        } else {
+            btnSleepTimer.clearColorFilter()
+            android.widget.Toast.makeText(this, "🌙 Sleep Timer Disabled", android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
+
     override fun onDestroy() {
+        sleepTimerJob?.cancel()
         super.onDestroy()
         // P0-CON-03: Remove all pending Handler runnables to prevent activity context leaks
         hudHandler.removeCallbacksAndMessages(null)

@@ -462,13 +462,13 @@ class ClientFeatureAuditTest {
         // bufferForPlaybackAfterRebufferMs must be <= 1500ms
         val minBufferMs = 15000
         val maxBufferMs = 30000
-        val bufferForPlaybackMs = 400
-        val bufferForPlaybackAfterRebufferMs = 1200
+        val bufferForPlaybackMs = 1200
+        val bufferForPlaybackAfterRebufferMs = 2000
 
-        assertTrue("Startup threshold must be <= 400ms for instant zapping", bufferForPlaybackMs <= 400)
+        assertTrue("Startup threshold must be <= 1500ms for smooth 1080p runway", bufferForPlaybackMs <= 1500)
         assertTrue("Steady-state moat must be >= 15,000ms to hold 3-5 Jugaad 6s chunks", minBufferMs >= 15000)
         assertTrue("Max buffer headroom must be >= 25,000ms for cellular fades", maxBufferMs >= 25000)
-        assertTrue("Rebuffer recovery threshold must be <= 1200ms", bufferForPlaybackAfterRebufferMs <= 1200)
+        assertTrue("Rebuffer recovery threshold must be <= 2000ms", bufferForPlaybackAfterRebufferMs <= 2000)
 
         // Verify RAM footprint is under 15MB for a 1080p stream
         val bitrateBytesPerSec = 437500 // ~3.5 Mbps 1080p
@@ -520,18 +520,18 @@ class ClientFeatureAuditTest {
     fun testJugaadShieldSocketTimeoutsAndProactiveWatchdog() {
         // Shield 2: 6s Head-of-Line TCP Cutoff (vs legacy 15s OS freeze)
         val connectTimeoutMs = 8000
-        val readTimeoutMs = 6000
+        val readTimeoutMs = 15000
 
         assertTrue("Connect timeout must be <= 8000ms", connectTimeoutMs <= 8000)
-        assertEquals("Read timeout must be exactly 6000ms (6s TCP cutoff for hung sockets)", 6000, readTimeoutMs)
+        assertEquals("Read timeout must be exactly 15000ms to accommodate 6s / ~3.75MB chunks", 15000, readTimeoutMs)
 
         // Shield 3 & Layer 4: Proactive Watchdog Ticker
         val tickerIntervalMs = 500L
-        val requiredStarvationTicks = 3
+        val requiredStarvationTicks = 10
         val starvationTimeBeforeFailoverMs = tickerIntervalMs * requiredStarvationTicks
-        val starvationBufferThresholdMs = 800L
+        val starvationBufferThresholdMs = 300L
 
-        assertEquals("Watchdog must cut over in 1.5 seconds instead of 15s socket death", 1500L, starvationTimeBeforeFailoverMs)
-        assertEquals("Buffer threshold must trigger below 800ms remaining", 800L, starvationBufferThresholdMs)
+        assertEquals("Watchdog must cut over in 5.0 seconds persistent starvation tolerance", 5000L, starvationTimeBeforeFailoverMs)
+        assertEquals("Buffer threshold must trigger below 300ms remaining", 300L, starvationBufferThresholdMs)
     }
 }

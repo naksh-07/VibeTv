@@ -1,6 +1,7 @@
 package com.naksh.liteiptv.mobile
 
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
@@ -16,7 +17,9 @@ import com.naksh.liteiptv.model.Channel
 class HomeChannelAdapter(
     private var channels: List<Channel>,
     private val onChannelClick: (Channel) -> Unit,
-    private val onGuideClick: ((Channel) -> Unit)? = null
+    private val onGuideClick: ((Channel) -> Unit)? = null,
+    private val isFavorite: ((Int) -> Boolean)? = null,
+    private val onFavoriteClick: ((Channel) -> Unit)? = null
 ) : RecyclerView.Adapter<HomeChannelAdapter.ViewHolder>() {
 
     private val schedulesMap = mutableMapOf<Int, ChannelSchedule>()
@@ -27,6 +30,7 @@ class HomeChannelAdapter(
         val tvId: TextView = view.findViewById(R.id.tvHomeChannelId)
         val tvCountry: TextView = view.findViewById(R.id.tvHomeChannelCountry)
         val tvSubBadge: TextView = view.findViewById(R.id.tvHomeSubBadge)
+        val ivFavorite: ImageView = view.findViewById(R.id.ivHomeFavorite)
         val ivLogo: ImageView = view.findViewById(R.id.ivHomeChannelLogo)
         val tvName: TextView = view.findViewById(R.id.tvHomeChannelName)
         val tvCategory: TextView = view.findViewById(R.id.tvHomeChannelCategory)
@@ -50,6 +54,12 @@ class HomeChannelAdapter(
         holder.tvCountry.visibility = if (country.isNotBlank()) View.VISIBLE else View.GONE
 
         holder.tvSubBadge.visibility = if (channel.isSubtitled) View.VISIBLE else View.GONE
+
+        val isFav = isFavorite?.invoke(channel.id) ?: false
+        holder.ivFavorite.setImageResource(if (isFav) R.drawable.ic_star_filled else R.drawable.ic_star_outline)
+        holder.ivFavorite.setOnClickListener {
+            onFavoriteClick?.invoke(channel)
+        }
 
         if (!channel.logo.isNullOrBlank()) {
             holder.ivLogo.visibility = View.VISIBLE
@@ -78,11 +88,25 @@ class HomeChannelAdapter(
             if (!fallbackLabel.isNullOrBlank()) {
                 holder.tvLiveShowTitle.text = fallbackLabel
                 holder.tvLiveShowTitle.visibility = View.VISIBLE
-                holder.pbLiveProgress.visibility = View.GONE
+                holder.pbLiveProgress.visibility = View.INVISIBLE
             } else {
-                holder.tvLiveShowTitle.visibility = View.GONE
-                holder.pbLiveProgress.visibility = View.GONE
+                holder.tvLiveShowTitle.text = "Live Broadcast • 1080p"
+                holder.tvLiveShowTitle.visibility = View.VISIBLE
+                holder.pbLiveProgress.visibility = View.INVISIBLE
             }
+        }
+
+        // Apple TV Tactile Micro-Press Feedback
+        holder.root.setOnTouchListener { v, event ->
+            when (event.action) {
+                MotionEvent.ACTION_DOWN -> {
+                    v.animate().scaleX(0.96f).scaleY(0.96f).setDuration(100).start()
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    v.animate().scaleX(1.0f).scaleY(1.0f).setDuration(140).start()
+                }
+            }
+            false
         }
 
         holder.root.setOnClickListener {
@@ -104,6 +128,10 @@ class HomeChannelAdapter(
             }
         }
     }
+
+    override fun getItemCount(): Int = channels.size
+
+    fun getSchedule(channelId: Int): ChannelSchedule? = schedulesMap[channelId]
 
     fun setSchedule(channelId: Int, schedule: ChannelSchedule) {
         schedulesMap[channelId] = schedule
@@ -127,8 +155,6 @@ class HomeChannelAdapter(
         }
     }
 
-    override fun getItemCount(): Int = channels.size
-
     fun updateList(newChannels: List<Channel>) {
         val diffCallback = object : DiffUtil.Callback() {
             override fun getOldListSize(): Int = channels.size
@@ -145,5 +171,13 @@ class HomeChannelAdapter(
         val diffResult = DiffUtil.calculateDiff(diffCallback)
         channels = newChannels
         diffResult.dispatchUpdatesTo(this)
+    }
+
+    fun updateChannels(newChannels: List<Channel>) = updateList(newChannels)
+    fun updateSchedules(newSchedules: Map<Int, ChannelSchedule>) = setSchedules(newSchedules)
+    fun updateLiveShowTitles(shows: Map<Int, String>) {
+        liveShowMap.clear()
+        liveShowMap.putAll(shows)
+        notifyDataSetChanged()
     }
 }

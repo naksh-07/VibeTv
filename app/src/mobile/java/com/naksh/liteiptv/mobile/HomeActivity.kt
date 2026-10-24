@@ -9,6 +9,7 @@ import android.view.View
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -19,6 +20,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import coil.load
 import com.naksh.liteiptv.R
 import com.naksh.liteiptv.data.ChannelRepository
 import com.naksh.liteiptv.data.EpgRepository
@@ -46,6 +48,11 @@ class HomeActivity : AppCompatActivity() {
     private lateinit var rvHomeCategories: RecyclerView
     private lateinit var cardResumeLastWatched: LinearLayout
     private lateinit var tvResumeChannelName: TextView
+    private var ivResumeLogo: ImageView? = null
+    private var tvResumeBadge: TextView? = null
+    private var tvResumeShowTitle: TextView? = null
+    private var pbResumeProgress: ProgressBar? = null
+    private var tvResumeShowMeta: TextView? = null
     private lateinit var swipeHomeRefresh: SwipeRefreshLayout
     private lateinit var llHomeEmptyState: LinearLayout
     private lateinit var rvHomeChannels: RecyclerView
@@ -58,6 +65,7 @@ class HomeActivity : AppCompatActivity() {
     private var activeCategory: String = "All"
     private var searchQuery: String = ""
     private var lastWatchedChannel: Channel? = null
+    private lateinit var favoritesManager: com.naksh.liteiptv.data.FavoritesManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -73,6 +81,11 @@ class HomeActivity : AppCompatActivity() {
         rvHomeCategories = findViewById(R.id.rvHomeCategories)
         cardResumeLastWatched = findViewById(R.id.cardResumeLastWatched)
         tvResumeChannelName = findViewById(R.id.tvResumeChannelName)
+        ivResumeLogo = findViewById(R.id.ivResumeLogo)
+        tvResumeBadge = findViewById(R.id.tvResumeBadge)
+        tvResumeShowTitle = findViewById(R.id.tvResumeShowTitle)
+        pbResumeProgress = findViewById(R.id.pbResumeProgress)
+        tvResumeShowMeta = findViewById(R.id.tvResumeShowMeta)
         swipeHomeRefresh = findViewById(R.id.swipeHomeRefresh)
         llHomeEmptyState = findViewById(R.id.llHomeEmptyState)
         rvHomeChannels = findViewById(R.id.rvHomeChannels)
@@ -112,6 +125,7 @@ class HomeActivity : AppCompatActivity() {
         }
 
         // 2. Load Channels (Local Cache / Bundled Assets)
+        favoritesManager = com.naksh.liteiptv.data.FavoritesManager(this)
         repository = ChannelRepository(this)
         allChannels = repository.loadChannels()
 
@@ -139,7 +153,18 @@ class HomeActivity : AppCompatActivity() {
         channelAdapter = HomeChannelAdapter(
             channels = emptyList(),
             onChannelClick = { channel -> openPlayer(channel.id) },
-            onGuideClick = { channel -> showEpgCatalogue(channel.id) }
+            onGuideClick = { channel -> showEpgCatalogue(channel.id) },
+            isFavorite = { id -> favoritesManager.isFavorite(id) },
+            onFavoriteClick = { channel ->
+                val isFav = favoritesManager.toggleFavorite(channel.id)
+                channelAdapter.notifyDataSetChanged()
+                rebuildPillarChips()
+                if (activePillar == "favorites") {
+                    filterChannels()
+                }
+                val msg = if (isFav) "⭐ Added ${channel.name} to Favorites" else "Removed from Favorites"
+                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+            }
         )
         rvHomeChannels.layoutManager = GridLayoutManager(this, 2)
         rvHomeChannels.adapter = channelAdapter
@@ -189,12 +214,22 @@ class HomeActivity : AppCompatActivity() {
             if (c.isSubtitled) subtitledCount++
         }
 
-        return listOf(
-            PillarItem("hindi", "🇮🇳 Hindi", hindiCount),
-            PillarItem("english", "🌍 English", englishCount),
-            PillarItem("subtitled", "💬 Subtitled", subtitledCount),
-            PillarItem("all", "🌟 All", allChannels.size)
-        )
+        val favCount = favoritesManager.getFavoriteCount(allChannels)
+        val list = mutableListOf<PillarItem>()
+        if (favCount > 0) {
+            list.add(PillarItem("favorites", "⭐ Favorites", favCount))
+        }
+        list.add(PillarItem("hindi", "🇮🇳 Hindi", hindiCount))
+        list.add(PillarItem("english", "🌍 English", englishCount))
+        list.add(PillarItem("subtitled", "💬 Subtitled", subtitledCount))
+        list.add(PillarItem("all", "🌟 All", allChannels.size))
+        return list
+    }
+
+    private fun rebuildPillarChips() {
+        if (::pillarAdapter.isInitialized) {
+            pillarAdapter.updatePillars(buildPillarList(), activePillar)
+        }
     }
 
     private fun isHindiChannel(channel: Channel): Boolean {
@@ -209,6 +244,7 @@ class HomeActivity : AppCompatActivity() {
 
     private fun getChannelsForActivePillar(): List<Channel> {
         return when (activePillar) {
+            "favorites" -> allChannels.filter { favoritesManager.isFavorite(it.id) }
             "hindi" -> allChannels.filter { isHindiChannel(it) }
             "english" -> allChannels.filter { isEnglishChannel(it) }
             "subtitled" -> allChannels.filter { it.isSubtitled }
@@ -321,6 +357,13 @@ class HomeActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         updateResumeCard()
+        rebuildPillarChips()
+        if (::channelAdapter.isInitialized) {
+            channelAdapter.notifyDataSetChanged()
+        }
+        if (activePillar == "favorites") {
+            filterChannels()
+        }
         startEpgTicker()
     }
 
@@ -338,7 +381,8 @@ class HomeActivity : AppCompatActivity() {
         val prefs = getSharedPreferences("vibetv_mobile_prefs", Context.MODE_PRIVATE)
         val lastChannelId = prefs.getInt("last_channel_id", -1)
 
-        lastWatchedChannel = if (lastChannelId != -1) {
+        val isLastWatched = (lastChannelId != -1)
+        lastWatchedChannel = if (isLastWatched) {
             allChannels.find { it.id == lastChannelId }
         } else {
             allChannels.firstOrNull()
@@ -346,7 +390,37 @@ class HomeActivity : AppCompatActivity() {
 
         if (lastWatchedChannel != null && searchQuery.isEmpty() && activeCategory == "All") {
             val ch = lastWatchedChannel!!
+            tvResumeBadge?.text = if (isLastWatched) "LAST WATCHED" else "FEATURED LIVE"
             tvResumeChannelName.text = "#${ch.id}  ${ch.name}"
+
+            if (!ch.logo.isNullOrBlank()) {
+                ivResumeLogo?.load(ch.logo) {
+                    crossfade(true)
+                    placeholder(R.drawable.bg_glass_pill)
+                    error(R.drawable.bg_glass_pill)
+                }
+            } else {
+                ivResumeLogo?.setImageResource(R.drawable.ic_play_arrow)
+            }
+
+            val schedule = channelAdapter.getSchedule(ch.id)
+            val currentShow = schedule?.current
+            if (currentShow != null && currentShow.title.isNotBlank()) {
+                tvResumeShowTitle?.text = currentShow.title
+                tvResumeShowTitle?.visibility = View.VISIBLE
+                if (currentShow.progress > 0) {
+                    pbResumeProgress?.progress = currentShow.progress.coerceIn(0, 100)
+                    pbResumeProgress?.visibility = View.VISIBLE
+                } else {
+                    pbResumeProgress?.visibility = View.GONE
+                }
+            } else {
+                tvResumeShowTitle?.text = "Live Broadcast: ${ch.category} Feed"
+                tvResumeShowTitle?.visibility = View.VISIBLE
+                pbResumeProgress?.visibility = View.GONE
+            }
+            tvResumeShowMeta?.text = "${ch.category} • #${ch.id} • Live Edge"
+
             cardResumeLastWatched.visibility = View.VISIBLE
         } else {
             cardResumeLastWatched.visibility = View.GONE

@@ -23,7 +23,7 @@ class ChannelRepository(private val context: Context) {
         private const val KEY_LAST_CHANNEL_ID = "key_last_channel_id"
         private const val KEY_LAST_SYNC_TIME = "key_last_sync_time"
         private const val KEY_CATALOG_VERSION = "key_catalog_version"
-        private const val CURRENT_CATALOG_VERSION = 19
+        private const val CURRENT_CATALOG_VERSION = 20
         private const val CACHE_FILE_NAME = "channels_cache.json"
 
         // All active curated channels (formerly clamped to 13, now dynamic Edge-First)
@@ -131,7 +131,8 @@ class ChannelRepository(private val context: Context) {
                     source = if (obj.has("source") && !obj.isNull("source")) obj.getString("source") else null,
                     isSubtitled = isSub,
                     backupUrls = backups,
-                    isHealthy = isHealthy
+                    isHealthy = isHealthy,
+                    stream_preset = if (obj.has("stream_preset") && !obj.isNull("stream_preset")) obj.getString("stream_preset") else null
                 )
             )
         }

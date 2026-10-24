@@ -11,8 +11,8 @@ android {
         applicationId = "com.naksh.liteiptv"
         minSdk = 26
         targetSdk = 34
-        versionCode = 6
-        versionName = "1.8.0"
+        versionCode = 10
+        versionName = "1.8.8"
     }
 
     flavorDimensions += "device"
