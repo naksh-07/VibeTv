@@ -1,855 +1,1728 @@
 package com.naksh.liteiptv.player
 
+
+
 import android.content.Context
+
 import androidx.media3.common.MediaItem
+
 import androidx.media3.common.Player
+
 import androidx.media3.datasource.DefaultHttpDataSource
+
 import androidx.media3.exoplayer.DefaultLoadControl
+
 import androidx.media3.exoplayer.DefaultRenderersFactory
+
 import androidx.media3.exoplayer.ExoPlayer
+
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
+
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
+
 import com.naksh.liteiptv.model.Channel
 
+
+
 enum class ProxyShieldMode {
+
     AUTO,
+
     FORCE_PROXY,
+
     DIRECT_ONLY
+
 }
 
+
+
 data class HealingStage(
+
     val url: String,
+
     val isProxied: Boolean,
+
     val description: String,
+
     val stageNumber: Int,
+
     val totalStages: Int
+
 )
 
+
+
 class PlayerEngine(
+
     private val context: Context,
+
     val minBufferMs: Int = 15000,
+
     val maxBufferMs: Int = 30000,
+
     val bufferForPlaybackMs: Int = 1200,
+
     val bufferForPlaybackAfterRebufferMs: Int = 2000,
+
     maxVideoWidth: Int = 1920,
+
     maxVideoHeight: Int = 1080,
+
     userAgent: String = com.naksh.liteiptv.data.NetworkConfig.USER_AGENT,
+
     val workerBaseUrl: String = com.naksh.liteiptv.data.NetworkConfig.DEFAULT_WORKER_URL
+
 ) {
 
+
+
     val player: ExoPlayer
+
     val adaptiveLoadControl = AdaptiveStreamLoadControl()
+
     var proxyShieldMode: ProxyShieldMode = ProxyShieldMode.DIRECT_ONLY
+
     var onProxyFallbackActivated: ((channel: Channel, proxiedUrl: String) -> Unit)? = null
+
     var onHealingProgress: ((channel: Channel, stageDescription: String, currentAttempt: Int, totalAttempts: Int) -> Unit)? = null
+
     var onStreamPlaybackReady: ((channel: Channel, isProxied: Boolean) -> Unit)? = null
+
     var onStreamFailed: ((channel: Channel, error: androidx.media3.common.PlaybackException) -> Unit)? = null
+
     var onStreamUnrecoverable: ((channel: Channel, error: androidx.media3.common.PlaybackException) -> Unit)? = null
 
+
+
     // Timeshift & DVR Engine
+
     val cipherEngine = com.naksh.liteiptv.player.crypto.StreamCipherEngine(context)
+
     val timeshiftRecorder = com.naksh.liteiptv.player.timeshift.TimeshiftRecorder(context, cipherEngine)
+
     val dvrManager = com.naksh.liteiptv.player.timeshift.DvrManager(context, cipherEngine)
 
+
+
     var isTimeshiftingMode: Boolean = false
+
         private set
+
     var isPlayingRecording: Boolean = false
+
         private set
+
     var activeRecording: com.naksh.liteiptv.player.timeshift.DvrRecording? = null
+
         private set
+
     var pauseTimestampMs: Long = 0L
+
         private set
+
+
 
     var onTimeshiftOffsetChanged: ((offsetSeconds: Long, isBehindLive: Boolean) -> Unit)? = null
+
     var onDvrStateChanged: ((isRecording: Boolean, elapsedSec: Long, ttlSec: Long) -> Unit)? = null
 
+
+
     // Track Selection State Latches (User Preference vs Auto-Detection)
+
     var userSelectedAudioTrack: Boolean = false
+
     var userSelectedSubtitleTrack: Boolean = false
 
+
+
     private var currentChannel: Channel? = null
+
     private var isCurrentlyProxied: Boolean = false
+
     private var failoverStages: List<HealingStage> = emptyList()
+
     private var currentStageIndex: Int = 0
+
     private var currentSessionId: Long = 0L
 
+
+
     // Layer 4 & Shield 3: Proactive Head-of-Line Watchdog (Failover Before Death)
+
     private val watchdogHandler = android.os.Handler(android.os.Looper.getMainLooper())
+
     private var consecutiveStarvationTicks: Int = 0
+
     private var consecutiveServerErrorRetries: Int = 0
+
     private var hasPlaybackStartedForCurrentChannel: Boolean = false
+
     private val watchdogRunnable: Runnable
 
+
+
     init {
+
         // 1. Clamped Adaptive LoadControl with 2s BackBuffer
+
         // Buffers dynamically switch per stream profile: ELITE_FAST (3-8s), RELAY_MANAGED (8-18s), RAW_JUGAAD (20-45s)
+
         val loadControl = adaptiveLoadControl
 
+
+
         // 2. Hardware Decoder Selection with Safe Software Fallback
+
         val renderersFactory = DefaultRenderersFactory(context).apply {
+
             setMediaCodecSelector(MediaCodecSelector.DEFAULT)
+
             setEnableDecoderFallback(true) // Fallback to software decoders if hardware decoder fails
+
             setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_OFF)
+
         }
+
+
 
         // 3. Track Constraint & Native CaptioningManager Integration
+
         val trackSelector = DefaultTrackSelector(context).apply {
+
             setParameters(
+
                 buildUponParameters()
+
                     .setMinVideoSize(640, 360)
+
                     .setMaxVideoSize(maxOf(maxVideoWidth, 3840), maxOf(maxVideoHeight, 2160))
+
                     .setExceedVideoConstraintsIfNecessary(true)
+
                     .setForceHighestSupportedBitrate(false)
+
                     .setPreferredAudioLanguages("hin", "hi", "eng", "en")
+
                     .setPreferredTextLanguageAndRoleFlagsToCaptioningManagerSettings(this@PlayerEngine.context)
+
                     .setSelectUndeterminedTextLanguage(true)
+
             )
+
         }
+
+
 
         // 4. Tuned HTTP & Encrypted Local DataSource (Zero Plaintext on Disk)
+
         // Jugaad Shield 2: 8s connect timeout, 15s read timeout to allow 6s / ~3.75MB chunks without premature TCP reset
+
         val httpDataSourceFactory = DefaultHttpDataSource.Factory()
+
             .setConnectTimeoutMs(8000)
+
             .setReadTimeoutMs(15000)
+
             .setKeepPostFor302Redirects(true)
+
             .setAllowCrossProtocolRedirects(true)
+
             .setUserAgent(userAgent)
 
+
+
         val universalDataSourceFactory = com.naksh.liteiptv.player.timeshift.EncryptedMediaDataSource.Factory(
+
             context,
+
             cipherEngine,
+
             httpDataSourceFactory
+
         )
 
+
+
         val mediaSourceFactory = DefaultMediaSourceFactory(context)
+
             .setDataSourceFactory(universalDataSourceFactory)
 
+
+
         val audioAttributes = androidx.media3.common.AudioAttributes.Builder()
+
             .setUsage(androidx.media3.common.C.USAGE_MEDIA)
+
             .setContentType(androidx.media3.common.C.AUDIO_CONTENT_TYPE_MOVIE)
+
             .build()
+
+
 
         // Layer 2: Sonic WSOLA Elastic Micro-Rate Time-Warping (0.95x - 1.05x)
+
         val livePlaybackSpeedControl = androidx.media3.exoplayer.DefaultLivePlaybackSpeedControl.Builder()
+
             .setFallbackMinPlaybackSpeed(0.95f)
+
             .setFallbackMaxPlaybackSpeed(1.05f)
+
             .setMinUpdateIntervalMs(1000L)
+
             .setMaxLiveOffsetErrorMsForUnitSpeed(1000L)
+
             .setTargetLiveOffsetIncrementOnRebufferMs(1000L)
+
             .build()
+
+
 
         // 5. Build ExoPlayer instance with Elastic LoadControl & SpeedControl
+
         player = ExoPlayer.Builder(context, renderersFactory)
+
             .setLoadControl(loadControl)
+
             .setLivePlaybackSpeedControl(livePlaybackSpeedControl)
+
             .setTrackSelector(trackSelector)
+
             .setMediaSourceFactory(mediaSourceFactory)
+
             .setAudioAttributes(audioAttributes, /* handleAudioFocus = */ true)
+
             .build()
+
             .apply {
+
                 playWhenReady = true
+
                 repeatMode = Player.REPEAT_MODE_OFF
+
             }
+
+
 
         // 6. Anti-ISP Censorship, Behind-Live-Window Recovery & Multi-Mirror Failover Listener
+
         player.addListener(object : Player.Listener {
+
             override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) {
+
                 android.util.Log.i("PlayerEngine", ">>> onVideoSizeChanged: ${videoSize.width}x${videoSize.height} (ratio=${videoSize.pixelWidthHeightRatio})")
+
             }
+
+
 
             override fun onPlaybackStateChanged(playbackState: Int) {
+
                 if (playbackState == Player.STATE_READY) {
+
                     hasPlaybackStartedForCurrentChannel = true
+
                     consecutiveServerErrorRetries = 0
+
                     val ch = currentChannel ?: return
+
                     onStreamPlaybackReady?.invoke(ch, isCurrentlyProxied)
+
+                } else if (playbackState == Player.STATE_ENDED) {
+                    if (isPlayingRecording) {
+                        android.util.Log.i("PlayerEngine", "DVR recording finished. Returning to live broadcast.")
+                        returnToLiveStream()
+                    }
                 }
+
             }
+
+
 
             override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
+
                 val channel = currentChannel ?: return
+
                 for (group in tracks.groups) {
+
                     for (i in 0 until group.length) {
+
                         if (group.isTrackSelected(i)) {
+
                             val f = group.getTrackFormat(i)
+
                             val typeStr = when (group.type) {
+
                                 androidx.media3.common.C.TRACK_TYPE_VIDEO -> "VIDEO"
+
                                 androidx.media3.common.C.TRACK_TYPE_AUDIO -> "AUDIO"
+
                                 androidx.media3.common.C.TRACK_TYPE_TEXT -> "TEXT"
+
                                 else -> "OTHER"
+
                             }
+
                             android.util.Log.i("PlayerEngine", ">>> Selected Track: [$typeStr] id=${f.id}, res=${f.width}x${f.height}, lang=${f.language}, mime=${f.sampleMimeType}, label=${f.label}, br=${f.bitrate}")
+
                         }
+
                     }
+
                 }
+
                 // Check if video track exists in stream but is NOT supported (e.g. MPEG-2 on devices without MPEG-2 decoder)
+
                 val videoGroups = tracks.groups.filter { it.type == androidx.media3.common.C.TRACK_TYPE_VIDEO }
+
                 if (videoGroups.isNotEmpty()) {
+
                     val anyVideoSupported = videoGroups.any { it.isSupported }
+
                     if (!anyVideoSupported) {
+
                         android.util.Log.w("PlayerEngine", "Channel ${channel.name} video track is unsupported by hardware/software decoder! Advancing failover...")
+
                         val unsupportedException = androidx.media3.common.PlaybackException(
+
                             "Video codec unsupported by platform MediaCodec",
+
                             null,
+
                             androidx.media3.common.PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED
+
                         )
+
                         advanceToNextFailoverStage(channel, unsupportedException)
+
                     }
+
                 }
+
             }
+
+
 
             override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
-                val channel = currentChannel ?: return
-                android.util.Log.e("PlayerEngine", "PlayerError on ${channel.name}: ${error.message} (code: ${error.errorCode})", error)
-                val activeMediaId = player.currentMediaItem?.mediaId ?: ""
-                val expectedPrefix = "$currentSessionId:"
-                if (!activeMediaId.startsWith(expectedPrefix)) {
-                    // Discard stale error from previously zapped channel
+                if (isPlayingRecording) {
+                    android.util.Log.e("PlayerEngine", "PlayerError while playing DVR recording: ${error.message}", error)
+                    returnToLiveStream()
                     return
                 }
+
+                val channel = currentChannel ?: return
+
+                android.util.Log.e("PlayerEngine", "PlayerError on ${channel.name}: ${error.message} (code: ${error.errorCode})", error)
+
+                val activeMediaId = player.currentMediaItem?.mediaId ?: ""
+
+                val expectedPrefix = "$currentSessionId:"
+
+                if (!activeMediaId.startsWith(expectedPrefix)) {
+
+                    // Discard stale error from previously zapped channel
+
+                    return
+
+                }
+
+
 
                 // Check 1: Behind Live Window & Playlist Reset recovery
+
                 val isLiveWindowIssue = error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW ||
+
                         error.cause is androidx.media3.exoplayer.source.BehindLiveWindowException ||
+
                         error.cause is androidx.media3.exoplayer.hls.playlist.HlsPlaylistTracker.PlaylistResetException
+
                 if (isLiveWindowIssue) {
+
                     android.util.Log.w("PlayerEngine", "Live window reset on ${channel.name}! Seeking to live edge...")
+
                     hasPlaybackStartedForCurrentChannel = false
+
                     consecutiveStarvationTicks = 0
+
                     player.seekToDefaultPosition()
+
                     player.prepare()
+
                     player.play()
+
                     return
+
                 }
+
+
 
                 // Check 1.5: Transient HTTP 5xx Server Jitter recovery (e.g. Balaji Broadband packager brief 500)
+
                 val isTransientServerJitter = error.cause is androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException &&
+
                         (error.cause as androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException).responseCode in 500..504
+
                 if (isTransientServerJitter && consecutiveServerErrorRetries < 3) {
+
                     consecutiveServerErrorRetries++
+
                     val code = (error.cause as androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException).responseCode
+
                     android.util.Log.w("PlayerEngine", "Transient HTTP 5xx error ($code) on ${channel.name}! Retrying live edge ($consecutiveServerErrorRetries/3)...")
+
                     hasPlaybackStartedForCurrentChannel = false
+
                     consecutiveStarvationTicks = 0
+
                     player.seekToDefaultPosition()
+
                     player.prepare()
+
                     player.play()
+
                     return
+
                 }
+
+
 
                 // Check 2: Multi-stage failover cascade
+
                 advanceToNextFailoverStage(channel, error)
+
             }
+
         })
 
+
+
         // 7. Wire DVR live recording progress ticker to UI listener
+
         dvrManager.onRecordingProgress = { rec, elapsedSeconds ->
+
             onDvrStateChanged?.invoke(true, elapsedSeconds, rec.getRemainingTtlSeconds())
+
         }
+
+
 
         // 8. Start Proactive Head-of-Line Watchdog Ticker (500ms cadence)
+
         watchdogRunnable = object : Runnable {
+
             override fun run() {
+
                 val ch = currentChannel
+
                 if (ch != null && !isPlayingRecording && hasPlaybackStartedForCurrentChannel && (currentStageIndex + 1 < failoverStages.size)) {
+
                     val bufferedPos = player.bufferedPosition
+
                     val currentPos = player.currentPosition
+
                     val remainingBufferMs = maxOf(0L, bufferedPos - currentPos)
 
+
+
                     // Dynamic starvation tolerance based on stream tier (2s for FAST, 4s for Relay, 8s for Raw IP)
+
                     val activeTier = adaptiveLoadControl.currentTier
+
                     val maxStarvationTicks = activeTier.watchdogToleranceTicks
 
+
+
                     if (player.playbackState == Player.STATE_BUFFERING && remainingBufferMs < 300L) {
+
                         consecutiveStarvationTicks++
+
                         if (consecutiveStarvationTicks >= maxStarvationTicks) {
+
                             android.util.Log.w(
+
                                 "PlayerEngine",
+
                                 "Proactive Watchdog: Stream starving (<300ms for ${maxStarvationTicks * 500}ms on ${activeTier.tierLabel}). Triggering proactive failover..."
+
                             )
+
                             consecutiveStarvationTicks = 0
+
                             hasPlaybackStartedForCurrentChannel = false
+
                             val proactiveException = androidx.media3.common.PlaybackException(
+
                                 "Proactive failover: buffer starved on ${activeTier.tierLabel}",
+
                                 null,
+
                                 androidx.media3.common.PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT
+
                             )
+
                             advanceToNextFailoverStage(ch, proactiveException)
+
                         }
+
                     } else {
+
                         consecutiveStarvationTicks = 0
+
                     }
+
                 } else {
+
                     consecutiveStarvationTicks = 0
+
                 }
+
                 watchdogHandler.postDelayed(this, 500L)
+
             }
+
         }
+
         watchdogHandler.postDelayed(watchdogRunnable, 500L)
+
     }
+
+
 
     private fun buildFailoverStages(channel: Channel, forceProxy: Boolean): List<HealingStage> {
+
         val stages = mutableListOf<HealingStage>()
+
         val primaryUrl = channel.streamUrl.trim()
+
         val backupUrls = channel.backupUrls.map { it.trim() }.filter { it.isNotBlank() && it != primaryUrl }
 
+
+
         val primaryTier = StreamTier.resolveForChannel(channel)
+
         val shouldOnlyProxy = (forceProxy || (proxyShieldMode == ProxyShieldMode.FORCE_PROXY)) && primaryTier.allowProxyShield
+
         val canPrimaryUseProxy = primaryTier.allowProxyShield && (proxyShieldMode != ProxyShieldMode.DIRECT_ONLY)
 
+
+
         if (primaryUrl.isNotBlank()) {
+
             // Ponytail Fast Startup: 1 direct attempt, then immediate failover to Edge Shield or Backup
+
             if (!shouldOnlyProxy) {
+
                 stages.add(
+
                     HealingStage(
+
                         url = primaryUrl,
+
                         isProxied = false,
+
                         description = "Connecting to Primary Stream (${primaryTier.tierLabel})...",
+
                         stageNumber = 0,
+
                         totalStages = 0
+
                     )
+
                 )
+
                 // Resilience retry for single-stream feeds before unrecoverable death
+
                 if (backupUrls.isEmpty()) {
+
                     stages.add(
+
                         HealingStage(
+
                             url = primaryUrl,
+
                             isProxied = false,
+
                             description = "Re-syncing Primary Stream (${primaryTier.tierLabel})...",
+
                             stageNumber = 0,
+
                             totalStages = 0
+
                         )
+
                     )
+
                 }
+
             }
+
             // Primary via Cloudflare Edge Shield (Only for tiers that benefit from proxy)
+
             if (canPrimaryUseProxy) {
+
                 val proxiedPrimary = getProxiedStreamUrl(primaryUrl, channel.country)
+
                 stages.add(
+
                     HealingStage(
+
                         url = proxiedPrimary,
+
                         isProxied = true,
+
                         description = "Routing Primary via Cloudflare Edge Shield...",
+
                         stageNumber = 0,
+
                         totalStages = 0
+
                     )
+
                 )
+
             }
+
         }
+
+
 
         // Secondary / Backup Mirrors (STRICTLY when all 3-4 primary attempts fail!)
+
         backupUrls.forEachIndexed { index, backupUrl ->
+
             val backupTier = StreamTier.resolve(backupUrl)
+
             val mirrorNum = index + 1
+
             if (!shouldOnlyProxy) {
+
                 stages.add(
+
                     HealingStage(
+
                         url = backupUrl,
+
                         isProxied = false,
+
                         description = "Failing over to Backup Mirror $mirrorNum (${backupTier.tierLabel})...",
+
                         stageNumber = 0,
+
                         totalStages = 0
+
                     )
+
                 )
+
             }
+
             if (backupTier.allowProxyShield && (proxyShieldMode != ProxyShieldMode.DIRECT_ONLY)) {
+
                 val proxiedBackup = getProxiedStreamUrl(backupUrl, channel.country)
+
                 stages.add(
+
                     HealingStage(
+
                         url = proxiedBackup,
+
                         isProxied = true,
+
                         description = "Routing Backup Mirror $mirrorNum via Edge Shield...",
+
                         stageNumber = 0,
+
                         totalStages = 0
+
                     )
+
                 )
+
             }
+
         }
+
+
 
         val total = stages.size
+
         return stages.mapIndexed { idx, stage ->
+
             stage.copy(stageNumber = idx + 1, totalStages = total)
+
         }
+
     }
+
+
 
     private fun createMediaItem(url: String, sessionId: Long = currentSessionId, channelId: Int = currentChannel?.id ?: 0): MediaItem {
+
         val builder = MediaItem.Builder()
+
             .setMediaId("$sessionId:$channelId")
+
             .setUri(url)
 
+
+
         val cleanUrl = url.lowercase().substringBefore("?")
+
         if (cleanUrl.contains(".mpd")) {
+
             builder.setMimeType(androidx.media3.common.MimeTypes.APPLICATION_MPD)
+
         } else if (cleanUrl.contains(".m3u8") || cleanUrl.contains("playouts.now.amagi.tv") || cleanUrl.contains("stvp-") || cleanUrl.contains("jmp2.uk")) {
+
             builder.setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8)
+
         } else if (cleanUrl.endsWith(".ts")) {
+
             builder.setMimeType(androidx.media3.common.MimeTypes.VIDEO_MP2T)
+
         }
+
         // Note: For raw IP streams without extension (e.g. :2122/play/a01k), omit setMimeType
+
         // to allow Media3's default content-type sniffer to identify raw MPEG-TS or TS streams.
+
         return builder.build()
+
     }
+
+
 
     fun getProxiedStreamUrl(originalUrl: String, country: String? = null): String {
+
         return try {
+
             val encoded = java.net.URLEncoder.encode(originalUrl, "UTF-8")
+
             val countryParam = if (!country.isNullOrBlank()) "&country=${country.uppercase()}" else ""
+
             "$workerBaseUrl/v1/proxy/playlist.m3u8?url=$encoded$countryParam"
+
         } catch (e: Exception) {
+
             originalUrl
+
         }
+
     }
 
+
+
     private fun encodeUrlSafe(url: String): String {
+
         return try {
+
             java.net.URLEncoder.encode(url, "UTF-8")
+
         } catch (_: Exception) {
+
             url
+
         }
+
     }
+
+
 
     fun isUsingProxy(): Boolean = isCurrentlyProxied
 
+
+
     fun getCurrentChannel(): Channel? = currentChannel
+
+
 
     fun getActiveStreamTier(): StreamTier = adaptiveLoadControl.currentTier
 
+
+
     fun getCurrentStage(): HealingStage? {
+
         return if (currentStageIndex in failoverStages.indices) failoverStages[currentStageIndex] else null
+
     }
+
+
 
     private fun advanceToNextFailoverStage(channel: Channel, error: androidx.media3.common.PlaybackException) {
+
         val isHardDead = error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND ||
+
                          error.message?.contains("404") == true ||
+
                          error.message?.contains("410") == true ||
+
                          error.message?.contains("500") == true ||
+
                          error.message?.contains("502") == true ||
+
                          error.message?.contains("503") == true ||
+
                          error.cause is java.net.ConnectException ||
+
                          error.cause is java.net.SocketTimeoutException
 
+
+
         if (isHardDead) {
+
             // P0-STREAM-FASTTRACK: Skip redundant direct attempts and jump immediately to Edge Shield or Backup Mirror
+
             val primaryTrimmed = channel.streamUrl.trim()
+
             val firstAltIdx = failoverStages.indexOfFirst {
+
                 (it.isProxied || it.url != primaryTrimmed) && !it.url.equals(primaryTrimmed)
+
             }
+
             if (firstAltIdx != -1 && firstAltIdx > currentStageIndex) {
+
                 android.util.Log.w("PlayerEngine", "Stream returned failure (${error.message})! Fast-tracking to alternate stage ${firstAltIdx + 1}")
+
                 currentStageIndex = firstAltIdx
+
             } else {
+
                 currentStageIndex++
+
             }
+
         } else {
+
             currentStageIndex++
+
         }
+
+
 
         if (currentStageIndex < failoverStages.size) {
+
             val nextStage = failoverStages[currentStageIndex]
+
             isCurrentlyProxied = nextStage.isProxied
+
             val stageTier = StreamTier.resolve(nextStage.url)
+
             adaptiveLoadControl.currentTier = stageTier
+
             android.util.Log.i("PlayerEngine", "Failing over #${channel.id} to stage ${nextStage.stageNumber}/${nextStage.totalStages}: ${nextStage.url} (proxied=${nextStage.isProxied})")
+
             onHealingProgress?.invoke(
+
                 channel,
+
                 nextStage.description,
+
                 nextStage.stageNumber,
+
                 nextStage.totalStages
+
             )
+
+
 
             if (nextStage.isProxied) {
+
                 onProxyFallbackActivated?.invoke(channel, nextStage.url)
+
             }
+
+
 
             val mediaItem = createMediaItem(nextStage.url, currentSessionId, channel.id)
+
             player.setMediaItem(mediaItem)
+
             player.prepare()
+
             player.play()
+
         } else {
+
             // All direct & edge proxy mirrors exhausted
+
             android.util.Log.e("PlayerEngine", "All mirrors exhausted for ${channel.name}: ${error.message}")
+
             onStreamFailed?.invoke(channel, error)
+
             onStreamUnrecoverable?.invoke(channel, error)
+
         }
+
     }
+
+
 
     fun playChannel(channel: Channel, forceProxy: Boolean = false) {
+
         isPlayingRecording = false
+
         activeRecording = null
+
         currentSessionId++
+
         val sessionId = currentSessionId
+
         userSelectedAudioTrack = false
+
         userSelectedSubtitleTrack = false
+
         player.trackSelectionParameters = player.trackSelectionParameters
+
             .buildUpon()
+
             .clearOverridesOfType(androidx.media3.common.C.TRACK_TYPE_AUDIO)
+
             .clearOverridesOfType(androidx.media3.common.C.TRACK_TYPE_TEXT)
+
             .build()
+
+
 
         // P0-MED-03: Stop zombie timeshift capture if running
+
         if (isTimeshiftingMode || timeshiftRecorder.isCapturing.get()) {
+
             isTimeshiftingMode = false
+
             timeshiftRecorder.stopCapture()
+
             timeshiftRecorder.clearStorage()
+
             onTimeshiftOffsetChanged?.invoke(0L, false)
+
         }
+
+
 
         // P0-MED-01: Stop existing playback pipeline and immediately release decoders
+
         player.stop()
+
         player.clearMediaItems()
 
+
+
         currentChannel = channel
+
         val streamTier = StreamTier.resolveForChannel(channel)
+
         adaptiveLoadControl.currentTier = streamTier
+
         android.util.Log.i(
+
             "PlayerEngine",
+
             "playChannel: #${channel.id} ${channel.name} -> Tier: ${streamTier.tierLabel} (${streamTier.name}) [Buffer: ${streamTier.minBufferMs}-${streamTier.maxBufferMs}ms, Start: ${streamTier.startBufferMs}ms, Watchdog: ${streamTier.watchdogToleranceTicks * 500}ms, ProxyAllowed: ${streamTier.allowProxyShield}]"
+
         )
+
+
 
         failoverStages = buildFailoverStages(channel, forceProxy)
+
         currentStageIndex = 0
+
         hasPlaybackStartedForCurrentChannel = false
+
         consecutiveStarvationTicks = 0
 
+
+
         val firstStage = failoverStages.firstOrNull() ?: run {
+
             onStreamFailed?.invoke(channel, androidx.media3.common.PlaybackException("No valid stream URLs", null, androidx.media3.common.PlaybackException.ERROR_CODE_IO_UNSPECIFIED))
+
             return
+
         }
+
+
 
         android.util.Log.i("PlayerEngine", "playChannel: #${channel.id} ${channel.name} -> ${firstStage.url} (proxied=${firstStage.isProxied})")
+
         isCurrentlyProxied = firstStage.isProxied
+
         onHealingProgress?.invoke(channel, firstStage.description, 1, failoverStages.size)
 
+
+
         if (firstStage.isProxied) {
+
             onProxyFallbackActivated?.invoke(channel, firstStage.url)
+
         }
+
+
 
         val mediaItem = createMediaItem(firstStage.url, sessionId, channel.id)
+
         player.setMediaItem(mediaItem)
+
         player.prepare()
+
         player.play()
+
     }
+
+
 
     fun getAudioTracks(): List<com.naksh.liteiptv.model.TrackItem> {
+
         val rawList = mutableListOf<com.naksh.liteiptv.model.TrackItem>()
+
         val currentTracks = player.currentTracks
 
+
+
         for (group in currentTracks.groups) {
+
             if (group.type == androidx.media3.common.C.TRACK_TYPE_AUDIO) {
+
                 val groupId = group.mediaTrackGroup.id.lowercase()
+
+                val currentChId = currentChannel?.id ?: -1
+
+
+
                 for (i in 0 until group.length) {
+
                     val format = group.getTrackFormat(i)
-                    val langCode = format.language?.trim()?.lowercase() ?: ""
-                    val langName = if (langCode.isNotBlank()) {
-                        try {
-                            java.util.Locale(langCode).displayLanguage.replaceFirstChar { it.uppercase() }
-                        } catch (e: Exception) {
-                            langCode.uppercase()
+
+                    val rawLangCode = format.language?.trim()?.lowercase() ?: ""
+
+
+
+                    // Layer 1.8: Broadcaster Transponder Audio Normalization (Eliminates packager PID inversions & dummy tags)
+
+                    val (normalizedLangCode, cleanTitle) = when (currentChId) {
+
+                        506 -> { // Travelxp: broadcaster inverted hi and en tags in manifest
+
+                            if (rawLangCode.startsWith("hi")) {
+
+                                Pair("en", "English")
+
+                            } else if (rawLangCode.startsWith("en")) {
+
+                                Pair("hi", "Hindi")
+
+                            } else {
+
+                                Pair(rawLangCode, null)
+
+                            }
+
                         }
-                    } else {
-                        format.label ?: "Track ${i + 1}"
+
+                        480 -> { // Sony BBC Earth HD: Sun Direct transponder carries English on muxed/stream 0, Tamil on alternate
+
+                            if (rawLangCode.startsWith("hi") || rawLangCode.startsWith("ta") || format.label?.contains("Hindi", ignoreCase = true) == true || format.label?.contains("Tamil", ignoreCase = true) == true) {
+
+                                Pair("en", "English")
+
+                            } else if (rawLangCode.startsWith("en") || rawLangCode.startsWith("te") || format.label?.contains("English", ignoreCase = true) == true || format.label?.contains("Telugu", ignoreCase = true) == true) {
+
+                                Pair("ta", "Tamil")
+
+                            } else {
+
+                                Pair(rawLangCode, null)
+
+                            }
+
+                        }
+
+                        else -> Pair(rawLangCode, null)
+
                     }
 
-                    val title = if (format.label != null && format.label != langName) {
-                        "$langName (${format.label})"
+
+
+                    val langName = if (cleanTitle != null) {
+
+                        cleanTitle
+
+                    } else if (normalizedLangCode.isNotBlank()) {
+
+                        try {
+
+                            java.util.Locale(normalizedLangCode).displayLanguage.replaceFirstChar { it.uppercase() }
+
+                        } catch (e: Exception) {
+
+                            normalizedLangCode.uppercase()
+
+                        }
+
                     } else {
-                        langName
+
+                        format.label ?: "Track ${i + 1}"
+
                     }
+
+
+
+                    val title = if (cleanTitle != null) {
+
+                        cleanTitle
+
+                    } else if (format.label != null && format.label != langName) {
+
+                        "$langName (${format.label})"
+
+                    } else {
+
+                        langName
+
+                    }
+
+
 
                     // Score quality: Give high score to HD/98k groups; penalize low-res thumbnail groups (e.g. 33kbps or group-id containing "33", "low", "180")
+
                     val isLowQualityGroup = groupId.contains("33") || groupId.contains("low") || groupId.contains("180")
+
                     val bitrateScore = if (format.bitrate > 0) format.bitrate else if (isLowQualityGroup) 32000 else 96000
 
+
+
                     rawList.add(
+
                         com.naksh.liteiptv.model.TrackItem(
+
                             id = "audio_${group.mediaTrackGroup.id}_$i",
+
                             title = title,
+
                             trackGroup = group.mediaTrackGroup,
+
                             trackIndex = i,
+
                             isSelected = group.isTrackSelected(i),
-                            language = langCode.ifBlank { null },
+
+                            language = normalizedLangCode.ifBlank { null },
+
                             bitrate = bitrateScore
+
                         )
+
                     )
+
                 }
+
             }
+
         }
+
+
 
         // Sort: Currently selected first, then highest quality/bitrate audio groups (e.g. audio-aacl-98 before audio-aacl-33)
+
         rawList.sortWith(
+
             compareByDescending<com.naksh.liteiptv.model.TrackItem> { it.isSelected }
+
                 .thenByDescending { it.bitrate }
+
         )
+
+
 
         // Deduplicate: Keep highest quality rendition per language/title
+
         val deduplicated = mutableListOf<com.naksh.liteiptv.model.TrackItem>()
+
         val seenKeys = mutableSetOf<String>()
+
+
 
         // 1. First pass: Add all currently selected tracks so active state is never lost
+
         rawList.filter { it.isSelected }.forEach { track ->
+
             val key = track.language ?: track.title.lowercase()
+
             if (seenKeys.add(key)) {
+
                 deduplicated.add(track)
+
             }
+
         }
+
+
 
         // 2. Second pass: Add remaining unique unselected tracks (already sorted by quality)
+
         rawList.filter { !it.isSelected }.forEach { track ->
+
             val key = track.language ?: track.title.lowercase()
+
             if (seenKeys.add(key)) {
+
                 deduplicated.add(track)
+
             }
+
         }
+
+
 
         return deduplicated
+
     }
+
+
 
     fun getSubtitleTracks(): List<com.naksh.liteiptv.model.TrackItem> {
+
         val list = mutableListOf<com.naksh.liteiptv.model.TrackItem>()
+
         val isSubtitleDisabled = player.trackSelectionParameters.disabledTrackTypes
+
             .contains(androidx.media3.common.C.TRACK_TYPE_TEXT)
 
+
+
         // 1. "Off" option
+
         list.add(
+
             com.naksh.liteiptv.model.TrackItem(
+
                 id = "sub_off",
+
                 title = "Off",
+
                 trackGroup = null,
+
                 trackIndex = -1,
+
                 isSelected = isSubtitleDisabled,
+
                 language = null
+
             )
+
         )
 
+
+
         val rawList = mutableListOf<com.naksh.liteiptv.model.TrackItem>()
+
         val currentTracks = player.currentTracks
+
         for (group in currentTracks.groups) {
+
             if (group.type == androidx.media3.common.C.TRACK_TYPE_TEXT) {
+
                 for (i in 0 until group.length) {
+
                     val format = group.getTrackFormat(i)
+
                     val langCode = format.language?.trim()?.lowercase() ?: ""
+
                     val langName = if (langCode.isNotBlank()) {
+
                         try {
+
                             java.util.Locale(langCode).displayLanguage.replaceFirstChar { it.uppercase() }
+
                         } catch (e: Exception) {
+
                             langCode.uppercase()
+
                         }
+
                     } else {
+
                         format.label ?: "Subtitle ${i + 1}"
+
                     }
 
+
+
                     rawList.add(
+
                         com.naksh.liteiptv.model.TrackItem(
+
                             id = "sub_${group.mediaTrackGroup.id}_$i",
+
                             title = langName,
+
                             trackGroup = group.mediaTrackGroup,
+
                             trackIndex = i,
+
                             isSelected = !isSubtitleDisabled && group.isTrackSelected(i),
+
                             language = langCode.ifBlank { null }
+
                         )
+
                     )
+
                 }
+
             }
+
         }
+
+
 
         val seenKeys = mutableSetOf<String>()
+
         rawList.filter { it.isSelected }.forEach { track ->
+
             val key = track.language ?: track.title.lowercase()
+
             if (seenKeys.add(key)) {
+
                 list.add(track)
+
             }
+
         }
+
         rawList.filter { !it.isSelected }.forEach { track ->
+
             val key = track.language ?: track.title.lowercase()
+
             if (seenKeys.add(key)) {
+
                 list.add(track)
+
             }
+
         }
+
         return list
+
     }
+
+
 
     fun selectAudioTrack(trackItem: com.naksh.liteiptv.model.TrackItem) {
+
         userSelectedAudioTrack = true
+
         player.videoScalingMode = androidx.media3.common.C.VIDEO_SCALING_MODE_SCALE_TO_FIT
+
         val tg = trackItem.trackGroup ?: return
+
         val override = androidx.media3.common.TrackSelectionOverride(tg, trackItem.trackIndex)
-        val lang = trackItem.language
+
+        val rawFormat = try { tg.getFormat(trackItem.trackIndex) } catch (e: Exception) { null }
+
         val builder = player.trackSelectionParameters
+
             .buildUpon()
+
             .clearOverridesOfType(androidx.media3.common.C.TRACK_TYPE_AUDIO)
+
             .setOverrideForType(override)
 
-        if (!lang.isNullOrBlank()) {
-            builder.setPreferredAudioLanguage(lang)
+
+
+        if (!rawFormat?.language.isNullOrBlank()) {
+
+            builder.setPreferredAudioLanguage(rawFormat!!.language)
+
         }
+
         player.trackSelectionParameters = builder.build()
-        android.util.Log.i("PlayerEngine", "User manually selected audio track: ${trackItem.title} in group ${tg.id} (index ${trackItem.trackIndex})")
+
+        android.util.Log.i("PlayerEngine", "User manually selected audio track: ${trackItem.title} in group ${tg.id} (index ${trackItem.trackIndex}, rawLang=${rawFormat?.language})")
+
     }
+
+
 
     fun selectSubtitleTrack(trackItem: com.naksh.liteiptv.model.TrackItem) {
+
         userSelectedSubtitleTrack = true
+
         if (trackItem.trackGroup == null || trackItem.trackIndex == -1) {
+
             // Disable subtitles
+
             player.trackSelectionParameters = player.trackSelectionParameters
+
                 .buildUpon()
+
                 .setTrackTypeDisabled(androidx.media3.common.C.TRACK_TYPE_TEXT, true)
+
                 .clearOverridesOfType(androidx.media3.common.C.TRACK_TYPE_TEXT)
+
                 .build()
+
             android.util.Log.i("PlayerEngine", "User manually disabled subtitles")
+
         } else {
+
             val lang = trackItem.language
+
             if (!lang.isNullOrBlank()) {
+
                 player.trackSelectionParameters = player.trackSelectionParameters
+
                     .buildUpon()
+
                     .setTrackTypeDisabled(androidx.media3.common.C.TRACK_TYPE_TEXT, false)
+
                     .clearOverridesOfType(androidx.media3.common.C.TRACK_TYPE_TEXT)
+
                     .setPreferredTextLanguage(lang)
+
                     .build()
+
                 android.util.Log.i("PlayerEngine", "User manually selected subtitle language: $lang (${trackItem.title})")
+
             } else {
+
                 val override = androidx.media3.common.TrackSelectionOverride(trackItem.trackGroup, trackItem.trackIndex)
+
                 player.trackSelectionParameters = player.trackSelectionParameters
+
                     .buildUpon()
+
                     .setTrackTypeDisabled(androidx.media3.common.C.TRACK_TYPE_TEXT, false)
+
                     .clearOverridesOfType(androidx.media3.common.C.TRACK_TYPE_TEXT)
+
                     .setOverrideForType(override)
+
                     .build()
+
                 android.util.Log.i("PlayerEngine", "User manually selected subtitle track override: ${trackItem.title}")
+
             }
+
         }
+
     }
+
+
 
     fun setPreferredAudioLanguage(lang: String) {
+
         player.trackSelectionParameters = player.trackSelectionParameters
+
             .buildUpon()
+
             .setPreferredAudioLanguage(lang)
+
             .build()
+
     }
+
+
 
     fun setPreferredSubtitleLanguage(lang: String) {
+
         player.trackSelectionParameters = player.trackSelectionParameters
+
             .buildUpon()
+
             .setPreferredTextLanguage(lang)
+
             .setTrackTypeDisabled(androidx.media3.common.C.TRACK_TYPE_TEXT, false)
+
             .build()
+
     }
+
+
 
     fun autoSelectSubtitlesIfAvailable() {
+
         if (userSelectedSubtitleTrack) return
+
         val subTracks = getSubtitleTracks().filter { it.trackIndex != -1 }
+
         val englishSub = subTracks.find {
+
             it.title.contains("eng", ignoreCase = true) ||
+
             it.title.contains("english", ignoreCase = true)
+
         } ?: subTracks.firstOrNull()
 
+
+
         if (englishSub != null && englishSub.trackGroup != null) {
+
             val override = androidx.media3.common.TrackSelectionOverride(englishSub.trackGroup, englishSub.trackIndex)
+
             player.trackSelectionParameters = player.trackSelectionParameters
+
                 .buildUpon()
+
                 .setTrackTypeDisabled(androidx.media3.common.C.TRACK_TYPE_TEXT, false)
+
                 .clearOverridesOfType(androidx.media3.common.C.TRACK_TYPE_TEXT)
+
                 .setOverrideForType(override)
+
                 .build()
+
         }
+
     }
+
+
 
     fun autoSelectAudioTrackForChannel(channel: Channel) {
+
         if (userSelectedAudioTrack) return
+
         val audioTracks = getAudioTracks()
+
         if (audioTracks.size <= 1) return
 
+
+
         val isHindiTarget = channel.language == "hin" || channel.target_lang?.equals("Hindi", ignoreCase = true) == true
+
         if (isHindiTarget) {
+
             val hindiTrack = audioTracks.find {
+
                 it.language?.startsWith("hi", ignoreCase = true) == true ||
+
                 it.title.contains("hin", ignoreCase = true) ||
+
                 it.title.contains("hindi", ignoreCase = true)
+
             }
+
             if (hindiTrack != null && !hindiTrack.isSelected) {
+
                 android.util.Log.i("PlayerEngine", "Auto-locking audio track to Hindi: ${hindiTrack.title} for ${channel.name}")
+
                 selectAudioTrack(hindiTrack)
+
                 // Keep manual override flag false so this is treated as auto-default, not user lock
+
                 userSelectedAudioTrack = false
+
             }
+
         }
+
     }
+
+
 
     // --- Live TV Timeshifting & DVR Recording Engine ---
 
-    fun pauseWithTimeshift() {
+
+
+    fun pausePlayback() {
+
         pauseTimestampMs = System.currentTimeMillis()
+
         player.pause()
-        if (isPlayingRecording || isTimeshiftingMode) {
-            return
-        }
-        val channel = currentChannel ?: return
-        if (!timeshiftRecorder.isCapturing.get()) {
-            val stage = getCurrentStage()
-            val activeUrl = stage?.url ?: channel.streamUrl
-            timeshiftRecorder.startCapture(activeUrl)
-        }
+
     }
 
-    fun resumeWithTimeshift() {
+
+
+    fun pauseWithTimeshift() {
+
+        pausePlayback()
+
+    }
+
+
+
+    fun resumePlayback() {
+
         if (isPlayingRecording) {
+
             player.play()
+
             return
+
         }
 
-        if (isTimeshiftingMode) {
-            player.play()
-            onTimeshiftOffsetChanged?.invoke(getBehindLiveOffsetSeconds(), true)
-            return
-        }
+
 
         val pausedDurationMs = System.currentTimeMillis() - pauseTimestampMs
-        if (pausedDurationMs < 15_000L) {
-            // Short pause (< 15 seconds): resume normal playback directly
+
+        if (pausedDurationMs <= 10_000L) {
+
+            // Short pause (<= 10 seconds): resume normal playback directly
+
             player.play()
+
             onTimeshiftOffsetChanged?.invoke(0L, false)
-            return
+
+        } else {
+
+            // Extended pause (> 10 seconds): re-sync seamlessly to live edge to prevent BehindLiveWindow stalls
+
+            jumpToLive()
+
         }
 
-        // Extended pause (>= 15 seconds): switch to local encrypted timeshift playlist if segments captured
-        val playlist = timeshiftRecorder.playlistFile
-        if (playlist.exists() && timeshiftRecorder.getTotalBufferedDuration() > 0) {
-            isTimeshiftingMode = true
-            currentSessionId = System.currentTimeMillis()
-            val mediaItem = MediaItem.Builder()
-                .setUri(android.net.Uri.fromFile(playlist))
-                .setMediaId("$currentSessionId:timeshift")
-                .setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8)
-                .build()
-            player.setMediaItem(mediaItem)
-            player.prepare()
-            player.play()
-            onTimeshiftOffsetChanged?.invoke(getBehindLiveOffsetSeconds(), true)
-        } else {
-            // Fallback to normal live playback
-            player.play()
-            onTimeshiftOffsetChanged?.invoke(0L, false)
-        }
     }
+
+
+
+    fun resumeWithTimeshift() {
+
+        resumePlayback()
+
+    }
+
+
 
     fun jumpToLive() {
+
         if (isPlayingRecording) {
+
             returnToLiveStream()
+
             return
+
         }
+
         if (isTimeshiftingMode) {
+
             isTimeshiftingMode = false
+
             timeshiftRecorder.stopCapture()
+
             timeshiftRecorder.clearStorage()
+
             onTimeshiftOffsetChanged?.invoke(0L, false)
+
             val ch = currentChannel ?: return
+
             playChannel(ch)
+
         } else {
+
             player.seekToDefaultPosition()
+
             player.play()
+
             onTimeshiftOffsetChanged?.invoke(0L, false)
+
         }
+
     }
+
+
 
     fun playRecording(recording: com.naksh.liteiptv.player.timeshift.DvrRecording) {
         val playlistFile = java.io.File(recording.directoryPath, "playlist.m3u8")
@@ -857,61 +1730,125 @@ class PlayerEngine(
             throw java.io.FileNotFoundException("Recording playlist not found: ${playlistFile.absolutePath}")
         }
 
-        if (timeshiftRecorder.isCapturing.get()) {
-            timeshiftRecorder.stopCapture()
-            timeshiftRecorder.clearStorage()
+        // Guarantee that VOD playlist terminates with #EXT-X-ENDLIST to prevent ExoPlayer live tracking & PlaylistStuckException
+        val playlistContent = playlistFile.readText(Charsets.UTF_8).trim()
+        if (!playlistContent.contains("#EXT-X-ENDLIST")) {
+            playlistFile.writeText("$playlistContent\n#EXT-X-ENDLIST\n", Charsets.UTF_8)
         }
 
+        if (timeshiftRecorder.isCapturing.get()) {
+
+            timeshiftRecorder.stopCapture()
+
+            timeshiftRecorder.clearStorage()
+
+        }
+
+
+
         isPlayingRecording = true
+
         isTimeshiftingMode = false
+
         activeRecording = recording
 
+
+
         currentSessionId = System.currentTimeMillis()
+
         val mediaItem = MediaItem.Builder()
+
             .setUri(android.net.Uri.fromFile(playlistFile))
+
             .setMediaId("$currentSessionId:dvr:${recording.id}")
+
             .setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8)
+
             .build()
 
+
+
         player.setMediaItem(mediaItem)
+
         player.prepare()
+
         player.play()
+
     }
+
+
 
     fun returnToLiveStream() {
+
         isPlayingRecording = false
+
         activeRecording = null
+
         val channel = currentChannel ?: return
+
         playChannel(channel)
+
     }
+
+
 
     fun startDvrRecording(): com.naksh.liteiptv.player.timeshift.DvrRecording? {
+
         val ch = currentChannel ?: return null
+
         val rec = dvrManager.startRecording(ch)
+
         onDvrStateChanged?.invoke(true, 0L, rec.getRemainingTtlSeconds())
+
         return rec
+
     }
+
+
 
     fun stopDvrRecording(): com.naksh.liteiptv.player.timeshift.DvrRecording? {
+
         val rec = dvrManager.stopRecording()
+
         onDvrStateChanged?.invoke(false, 0L, 0L)
+
         return rec
+
     }
+
+
 
     fun getBehindLiveOffsetSeconds(): Long {
+
         if (!isTimeshiftingMode) return 0L
+
         val totalBufferedSec = timeshiftRecorder.getTotalBufferedDuration()
+
         val currentPosSec = player.currentPosition / 1000.0
+
         return Math.max(0.0, totalBufferedSec - currentPosSec).toLong()
+
     }
 
+
+
     fun release() {
+
         try {
+
             watchdogHandler.removeCallbacks(watchdogRunnable)
+
             timeshiftRecorder.stopCapture()
+
             timeshiftRecorder.clearStorage()
+
             dvrManager.release()
+
         } catch (_: Exception) {}
+
         player.release()
+
     }
+
 }
+

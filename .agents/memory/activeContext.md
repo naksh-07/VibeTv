@@ -25,9 +25,17 @@
     - Configured `TextureView` with `fit` mode and added transient HTTP 5xx retry logic in `PlayerEngine.kt`.
     - Bumped `versionCode = 11`, `versionName = "1.8.9"`, assembled APK `release/VibeTv-Mobile-v1.8.9.apk`, and verified on `emulator-5554`: 100% full-frame 1080p rendering when toggling Hindi, Tamil, and English.
 
+  - [x] **AUDIO TRACK AUTHENTICITY MAPPING & ENCRYPTED DVR VAULT REDESIGN (v1.9.0 - ADR 013)**:
+    - Fixed audio language mismatch across dual-audio feeds: Sun Direct transponder PID inverted mapping on Travelxp `#506` (`hi` <-> `en`) and Sony BBC Earth `#480` (`hi`/`ta` -> English, `en`/`te` -> Tamil) in `PlayerEngine.kt`.
+    - Redesigned Live Play/Pause: Replaced broken segment swapper with presentation-level pause/resume; shows `[⏸ PAUSED 00:xx]` ticker with `[🔴 GO LIVE]` pill and seamless snap back to live edge on $> 10$s resume without buffer starvation.
+    - Origin AES-128-CBC Decryption & AES-128-CTR Private Re-encryption: In `DvrManager.kt`, on-the-fly decrypts origin packager AES-128-CBC segments using upstream keys and re-encrypts clean MPEG-TS (`0x47` sync bytes) via `StreamCipherEngine`, eliminating `ParserException: Cannot find sync byte`.
+    - VOD Playlist `#EXT-X-ENDLIST` guarantee in `DvrManager` and `PlayerEngine.playRecording()` to prevent `PlaylistStuckException`.
+    - Non-blocking glass DVR notification banner with `[▶ WATCH]` and `[📁 VAULT]` buttons; built dedicated `DvrVaultBottomSheet` for session management and 1-tap playback with `🔴 RETURN TO LIVE`.
+    - Bumped `versionCode = 12`, `versionName = "1.9.0"`, 46/46 unit tests passing, assembled and verified on `emulator-5554` (`release/VibeTv-Mobile-v1.9.0.apk`).
+
 ## Non-Negotiable Invariants
 - **TV Status**: Android TV app is frozen (`release/VibeTv-TV-v1.0.apk`). DO NOT modify or revert TV code.
-- **Mobile Status**: VibeTV Mobile is officially declared LATEST STABLE & FROZEN (`release/VibeTv-Mobile-v1.8.9.apk`). Do not touch or refactor unless explicitly requested.
+- **Mobile Status**: VibeTV Mobile is officially declared LATEST STABLE & FROZEN (`release/VibeTv-Mobile-v1.9.0.apk`). Do not touch or refactor unless explicitly requested.
 - **Universal UA**: `NetworkConfig.USER_AGENT` Chrome header injection across all network requests.
 - **Buffer Stability**: Fast startup sub-400ms zapping with zero black-screen decodes.
 - **Memory Ceiling**: Strict <= 150 lines cap on `activeContext.md`.

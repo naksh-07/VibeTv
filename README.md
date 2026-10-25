@@ -3,7 +3,7 @@
 > **Next-Gen, Zero-Bloat Native IPTV Player Built for Android 15 Smartphones**
 
 [![Android 15](https://img.shields.io/badge/Android-15%20(API%2035)-34A853?style=flat&logo=android&logoColor=white)](https://developer.android.com/about/versions/15)
-[![Status](https://img.shields.io/badge/Status-Latest%20Stable%20Release%20(Frozen)-success?style=flat&logo=checkmarx&logoColor=white)](https://github.com/naksh-07/VibeTv/releases/tag/v1.8.9)
+[![Status](https://img.shields.io/badge/Status-Latest%20Stable%20Release%20(Frozen)-success?style=flat&logo=checkmarx&logoColor=white)](https://github.com/naksh-07/VibeTv/releases/tag/v1.9.0)
 [![Media3](https://img.shields.io/badge/Media3-1.3.1-4285F4?style=flat&logo=google&logoColor=white)](https://developer.android.com/media/media3)
 [![Kotlin](https://img.shields.io/badge/Kotlin-1.9.22-7F52FF?style=flat&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
 [![Cloudflare Edge](https://img.shields.io/badge/Cloudflare-Workers%20Edge%20SSoT-F38020?style=flat&logo=cloudflare&logoColor=white)](https://workers.cloudflare.com/)
@@ -14,14 +14,14 @@
 
 ### 📥 Downloads
 
-- 📱 **[VibeTv Mobile v1.8.9 (release/VibeTv-Mobile-v1.8.9.apk)](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/release/VibeTv-Mobile-v1.8.9.apk)** — **64.2 MB** ([GitHub Release v1.8.9](https://github.com/naksh-07/VibeTv/releases/tag/v1.8.9))
-  *(Active Production Release: Android 8.0 to Android 15, HLS Multi-Audio Stride & 5xx Jitter Defense [ADR 012], Zero-Buffer Perception Engine [ADR 010], Best-in-Breed Edge Proxy [ADR 011], 38 Curated Elite Channels, 2-Tier Ergonomic Player HUD, Touch Gestures, Seamless PiP, Native WebVTT/CEA-608 Subtitles, JioTV Synchronized 24h EPG, Encrypted Timeshift & DVR Auto-Save)*
+- 📱 **[VibeTv Mobile v1.9.0 (release/VibeTv-Mobile-v1.9.0.apk)](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/release/VibeTv-Mobile-v1.9.0.apk)** — **64.2 MB** ([GitHub Release v1.9.0](https://github.com/naksh-07/VibeTv/releases/tag/v1.9.0))
+  *(Active Production Release: Android 8.0 to Android 15, Audio PID Authentic Mapping, Live Presentation Pause & Snapping, Origin AES-128 Encrypted DVR Vault [ADR 013], HLS Multi-Audio Stride & 5xx Jitter Defense [ADR 012], Zero-Buffer Perception Engine [ADR 010], Best-in-Breed Edge Proxy [ADR 011], 38 Curated Elite Channels, 2-Tier Ergonomic Player HUD, Touch Gestures, Seamless PiP, Native WebVTT/CEA-608 Subtitles, JioTV Synchronized 24h EPG)*
 - 📺 **[VibeTv TV v1.0 (release/VibeTv-TV-v1.0.apk)](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/release/VibeTv-TV-v1.0.apk)** — **18.5 MB**
   *(Android TV 9+ / 1GB RAM DTH Remote Edition — Permanently frozen)*
 
 > [!IMPORTANT]
 > **Platform Status**:
-> - 📱 **VibeTV Mobile Edition**: 100% complete, rock-solid, and permanently stabilized as the Latest Stable Android Release (`release/VibeTv-Mobile-v1.8.9.apk`).
+> - 📱 **VibeTV Mobile Edition**: 100% complete, rock-solid, and permanently stabilized as the Latest Stable Android Release (`release/VibeTv-Mobile-v1.9.0.apk`).
 > - 📺 **Android TV Edition**: Complete and permanently frozen (`release/VibeTv-TV-v1.0.apk`).
 
 ---
@@ -292,12 +292,12 @@ $env:JAVA_HOME = "C:\Users\Suraj\.jdks\jdk-17.0.12+7"
 $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
 .\gradlew.bat assembleMobileRelease
 ```
-- **Output Artifact**: [`release/VibeTv-Mobile-v1.8.9.apk`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/release/VibeTv-Mobile-v1.8.9.apk) (**64.2 MB**, R8 minified & shrink-wrapped)
+- **Output Artifact**: [`release/VibeTv-Mobile-v1.9.0.apk`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/release/VibeTv-Mobile-v1.9.0.apk) (**64.2 MB**, R8 minified & shrink-wrapped)
 
 ### 2. Deploy to Android Device / Emulator via ADB
 ```powershell
 # Install on running device or emulator
-adb install -r release/VibeTv-Mobile-v1.8.9.apk
+adb install -r release/VibeTv-Mobile-v1.9.0.apk
 
 # Launch VibeTV Mobile
 adb shell am start -n com.naksh.liteiptv/.ui.HomeActivity
@@ -308,7 +308,7 @@ adb shell am start -n com.naksh.liteiptv/.ui.HomeActivity
 $env:PATH = ($env:PATH -split ';' | Where-Object { $_ -notmatch 'Program Files' }) -join ';'
 .\gradlew.bat testMobileDebugUnitTest
 ```
-*(43/43 passing unit tests covering ClientFeatureAuditTest, StreamCipherEngineTest, TimeshiftRecorderTest, and playback engines)*
+*(46/46 passing unit tests covering ClientFeatureAuditTest, StreamCipherEngineTest, TimeshiftRecorderTest, DvrManagerTest, and playback engines)*
 
 ### 4. Deploy Cloudflare Edge Backend
 ```powershell

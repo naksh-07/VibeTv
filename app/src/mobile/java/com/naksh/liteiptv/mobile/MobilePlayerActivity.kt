@@ -1,1193 +1,2445 @@
 package com.naksh.liteiptv.mobile
 
+
+
 import android.app.PictureInPictureParams
+
 import android.content.Context
+
 import android.content.res.Configuration
+
 import android.os.Build
+
 import android.os.Bundle
+
 import android.os.Handler
+
 import android.os.Looper
+
 import android.util.Rational
+
 import android.view.View
+
 import android.view.WindowInsets
+
 import android.view.WindowInsetsController
+
 import android.view.WindowManager
+
 import android.widget.Button
+
 import android.widget.ImageButton
+
 import android.widget.ImageView
+
 import android.widget.LinearLayout
+
 import android.widget.ProgressBar
+
 import android.widget.TextView
+
 import android.widget.Toast
+
 import androidx.appcompat.app.AlertDialog
+
 import androidx.appcompat.app.AppCompatActivity
+
 import androidx.lifecycle.lifecycleScope
+
 import coil.load
+
 import androidx.media3.common.PlaybackException
+
 import androidx.media3.common.Player
+
 import androidx.media3.ui.AspectRatioFrameLayout
+
 import com.naksh.liteiptv.R
+
 import com.naksh.liteiptv.data.ChannelRepository
+
 import com.naksh.liteiptv.data.EpgRepository
+
 import com.naksh.liteiptv.data.model.ChannelSchedule
+
 import com.naksh.liteiptv.data.model.EpgShow
+
 import com.naksh.liteiptv.mobile.subtitle.LiveSubtitleEngine
+
 import com.naksh.liteiptv.model.Channel
+
 import com.naksh.liteiptv.player.PlayerEngine
+
 import kotlinx.coroutines.Dispatchers
+
 import kotlinx.coroutines.Job
+
 import kotlinx.coroutines.delay
+
 import kotlinx.coroutines.isActive
+
 import kotlinx.coroutines.launch
+
 import kotlinx.coroutines.withContext
+
+
 
 class MobilePlayerActivity : AppCompatActivity() {
 
+
+
     private lateinit var playerEngine: PlayerEngine
+
     private lateinit var repository: ChannelRepository
+
     private val epgRepository = EpgRepository()
+
     private var epgTickerJob: Job? = null
+
     private var activeSchedule: ChannelSchedule? = null
 
+
+
     // Subtitle & Neural Translation Engine
+
     private val liveSubtitleEngine = LiveSubtitleEngine()
+
     private lateinit var tvSubtitleOverlay: TextView
 
+
+
     private lateinit var playerView: CustomPlayerView
+
     private lateinit var gestureOverlay: GestureOverlayView
+
     private lateinit var bufferingProgress: ProgressBar
 
+
+
     // Floating HUD
+
     private lateinit var topControlsHud: LinearLayout
+
     private lateinit var bottomControlsHud: LinearLayout
+
     private lateinit var ivPlayerChannelLogo: ImageView
+
     private lateinit var tvChannelName: TextView
+
     private lateinit var tvChannelCategory: TextView
+
     private lateinit var tvPlayerCurrentShow: TextView
+
     private lateinit var pbPlayerShowProgress: ProgressBar
+
     private lateinit var tvPlayerNextShow: TextView
+
     private lateinit var llChannelInfoContainer: LinearLayout
 
+
+
     private lateinit var btnMobileBack: ImageButton
+
     private lateinit var btnAspectRatio: ImageButton
+
     private lateinit var btnSubtitles: ImageButton
+
     private lateinit var btnAudioTracks: ImageButton
+
     private lateinit var btnPip: ImageButton
+
     private lateinit var btnFavorite: ImageButton
+
     private lateinit var btnSleepTimer: ImageButton
+
     private lateinit var favoritesManager: com.naksh.liteiptv.data.FavoritesManager
+
     private var sleepTimerMinutes: Int = 0
+
     private var sleepTimerJob: kotlinx.coroutines.Job? = null
+
     private lateinit var btnTvGuide: ImageButton
+
     private lateinit var btnChannelsDrawer: ImageButton
 
+
+
     private lateinit var btnPrevChannel: ImageButton
+
     private lateinit var btnPlayPause: ImageButton
+
     private lateinit var btnNextChannel: ImageButton
 
+
+
     // Timeshift & DVR HUD
+
     private lateinit var timeshiftHudRow: LinearLayout
+
     private lateinit var tvTimeshiftOffset: TextView
+
     private lateinit var btnGoLive: Button
+
     private lateinit var btnRecord: ImageButton
+
     private lateinit var dvrStatusPill: LinearLayout
+
     private lateinit var tvDvrStatusText: TextView
 
+
+
+    // DVR Non-Blocking Saved Banner
+
+    private lateinit var dvrSavedBanner: LinearLayout
+
+    private lateinit var tvDvrSavedText: TextView
+
+    private lateinit var btnDvrWatchNow: Button
+
+    private lateinit var btnDvrOpenVault: Button
+
+    private val dvrSavedBannerDismissRunnable = Runnable { dvrSavedBanner.visibility = View.GONE }
+
+
+
+    // Live Play/Pause State
+
+    private var isPausedByUser = false
+
+    private var pauseStartEpoch = 0L
+
+
+
     private val timeshiftTrackerRunnable = object : Runnable {
+
         override fun run() {
-            if (playerEngine.isTimeshiftingMode) {
+
+            if (isPausedByUser) {
+
+                val elapsedSec = (System.currentTimeMillis() - pauseStartEpoch) / 1000
+
+                val min = elapsedSec / 60
+
+                val sec = elapsedSec % 60
+
+                timeshiftHudRow.visibility = View.VISIBLE
+
+                tvTimeshiftOffset.text = String.format("⏸ PAUSED %02d:%02d", min, sec)
+
+                btnGoLive.visibility = View.VISIBLE
+
+                btnGoLive.text = "🔴 GO LIVE"
+
+            } else if (playerEngine.isPlayingRecording) {
+
+                timeshiftHudRow.visibility = View.VISIBLE
+
+                btnGoLive.visibility = View.VISIBLE
+
+                btnGoLive.text = "🔴 RETURN TO LIVE"
+
+            } else if (playerEngine.isTimeshiftingMode) {
+
                 val offset = playerEngine.getBehindLiveOffsetSeconds()
+
                 if (offset > 0) {
+
                     timeshiftHudRow.visibility = View.VISIBLE
+
                     val min = offset / 60
+
                     val sec = offset % 60
+
                     tvTimeshiftOffset.text = String.format("⏸ -%02d:%02d Behind Live", min, sec)
+
+                    btnGoLive.visibility = View.VISIBLE
+
+                    btnGoLive.text = "🔴 GO LIVE"
+
                 } else {
+
                     timeshiftHudRow.visibility = View.GONE
+
                 }
+
             } else {
+
                 timeshiftHudRow.visibility = View.GONE
+
             }
+
             hudHandler.postDelayed(this, 1000L)
+
         }
+
     }
+
+
 
     // Self-Healing & Unrecoverable Stream Overlay
+
     private lateinit var healingHudPill: LinearLayout
+
     private lateinit var tvHealingStatus: TextView
+
     private lateinit var unrecoverableOverlay: LinearLayout
+
     private lateinit var tvUnrecoverableTitle: TextView
+
     private lateinit var tvUnrecoverableSub: TextView
+
     private lateinit var btnRetryStream: View
+
     private lateinit var btnZapNextGenre: View
 
+
+
     private var channelList: List<Channel> = emptyList()
+
     private var currentIndex: Int = 0
 
+
+
     private val hudHandler = Handler(Looper.getMainLooper())
+
     private val hideHudRunnable = Runnable {
+
         hideHud()
+
     }
+
     // Layer 3: Psychoacoustic Ghost Debounce UI (800ms debounce on STATE_BUFFERING)
+
     private val showBufferingSpinnerRunnable = Runnable {
+
         bufferingProgress.visibility = View.VISIBLE
+
     }
+
     private var channelTuneJob: kotlinx.coroutines.Job? = null
+
     private val subtitleDismissRunnable = Runnable {
+
         tvSubtitleOverlay.visibility = View.GONE
+
         tvSubtitleOverlay.text = ""
+
     }
+
+
 
     private val resizeModes = listOf(
+
         AspectRatioFrameLayout.RESIZE_MODE_FIT,
+
         AspectRatioFrameLayout.RESIZE_MODE_ZOOM,
+
         AspectRatioFrameLayout.RESIZE_MODE_FILL
+
     )
+
     private var currentResizeModeIndex = 0
 
+
+
     override fun onCreate(savedInstanceState: Bundle?) {
+
         super.onCreate(savedInstanceState)
 
+
+
         // P1-16 & P0-UX-01: Enable short edges cutout mode for seamless edge-to-edge playback
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+
             window.attributes.layoutInDisplayCutoutMode =
+
                 WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+
         }
+
+
 
         setContentView(R.layout.activity_mobile_player)
 
+
+
         // 1. Initialize Views
+
         playerView = findViewById(R.id.mobilePlayerView)
+
         gestureOverlay = findViewById(R.id.gestureOverlay)
+
         bufferingProgress = findViewById(R.id.bufferingProgress)
 
+
+
         topControlsHud = findViewById(R.id.topControlsHud)
+
         bottomControlsHud = findViewById(R.id.bottomControlsHud)
+
         ivPlayerChannelLogo = findViewById(R.id.ivPlayerChannelLogo)
+
         tvChannelName = findViewById(R.id.tvMobileChannelName)
+
         tvChannelCategory = findViewById(R.id.tvMobileChannelCategory)
+
         tvPlayerCurrentShow = findViewById(R.id.tvPlayerCurrentShow)
+
         pbPlayerShowProgress = findViewById(R.id.pbPlayerShowProgress)
+
         tvPlayerNextShow = findViewById(R.id.tvPlayerNextShow)
+
         tvSubtitleOverlay = findViewById(R.id.tvSubtitleOverlay)
+
         llChannelInfoContainer = findViewById(R.id.llChannelInfoContainer)
 
+
+
         // P0-UX-01: Apply dynamic window insets so top controls never overlap camera punch hole
+
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content)) { _, insets ->
+
             val cutoutInsets = insets.getInsets(
+
                 androidx.core.view.WindowInsetsCompat.Type.displayCutout() or androidx.core.view.WindowInsetsCompat.Type.systemBars()
+
             )
+
             topControlsHud.setPadding(
+
                 maxOf(cutoutInsets.left, dpToPx(16)),
+
                 maxOf(cutoutInsets.top, dpToPx(16)),
+
                 maxOf(cutoutInsets.right, dpToPx(16)),
+
                 dpToPx(12)
+
             )
+
             bottomControlsHud.setPadding(
+
                 maxOf(cutoutInsets.left, dpToPx(24)),
+
                 dpToPx(12),
+
                 maxOf(cutoutInsets.right, dpToPx(24)),
+
                 maxOf(cutoutInsets.bottom, dpToPx(24))
+
             )
+
             insets
+
         }
+
+
 
         btnMobileBack = findViewById(R.id.btnMobileBack)
+
         btnAspectRatio = findViewById(R.id.btnAspectRatio)
+
         btnSubtitles = findViewById(R.id.btnSubtitles)
+
         btnAudioTracks = findViewById(R.id.btnAudioTracks)
+
         btnPip = findViewById(R.id.btnPip)
+
         favoritesManager = com.naksh.liteiptv.data.FavoritesManager(this)
+
         btnFavorite = findViewById(R.id.btnFavorite)
+
         btnSleepTimer = findViewById(R.id.btnSleepTimer)
 
+
+
         btnFavorite.setOnClickListener {
+
             val channel = channelList.getOrNull(currentIndex) ?: return@setOnClickListener
+
             val isNowFav = favoritesManager.toggleFavorite(channel.id)
+
             updateFavoriteButtonState(isNowFav)
+
             val msg = if (isNowFav) "⭐ Added ${channel.name} to Favorites" else "Removed ${channel.name} from Favorites"
+
             android.widget.Toast.makeText(this, msg, android.widget.Toast.LENGTH_SHORT).show()
+
             scheduleHudHide()
+
         }
+
+
 
         btnSleepTimer.setOnClickListener {
+
             cycleSleepTimer()
+
             scheduleHudHide()
+
         }
+
         btnTvGuide = findViewById(R.id.btnTvGuide)
+
         btnChannelsDrawer = findViewById(R.id.btnChannelsDrawer)
 
+
+
         btnPrevChannel = findViewById(R.id.btnPrevChannel)
+
         btnPlayPause = findViewById(R.id.btnPlayPause)
+
         btnNextChannel = findViewById(R.id.btnNextChannel)
 
+
+
         // Timeshift & DVR Views
+
         timeshiftHudRow = findViewById(R.id.timeshiftHudRow)
+
         tvTimeshiftOffset = findViewById(R.id.tvTimeshiftOffset)
+
         btnGoLive = findViewById(R.id.btnGoLive)
+
         btnRecord = findViewById(R.id.btnRecord)
+
         dvrStatusPill = findViewById(R.id.dvrStatusPill)
+
         tvDvrStatusText = findViewById(R.id.tvDvrStatusText)
 
+
+
+        // DVR Non-Blocking Saved Banner Views
+
+        dvrSavedBanner = findViewById(R.id.dvrSavedBanner)
+
+        tvDvrSavedText = findViewById(R.id.tvDvrSavedText)
+
+        btnDvrWatchNow = findViewById(R.id.btnDvrWatchNow)
+
+        btnDvrOpenVault = findViewById(R.id.btnDvrOpenVault)
+
+
+
         btnGoLive.setOnClickListener {
+
+            isPausedByUser = false
+
             if (playerEngine.isPlayingRecording) {
+
                 playerEngine.returnToLiveStream()
+
                 val ch = channelList[currentIndex]
+
                 tvChannelName.text = ch.name
-                tvChannelCategory.text = "${ch.category} • LIVE"
+
+                val country = ch.country?.uppercase() ?: if (ch.language == "hin" || ch.target_lang == "Hindi") "IN" else "GL"
+
+                tvChannelCategory.text = "${ch.category} • $country • LIVE"
+
                 if (!ch.logo.isNullOrBlank()) {
+
                     ivPlayerChannelLogo.visibility = View.VISIBLE
+
                     ivPlayerChannelLogo.load(ch.logo) {
+
                         crossfade(true)
+
                         placeholder(R.drawable.bg_glass_pill)
+
                         error(R.drawable.bg_glass_pill)
+
                     }
+
                 } else {
+
                     ivPlayerChannelLogo.visibility = View.GONE
+
                 }
+
                 timeshiftHudRow.visibility = View.GONE
+
                 btnGoLive.text = "🔴 GO LIVE"
+
+                btnPlayPause.setImageResource(R.drawable.ic_pause)
+
+                btnPlayPause.contentDescription = "Pause"
+
                 Toast.makeText(this, "Returned to Live Broadcast: ${ch.name}", Toast.LENGTH_SHORT).show()
+
             } else {
+
                 playerEngine.jumpToLive()
+
                 timeshiftHudRow.visibility = View.GONE
+
+                btnPlayPause.setImageResource(R.drawable.ic_pause)
+
+                btnPlayPause.contentDescription = "Pause"
+
+                Toast.makeText(this, "🔴 Synced to Live Edge", Toast.LENGTH_SHORT).show()
+
             }
+
             scheduleHudHide()
+
         }
+
+
 
         btnRecord.setOnClickListener {
+
             toggleDvrRecording()
+
             scheduleHudHide()
+
         }
+
+
 
         btnRecord.setOnLongClickListener {
-            showDvrRecordingsDialog()
+
+            showDvrVaultBottomSheet()
+
             true
+
         }
+
+
 
         dvrStatusPill.setOnClickListener {
+
             if (playerEngine.dvrManager.isRecordingActive()) {
-                AlertDialog.Builder(this, R.style.Theme_VibeTv)
-                    .setTitle("🔴 Active Recording")
-                    .setMessage("Recording is currently active. Do you want to stop recording and save it?")
-                    .setPositiveButton("Stop & Save") { _, _ ->
-                        toggleDvrRecording()
-                    }
-                    .setNegativeButton("Keep Recording", null)
-                    .setNeutralButton("View Vault") { _, _ ->
-                        showDvrRecordingsDialog()
-                    }
-                    .show()
+
+                toggleDvrRecording()
+
             } else {
-                showDvrRecordingsDialog()
+
+                showDvrVaultBottomSheet()
+
             }
+
         }
+
+
 
         // Self-Healing Views
+
         healingHudPill = findViewById(R.id.healingHudPill)
+
         tvHealingStatus = findViewById(R.id.tvHealingStatus)
+
         unrecoverableOverlay = findViewById(R.id.unrecoverableOverlay)
+
         tvUnrecoverableTitle = findViewById(R.id.tvUnrecoverableTitle)
+
         tvUnrecoverableSub = findViewById(R.id.tvUnrecoverableSub)
+
         btnRetryStream = findViewById(R.id.btnRetryStream)
+
         btnZapNextGenre = findViewById(R.id.btnZapNextGenre)
 
+
+
         btnRetryStream.setOnClickListener {
+
             unrecoverableOverlay.visibility = View.GONE
+
             tuneToChannel(currentIndex)
+
         }
+
+
 
         btnZapNextGenre.setOnClickListener {
+
             unrecoverableOverlay.visibility = View.GONE
+
             tuneDelta(1)
+
         }
+
+
 
         btnMobileBack.setOnClickListener {
+
             finish()
+
         }
+
+
 
         // 2. Initialize Mobile-Tuned PlayerEngine (Zero-Buffer Perception Engine: 15s - 30s buffer, 400ms startup)
+
         playerEngine = PlayerEngine(
+
             context = this,
+
             minBufferMs = 15000,
+
             maxBufferMs = 30000,
+
             bufferForPlaybackMs = 1200,
+
             bufferForPlaybackAfterRebufferMs = 2000,
+
             maxVideoWidth = 1920,
+
             maxVideoHeight = 1080,
+
             userAgent = com.naksh.liteiptv.data.NetworkConfig.USER_AGENT
+
         )
+
+
 
         playerView.player = playerEngine.player
+
         playerView.gestureOverlay = gestureOverlay
+
         playerView.subtitleView?.setUserDefaultStyle()
+
         playerView.subtitleView?.setUserDefaultTextSize()
+
         updatePipParams()
 
+
+
         // 3. Load Channels
+
         epgRepository.init(this)
+
         repository = ChannelRepository(this)
+
         channelList = repository.loadChannels()
 
+
+
         if (channelList.isEmpty()) {
+
             Toast.makeText(this, "No channels found in channels.json", Toast.LENGTH_LONG).show()
+
             finish()
+
             return
+
         }
+
+
 
         // Select channel from intent if provided, otherwise restore last played channel
+
         val intentChannelId = intent.getIntExtra(EXTRA_CHANNEL_ID, -1)
+
         if (intentChannelId != -1) {
+
             val idx = channelList.indexOfFirst { it.id == intentChannelId }
+
             currentIndex = if (idx != -1) idx else 0
+
         } else {
+
             val lastChannelId = getSharedPreferences("vibetv_mobile_prefs", Context.MODE_PRIVATE)
+
                 .getInt("last_channel_id", channelList.first().id)
+
             currentIndex = channelList.indexOfFirst { it.id == lastChannelId }.coerceAtLeast(0)
+
         }
+
+
 
         // 4. Setup Gestures & Callbacks
+
         playerView.onToggleHud = {
+
             if (topControlsHud.visibility == View.VISIBLE) {
+
                 hideHud()
+
             } else {
+
                 showHud()
+
             }
+
         }
+
+
 
         playerView.onToggleAspectRatio = {
+
             cycleAspectRatio()
+
         }
+
+
 
         playerView.onChannelZap = { delta ->
+
             tuneDelta(delta)
+
         }
+
+
 
         // 5. Setup HUD Button Actions
+
         btnAspectRatio.setOnClickListener {
+
             cycleAspectRatio()
+
             scheduleHudHide()
+
         }
+
+
 
         btnSubtitles.setOnClickListener {
+
             showSubtitleSelectorDialog()
+
             scheduleHudHide()
+
         }
+
+
 
         btnAudioTracks.setOnClickListener {
+
             showTrackSelectorDialog()
+
             scheduleHudHide()
+
         }
+
+
 
         btnPip.setOnClickListener {
+
             enterPipMode()
+
         }
+
+
 
         btnTvGuide.setOnClickListener {
+
             showEpgCatalogue()
+
         }
+
+
 
         llChannelInfoContainer.setOnClickListener {
+
             showEpgCatalogue()
+
         }
+
+
 
         tvPlayerCurrentShow.setOnClickListener {
+
             showEpgCatalogue()
+
         }
+
+
 
         tvPlayerNextShow.setOnClickListener {
+
             showEpgCatalogue()
+
         }
+
+
 
         btnChannelsDrawer.setOnClickListener {
+
             showChannelDrawer()
+
         }
+
+
 
         btnPrevChannel.setOnClickListener {
+
             tuneDelta(-1)
+
             scheduleHudHide()
+
         }
+
+
 
         btnNextChannel.setOnClickListener {
+
             tuneDelta(1)
+
             scheduleHudHide()
+
         }
+
+
 
         btnPlayPause.setOnClickListener {
+
             togglePlayPause()
+
             scheduleHudHide()
+
         }
+
+
 
         // 6. Setup Player Event Listener
+
         playerEngine.player.addListener(object : Player.Listener {
+
             override fun onPlaybackStateChanged(playbackState: Int) {
+
                 when (playbackState) {
+
                     Player.STATE_BUFFERING -> {
+
                         // Layer 3: Psychoacoustic Ghost Debounce UI
+
                         // Do not display spinner immediately. Post an 800ms delayed runnable.
+
                         // 80% of micro-jitters (<800ms) resolve invisibly with last frame held and zero spinner.
+
                         hudHandler.removeCallbacks(showBufferingSpinnerRunnable)
+
                         hudHandler.postDelayed(showBufferingSpinnerRunnable, 800L)
+
                     }
+
                     Player.STATE_READY -> {
+
                         hudHandler.removeCallbacks(showBufferingSpinnerRunnable)
+
                         bufferingProgress.visibility = View.GONE
+
                         updatePlayPauseIcon()
+
                         updatePipParams()
+
                     }
+
                     Player.STATE_ENDED -> {
+
                         hudHandler.removeCallbacks(showBufferingSpinnerRunnable)
+
                         bufferingProgress.visibility = View.GONE
+
                     }
+
                     Player.STATE_IDLE -> {
+
                         hudHandler.removeCallbacks(showBufferingSpinnerRunnable)
+
                         bufferingProgress.visibility = View.GONE
+
                     }
+
                 }
+
             }
+
+
 
             override fun onIsPlayingChanged(isPlaying: Boolean) {
+
                 updatePlayPauseIcon()
+
                 updatePipParams()
+
             }
+
+
 
             override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
+
                 val current = channelList.getOrNull(currentIndex)
+
                 val activeMediaId = playerEngine.player.currentMediaItem?.mediaId ?: ""
+
                 if (current != null && activeMediaId.contains(current.id.toString())) {
+
                     if (current.isSubtitled) {
+
                         playerEngine.autoSelectSubtitlesIfAvailable()
+
                     }
+
                     playerEngine.autoSelectAudioTrackForChannel(current)
+
                 }
+
             }
+
         })
 
+
+
         // Self-Healing Multi-Mirror & Edge Shield Callbacks
+
         playerEngine.onHealingProgress = { channel, stageDesc, attempt, total ->
+
             runOnUiThread {
+
                 unrecoverableOverlay.visibility = View.GONE
+
                 if (attempt > 1) {
+
                     tvHealingStatus.text = "$stageDesc ($attempt/$total)"
+
                     healingHudPill.visibility = View.VISIBLE
+
                 }
+
             }
+
         }
+
+
 
         playerEngine.onStreamPlaybackReady = { channel, isProxied ->
+
             runOnUiThread {
+
                 healingHudPill.visibility = View.GONE
+
                 unrecoverableOverlay.visibility = View.GONE
+
                 val shieldBadge = if (isProxied) " • 🛡️ EDGE SHIELD" else ""
+
                 val country = channel.country?.uppercase() ?: if (channel.language == "hin" || channel.target_lang == "Hindi") "IN" else "GL"
+
                 tvChannelCategory.text = "${channel.category} • $country • LIVE$shieldBadge"
+
             }
+
         }
+
+
 
         playerEngine.onProxyFallbackActivated = { channel, _ ->
+
             runOnUiThread {
+
                 val country = channel.country?.uppercase() ?: if (channel.language == "hin" || channel.target_lang == "Hindi") "IN" else "GL"
+
                 tvChannelCategory.text = "${channel.category} • $country • 🛡️ PROXY SHIELD"
+
             }
+
         }
+
+
 
         playerEngine.onStreamUnrecoverable = { channel, error ->
+
             runOnUiThread {
+
                 hudHandler.removeCallbacks(showBufferingSpinnerRunnable)
+
                 bufferingProgress.visibility = View.GONE
+
                 healingHudPill.visibility = View.GONE
+
                 unrecoverableOverlay.visibility = View.VISIBLE
+
                 tvUnrecoverableTitle.text = "${channel.name} Offline"
+
                 tvUnrecoverableSub.text = "Broadcast unreachable across direct mirrors & Cloudflare Edge."
+
             }
+
         }
+
+
 
         playerEngine.onStreamFailed = { channel, error ->
+
             runOnUiThread {
+
                 hudHandler.removeCallbacks(showBufferingSpinnerRunnable)
+
                 bufferingProgress.visibility = View.GONE
+
             }
+
         }
+
+
 
         // Timeshift & DVR Event Listeners
+
         playerEngine.onTimeshiftOffsetChanged = { offsetSec, isBehind ->
+
             runOnUiThread {
+
                 if (isBehind && offsetSec > 0) {
+
                     timeshiftHudRow.visibility = View.VISIBLE
+
                     val min = offsetSec / 60
+
                     val sec = offsetSec % 60
+
                     tvTimeshiftOffset.text = String.format("⏸ -%02d:%02d Behind Live", min, sec)
+
                 } else {
+
                     timeshiftHudRow.visibility = View.GONE
+
                 }
+
             }
+
         }
+
+
 
         playerEngine.onDvrStateChanged = { isRecording, elapsedSec, ttlSec ->
+
             runOnUiThread {
+
                 if (isRecording) {
+
                     val inPip = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInPictureInPictureMode
+
                     if (!inPip) {
+
                         dvrStatusPill.visibility = View.VISIBLE
+
                     }
+
                     btnRecord.setImageResource(R.drawable.ic_stop)
+
                     btnRecord.contentDescription = "Stop Recording"
+
                     val elapsedMin = elapsedSec / 60
+
                     val elapsedS = elapsedSec % 60
+
                     val ttlHours = ttlSec / 3600
+
                     val ttlMin = (ttlSec % 3600) / 60
+
                     tvDvrStatusText.text = String.format("● REC %02d:%02d (Purges in %dh %02dm)", elapsedMin, elapsedS, ttlHours, ttlMin)
+
                 } else {
+
                     dvrStatusPill.visibility = View.GONE
+
                     btnRecord.setImageResource(R.drawable.ic_record)
+
                     btnRecord.contentDescription = "Record Live TV (Tap to Record, Long-press for Saved Vault)"
+
                 }
+
             }
+
         }
+
+
 
         // 7. Tune to Initial Channel
+
         tuneToChannel(currentIndex)
+
         scheduleHudHide(3500L)
+
     }
+
+
 
     private fun tuneToChannel(index: Int) {
+
         if (index !in channelList.indices) return
 
+
+
         // Auto-save active DVR recording if switching to another channel
+
         if (playerEngine.dvrManager.isRecordingActive() && currentIndex != index) {
+
             val prevChannel = channelList.getOrNull(currentIndex)
+
             playerEngine.stopDvrRecording()
+
             dvrStatusPill.visibility = View.GONE
+
             btnRecord.setImageResource(R.drawable.ic_record)
+
             btnRecord.contentDescription = "Record Live TV (Tap to Record, Long-press for Saved Vault)"
+
             if (prevChannel != null) {
+
                 Toast.makeText(this, "💾 Recording saved: ${prevChannel.name}", Toast.LENGTH_SHORT).show()
+
             }
+
         }
+
+
 
         currentIndex = index
+
         val channel = channelList[currentIndex]
 
+
+
         tvChannelName.text = channel.name
+
         val country = channel.country?.uppercase() ?: if (channel.language == "hin" || channel.target_lang == "Hindi") "IN" else "GL"
+
         tvChannelCategory.text = "${channel.category} • $country • LIVE"
 
+
+
         if (!channel.logo.isNullOrBlank()) {
+
             ivPlayerChannelLogo.visibility = View.VISIBLE
+
             ivPlayerChannelLogo.load(channel.logo) {
+
                 crossfade(true)
+
                 placeholder(R.drawable.bg_glass_pill)
+
                 error(R.drawable.bg_glass_pill)
+
             }
+
         } else {
+
             ivPlayerChannelLogo.visibility = View.GONE
+
         }
 
-        // Reset Healing, Unrecoverable, and Timeshift overlays
+
+
+        // Reset Healing, Unrecoverable, Timeshift, and DVR Saved overlays
+
+        isPausedByUser = false
+
         healingHudPill.visibility = View.GONE
+
         unrecoverableOverlay.visibility = View.GONE
+
         timeshiftHudRow.visibility = View.GONE
+
+        dvrSavedBanner.visibility = View.GONE
+
+        hudHandler.removeCallbacks(dvrSavedBannerDismissRunnable)
+
         hudHandler.removeCallbacks(showBufferingSpinnerRunnable)
+
         bufferingProgress.visibility = View.GONE
 
+
+
         // Reset previous EPG HUD elements while tuning
+
         epgTickerJob?.cancel()
+
         channelTuneJob?.cancel()
+
         hudHandler.removeCallbacks(subtitleDismissRunnable)
+
         tvSubtitleOverlay.visibility = View.GONE
+
         tvSubtitleOverlay.text = ""
 
+
+
         tvPlayerCurrentShow.visibility = View.GONE
+
         pbPlayerShowProgress.visibility = View.GONE
+
         tvPlayerNextShow.visibility = View.GONE
+
         activeSchedule = null
 
+
+
         gestureOverlay.showChannelZap(channel.id, channel.name)
+
         updateFavoriteButtonState(favoritesManager.isFavorite(channel.id))
+
         if (channel.isSubtitled) {
+
             playerEngine.setPreferredSubtitleLanguage("en")
+
         }
+
         playerEngine.playChannel(channel)
 
+
+
         // Live Neural Translation: update active caption stream if enabled
+
         if (liveSubtitleEngine.isLiveTranslationActive) {
+
             startLiveSubtitleTranslation(channel)
+
         } else {
+
             tvSubtitleOverlay.visibility = View.GONE
+
         }
+
+
 
         // Asynchronously load real-time broadcast EPG with TV-level precision on IO thread
+
         channelTuneJob = lifecycleScope.launch {
+
             val liveSchedule = withContext(Dispatchers.IO) {
+
                 epgRepository.fetchLiveChannelSchedule(channel.id, channel.jioId)
+
             }
+
             var schedule = liveSchedule ?: withContext(Dispatchers.IO) {
+
                 epgRepository.getScheduleForChannel(channel.id)
+
             }
+
             if (schedule == null) {
+
                 withContext(Dispatchers.IO) {
+
                     epgRepository.syncNowNextEpg()
+
                 }
+
                 schedule = withContext(Dispatchers.IO) {
+
                     epgRepository.getScheduleForChannel(channel.id)
+
                 }
+
             }
+
             if (currentIndex == index && schedule != null) {
+
                 activeSchedule = schedule
+
                 renderEpgHud(schedule)
+
                 startEpgTicker(channel.id)
+
             }
+
         }
+
+
 
         // Save last played channel
+
         getSharedPreferences("vibetv_mobile_prefs", Context.MODE_PRIVATE)
+
             .edit()
+
             .putInt("last_channel_id", channel.id)
+
             .apply()
+
     }
+
+
 
     private fun renderEpgHud(schedule: ChannelSchedule) {
+
         val current = schedule.current
+
         if (current != null) {
+
             val progress = current.calculateProgress()
+
             tvPlayerCurrentShow.text = "${current.title} (${current.endsInMinutes}m left)"
+
             tvPlayerCurrentShow.visibility = View.VISIBLE
+
             pbPlayerShowProgress.progress = progress
+
             pbPlayerShowProgress.visibility = View.VISIBLE
+
         } else {
+
             tvPlayerCurrentShow.visibility = View.GONE
+
             pbPlayerShowProgress.visibility = View.GONE
+
         }
+
+
 
         val next = schedule.next
+
         if (next != null) {
+
             val startTimeStr = formatTimeIST(next.startEpoch)
+
             tvPlayerNextShow.text = if (startTimeStr.isNotBlank()) {
+
                 "UP NEXT: ${next.title} @ $startTimeStr"
+
             } else {
+
                 "UP NEXT: ${next.title}"
+
             }
+
             tvPlayerNextShow.visibility = View.VISIBLE
+
         } else {
+
             tvPlayerNextShow.visibility = View.GONE
+
         }
+
     }
+
+
 
     private fun startEpgTicker(channelId: Int) {
+
         epgTickerJob?.cancel()
+
         epgTickerJob = lifecycleScope.launch {
+
             while (isActive) {
+
                 delay(1000L) // 1-second interval progress ticker
+
                 val schedule = withContext(Dispatchers.IO) {
+
                     epgRepository.getScheduleForChannel(channelId)
+
                 }
+
                 if (schedule != null) {
+
                     activeSchedule = schedule
+
                     val current = schedule.current
+
                     if (current != null) {
+
                         tvPlayerCurrentShow.text = "${current.title} (${current.endsInMinutes}m left)"
+
                         pbPlayerShowProgress.progress = current.calculateProgress()
+
                         tvPlayerCurrentShow.visibility = View.VISIBLE
+
                         pbPlayerShowProgress.visibility = View.VISIBLE
+
                     } else {
+
                         tvPlayerCurrentShow.visibility = View.GONE
+
                         pbPlayerShowProgress.visibility = View.GONE
+
                     }
+
+
 
                     val next = schedule.next
+
                     if (next != null) {
+
                         val startTimeStr = formatTimeIST(next.startEpoch)
+
                         tvPlayerNextShow.text = if (startTimeStr.isNotBlank()) {
+
                             "UP NEXT: ${next.title} @ $startTimeStr"
+
                         } else {
+
                             "UP NEXT: ${next.title}"
+
                         }
+
                         tvPlayerNextShow.visibility = View.VISIBLE
+
                     } else {
+
                         tvPlayerNextShow.visibility = View.GONE
+
                     }
+
                 }
+
             }
+
         }
+
     }
+
+
 
     private fun formatTimeIST(epoch: Long): String {
+
         if (epoch <= 0) return ""
+
         return try {
+
             val sdf = java.text.SimpleDateFormat("hh:mm a", java.util.Locale.ENGLISH).apply {
+
                 timeZone = java.util.TimeZone.getTimeZone("Asia/Kolkata")
+
             }
+
             sdf.format(epoch).lowercase()
+
         } catch (_: Exception) {
+
             ""
+
         }
+
     }
+
+
 
     private fun startLiveSubtitleTranslation(channel: Channel) {
+
         liveSubtitleEngine.startCaptionStream(channel) { _, translated ->
+
             runOnUiThread {
+
                 hudHandler.removeCallbacks(subtitleDismissRunnable)
+
                 tvSubtitleOverlay.text = translated
+
                 tvSubtitleOverlay.visibility = View.VISIBLE
+
                 hudHandler.postDelayed(subtitleDismissRunnable, 3500L)
+
             }
+
         }
+
     }
+
+
 
     private fun tuneDelta(delta: Int) {
+
         if (channelList.isEmpty()) return
+
         val newIndex = (currentIndex + delta + channelList.size) % channelList.size
+
         tuneToChannel(newIndex)
+
     }
+
+
 
     private fun togglePlayPause() {
+
         val player = playerEngine.player
-        if (player.isPlaying) {
-            playerEngine.pauseWithTimeshift()
-            Toast.makeText(this, "⏸ Paused", Toast.LENGTH_SHORT).show()
-        } else {
-            playerEngine.resumeWithTimeshift()
-            Toast.makeText(this, "▶ Playing", Toast.LENGTH_SHORT).show()
+        if (playerEngine.isPlayingRecording) {
+            if (player.isPlaying) {
+                player.pause()
+                btnPlayPause.setImageResource(R.drawable.ic_play_arrow)
+                btnPlayPause.contentDescription = "Play"
+                tvTimeshiftOffset.text = "⏸ PAUSED"
+            } else {
+                player.play()
+                btnPlayPause.setImageResource(R.drawable.ic_pause)
+                btnPlayPause.contentDescription = "Pause"
+                val rec = playerEngine.activeRecording
+                val dur = rec?.durationSeconds ?: 0L
+                tvTimeshiftOffset.text = "📁 DVR Recording (${dur}s)"
+            }
+            updatePlayPauseIcon()
+            showHud()
+            scheduleHudHide()
+            return
         }
+
+        if (player.isPlaying) {
+
+            isPausedByUser = true
+
+            pauseStartEpoch = System.currentTimeMillis()
+
+            playerEngine.pausePlayback()
+
+            btnPlayPause.setImageResource(R.drawable.ic_play_arrow)
+
+            btnPlayPause.contentDescription = "Play"
+
+
+
+            timeshiftHudRow.visibility = View.VISIBLE
+
+            tvTimeshiftOffset.text = "⏸ PAUSED 00:00"
+
+            btnGoLive.visibility = View.VISIBLE
+
+            btnGoLive.text = "🔴 GO LIVE"
+
+            showHud()
+
+        } else {
+
+            val elapsedSec = (System.currentTimeMillis() - pauseStartEpoch) / 1000
+
+            isPausedByUser = false
+
+            if (elapsedSec > 10) {
+
+                playerEngine.jumpToLive()
+
+                Toast.makeText(this, "🔴 Resumed Live TV (Edge Synced)", Toast.LENGTH_SHORT).show()
+
+            } else {
+
+                playerEngine.resumePlayback()
+
+                Toast.makeText(this, "▶ Playing", Toast.LENGTH_SHORT).show()
+
+            }
+
+            timeshiftHudRow.visibility = View.GONE
+
+            btnPlayPause.setImageResource(R.drawable.ic_pause)
+
+            btnPlayPause.contentDescription = "Pause"
+
+            scheduleHudHide()
+
+        }
+
         updatePlayPauseIcon()
+
     }
+
+
 
     private fun toggleDvrRecording() {
+
         if (playerEngine.isPlayingRecording) {
+
             Toast.makeText(this, "Cannot record while playing a saved DVR recording.", Toast.LENGTH_SHORT).show()
+
             return
+
         }
+
         if (playerEngine.dvrManager.isRecordingActive()) {
+
             val rec = playerEngine.stopDvrRecording()
+
             btnRecord.setImageResource(R.drawable.ic_record)
+
             dvrStatusPill.visibility = View.GONE
-            val durationText = rec?.durationSeconds?.let { "${it / 60}m ${it % 60}s" } ?: ""
-            AlertDialog.Builder(this, R.style.Theme_VibeTv)
-                .setTitle("✅ Recording Saved")
-                .setMessage("Show: ${rec?.channelName}\nDuration: $durationText\n\nEncrypted in private app vault. Auto-purged after 2 hours.")
-                .setPositiveButton("Watch Now") { _, _ ->
-                    if (rec != null) {
-                        playDvrRecording(rec)
-                    }
-                }
-                .setNegativeButton("Done", null)
-                .setNeutralButton("View Vault") { _, _ ->
-                    showDvrRecordingsDialog()
-                }
-                .show()
-        } else {
-            val rec = playerEngine.startDvrRecording()
+
+
+
             if (rec != null) {
-                btnRecord.setImageResource(R.drawable.ic_stop)
-                dvrStatusPill.visibility = View.VISIBLE
-                tvDvrStatusText.text = "● REC 00:00 (Expires in 2h)"
-                Toast.makeText(this, "🔴 Recording started for ${rec.channelName}\nTap Stop when done, hold to view vault.", Toast.LENGTH_LONG).show()
+
+                showDvrSavedBanner(rec)
+
             }
+
+        } else {
+
+            val rec = playerEngine.startDvrRecording()
+
+            if (rec != null) {
+
+                btnRecord.setImageResource(R.drawable.ic_stop)
+
+                dvrStatusPill.visibility = View.VISIBLE
+
+                tvDvrStatusText.text = "● REC 00:00"
+
+                Toast.makeText(this, "🔴 Recording started for ${rec.channelName}", Toast.LENGTH_SHORT).show()
+
+            }
+
         }
+
     }
+
+
+
+    private fun showDvrSavedBanner(rec: com.naksh.liteiptv.player.timeshift.DvrRecording) {
+
+        val durationMin = rec.durationSeconds / 60
+
+        val durationSec = rec.durationSeconds % 60
+
+        tvDvrSavedText.text = "✅ Saved to Vault (${durationMin}m ${durationSec}s)"
+
+
+
+        btnDvrWatchNow.setOnClickListener {
+
+            dvrSavedBanner.visibility = View.GONE
+
+            hudHandler.removeCallbacks(dvrSavedBannerDismissRunnable)
+
+            playDvrRecording(rec)
+
+        }
+
+
+
+        btnDvrOpenVault.setOnClickListener {
+
+            dvrSavedBanner.visibility = View.GONE
+
+            hudHandler.removeCallbacks(dvrSavedBannerDismissRunnable)
+
+            showDvrVaultBottomSheet()
+
+        }
+
+
+
+        dvrSavedBanner.visibility = View.VISIBLE
+
+        hudHandler.removeCallbacks(dvrSavedBannerDismissRunnable)
+
+        hudHandler.postDelayed(dvrSavedBannerDismissRunnable, 6000L)
+
+    }
+
+
+
+    private fun showDvrVaultBottomSheet() {
+
+        val bottomSheet = DvrVaultBottomSheet(this, playerEngine.dvrManager) { rec ->
+
+            playDvrRecording(rec)
+
+        }
+
+        bottomSheet.show()
+
+    }
+
+
 
     private fun updatePlayPauseIcon() {
+
         val isPlaying = playerEngine.player.isPlaying
+
         if (isPlaying) {
+
             btnPlayPause.setImageResource(R.drawable.ic_pause)
+
             btnPlayPause.contentDescription = "Pause"
+
         } else {
+
             btnPlayPause.setImageResource(R.drawable.ic_play_arrow)
+
             btnPlayPause.contentDescription = "Play"
+
         }
+
         btnPlayPause.alpha = 1.0f
+
     }
+
+
 
     private fun playDvrRecording(rec: com.naksh.liteiptv.player.timeshift.DvrRecording) {
+
         try {
+
             playerEngine.playRecording(rec)
+
             ivPlayerChannelLogo.visibility = View.GONE
+
             tvChannelName.text = "▶ [REC] ${rec.channelName}"
+
             val ttlMin = rec.getRemainingTtlSeconds() / 60
+
             tvChannelCategory.text = "DVR Vault • Expires in ${ttlMin}m"
+
             timeshiftHudRow.visibility = View.VISIBLE
+
             tvTimeshiftOffset.text = "📁 DVR Recording (${rec.durationSeconds}s)"
+
             btnGoLive.text = "🔴 RETURN TO LIVE"
+
             // Hide live EPG progress since this is a recorded show
+
             tvPlayerCurrentShow.visibility = View.GONE
+
             pbPlayerShowProgress.visibility = View.GONE
+
             tvPlayerNextShow.visibility = View.GONE
+
             showHud()
+
             scheduleHudHide(4000L)
+
             Toast.makeText(this, "Playing recorded show: ${rec.channelName}", Toast.LENGTH_SHORT).show()
+
         } catch (e: Exception) {
+
             Toast.makeText(this, "Failed to play recording: ${e.message}", Toast.LENGTH_LONG).show()
-        }
-    }
 
-    private fun showDvrRecordingsDialog() {
-        val recordings = playerEngine.dvrManager.getAllRecordings()
-        if (recordings.isEmpty()) {
-            AlertDialog.Builder(this, R.style.Theme_VibeTv)
-                .setTitle("📁 DVR Vault (Empty)")
-                .setMessage("No saved recordings.\n\nTo record live TV, tap the 🔴 Record button at the bottom while watching any channel. Recordings are encrypted and auto-purged after 2 hours.")
-                .setPositiveButton("OK", null)
-                .show()
-            return
         }
 
-        val items = recordings.map { rec ->
-            val durationMin = rec.durationSeconds / 60
-            val durationSec = rec.durationSeconds % 60
-            val sizeMb = String.format(java.util.Locale.US, "%.1f MB", rec.fileSizeBytes / (1024.0 * 1024.0))
-            val ttlMin = rec.getRemainingTtlSeconds() / 60
-            val timeStr = formatTimeIST(rec.startTimestampMs)
-            "● ${rec.channelName} • ${durationMin}m ${durationSec}s\n  $sizeMb • $timeStr • Expires in ${ttlMin}m"
-        }.toTypedArray()
-
-        AlertDialog.Builder(this, R.style.Theme_VibeTv)
-            .setTitle("📁 DVR Vault (${recordings.size} Recordings)")
-            .setItems(items) { _, which ->
-                val selectedRec = recordings[which]
-                showRecordingActionDialog(selectedRec)
-            }
-            .setNegativeButton("Close", null)
-            .show()
     }
 
-    private fun showRecordingActionDialog(rec: com.naksh.liteiptv.player.timeshift.DvrRecording) {
-        val durationMin = rec.durationSeconds / 60
-        val durationSec = rec.durationSeconds % 60
-        val ttlMin = rec.getRemainingTtlSeconds() / 60
-        val sizeMb = String.format(java.util.Locale.US, "%.1f MB", rec.fileSizeBytes / (1024.0 * 1024.0))
 
-        AlertDialog.Builder(this, R.style.Theme_VibeTv)
-            .setTitle(rec.channelName)
-            .setMessage("Duration: ${durationMin}m ${durationSec}s\nSize: $sizeMb\nExpires in: $ttlMin minutes\nPrivate App Vault: Encrypted AES-128")
-            .setPositiveButton("▶ Play") { _, _ ->
-                playDvrRecording(rec)
-            }
-            .setNeutralButton("🗑 Delete") { _, _ ->
-                playerEngine.dvrManager.deleteRecording(rec.id)
-                Toast.makeText(this, "Deleted recording: ${rec.channelName}", Toast.LENGTH_SHORT).show()
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
-    }
 
     private fun cycleAspectRatio() {
+
         currentResizeModeIndex = (currentResizeModeIndex + 1) % resizeModes.size
+
         val mode = resizeModes[currentResizeModeIndex]
+
         playerView.resizeMode = mode
 
+
+
         val modeName = when (mode) {
+
             AspectRatioFrameLayout.RESIZE_MODE_FIT -> "Fit (16:9)"
+
             AspectRatioFrameLayout.RESIZE_MODE_ZOOM -> "Zoom (Crop)"
+
             AspectRatioFrameLayout.RESIZE_MODE_FILL -> "Stretch (Fill)"
+
             else -> "Fit"
+
         }
+
         Toast.makeText(this, "Aspect: $modeName", Toast.LENGTH_SHORT).show()
+
     }
+
+
 
     private fun showChannelDrawer() {
+
         hudHandler.removeCallbacks(hideHudRunnable)
+
         val sheet = ChannelBottomSheet(
+
             context = this,
+
             allChannels = channelList,
+
             currentChannelId = channelList[currentIndex].id
+
         ) { selectedChannel ->
+
             val idx = channelList.indexOfFirst { it.id == selectedChannel.id }
+
             if (idx != -1) {
+
                 tuneToChannel(idx)
+
             }
+
         }
+
         sheet.show()
+
     }
+
+
 
     private fun showEpgCatalogue() {
+
         hudHandler.removeCallbacks(hideHudRunnable)
+
         if (channelList.isEmpty()) return
+
         val currentChannel = channelList[currentIndex]
+
         val sheet = EpgCatalogueBottomSheet(
+
             context = this,
+
             allChannels = channelList,
+
             selectedChannelId = currentChannel.id,
+
             epgRepository = epgRepository,
+
             onChannelTuneRequested = { targetChannel ->
+
                 val targetIndex = channelList.indexOfFirst { it.id == targetChannel.id }
+
                 if (targetIndex != -1 && targetIndex != currentIndex) {
+
                     tuneToChannel(targetIndex)
+
                 }
+
             }
+
         )
+
         sheet.show()
+
     }
+
+
 
     private fun showTrackSelectorDialog() {
+
         val audioTracks = playerEngine.getAudioTracks()
 
+
+
         if (audioTracks.isEmpty()) {
+
             Toast.makeText(this, "No alternate audio tracks available", Toast.LENGTH_SHORT).show()
+
             return
+
         }
 
+
+
         val items = mutableListOf<String>()
+
         val actions = mutableListOf<() -> Unit>()
+
+
 
         audioTracks.forEach { track ->
+
             val prefix = if (track.isSelected) "✓ " else "  "
+
             items.add(prefix + track.title)
+
             actions.add {
+
                 playerEngine.selectAudioTrack(track)
+
                 Toast.makeText(this, "🔊 Audio: ${track.title}", Toast.LENGTH_SHORT).show()
+
             }
+
         }
 
+
+
         AlertDialog.Builder(this, R.style.Theme_VibeTv)
+
             .setTitle("Audio Tracks")
+
             .setItems(items.toTypedArray()) { _, which ->
+
                 actions[which].invoke()
+
             }
+
             .setNegativeButton("Cancel", null)
+
             .show()
+
     }
+
+
 
     private fun showSubtitleSelectorDialog() {
+
         val subtitleTracks = playerEngine.getSubtitleTracks()
+
         val currentChannel = channelList.getOrNull(currentIndex)
 
+
+
         val items = mutableListOf<String>()
+
         val actions = mutableListOf<() -> Unit>()
 
+
+
         // Option 1: In-Stream Subtitles / Closed Captions
+
         val actualTracks = subtitleTracks.filter { it.trackIndex != -1 }
+
         if (actualTracks.isNotEmpty()) {
+
             subtitleTracks.forEach { track ->
+
                 val prefix = if (track.isSelected) "✓ " else ""
+
                 val title = if (track.trackIndex == -1) "Off (Disable Subtitles)" else "CC: ${track.title}"
+
                 items.add("$prefix$title")
+
                 actions.add {
+
                     playerEngine.selectSubtitleTrack(track)
+
                     Toast.makeText(this, "Subtitles: ${track.title}", Toast.LENGTH_SHORT).show()
+
                 }
+
             }
+
         } else {
+
             items.add("ℹ️ No In-Stream CC in this stream")
+
             actions.add {
+
                 Toast.makeText(this, "This live stream has no embedded CEA-608/WebVTT. Use Android Live Caption below.", Toast.LENGTH_LONG).show()
+
             }
+
         }
+
+
 
         // Option 2: Android System Live Caption Guide (In-App Only, Zero Ejection)
+
         items.add("💬 How to use Android Live Caption")
+
         actions.add {
+
             launchLiveCaptionSettings()
+
         }
 
+
+
         AlertDialog.Builder(this, R.style.Theme_VibeTv)
+
             .setTitle("Subtitles & Captions")
+
             .setItems(items.toTypedArray()) { _, which ->
+
                 actions[which].invoke()
+
             }
+
             .setNegativeButton("Close", null)
+
             .show()
+
     }
+
+
 
     private fun launchLiveCaptionSettings() {
+
         AlertDialog.Builder(this, R.style.Theme_VibeTv)
+
             .setTitle("💬 Android Live Caption")
+
             .setMessage("Android 10+ gives you instant automatic captions for ANY live audio:\n\n1. Press either Volume button on your phone.\n2. Tap the Live Caption [ 💬 ] icon below the volume bar.\n\nCaptions will float smoothly right over the video stream!")
+
             .setPositiveButton("Got It", null)
+
             .show()
+
     }
+
+
 
     private fun updatePipParams() {
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+
             val builder = PictureInPictureParams.Builder()
+
                 .setAspectRatio(Rational(16, 9))
+
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+
                 builder.setAutoEnterEnabled(playerEngine.player.playWhenReady)
+
             }
+
             try {
+
                 setPictureInPictureParams(builder.build())
+
             } catch (_: Exception) {}
+
         }
+
     }
+
+
 
     private fun enterPipMode() {
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+
             hideHud()
+
             dvrStatusPill.visibility = View.GONE
+
             tvSubtitleOverlay.visibility = View.GONE
+
             val builder = PictureInPictureParams.Builder()
+
                 .setAspectRatio(Rational(16, 9))
+
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+
                 builder.setAutoEnterEnabled(true)
+
             }
+
             try {
+
                 val entered = enterPictureInPictureMode(builder.build())
+
                 android.util.Log.d("MobilePlayerActivity", "enterPictureInPictureMode result: $entered")
+
             } catch (e: Exception) {
+
                 android.util.Log.e("MobilePlayerActivity", "enterPipMode failed", e)
+
             }
+
         }
+
     }
+
+
 
     override fun onUserLeaveHint() {
+
         super.onUserLeaveHint()
+
         val shouldPip = playerEngine.player.playWhenReady || playerEngine.player.isPlaying
+
         android.util.Log.d("MobilePlayerActivity", "onUserLeaveHint fired, shouldPip=$shouldPip")
+
         if (shouldPip) {
+
             enterPipMode()
+
         }
+
     }
+
+
 
     override fun onPictureInPictureModeChanged(
+
         isInPictureInPictureMode: Boolean,
+
         newConfig: Configuration
+
     ) {
+
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+
         if (isInPictureInPictureMode) {
+
             hideHud()
+
             dvrStatusPill.visibility = View.GONE
+
             tvSubtitleOverlay.visibility = View.GONE
+
             timeshiftHudRow.visibility = View.GONE
+
             bufferingProgress.visibility = View.GONE
+
             healingHudPill.visibility = View.GONE
+
             unrecoverableOverlay.visibility = View.GONE
+
         } else {
+
             showHud()
+
             if (playerEngine.dvrManager.isRecordingActive()) {
+
                 dvrStatusPill.visibility = View.VISIBLE
+
             }
+
         }
+
     }
+
+
 
     private fun showHud() {
+
         hudHandler.removeCallbacks(hideHudRunnable)
+
         topControlsHud.visibility = View.VISIBLE
+
         bottomControlsHud.visibility = View.VISIBLE
+
         scheduleHudHide(4000L)
+
     }
+
+
 
     private fun hideHud() {
+
         hudHandler.removeCallbacks(hideHudRunnable)
+
         topControlsHud.visibility = View.GONE
+
         bottomControlsHud.visibility = View.GONE
+
     }
+
+
 
     private fun scheduleHudHide(delayMs: Long = 3000L) {
+
         hudHandler.removeCallbacks(hideHudRunnable)
+
         hudHandler.postDelayed(hideHudRunnable, delayMs)
+
     }
+
+
 
     override fun onResume() {
+
         super.onResume()
+
         hideSystemUi()
+
         hudHandler.post(timeshiftTrackerRunnable)
+
         // P0-LIFECYCLE-RESUME: Automatically resume playback if paused due to screen lock or backgrounding
+
         if (!playerEngine.player.isPlaying && !playerEngine.isPlayingRecording) {
+
             playerEngine.player.play()
+
         }
+
     }
+
+
 
     override fun onConfigurationChanged(newConfig: Configuration) {
+
         super.onConfigurationChanged(newConfig)
+
         hideSystemUi()
+
     }
+
+
 
     override fun onPause() {
+
         super.onPause()
+
         hudHandler.removeCallbacks(timeshiftTrackerRunnable)
+
     }
+
+
 
     private fun hideSystemUi() {
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+
             window.insetsController?.let { controller ->
+
                 controller.hide(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
+
                 controller.systemBarsBehavior =
+
                     WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+
             }
+
         } else {
+
             @Suppress("DEPRECATION")
+
             window.decorView.systemUiVisibility = (
+
                     View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+
                             or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+
                             or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+
                             or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+
                             or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+
                             or View.SYSTEM_UI_FLAG_FULLSCREEN
+
                     )
+
         }
+
     }
+
+
 
     override fun onNewIntent(intent: android.content.Intent?) {
+
         super.onNewIntent(intent)
+
         intent?.getIntExtra(EXTRA_CHANNEL_ID, -1)?.let { channelId ->
+
             if (channelId != -1) {
+
                 val idx = channelList.indexOfFirst { it.id == channelId }
+
                 if (idx != -1 && idx != currentIndex) {
+
                     tuneToChannel(idx)
+
                 }
+
             }
+
         }
+
     }
+
+
 
     override fun onStop() {
+
         super.onStop()
+
         // P0-CON-01: Pause player when screen locks or app moves to background unless in PiP
+
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N || !isInPictureInPictureMode) {
+
             playerEngine.player.pause()
+
         }
+
     }
+
+
 
         private fun updateFavoriteButtonState(isFav: Boolean) {
+
         if (::btnFavorite.isInitialized) {
+
             btnFavorite.setImageResource(if (isFav) R.drawable.ic_star_filled else R.drawable.ic_star_outline)
+
         }
+
     }
+
+
 
     private fun cycleSleepTimer() {
+
         sleepTimerMinutes = when (sleepTimerMinutes) {
+
             0 -> 15
+
             15 -> 30
+
             30 -> 60
+
             60 -> 90
+
             else -> 0
+
         }
+
         sleepTimerJob?.cancel()
+
         if (sleepTimerMinutes > 0) {
+
             btnSleepTimer.setColorFilter(androidx.core.content.ContextCompat.getColor(this, R.color.accent_indigo))
+
             android.widget.Toast.makeText(this, "🌙 Bedtime Sleep Timer: ${sleepTimerMinutes}m", android.widget.Toast.LENGTH_SHORT).show()
+
             val totalSeconds = sleepTimerMinutes * 60
+
             sleepTimerJob = lifecycleScope.launch {
+
                 var remaining = totalSeconds
+
                 while (remaining > 0) {
+
                     kotlinx.coroutines.delay(1000L)
+
                     remaining--
+
                 }
+
                 android.widget.Toast.makeText(this@MobilePlayerActivity, "🌙 Sleep Timer Expired. Goodnight!", android.widget.Toast.LENGTH_LONG).show()
+
                 playerEngine.player.pause()
+
                 finish()
+
             }
+
         } else {
+
             btnSleepTimer.clearColorFilter()
+
             android.widget.Toast.makeText(this, "🌙 Sleep Timer Disabled", android.widget.Toast.LENGTH_SHORT).show()
+
         }
+
     }
+
+
 
     override fun onDestroy() {
+
         sleepTimerJob?.cancel()
+
         super.onDestroy()
+
         // P0-CON-03: Remove all pending Handler runnables to prevent activity context leaks
+
         hudHandler.removeCallbacksAndMessages(null)
+
         hudHandler.removeCallbacks(subtitleDismissRunnable)
+
         epgTickerJob?.cancel()
+
         channelTuneJob?.cancel()
+
         liveSubtitleEngine.release()
+
         playerEngine.release()
+
     }
+
+
 
     private fun dpToPx(dp: Int): Int {
+
         return (dp * resources.displayMetrics.density).toInt()
+
     }
 
+
+
     companion object {
+
         const val EXTRA_CHANNEL_ID = "extra_channel_id"
+
     }
+
 }
+

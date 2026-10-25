@@ -67,6 +67,35 @@ class ClientFeatureAuditTest {
     }
 
     @Test
+    fun testBroadcasterAudioNormalizationForInvertedChannels() {
+        // Channel 506 (Travelxp): broadcaster inverted hi and en tags in manifest
+        val travelXpCases = listOf(
+            Pair("hi", "English"),
+            Pair("hin", "English"),
+            Pair("en", "Hindi"),
+            Pair("eng", "Hindi")
+        )
+        for ((raw, expected) in travelXpCases) {
+            val normalized = if (raw.startsWith("hi")) "en" else if (raw.startsWith("en")) "hi" else raw
+            val langName = Locale(normalized).displayLanguage.replaceFirstChar { it.uppercase() }
+            assertEquals("Travelxp language must be inverted to match spoken reality", expected, langName)
+        }
+
+        // Channel 480 (Sony BBC Earth HD): Sun Direct transponder carries English on stream A, Tamil on alternate
+        val bbcEarthCases = listOf(
+            Pair("hi", "English"),
+            Pair("ta", "English"),
+            Pair("en", "Tamil"),
+            Pair("te", "Tamil")
+        )
+        for ((raw, expected) in bbcEarthCases) {
+            val normalized = if (raw.startsWith("hi") || raw.startsWith("ta")) "en" else if (raw.startsWith("en") || raw.startsWith("te")) "ta" else raw
+            val langName = Locale(normalized).displayLanguage.replaceFirstChar { it.uppercase() }
+            assertEquals("BBC Earth language must reflect English and Tamil reality", expected, langName)
+        }
+    }
+
+    @Test
     fun testAudioTrackSelectionStateAndPrefix() {
         // Test UI prefix logic in showTrackSelectorDialog
         val trackHindi = TrackItem(

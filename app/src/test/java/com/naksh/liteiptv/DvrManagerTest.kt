@@ -143,4 +143,59 @@ class DvrManagerTest {
 
         dvrManager.release()
     }
+
+    @Test
+    fun testHlsKeyTagParsing() {
+        val tempDir = Files.createTempDirectory("dvr_test_key").toFile().apply { deleteOnExit() }
+        val dvrManager = DvrManager(cipherEngine = cipherEngine, customVaultDir = tempDir)
+        val baseUrl = "http://cdn.example.com/live/variant.m3u8"
+
+        // AES-128 with IV
+        val line1 = "#EXT-X-KEY:METHOD=AES-128,URI=\"key.bin\",IV=0x1234567890ABCDEF1234567890ABCDEF"
+        val keyInfo1 = dvrManager.parseKeyTag(line1, baseUrl)
+        assertTrue(keyInfo1 != null)
+        assertEquals("AES-128", keyInfo1?.method)
+        assertEquals("http://cdn.example.com/live/key.bin", keyInfo1?.keyUrl)
+        assertEquals("0x1234567890ABCDEF1234567890ABCDEF", keyInfo1?.ivHex)
+
+        // AES-128 without IV (implicit sequence IV)
+        val line2 = "#EXT-X-KEY:METHOD=AES-128,URI=\"/root/key.bin\""
+        val keyInfo2 = dvrManager.parseKeyTag(line2, baseUrl)
+        assertTrue(keyInfo2 != null)
+        assertEquals("AES-128", keyInfo2?.method)
+        assertEquals("http://cdn.example.com/root/key.bin", keyInfo2?.keyUrl)
+        assertEquals(null, keyInfo2?.ivHex)
+
+        // METHOD=NONE
+        val line3 = "#EXT-X-KEY:METHOD=NONE"
+        val keyInfo3 = dvrManager.parseKeyTag(line3, baseUrl)
+        assertTrue(keyInfo3 != null)
+        assertEquals("NONE", keyInfo3?.method)
+        assertEquals(null, keyInfo3?.keyUrl)
+
+        dvrManager.release()
+    }
+
+    @Test
+    fun testHexToBytesAndSequenceToIv() {
+        val tempDir = Files.createTempDirectory("dvr_test_key").toFile().apply { deleteOnExit() }
+        val dvrManager = DvrManager(cipherEngine = cipherEngine, customVaultDir = tempDir)
+
+        // Test hexToBytes
+        val hex = "0x000102030405060708090a0b0c0d0e0f"
+        val bytes = dvrManager.hexToBytes(hex)
+        assertEquals(16, bytes.size)
+        assertEquals(0x00.toByte(), bytes[0])
+        assertEquals(0x0F.toByte(), bytes[15])
+
+        // Test sequenceToIv
+        val seqIv = dvrManager.sequenceToIv(1000L)
+        assertEquals(16, seqIv.size)
+        assertEquals(0.toByte(), seqIv[0])
+        // 1000 = 0x03E8
+        assertEquals(0x03.toByte(), seqIv[14])
+        assertEquals(0xE8.toByte(), seqIv[15])
+
+        dvrManager.release()
+    }
 }

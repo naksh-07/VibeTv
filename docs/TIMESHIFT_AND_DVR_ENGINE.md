@@ -13,16 +13,17 @@ flowchart TD
     end
 
     subgraph VibeTv App Core
-        CDN -->|Live Segments (.ts)| TS_REC["TimeshiftRecorder\n(Dispatchers.IO Poller)"]
-        TS_REC -->|AES-128 CTR Encryption| CIPHER["StreamCipherEngine"]
-        CIPHER -->|Zero-Plaintext .enc Files| DISK_CACHE[("Encrypted Disk Cache\ncache/timeshift/")]
+        CDN -->|Live Segments (.ts)| TS_REC["TimeshiftRecorder / DvrManager\n(Dispatchers.IO Downloader)"]
+        TS_REC -->|AES-128 CBC Origin Decrypt| KEY_DEC["CipherInputStream\n(Upstream Key & IV)"]
+        KEY_DEC -->|AES-128 CTR Encryption| CIPHER["StreamCipherEngine"]
+        CIPHER -->|Zero-Plaintext .enc Files| DISK_CACHE[("Encrypted DVR Vault\nfiles/dvr_vault/")]
         
         DISK_CACHE -->|On-the-fly Decryption| ENC_DS["EncryptedMediaDataSource\n(Media3 Factory)"]
-        ENC_DS -->|Clean MPEG-TS Stream| EXO["AndroidX Media3 ExoPlayer\n(Behind-Live Playback)"]
+        ENC_DS -->|Clean MPEG-TS Stream| EXO["AndroidX Media3 ExoPlayer\n(Behind-Live / VOD Playback)"]
         
         EXO -->|Resume Playback| UI["Touch & TV Remote HUD"]
         
-        DVR_JANITOR["DvrManager\n(2-Hour Hard TTL Janitor)"] -->|Auto-Purge Expired Folders| DVR_VAULT[("Encrypted DVR Vault\nfiles/dvr_vault/")]
+        DVR_JANITOR["DvrManager\n(2-Hour Hard TTL Janitor)"] -->|Auto-Purge Expired Folders| DISK_CACHE
     end
 ```
 
@@ -45,14 +46,19 @@ flowchart TD
 - Serves local `.m3u8` playlists directly from disk.
 - Transparently delegates all remote `http://` and `https://` URLs to upstream `DefaultHttpDataSource`.
 
-### C. Background Timeshift Recorder (`player.timeshift.TimeshiftRecorder`)
-- Activated instantly when the user taps **PAUSE** or when explicit DVR recording starts.
-- Polls live HLS manifests on `Dispatchers.IO`, downloads new media segments, encrypts payloads via `StreamCipherEngine`, and writes to `cacheDir/timeshift/seg_<seq>.enc`.
-- **20-Minute Rolling Eviction**:
-  If total buffered video duration exceeds 20 minutes (~150-200 MB), the oldest segments are deleted from disk and the local playlist's `#EXT-X-MEDIA-SEQUENCE` shifts forward, protecting device flash storage.
+### C. Live Pause & Presentation Edge Sync (v1.9.0)
+- In live broadcast mode, `pausePlayback()` pauses playback directly without swapping media sources, keeping the video decoder locked on the current frame.
+- Displays non-intrusive `[⏸ PAUSED 00:xx]` pill and `[🔴 GO LIVE]` pill.
+- When resuming or tapping `[🔴 GO LIVE]`, if elapsed time exceeds 10 seconds, the player automatically re-attaches to the live broadcast edge via `jumpToLive()`, avoiding buffer starvation, black screens, or desync.
 
-### D. 2-Hour Auto-Purge DVR Manager (`player.timeshift.DvrManager`)
+### D. 2-Hour Auto-Purge DVR Manager & Origin Decryption Engine (`player.timeshift.DvrManager`)
 - Stores recordings in `filesDir/dvr_vault/rec_<session_id>/`.
+- **Origin AES-128-CBC Decryption & Private Re-encryption (v1.9.0)**:
+  - Detects if upstream CDN/Broadpeak packagers distribute encrypted segments (`#EXT-X-KEY:METHOD=AES-128`).
+  - Downloads upstream key bytes and decrypts origin AES-128-CBC ciphertext on-the-fly (`CipherInputStream`).
+  - Re-encrypts pristine MPEG-TS (`0x47` sync bytes) with LiteIPTV's private `StreamCipherEngine` (AES-128/CTR).
+  - Eliminates CDN auth token expiry failures and `ParserException: Cannot find sync byte` errors on playback.
+  - Ensures `#EXT-X-ENDLIST` tag is written to local playlist so ExoPlayer treats the recording as a complete VOD file without `PlaylistStuckException`.
 - Session metadata stored in `recordings.json`:
   ```json
   {
@@ -68,16 +74,19 @@ flowchart TD
   ```
 - **Auto-Delete Janitor**: Evaluates sessions on startup and periodically every 5 minutes during runtime. Any recording exceeding `expiryTimestampMs` (Start Time + 2 Hours TTL) is permanently wiped.
 - **Low-Disk Protection**: Auto-prunes oldest recordings if device available disk space drops below 500 MB.
+- **DvrVaultBottomSheet (v1.9.0)**:
+  - Non-blocking glass notification banner upon recording completion with direct `[▶ WATCH]` and `[📁 VAULT]` quick action buttons.
+  - Modern bottom sheet showing list of recordings, duration, size, remaining TTL countdown, manual trash purge, and 1-tap playback in player with `🔴 RETURN TO LIVE`.
 
 ---
 
 ## 3. User Experience & Remote Control Bindings
 
 ### Mobile Touch Controls (`MobilePlayerActivity`)
-- **Pause & Resume**: Tapping Play/Pause during live TV initiates background timeshift capture. Resuming after $\ge 15$ seconds seamlessly switches to the local encrypted timeshift source.
-- **Behind-Live HUD Row**: Displays real-time lag pill (`⏸ -02:45 Behind Live`) and a prominent red `[ 🔴 GO LIVE ]` chip.
-- **Record Button**: Tapping `[ 🔴 REC ]` starts recording; top status pill shows `● REC 00:xx (Purges in 2h)`.
-- **Go Live**: Tapping `[ 🔴 GO LIVE ]` flushes local timeshift buffer and jumps back to the live broadcast edge.
+- **Pause & Resume**: Tapping Play/Pause during live TV freezes frame with duration timer; tapping Play/Resume or `[🔴 GO LIVE]` smoothly synchronizes with live broadcast.
+- **Behind-Live HUD Row**: Displays real-time lag pill (`⏸ PAUSED 00:xx`) and a prominent red `[ 🔴 GO LIVE ]` chip.
+- **Record Button**: Tapping `[ 🔴 REC ]` starts recording without modal interruption; top status pill shows `● REC 00:xx (Purges in 2h)`.
+- **Vault Dialog**: Access saved recordings from player controls or banner; tap any card to view with instant VOD controls and a 1-tap `[ 🔴 RETURN TO LIVE ]` button.
 
 ### Android TV D-Pad Remote (`PlayerActivity`)
 - `KEYCODE_MEDIA_PLAY_PAUSE`: Triggers timeshift pause and seamless resume.
