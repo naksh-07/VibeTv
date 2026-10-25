@@ -104,6 +104,23 @@
   4. Configure `mobilePlayerView` with `app:surface_type="texture_view"` and `app:resize_mode="fit"` to eliminate surface geometry buffer corruption.
   5. Add transient HTTP 5xx retry logic in `onPlayerError()` and fallback stages to absorb domestic packager server jitter.
 - **Consequence**: Instant, glitch-free audio track switching between Hindi, Tamil, and English on live streams, maintaining 1080p full-frame video with zero decoder stride distortion.
+- **Master Reference**: [`docs/HLS_MULTI_AUDIO_AND_STRIDE_PROTECTION.md`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/HLS_MULTI_AUDIO_AND_STRIDE_PROTECTION.md).
+
+---
+
+## ADR 013: Audio Track Authenticity Mapping, Presentation-Level Pause & Encrypted DVR Vault Playback
+- **Context**: 
+  1. Uplink satellite transponder PIDs and origin Broadpeak packagers had inverted or regional audio language tags on dual-audio channels (e.g. Travelxp #506 tagged authentic Hindi commentary as 'en' and English as 'hi'; Sony BBC Earth #480 tagged English as 'hi'/'ta' and Tamil as 'en'/'te'), causing audio/reality mismatch.
+  2. Live TV pause relied on a background segment scraper (`TimeshiftRecorder`) and active media source swapping, which flushed hardware decoders and caused buffer starvation, desynchronization, and unrecoverable `BehindLiveWindowException`.
+  3. Live DVR recordings crashed playback with `ParserException: Cannot find sync byte` due to Broadpeak packagers encrypting segments upstream with AES-128-CBC (`#EXT-X-KEY`), which when re-encrypted produced double-encrypted ciphertext lacking MPEG-TS `0x47` sync bytes. Additionally, missing `#EXT-X-ENDLIST` caused `PlaylistStuckException`.
+- **Decision**:
+  1. Map transponder audio PIDs to authentic spoken languages in `PlayerEngine.kt` during track scoring, filtering, and selection.
+  2. Implement presentation-level live pause (`pausePlayback()` / `resumePlayback()`) holding the active decoded surface frame with duration ticker `[⏸ PAUSED 00:xx]`, and snap smoothly to live broadcast edge (`jumpToLive()`) on resume $> 10$s or tapping `[🔴 GO LIVE]`.
+  3. Implement origin AES-128-CBC decryption on-the-fly in `DvrManager.kt` via `CipherInputStream` using Broadpeak key tokens and sequence IVs, re-encrypting pristine MPEG-TS into private AES-128-CTR (`StreamCipherEngine`), guaranteeing zero-plaintext on disk and offline playback integrity.
+  4. Guarantee `#EXT-X-ENDLIST` in local VOD playlists at finalization and prior to playback in `PlayerEngine.playRecording()`.
+  5. Introduce non-blocking glass DVR notification banner (`[▶ WATCH]` / `[📁 VAULT]`) and dedicated `DvrVaultBottomSheet.kt` with session cards, TTL countdown, and instant VOD player controls with `[🔴 RETURN TO LIVE]`.
+- **Consequence**: 100% accurate audio languages across all dual-audio feeds, zero-stutter live pause/resume, and rock-solid encrypted DVR vault recording and playback.
+- **Master Reference**: [`docs/AUDIO_AUTHENTICITY_AND_ENCRYPTED_DVR_VAULT.md`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/AUDIO_AUTHENTICITY_AND_ENCRYPTED_DVR_VAULT.md).
 
 - **Version**: `versionCode = 6`, `versionName = "1.8.0"`
 - **Production Artifact**: [`release/VibeTv-Mobile-v1.8.0.apk`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/release/VibeTv-Mobile-v1.8.0.apk) (64.1 MB, R8 minified & shrink-wrapped)

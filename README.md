@@ -325,6 +325,7 @@ All engineering specifications, architectural decision records, and runbooks are
 
 | Specification Document | Focus Area | Architectural Reference |
 |:---|:---|:---:|
+| **[`docs/AUDIO_AUTHENTICITY_AND_ENCRYPTED_DVR_VAULT.md`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/AUDIO_AUTHENTICITY_AND_ENCRYPTED_DVR_VAULT.md)** | Audio Transponder PID Mapping, Presentation-Level Pause & Live Snap, Origin AES-128-CBC Decryption & Private Re-encryption DVR Vault | ADR 013 |
 | **[`docs/HLS_MULTI_AUDIO_AND_STRIDE_PROTECTION.md`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/HLS_MULTI_AUDIO_AND_STRIDE_PROTECTION.md)** | HLS Multi-Audio Demotion Defense, TextureView Stride Protection, High-bitrate audio scoring, HTTP 5xx Jitter Resilience | ADR 012 |
 | **[`docs/ZERO_BUFFER_PERCEPTION_ENGINE.md`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/ZERO_BUFFER_PERCEPTION_ENGINE.md)** | Zero-Buffer Perception Engine, Asymmetric Elastic Buffer, Sonic WSOLA time-warping, 800ms debounce hold, 4 Jugaad Shields | ADR 010 |
 | **[`docs/BEST_IN_BREED_EDGE_PROXY_ARCHITECTURE.md`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/BEST_IN_BREED_EDGE_PROXY_ARCHITECTURE.md)** | Best-in-Breed Edge Proxy, Manifest-Only Smart Passthrough, raw TCP socket client, 301/302 Location rewriting | ADR 011 |
@@ -336,7 +337,7 @@ All engineering specifications, architectural decision records, and runbooks are
 | **[`docs/CHANNEL_PLAYBACK_RUNBOOK.md`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/CHANNEL_PLAYBACK_RUNBOOK.md)** | Operational verification runbook, failover order, mirror testing procedures | Operations |
 | **[`docs/UNIVERSAL_PLAYBACK_ARCHITECTURE.md`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/UNIVERSAL_PLAYBACK_ARCHITECTURE.md)** | Media3 ExoPlayer configuration, codec compatibility, hardware rendering | Player Engine |
 | **[`docs/DESIGN_SYSTEM_LIGHT.md`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/DESIGN_SYSTEM_LIGHT.md)** | Mobile UI typography, Material 3 glassmorphism, accent colors, touch targets | Design System |
-| **[`.agents/memory/decisions.md`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/.agents/memory/decisions.md)** | Complete Architectural Decision Records (ADR 001 through ADR 012) and Release Milestones | Architecture Ledger |
+| **[`.agents/memory/decisions.md`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/.agents/memory/decisions.md)** | Complete Architectural Decision Records (ADR 001 through ADR 013) and Release Milestones | Architecture Ledger |
 
 ---
 
