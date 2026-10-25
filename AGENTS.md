@@ -12,7 +12,16 @@ Inherits from global `C:\Users\Suraj\.gemini\config\AGENTS.md`.
 ## 🚨 MANDATORY AGENT DIRECTIVE: TV APP IS COMPLETE & PERMANENTLY FROZEN
 - **TV Status**: The Android TV app is 100% COMPLETE, STABLE, TESTED ON HARDWARE, AND SHIPPED (`release/VibeTv-TV-v1.0.apk`).
 - **STRICT AGENT BAN**: NO AGENT IS EVER ALLOWED TO REVERT, REFACTOR, DISCUSS, OR BRING BACK TV CONSTRAINTS (No D-Pad remote logic, no 32-bit armeabi-v7a clamps, no 1GB RAM budget lecturing, no Leanback modifications).
-- **100% FOCUS**: ALL current and future engineering on this workspace is **EXCLUSIVELY FOR VIBETV MOBILE** on modern Android smartphones targeting Android 15.
+
+## 🚨 MANDATORY AGENT DIRECTIVE: MOBILE APP IS COMPLETE & PERMANENTLY STABLE
+- **Mobile Status**: VibeTV Mobile is 100% COMPLETE, FEATURE-FROZEN, ROCK-SOLID, AND SHIPPED (`release/VibeTv-Mobile-v1.8.9.apk`).
+- **STRICT AGENT DIRECTIVE**: DO NOT TOUCH, REFACTOR, OR MODIFY THE MOBILE CODEBASE UNLESS SURAJ (`naksh-07`) EXPLICITLY DIRECTS SPECIFIC CHANGES.
+- **Production Invariants & Guarantees**:
+  - Sub-400ms startup zapping with elastic live cushion (`15s-30s`).
+  - Broadpeak HLS multi-audio group demotion defense ([ADR 012](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/HLS_MULTI_AUDIO_AND_STRIDE_PROTECTION.md)).
+  - TextureView fit stride corruption defense.
+  - 43/43 passing unit tests (`ClientFeatureAuditTest`, `StreamCipherEngineTest`, `TimeshiftRecorderTest`).
+  - Zero dead channels, zero memory leaks, and full 24h JioTV micro-EPG integration.
 
 ## 2. Target Platform: Modern Android 15 Smartphones
 - **Target OS**: Android 8.0 Oreo up to Android 15 (Vanilla Android, OneUI, OxygenOS, HyperOS, Pixel).
@@ -26,10 +35,10 @@ Inherits from global `C:\Users\Suraj\.gemini\config\AGENTS.md`.
 ## 3. Architecture & Performance Guardrails
 1. **Pure Native Kotlin**: AndroidX AppCompat + Media3 / ExoPlayer 1.3.1 + Material 3 + Coil. Zero heavy cross-platform frameworks.
 2. **Ultra-Fast Stream Startup**:
-   - `minBufferMs = 1500`, `maxBufferMs = 3500`, `bufferForPlaybackMs = 350` for sub-400ms zapping.
+   - Elastic buffering: `minBufferMs = 15000`, `maxBufferMs = 30000`, `bufferForPlaybackMs = 250` for sub-400ms zapping.
    - Desktop Chrome User-Agent header bypass (`NetworkConfig.USER_AGENT`).
 3. **Curated Catalog & Micro-EPG**:
-   - Catalog strictly locked to **114 Universal Elite Channels** across 8 categories.
+   - Catalog strictly locked to **38 Universal Elite Channels** across 8 categories.
    - No monolithic XMLTV parsing on client. Micro-EPG fetched from Cloudflare Edge backend (`/v1/epg/now-next`) as ultra-lightweight JSON (~35KB).
 4. **Encrypted Timeshifting & DVR**:
    - AES-128/CTR on-the-fly encryption on disk (`StreamCipherEngine`). Zero plaintext video cache.

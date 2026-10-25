@@ -3,6 +3,7 @@
 > **Next-Gen, Zero-Bloat Native IPTV Player Built for Android 15 Smartphones**
 
 [![Android 15](https://img.shields.io/badge/Android-15%20(API%2035)-34A853?style=flat&logo=android&logoColor=white)](https://developer.android.com/about/versions/15)
+[![Status](https://img.shields.io/badge/Status-Latest%20Stable%20Release%20(Frozen)-success?style=flat&logo=checkmarx&logoColor=white)](https://github.com/naksh-07/VibeTv/releases/tag/v1.8.9)
 [![Media3](https://img.shields.io/badge/Media3-1.3.1-4285F4?style=flat&logo=google&logoColor=white)](https://developer.android.com/media/media3)
 [![Kotlin](https://img.shields.io/badge/Kotlin-1.9.22-7F52FF?style=flat&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
 [![Cloudflare Edge](https://img.shields.io/badge/Cloudflare-Workers%20Edge%20SSoT-F38020?style=flat&logo=cloudflare&logoColor=white)](https://workers.cloudflare.com/)
@@ -19,7 +20,9 @@
   *(Android TV 9+ / 1GB RAM DTH Remote Edition — Permanently frozen)*
 
 > [!IMPORTANT]
-> **TV Platform Status**: The Android TV edition is permanently frozen (`release/VibeTv-TV-v1.0.apk`). Current active engineering focus is 100% dedicated to **VibeTV Mobile** targeting modern Android 15 smartphones.
+> **Platform Status**:
+> - 📱 **VibeTV Mobile Edition**: 100% complete, rock-solid, and permanently stabilized as the Latest Stable Android Release (`release/VibeTv-Mobile-v1.8.9.apk`).
+> - 📺 **Android TV Edition**: Complete and permanently frozen (`release/VibeTv-TV-v1.0.apk`).
 
 ---
 

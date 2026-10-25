@@ -27,6 +27,7 @@
 
 ## Non-Negotiable Invariants
 - **TV Status**: Android TV app is frozen (`release/VibeTv-TV-v1.0.apk`). DO NOT modify or revert TV code.
+- **Mobile Status**: VibeTV Mobile is officially declared LATEST STABLE & FROZEN (`release/VibeTv-Mobile-v1.8.9.apk`). Do not touch or refactor unless explicitly requested.
 - **Universal UA**: `NetworkConfig.USER_AGENT` Chrome header injection across all network requests.
 - **Buffer Stability**: Fast startup sub-400ms zapping with zero black-screen decodes.
 - **Memory Ceiling**: Strict <= 150 lines cap on `activeContext.md`.
