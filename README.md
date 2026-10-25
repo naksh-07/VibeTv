@@ -13,7 +13,7 @@
 
 ### 📥 Downloads
 
-- 📱 **[VibeTv Mobile v1.8.9 (release/VibeTv-Mobile-v1.8.9.apk)](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/release/VibeTv-Mobile-v1.8.9.apk)** — **64.2 MB**
+- 📱 **[VibeTv Mobile v1.8.9 (release/VibeTv-Mobile-v1.8.9.apk)](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/release/VibeTv-Mobile-v1.8.9.apk)** — **64.2 MB** ([GitHub Release v1.8.9](https://github.com/naksh-07/VibeTv/releases/tag/v1.8.9))
   *(Active Production Release: Android 8.0 to Android 15, HLS Multi-Audio Stride & 5xx Jitter Defense [ADR 012], Zero-Buffer Perception Engine [ADR 010], Best-in-Breed Edge Proxy [ADR 011], 38 Curated Elite Channels, 2-Tier Ergonomic Player HUD, Touch Gestures, Seamless PiP, Native WebVTT/CEA-608 Subtitles, JioTV Synchronized 24h EPG, Encrypted Timeshift & DVR Auto-Save)*
 - 📺 **[VibeTv TV v1.0 (release/VibeTv-TV-v1.0.apk)](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/release/VibeTv-TV-v1.0.apk)** — **18.5 MB**
   *(Android TV 9+ / 1GB RAM DTH Remote Edition — Permanently frozen)*
