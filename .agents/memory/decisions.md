@@ -95,7 +95,16 @@
 
 ---
 
-## Milestone: VibeTV Mobile v1.8.0 Production Release (2026-10-22)
+## ADR 012: HLS Multi-Audio Group Demotion Defense & Hardware Decoder Stride Protection
+- **Context**: On HLS streams with dual audio groups (e.g. Broadpeak BkS350 packager on #480 Sony BBC Earth HD, #506 Travelxp), manifests declare `audio-aacl-33` (tied exclusively to 320x180 thumbnail video) before `audio-aacl-98` (tied to 640p..1080p HD variants). When switching audio language via `setPreferredAudioLanguage`, ExoPlayer's `DefaultTrackSelector` matched the first group (`audio-aacl-33:Tamil`), forcing an HLS video downscale to 320x180. The hardware decoder rendering into a SurfaceView sized for 1080p suffered pitch/stride buffer mismatches, resulting in an 810x454 distorted sub-window with wrapped pixels.
+- **Decision**:
+  1. Lock `DefaultTrackSelector` min video constraints: `.setMinVideoSize(640, 360)` and `.setExceedVideoConstraintsIfNecessary(true)`, permanently banning the 320x180 rendition from ever being selected on mobile devices.
+  2. Score and sort audio tracks in `getAudioTracks()` by bitrate/quality, penalizing `audio-aacl-33` and deduplicating so only high-quality (`audio-aacl-98`) tracks surface in the UI dialog.
+  3. Apply explicit `TrackSelectionOverride` targeting the high-quality group in `selectAudioTrack()`, combined with `setPreferredAudioLanguage` and `player.videoScalingMode = C.VIDEO_SCALING_MODE_SCALE_TO_FIT`.
+  4. Configure `mobilePlayerView` with `app:surface_type="texture_view"` and `app:resize_mode="fit"` to eliminate surface geometry buffer corruption.
+  5. Add transient HTTP 5xx retry logic in `onPlayerError()` and fallback stages to absorb domestic packager server jitter.
+- **Consequence**: Instant, glitch-free audio track switching between Hindi, Tamil, and English on live streams, maintaining 1080p full-frame video with zero decoder stride distortion.
+
 - **Version**: `versionCode = 6`, `versionName = "1.8.0"`
 - **Production Artifact**: [`release/VibeTv-Mobile-v1.8.0.apk`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/release/VibeTv-Mobile-v1.8.0.apk) (64.1 MB, R8 minified & shrink-wrapped)
 - **Official GitHub Release**: [`https://github.com/naksh-07/VibeTv/releases/tag/v1.8.0`](https://github.com/naksh-07/VibeTv/releases/tag/v1.8.0)

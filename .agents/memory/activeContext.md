@@ -17,8 +17,13 @@
     - Fixed root cause of `BehindLiveWindowException`: calibrated `minBufferMs = 10,000–15,000ms` and `maxBufferMs = 25,000–30,000ms` (cushioning 3–5 segments) while keeping `startBufferMs = 250–700ms` for instant zapping.
     - Handled `BehindLiveWindowException` & `PlaylistResetException` in `PlayerEngine.kt` by seeking to live edge and resetting watchdog starvation ticks.
     - Bypassed forced `APPLICATION_M3U8` MIME type on raw TS streams so Media3's sniffer detects MPEG-TS `0x47` sync bytes automatically.
-    - Bumped `CURRENT_CATALOG_VERSION = 20` and purged edge cache to `fast_elite_curated_v8`.
-    - Tested & verified on both `emulator-5554` (Pixel 7 API 34) and real phone `Infinix X663` (Android 12) via Wi-Fi ADB: zero stalls, 1080p hardware-accelerated playback, automatic English CC rendering, 95MB total PSS RAM.
+    - Tested & verified on both `emulator-5554` and real phone `Infinix X663`.
+  - [x] **HLS MULTI-AUDIO STRIDE DISTORTION FIX & 5XX JITTER DEFENSE (v1.8.9 - ADR 012)**:
+    - Diagnosed root cause of audio language switch video distortion on #480 Sony BBC Earth HD: Broadpeak dual audio group trap (`audio-aacl-33` downscaled video to 320x180, causing hardware decoder stride/pitch mismatch).
+    - Locked `DefaultTrackSelector.setMinVideoSize(640, 360)` to permanently ban 320x180 thumbnail variant demotion.
+    - Updated `getAudioTracks()` and `selectAudioTrack()` to score, prioritize, and override to high-quality (`audio-aacl-98`) audio groups.
+    - Configured `TextureView` with `fit` mode and added transient HTTP 5xx retry logic in `PlayerEngine.kt`.
+    - Bumped `versionCode = 11`, `versionName = "1.8.9"`, assembled APK `release/VibeTv-Mobile-v1.8.9.apk`, and verified on `emulator-5554`: 100% full-frame 1080p rendering when toggling Hindi, Tamil, and English.
 
 ## Non-Negotiable Invariants
 - **TV Status**: Android TV app is frozen (`release/VibeTv-TV-v1.0.apk`). DO NOT modify or revert TV code.

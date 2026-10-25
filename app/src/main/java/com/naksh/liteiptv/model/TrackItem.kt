@@ -7,5 +7,7 @@ data class TrackItem(
     val title: String,
     val trackGroup: TrackGroup?,
     val trackIndex: Int,
-    val isSelected: Boolean
+    val isSelected: Boolean,
+    val language: String? = null,
+    val bitrate: Int = 0
 )

@@ -77,6 +77,7 @@ class PlayerEngine(
     // Layer 4 & Shield 3: Proactive Head-of-Line Watchdog (Failover Before Death)
     private val watchdogHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private var consecutiveStarvationTicks: Int = 0
+    private var consecutiveServerErrorRetries: Int = 0
     private var hasPlaybackStartedForCurrentChannel: Boolean = false
     private val watchdogRunnable: Runnable
 
@@ -96,7 +97,9 @@ class PlayerEngine(
         val trackSelector = DefaultTrackSelector(context).apply {
             setParameters(
                 buildUponParameters()
+                    .setMinVideoSize(640, 360)
                     .setMaxVideoSize(maxOf(maxVideoWidth, 3840), maxOf(maxVideoHeight, 2160))
+                    .setExceedVideoConstraintsIfNecessary(true)
                     .setForceHighestSupportedBitrate(false)
                     .setPreferredAudioLanguages("hin", "hi", "eng", "en")
                     .setPreferredTextLanguageAndRoleFlagsToCaptioningManagerSettings(this@PlayerEngine.context)
@@ -151,9 +154,14 @@ class PlayerEngine(
 
         // 6. Anti-ISP Censorship, Behind-Live-Window Recovery & Multi-Mirror Failover Listener
         player.addListener(object : Player.Listener {
+            override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) {
+                android.util.Log.i("PlayerEngine", ">>> onVideoSizeChanged: ${videoSize.width}x${videoSize.height} (ratio=${videoSize.pixelWidthHeightRatio})")
+            }
+
             override fun onPlaybackStateChanged(playbackState: Int) {
                 if (playbackState == Player.STATE_READY) {
                     hasPlaybackStartedForCurrentChannel = true
+                    consecutiveServerErrorRetries = 0
                     val ch = currentChannel ?: return
                     onStreamPlaybackReady?.invoke(ch, isCurrentlyProxied)
                 }
@@ -161,6 +169,20 @@ class PlayerEngine(
 
             override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
                 val channel = currentChannel ?: return
+                for (group in tracks.groups) {
+                    for (i in 0 until group.length) {
+                        if (group.isTrackSelected(i)) {
+                            val f = group.getTrackFormat(i)
+                            val typeStr = when (group.type) {
+                                androidx.media3.common.C.TRACK_TYPE_VIDEO -> "VIDEO"
+                                androidx.media3.common.C.TRACK_TYPE_AUDIO -> "AUDIO"
+                                androidx.media3.common.C.TRACK_TYPE_TEXT -> "TEXT"
+                                else -> "OTHER"
+                            }
+                            android.util.Log.i("PlayerEngine", ">>> Selected Track: [$typeStr] id=${f.id}, res=${f.width}x${f.height}, lang=${f.language}, mime=${f.sampleMimeType}, label=${f.label}, br=${f.bitrate}")
+                        }
+                    }
+                }
                 // Check if video track exists in stream but is NOT supported (e.g. MPEG-2 on devices without MPEG-2 decoder)
                 val videoGroups = tracks.groups.filter { it.type == androidx.media3.common.C.TRACK_TYPE_VIDEO }
                 if (videoGroups.isNotEmpty()) {
@@ -193,6 +215,21 @@ class PlayerEngine(
                         error.cause is androidx.media3.exoplayer.hls.playlist.HlsPlaylistTracker.PlaylistResetException
                 if (isLiveWindowIssue) {
                     android.util.Log.w("PlayerEngine", "Live window reset on ${channel.name}! Seeking to live edge...")
+                    hasPlaybackStartedForCurrentChannel = false
+                    consecutiveStarvationTicks = 0
+                    player.seekToDefaultPosition()
+                    player.prepare()
+                    player.play()
+                    return
+                }
+
+                // Check 1.5: Transient HTTP 5xx Server Jitter recovery (e.g. Balaji Broadband packager brief 500)
+                val isTransientServerJitter = error.cause is androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException &&
+                        (error.cause as androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException).responseCode in 500..504
+                if (isTransientServerJitter && consecutiveServerErrorRetries < 3) {
+                    consecutiveServerErrorRetries++
+                    val code = (error.cause as androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException).responseCode
+                    android.util.Log.w("PlayerEngine", "Transient HTTP 5xx error ($code) on ${channel.name}! Retrying live edge ($consecutiveServerErrorRetries/3)...")
                     hasPlaybackStartedForCurrentChannel = false
                     consecutiveStarvationTicks = 0
                     player.seekToDefaultPosition()
@@ -273,6 +310,18 @@ class PlayerEngine(
                         totalStages = 0
                     )
                 )
+                // Resilience retry for single-stream feeds before unrecoverable death
+                if (backupUrls.isEmpty()) {
+                    stages.add(
+                        HealingStage(
+                            url = primaryUrl,
+                            isProxied = false,
+                            description = "Re-syncing Primary Stream (${primaryTier.tierLabel})...",
+                            stageNumber = 0,
+                            totalStages = 0
+                        )
+                    )
+                }
             }
             // Primary via Cloudflare Edge Shield (Only for tiers that benefit from proxy)
             if (canPrimaryUseProxy) {
@@ -432,6 +481,11 @@ class PlayerEngine(
         val sessionId = currentSessionId
         userSelectedAudioTrack = false
         userSelectedSubtitleTrack = false
+        player.trackSelectionParameters = player.trackSelectionParameters
+            .buildUpon()
+            .clearOverridesOfType(androidx.media3.common.C.TRACK_TYPE_AUDIO)
+            .clearOverridesOfType(androidx.media3.common.C.TRACK_TYPE_TEXT)
+            .build()
 
         // P0-MED-03: Stop zombie timeshift capture if running
         if (isTimeshiftingMode || timeshiftRecorder.isCapturing.get()) {
@@ -478,14 +532,15 @@ class PlayerEngine(
     }
 
     fun getAudioTracks(): List<com.naksh.liteiptv.model.TrackItem> {
-        val list = mutableListOf<com.naksh.liteiptv.model.TrackItem>()
+        val rawList = mutableListOf<com.naksh.liteiptv.model.TrackItem>()
         val currentTracks = player.currentTracks
 
         for (group in currentTracks.groups) {
             if (group.type == androidx.media3.common.C.TRACK_TYPE_AUDIO) {
+                val groupId = group.mediaTrackGroup.id.lowercase()
                 for (i in 0 until group.length) {
                     val format = group.getTrackFormat(i)
-                    val langCode = format.language ?: ""
+                    val langCode = format.language?.trim()?.lowercase() ?: ""
                     val langName = if (langCode.isNotBlank()) {
                         try {
                             java.util.Locale(langCode).displayLanguage.replaceFirstChar { it.uppercase() }
@@ -502,19 +557,52 @@ class PlayerEngine(
                         langName
                     }
 
-                    list.add(
+                    // Score quality: Give high score to HD/98k groups; penalize low-res thumbnail groups (e.g. 33kbps or group-id containing "33", "low", "180")
+                    val isLowQualityGroup = groupId.contains("33") || groupId.contains("low") || groupId.contains("180")
+                    val bitrateScore = if (format.bitrate > 0) format.bitrate else if (isLowQualityGroup) 32000 else 96000
+
+                    rawList.add(
                         com.naksh.liteiptv.model.TrackItem(
                             id = "audio_${group.mediaTrackGroup.id}_$i",
                             title = title,
                             trackGroup = group.mediaTrackGroup,
                             trackIndex = i,
-                            isSelected = group.isTrackSelected(i)
+                            isSelected = group.isTrackSelected(i),
+                            language = langCode.ifBlank { null },
+                            bitrate = bitrateScore
                         )
                     )
                 }
             }
         }
-        return list
+
+        // Sort: Currently selected first, then highest quality/bitrate audio groups (e.g. audio-aacl-98 before audio-aacl-33)
+        rawList.sortWith(
+            compareByDescending<com.naksh.liteiptv.model.TrackItem> { it.isSelected }
+                .thenByDescending { it.bitrate }
+        )
+
+        // Deduplicate: Keep highest quality rendition per language/title
+        val deduplicated = mutableListOf<com.naksh.liteiptv.model.TrackItem>()
+        val seenKeys = mutableSetOf<String>()
+
+        // 1. First pass: Add all currently selected tracks so active state is never lost
+        rawList.filter { it.isSelected }.forEach { track ->
+            val key = track.language ?: track.title.lowercase()
+            if (seenKeys.add(key)) {
+                deduplicated.add(track)
+            }
+        }
+
+        // 2. Second pass: Add remaining unique unselected tracks (already sorted by quality)
+        rawList.filter { !it.isSelected }.forEach { track ->
+            val key = track.language ?: track.title.lowercase()
+            if (seenKeys.add(key)) {
+                deduplicated.add(track)
+            }
+        }
+
+        return deduplicated
     }
 
     fun getSubtitleTracks(): List<com.naksh.liteiptv.model.TrackItem> {
@@ -529,16 +617,18 @@ class PlayerEngine(
                 title = "Off",
                 trackGroup = null,
                 trackIndex = -1,
-                isSelected = isSubtitleDisabled
+                isSelected = isSubtitleDisabled,
+                language = null
             )
         )
 
+        val rawList = mutableListOf<com.naksh.liteiptv.model.TrackItem>()
         val currentTracks = player.currentTracks
         for (group in currentTracks.groups) {
             if (group.type == androidx.media3.common.C.TRACK_TYPE_TEXT) {
                 for (i in 0 until group.length) {
                     val format = group.getTrackFormat(i)
-                    val langCode = format.language ?: ""
+                    val langCode = format.language?.trim()?.lowercase() ?: ""
                     val langName = if (langCode.isNotBlank()) {
                         try {
                             java.util.Locale(langCode).displayLanguage.replaceFirstChar { it.uppercase() }
@@ -549,31 +639,52 @@ class PlayerEngine(
                         format.label ?: "Subtitle ${i + 1}"
                     }
 
-                    list.add(
+                    rawList.add(
                         com.naksh.liteiptv.model.TrackItem(
                             id = "sub_${group.mediaTrackGroup.id}_$i",
                             title = langName,
                             trackGroup = group.mediaTrackGroup,
                             trackIndex = i,
-                            isSelected = !isSubtitleDisabled && group.isTrackSelected(i)
+                            isSelected = !isSubtitleDisabled && group.isTrackSelected(i),
+                            language = langCode.ifBlank { null }
                         )
                     )
                 }
+            }
+        }
+
+        val seenKeys = mutableSetOf<String>()
+        rawList.filter { it.isSelected }.forEach { track ->
+            val key = track.language ?: track.title.lowercase()
+            if (seenKeys.add(key)) {
+                list.add(track)
+            }
+        }
+        rawList.filter { !it.isSelected }.forEach { track ->
+            val key = track.language ?: track.title.lowercase()
+            if (seenKeys.add(key)) {
+                list.add(track)
             }
         }
         return list
     }
 
     fun selectAudioTrack(trackItem: com.naksh.liteiptv.model.TrackItem) {
-        val tg = trackItem.trackGroup ?: return
         userSelectedAudioTrack = true
+        player.videoScalingMode = androidx.media3.common.C.VIDEO_SCALING_MODE_SCALE_TO_FIT
+        val tg = trackItem.trackGroup ?: return
         val override = androidx.media3.common.TrackSelectionOverride(tg, trackItem.trackIndex)
-        player.trackSelectionParameters = player.trackSelectionParameters
+        val lang = trackItem.language
+        val builder = player.trackSelectionParameters
             .buildUpon()
             .clearOverridesOfType(androidx.media3.common.C.TRACK_TYPE_AUDIO)
             .setOverrideForType(override)
-            .build()
-        android.util.Log.i("PlayerEngine", "User manually selected audio track: ${trackItem.title}")
+
+        if (!lang.isNullOrBlank()) {
+            builder.setPreferredAudioLanguage(lang)
+        }
+        player.trackSelectionParameters = builder.build()
+        android.util.Log.i("PlayerEngine", "User manually selected audio track: ${trackItem.title} in group ${tg.id} (index ${trackItem.trackIndex})")
     }
 
     fun selectSubtitleTrack(trackItem: com.naksh.liteiptv.model.TrackItem) {
@@ -587,15 +698,25 @@ class PlayerEngine(
                 .build()
             android.util.Log.i("PlayerEngine", "User manually disabled subtitles")
         } else {
-            // Enable specific subtitle track
-            val override = androidx.media3.common.TrackSelectionOverride(trackItem.trackGroup, trackItem.trackIndex)
-            player.trackSelectionParameters = player.trackSelectionParameters
-                .buildUpon()
-                .setTrackTypeDisabled(androidx.media3.common.C.TRACK_TYPE_TEXT, false)
-                .clearOverridesOfType(androidx.media3.common.C.TRACK_TYPE_TEXT)
-                .setOverrideForType(override)
-                .build()
-            android.util.Log.i("PlayerEngine", "User manually selected subtitle track: ${trackItem.title}")
+            val lang = trackItem.language
+            if (!lang.isNullOrBlank()) {
+                player.trackSelectionParameters = player.trackSelectionParameters
+                    .buildUpon()
+                    .setTrackTypeDisabled(androidx.media3.common.C.TRACK_TYPE_TEXT, false)
+                    .clearOverridesOfType(androidx.media3.common.C.TRACK_TYPE_TEXT)
+                    .setPreferredTextLanguage(lang)
+                    .build()
+                android.util.Log.i("PlayerEngine", "User manually selected subtitle language: $lang (${trackItem.title})")
+            } else {
+                val override = androidx.media3.common.TrackSelectionOverride(trackItem.trackGroup, trackItem.trackIndex)
+                player.trackSelectionParameters = player.trackSelectionParameters
+                    .buildUpon()
+                    .setTrackTypeDisabled(androidx.media3.common.C.TRACK_TYPE_TEXT, false)
+                    .clearOverridesOfType(androidx.media3.common.C.TRACK_TYPE_TEXT)
+                    .setOverrideForType(override)
+                    .build()
+                android.util.Log.i("PlayerEngine", "User manually selected subtitle track override: ${trackItem.title}")
+            }
         }
     }
 
@@ -641,17 +762,15 @@ class PlayerEngine(
         val isHindiTarget = channel.language == "hin" || channel.target_lang?.equals("Hindi", ignoreCase = true) == true
         if (isHindiTarget) {
             val hindiTrack = audioTracks.find {
+                it.language?.startsWith("hi", ignoreCase = true) == true ||
                 it.title.contains("hin", ignoreCase = true) ||
                 it.title.contains("hindi", ignoreCase = true)
             }
-            if (hindiTrack != null && !hindiTrack.isSelected && hindiTrack.trackGroup != null) {
+            if (hindiTrack != null && !hindiTrack.isSelected) {
                 android.util.Log.i("PlayerEngine", "Auto-locking audio track to Hindi: ${hindiTrack.title} for ${channel.name}")
-                val override = androidx.media3.common.TrackSelectionOverride(hindiTrack.trackGroup, hindiTrack.trackIndex)
-                player.trackSelectionParameters = player.trackSelectionParameters
-                    .buildUpon()
-                    .clearOverridesOfType(androidx.media3.common.C.TRACK_TYPE_AUDIO)
-                    .setOverrideForType(override)
-                    .build()
+                selectAudioTrack(hindiTrack)
+                // Keep manual override flag false so this is treated as auto-default, not user lock
+                userSelectedAudioTrack = false
             }
         }
     }

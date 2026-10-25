@@ -12,7 +12,8 @@
         android:id="@+id/mobilePlayerView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        app:surface_type="surface_view"
+        app:surface_type="texture_view"
+        app:resize_mode="fit"
         app:use_controller="false" />
 
     <!-- 2. Centered Buffering Progress -->
