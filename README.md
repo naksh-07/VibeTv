@@ -13,13 +13,13 @@
 
 ### 📥 Downloads
 
-- 📱 **[VibeTv Mobile v1.8.0 (release/VibeTv-Mobile-v1.8.0.apk)](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/release/VibeTv-Mobile-v1.8.0.apk)** — **64.1 MB** ([GitHub Release v1.8.0](https://github.com/naksh-07/VibeTv/releases/tag/v1.8.0))
-  *(Active Development Focus: Android 8.0 to Android 15, Zero-Buffer Perception Engine, Best-in-Breed Edge Proxy, 38 Curated Elite Channels, 2-Tier Ergonomic Player HUD, Touch Gestures, Seamless PiP, Native WebVTT/CEA-608 Subtitles, JioTV Synchronized 24h EPG, Encrypted Timeshift & DVR Auto-Save)*
+- 📱 **[VibeTv Mobile v1.8.9 (release/VibeTv-Mobile-v1.8.9.apk)](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/release/VibeTv-Mobile-v1.8.9.apk)** — **64.2 MB**
+  *(Active Production Release: Android 8.0 to Android 15, HLS Multi-Audio Stride & 5xx Jitter Defense [ADR 012], Zero-Buffer Perception Engine [ADR 010], Best-in-Breed Edge Proxy [ADR 011], 38 Curated Elite Channels, 2-Tier Ergonomic Player HUD, Touch Gestures, Seamless PiP, Native WebVTT/CEA-608 Subtitles, JioTV Synchronized 24h EPG, Encrypted Timeshift & DVR Auto-Save)*
 - 📺 **[VibeTv TV v1.0 (release/VibeTv-TV-v1.0.apk)](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/release/VibeTv-TV-v1.0.apk)** — **18.5 MB**
-  *(Android TV 9+ / 1GB RAM DTH Remote Edition — Next in pipeline for 1GB RAM-calibrated upgrade)*
+  *(Android TV 9+ / 1GB RAM DTH Remote Edition — Permanently frozen)*
 
 > [!IMPORTANT]
-> **TV Platform Status**: The Android TV edition is the **Android TV 9+ / 1GB RAM DTH Remote Edition** (next in pipeline for a 1GB RAM-calibrated upgrade). Current active engineering focus is dedicated to **VibeTV Mobile** targeting Android 15 smartphones.
+> **TV Platform Status**: The Android TV edition is permanently frozen (`release/VibeTv-TV-v1.0.apk`). Current active engineering focus is 100% dedicated to **VibeTV Mobile** targeting modern Android 15 smartphones.
 
 ---
 
@@ -31,6 +31,7 @@
 | **CPU Architecture** | Modern 64-bit (`arm64-v8a`) + universal fallback (`armeabi-v7a`, `x86_64`) |
 | **Display Optimization** | High refresh rates (90Hz / 120Hz / 144Hz AMOLED), Edge-to-Edge immersion, Display Cutouts / Punch-holes |
 | **Touch UX** | 100% Touch-First: Vertical swipe (Brightness left, Volume right), double-tap seek, pinch-to-zoom aspect ratios |
+| **Audio & Stride Defense** | HLS Multi-Audio Group Demotion Defense & TextureView Stride Protection (ADR 012): Min-video constraints (`640x360`), high-bitrate group scoring/override, and transient 5xx jitter retry |
 | **Perception Engine** | Zero-Buffer Perception Engine (ADR 010): Asymmetric Elastic Buffer (`bufferForPlaybackMs = 400ms`), Sonic WSOLA micro-rate time-warping ($0.95\times - 1.05\times$), 800ms debounced ghost-frame hold |
 | **Edge Proxy Shield** | Best-in-Breed Edge Proxy (ADR 011): Manifest-Only HLS Smart Passthrough (99% bandwidth offload), raw TCP socket client (`cloudflare:sockets`) for custom raw IP origins (Nat Geo HD `:8080`), 301/302 Location rewriting |
 | **Player HUD** | 2-Tier Ergonomic Touch HUD: Tier 1 (info, badge, PiP) and Tier 2 (TV Guide, Subtitle, Audio, Aspect Ratio, DVR), eliminating portrait mode collapse |
@@ -286,14 +287,14 @@ Instant Zapping     Toggle Translucent      If Drawer Open:
 ```powershell
 $env:JAVA_HOME = "C:\Users\Suraj\.jdks\jdk-17.0.12+7"
 $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
-.\gradlew.bat assembleRelease
+.\gradlew.bat assembleMobileRelease
 ```
-- **Output Artifact**: [`release/VibeTv-Mobile-v1.8.0.apk`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/release/VibeTv-Mobile-v1.8.0.apk) (**64.1 MB**, R8 minified & shrink-wrapped)
+- **Output Artifact**: [`release/VibeTv-Mobile-v1.8.9.apk`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/release/VibeTv-Mobile-v1.8.9.apk) (**64.2 MB**, R8 minified & shrink-wrapped)
 
 ### 2. Deploy to Android Device / Emulator via ADB
 ```powershell
 # Install on running device or emulator
-adb install -r release/VibeTv-Mobile-v1.8.0.apk
+adb install -r release/VibeTv-Mobile-v1.8.9.apk
 
 # Launch VibeTV Mobile
 adb shell am start -n com.naksh.liteiptv/.ui.HomeActivity
@@ -301,9 +302,10 @@ adb shell am start -n com.naksh.liteiptv/.ui.HomeActivity
 
 ### 3. Run Android Unit Tests
 ```powershell
+$env:PATH = ($env:PATH -split ';' | Where-Object { $_ -notmatch 'Program Files' }) -join ';'
 .\gradlew.bat testMobileDebugUnitTest
 ```
-*(39/39 passing unit tests covering ClientFeatureAuditTest and playback engines)*
+*(43/43 passing unit tests covering ClientFeatureAuditTest, StreamCipherEngineTest, TimeshiftRecorderTest, and playback engines)*
 
 ### 4. Deploy Cloudflare Edge Backend
 ```powershell
@@ -320,6 +322,7 @@ All engineering specifications, architectural decision records, and runbooks are
 
 | Specification Document | Focus Area | Architectural Reference |
 |:---|:---|:---:|
+| **[`docs/HLS_MULTI_AUDIO_AND_STRIDE_PROTECTION.md`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/HLS_MULTI_AUDIO_AND_STRIDE_PROTECTION.md)** | HLS Multi-Audio Demotion Defense, TextureView Stride Protection, High-bitrate audio scoring, HTTP 5xx Jitter Resilience | ADR 012 |
 | **[`docs/ZERO_BUFFER_PERCEPTION_ENGINE.md`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/ZERO_BUFFER_PERCEPTION_ENGINE.md)** | Zero-Buffer Perception Engine, Asymmetric Elastic Buffer, Sonic WSOLA time-warping, 800ms debounce hold, 4 Jugaad Shields | ADR 010 |
 | **[`docs/BEST_IN_BREED_EDGE_PROXY_ARCHITECTURE.md`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/BEST_IN_BREED_EDGE_PROXY_ARCHITECTURE.md)** | Best-in-Breed Edge Proxy, Manifest-Only Smart Passthrough, raw TCP socket client, 301/302 Location rewriting | ADR 011 |
 | **[`docs/EDGE_SSOT_AND_DUMB_CLIENT_ARCHITECTURE.md`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/EDGE_SSOT_AND_DUMB_CLIENT_ARCHITECTURE.md)** | Edge Single Source of Truth (SSoT), dynamic dumb-client, zero-recompile catalog updates | ADR 009 |
@@ -330,7 +333,7 @@ All engineering specifications, architectural decision records, and runbooks are
 | **[`docs/CHANNEL_PLAYBACK_RUNBOOK.md`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/CHANNEL_PLAYBACK_RUNBOOK.md)** | Operational verification runbook, failover order, mirror testing procedures | Operations |
 | **[`docs/UNIVERSAL_PLAYBACK_ARCHITECTURE.md`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/UNIVERSAL_PLAYBACK_ARCHITECTURE.md)** | Media3 ExoPlayer configuration, codec compatibility, hardware rendering | Player Engine |
 | **[`docs/DESIGN_SYSTEM_LIGHT.md`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/DESIGN_SYSTEM_LIGHT.md)** | Mobile UI typography, Material 3 glassmorphism, accent colors, touch targets | Design System |
-| **[`.agents/memory/decisions.md`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/.agents/memory/decisions.md)** | Complete Architectural Decision Records (ADR 001 through ADR 011) and Release Milestones | Architecture Ledger |
+| **[`.agents/memory/decisions.md`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/.agents/memory/decisions.md)** | Complete Architectural Decision Records (ADR 001 through ADR 012) and Release Milestones | Architecture Ledger |
 
 ---
 
