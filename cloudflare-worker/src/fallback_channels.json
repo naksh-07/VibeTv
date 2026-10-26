@@ -901,7 +901,8 @@
     "country": "IN",
     "language": "hin",
     "target_lang": "Hindi",
-    "stream_preset": "dth_satellite"
+    "stream_preset": "dth_satellite",
+    "quality": "1080p"
   },
   {
     "id": 8002,
@@ -914,7 +915,8 @@
     "country": "IN",
     "language": "hin",
     "target_lang": "Hindi",
-    "stream_preset": "dth_satellite"
+    "stream_preset": "dth_satellite",
+    "quality": "576p"
   },
   {
     "id": 8003,
@@ -927,7 +929,8 @@
     "country": "IN",
     "language": "hin",
     "target_lang": "Hindi",
-    "stream_preset": "dth_satellite"
+    "stream_preset": "dth_satellite",
+    "quality": "1080p"
   },
   {
     "id": 8004,
@@ -940,7 +943,8 @@
     "country": "IN",
     "language": "hin",
     "target_lang": "Hindi",
-    "stream_preset": "dth_satellite"
+    "stream_preset": "dth_satellite",
+    "quality": "1080p"
   },
   {
     "id": 8005,
@@ -953,7 +957,8 @@
     "country": "IN",
     "language": "hin",
     "target_lang": "Hindi",
-    "stream_preset": "dth_satellite"
+    "stream_preset": "dth_satellite",
+    "quality": "1080p"
   },
   {
     "id": 8006,
@@ -966,7 +971,8 @@
     "country": "IN",
     "language": "hin",
     "target_lang": "Hindi",
-    "stream_preset": "dth_satellite"
+    "stream_preset": "dth_satellite",
+    "quality": "576p"
   },
   {
     "id": 8007,
@@ -979,7 +985,8 @@
     "country": "IN",
     "language": "hin",
     "target_lang": "Hindi",
-    "stream_preset": "dth_satellite"
+    "stream_preset": "dth_satellite",
+    "quality": "1080p"
   },
   {
     "id": 8008,
@@ -992,7 +999,8 @@
     "country": "IN",
     "language": "hin",
     "target_lang": "Hindi",
-    "stream_preset": "dth_satellite"
+    "stream_preset": "dth_satellite",
+    "quality": "576p"
   },
   {
     "id": 8009,
@@ -1005,7 +1013,8 @@
     "country": "IN",
     "language": "hin",
     "target_lang": "Hindi",
-    "stream_preset": "dth_satellite"
+    "stream_preset": "dth_satellite",
+    "quality": "576p"
   },
   {
     "id": 8010,
@@ -1018,7 +1027,8 @@
     "country": "IN",
     "language": "hin",
     "target_lang": "Hindi",
-    "stream_preset": "dth_satellite"
+    "stream_preset": "dth_satellite",
+    "quality": "576p"
   },
   {
     "id": 8011,
@@ -1031,7 +1041,8 @@
     "country": "IN",
     "language": "hin",
     "target_lang": "Hindi",
-    "stream_preset": "dth_satellite"
+    "stream_preset": "dth_satellite",
+    "quality": "576p"
   },
   {
     "id": 8012,
@@ -1044,7 +1055,8 @@
     "country": "IN",
     "language": "hin",
     "target_lang": "Hindi",
-    "stream_preset": "dth_satellite"
+    "stream_preset": "dth_satellite",
+    "quality": "576p"
   },
   {
     "id": 8013,
@@ -1057,7 +1069,8 @@
     "country": "IN",
     "language": "eng",
     "target_lang": "English",
-    "stream_preset": "dth_satellite"
+    "stream_preset": "dth_satellite",
+    "quality": "720p"
   },
   {
     "id": 8014,
@@ -1070,7 +1083,8 @@
     "country": "IN",
     "language": "eng",
     "target_lang": "English",
-    "stream_preset": "dth_satellite"
+    "stream_preset": "dth_satellite",
+    "quality": "1080p"
   },
   {
     "id": 8015,
@@ -1083,7 +1097,8 @@
     "country": "IN",
     "language": "eng",
     "target_lang": "English",
-    "stream_preset": "dth_satellite"
+    "stream_preset": "dth_satellite",
+    "quality": "1080p"
   },
   {
     "id": 8016,
@@ -1096,7 +1111,8 @@
     "country": "IN",
     "language": "eng",
     "target_lang": "English",
-    "stream_preset": "dth_satellite"
+    "stream_preset": "dth_satellite",
+    "quality": "576p"
   },
   {
     "id": 8017,
@@ -1109,6 +1125,7 @@
     "country": "IN",
     "language": "eng",
     "target_lang": "English",
-    "stream_preset": "dth_satellite"
+    "stream_preset": "dth_satellite",
+    "quality": "576p"
   }
 ]

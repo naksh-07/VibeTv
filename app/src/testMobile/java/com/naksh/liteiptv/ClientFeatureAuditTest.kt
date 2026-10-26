@@ -228,7 +228,9 @@ class ClientFeatureAuditTest {
             2106, 1001, 1123, 1250, 1050, 1080
         )
 
-        val ALL_37_IDS = INITIAL_13_IDS + EXPANDED_24_IDS
+        val TATA_PLAY_17_IDS = (8001..8017).toSet()
+
+        val ALL_54_IDS = INITIAL_13_IDS + EXPANDED_24_IDS + TATA_PLAY_17_IDS
 
         val VALID_CATEGORIES = setOf(
             "Wildlife & Nature",
@@ -244,7 +246,8 @@ class ClientFeatureAuditTest {
             "Entertainment",
             "News",
             "Sports",
-            "Movies"
+            "Movies",
+            "Kids & Animation"
         )
     }
 
@@ -256,7 +259,7 @@ class ClientFeatureAuditTest {
         val content = assetFile.readText()
         val jsonArray = JSONArray(content)
 
-        assertEquals("Total channels in channels.json must be exactly 37", 37, jsonArray.length())
+        assertEquals("Total channels in channels.json must be exactly 54", 54, jsonArray.length())
 
         val encounteredIds = mutableSetOf<Int>()
 
@@ -277,7 +280,7 @@ class ClientFeatureAuditTest {
             assertTrue("Channel ID must be positive: $id", id > 0)
             assertFalse("Duplicate channel ID detected: $id ($name)", encounteredIds.contains(id))
             encounteredIds.add(id)
-            assertTrue("Channel ID $id must be in canonical 37 list", ALL_37_IDS.contains(id))
+            assertTrue("Channel ID $id must be in canonical 54 list", ALL_54_IDS.contains(id))
 
             // 2. Name & Category
             assertTrue("Channel $id name cannot be blank", name.isNotBlank())
@@ -310,7 +313,7 @@ class ClientFeatureAuditTest {
             }
         }
 
-        assertEquals("Exactly 37 unique channel IDs must be processed", 37, encounteredIds.size)
+        assertEquals("Exactly 54 unique channel IDs must be processed", 54, encounteredIds.size)
     }
 
     @Test
@@ -411,8 +414,8 @@ class ClientFeatureAuditTest {
             if (isSub) subtitledCount++
         }
 
-        assertEquals("Total channels in catalog", 37, jsonArray.length())
-        assertTrue("Hindi channels should have significant presence (>= 9)", hindiCount >= 9)
+        assertEquals("Total channels in catalog", 54, jsonArray.length())
+        assertTrue("Hindi channels should have significant presence (>= 15)", hindiCount >= 15)
         assertTrue("English channels should have strong presence (>= 20)", englishCount >= 20)
         assertTrue("Subtitled channels should have at least 8 channels", subtitledCount >= 8)
     }
@@ -424,12 +427,12 @@ class ClientFeatureAuditTest {
         val loadedIds = mutableListOf<Int>()
         for (i in 0 until jsonArray.length()) {
             val id = jsonArray.getJSONObject(i).getInt("id")
-            if (id in ALL_37_IDS) {
+            if (id in ALL_54_IDS) {
                 loadedIds.add(id)
             }
         }
 
-        assertEquals("All 37 channels are accepted by the repository dynamically", 37, loadedIds.size)
+        assertEquals("All 54 channels are accepted by the repository dynamically", 54, loadedIds.size)
     }
 
     @Test
