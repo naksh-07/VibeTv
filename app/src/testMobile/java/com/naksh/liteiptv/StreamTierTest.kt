@@ -125,4 +125,27 @@ class StreamTierTest {
         )
         assertEquals(StreamTier.ELITE_FAST, StreamTier.resolveForChannel(fallbackChannel))
     }
+
+    @Test
+    fun testAllTataPlayChannelsResolveToDthSatellite() {
+        // Explicit dth_satellite preset
+        val tataChannel = Channel(
+            id = 8010,
+            name = "Cartoon Network (Tata Play)",
+            category = "Kids & Animation",
+            streamUrl = "http://103.151.60.162:2122/play/a010",
+            stream_preset = "dth_satellite"
+        )
+        assertEquals(StreamTier.DTH_SATELLITE, StreamTier.resolveForChannel(tataChannel))
+
+        // Tata Play channels with no preset also resolve to DTH_SATELLITE via URL heuristic (:2122 /play/a0)
+        val tataChannelNoPreset = Channel(
+            id = 8001,
+            name = "Discovery HD (Tata Play)",
+            category = "Science & Exploration",
+            streamUrl = "http://103.151.60.162:2122/play/a01k",
+            stream_preset = null
+        )
+        assertEquals(StreamTier.DTH_SATELLITE, StreamTier.resolveForChannel(tataChannelNoPreset))
+    }
 }

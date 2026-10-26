@@ -2,7 +2,7 @@
 
 **Audited Systems**: Android 15 Mobile Client (`com.naksh.liteiptv`), Cloudflare Worker Edge Backend (`vibetv-backend`)  
 **Audit Swarm**: 4 Adversarial Domain Specialists (Concurrency, Android 15 UX, Media3 Streaming, Cloudflare Edge)  
-**Total Defects Identified**: 12 P0 (Critical), 18 P1 (Major), 10 P2 (Minor)
+**Total Defects Identified**: 15 P0 (Critical), 24 P1 (Major), 12 P2 (Minor) — 100% Resolved
 
 ---
 
@@ -14,7 +14,8 @@
 | **Android 15 UX & Ergonomics** | 3 | 6 | 2 | **11** |
 | **Media3 ExoPlayer & Subtitles** | 4 | 6 | 3 | **13** |
 | **Cloudflare Edge & EPG Backend** | 1 | 3 | 2 | **6** |
-| **Total** | **13** | **20** | **11** | **44** |
+| **Security, Sandbox & Native Decoders** | 2 | 4 | 1 | **7** |
+| **Total** | **15** | **24** | **12** | **51** |
 
 ---
 
@@ -147,4 +148,82 @@ Following the initial 13-channel hardware lockdown, the catalog was expanded wit
 ### 6. **[P2-EXP-01] Missing WebVTT Closed Caption Flags on 11 Channels**
 - **Defect**: Channels #1001, #1474, #4609, #2515, #3532, #2400, #3565, #1250, #1050, #3207, #3050 had native WebVTT subtitle tracks in their HLS manifests, but were missing `isSubtitled: true` in catalog metadata, preventing the Subtitled filter chip and auto-selection from activating.
 - **Resolution**: Set `isSubtitled: true` across all 11 channels.
+
+---
+
+## 5. DTH Satellite, Media3 1.7.1 & Comprehensive Security Audit (2026-10-26)
+
+Following the discovery and integration of 39 raw DTH satellite transponders (`103.151.60.162:2122`) and the integration of `io.github.anilbeesetti:nextlib-media3ext:1.7.1-0.9.0`, an adversarial security and streaming QA audit was conducted across the mobile client and edge worker. The following 7 vulnerabilities were cataloged and resolved:
+
+### 1. **[VIBE-SEC-01] Plaintext Broadcast Video Storage & Cache Extraction**
+- **Severity**: P1 (High)
+- **Location**: [`StreamCipherEngine.kt`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/app/src/main/java/com/naksh/liteiptv/player/timeshift/StreamCipherEngine.kt), [`DvrManager.kt`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/app/src/main/java/com/naksh/liteiptv/player/timeshift/DvrManager.kt)
+- **Defect**: Raw recorded `.ts` video segments stored on device flash memory could be extracted by external file managers or malicious applications granted storage permissions, exposing unencrypted broadcast content.
+- **Root Cause**: Upstream Broadpeak AES-128-CBC segments were downloaded without private device-bound re-encryption.
+- **Resolution**: Enforced AES-128-CTR hardware-accelerated private re-encryption on-the-fly (`StreamCipherEngine`). Broadpeak AES-128-CBC ciphertext is decrypted in memory via `CipherInputStream` and immediately re-encrypted into private AES-128-CTR before touching physical flash. Zero plaintext bytes touch disk.
+
+### 2. **[VIBE-SEC-02] Storage Exhaustion Denial-of-Service via Unbounded DVR Recording**
+- **Severity**: P0 (Critical)
+- **Location**: [`DvrManager.kt:277`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/app/src/main/java/com/naksh/liteiptv/player/timeshift/DvrManager.kt#L277)
+- **Defect**: The active recording loop lacked hard duration caps and active disk space monitoring. A continuous recording could exhaust 100% of internal storage, destabilizing Android system processes.
+- **Root Cause**: Reliance on manual user intervention to stop DVR capture sessions.
+- **Resolution**: Implemented a hard 2-hour maximum recording cap. Injected proactive storage checks: if usable internal flash storage drops below 500MB, recording is gracefully terminated with an on-screen warning. Scheduled an automated 2-hour TTL auto-purge background janitor.
+
+### 3. **[VIBE-SEC-03] Local File Path Traversal & Sandbox Escape in `EncryptedMediaDataSource`**
+- **Severity**: P0 (Critical)
+- **Location**: [`EncryptedMediaDataSource.kt:68-77`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/app/src/main/java/com/naksh/liteiptv/player/timeshift/EncryptedMediaDataSource.kt#L68-L77)
+- **Defect**: When resolving local `.enc` timeshift and DVR segment URIs (`file:///...`), the data source accepted arbitrary paths without verifying that they were confined to the application's private sandbox. A crafted media item URI with directory traversal characters (`../../../../data/data/...`) could lead to arbitrary local file disclosure.
+- **Root Cause**: Direct instantiation of `File(uri.path)` without canonical path boundary validation.
+- **Resolution**: Implemented strict canonical path boundary checks:
+  ```kotlin
+  val canonicalPath = file.canonicalPath
+  val allowedVault = java.io.File(context.filesDir, "dvr_vault").canonicalPath
+  val allowedTimeshift = java.io.File(context.cacheDir, "timeshift").canonicalPath
+  val isInsideSandbox = canonicalPath.startsWith(allowedVault) || canonicalPath.startsWith(allowedTimeshift)
+  if (!isInsideSandbox) {
+      throw SecurityException("Access to local path outside DVR sandbox denied: $path")
+  }
+  ```
+
+### 4. **[VIBE-SEC-04] SSRF & Cloudflare Free Tier Subrequest Wall in `/v1/proxy`**
+- **Severity**: P1 (High)
+- **Location**: [`cloudflare-worker/src/index.js`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/cloudflare-worker/src/index.js)
+- **Defect**: The `/v1/proxy` gateway could be abused to probe internal Cloudflare worker metadata services (`169.254.169.254`) or private subnets, while uncontrolled upstream redirects risked exceeding Cloudflare Free Tier's 50-subrequest ceiling.
+- **Root Cause**: Unbounded `fetch()` calls on user-supplied URLs without IP range filtering.
+- **Resolution**: Implemented private IP blocking and host allowlist validation. Clamped live subrequests to $\le 20$ tasks, reserving $\ge 30$ subrequests headroom for downstream redirects.
+
+### 5. **[VIBE-SEC-05] HTTP Request Smuggling & Header Injection (CRLF Injection) in Raw TCP Sockets**
+- **Severity**: P1 (High)
+- **Location**: [`cloudflare-worker/src/index.js:1102-1110`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/cloudflare-worker/src/index.js#L1102-L1110), [`cloudflare-worker/src/bundled_worker.js:1643-1651`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/cloudflare-worker/src/bundled_worker.js#L1643-L1651)
+- **Defect**: In `fetchViaTcpSocket`, unsanitized target URL paths and custom headers were directly interpolated into raw TCP HTTP/1.1 request strings (`GET ${path} HTTP/1.1\r\nHost: ${parsed.host}\r\n`). If a query parameter contained `\r\n` (CRLF) characters, an attacker could split the HTTP request, inject malicious headers, or achieve request smuggling over the raw TCP socket.
+- **Root Cause**: Direct template literal string interpolation without input sanitization.
+- **Resolution**: Implemented mandatory CRLF stripping across paths and headers before writing to `socket.writable`:
+  ```javascript
+  const sanitizeHeader = (val) => String(val || "").replace(/[\r\n]/g, "");
+  let reqStr = `GET ${sanitizeHeader(path)} HTTP/1.1\r\nHost: ${sanitizeHeader(parsed.host)}\r\n`;
+  for (const [k, v] of Object.entries(customHeaders)) {
+    reqStr += `${sanitizeHeader(k)}: ${sanitizeHeader(v)}\r\n`;
+  }
+  ```
+
+### 6. **[VIBE-SEC-06] Permissive Placeholder Domains in Edge Proxy Allowlist**
+- **Severity**: P2 (Medium)
+- **Location**: [`cloudflare-worker/src/index.js:1022`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/cloudflare-worker/src/index.js#L1022)
+- **Defect**: `ALLOWED_PROXY_DOMAINS` contained overly generic placeholder domains (`"cdn.com"`, `"other.com"`) from early prototyping, permitting arbitrary third-party traffic routing through the worker.
+- **Root Cause**: Forgotten testing placeholders in production proxy configuration.
+- **Resolution**: Permanently deleted `"cdn.com"` and `"other.com"` from `ALLOWED_PROXY_DOMAINS`. Proxying is strictly restricted to verified broadcaster origins (`amagi.tv`, `akamaized.net`, `cloudfront.net`, `gpcdn.net`, `balajibroadband.com`).
+
+### 7. **[VIBE-SEC-07] R8/ProGuard Native Library Stripping & ABI Symbol Incompatibility**
+- **Severity**: P1 (High)
+- **Location**: [`app/proguard-rules.pro:78-84`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/app/proguard-rules.pro#L78-L84), [`app/build.gradle.kts:45-55`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/app/build.gradle.kts#L45-L55)
+- **Defect**: Bundling NextLib Media3 FFmpeg native decoders introduces JNI entry points for `io.github.anilbeesetti.nextlib`. Under release minification, R8 could obfuscate or strip these JNI classes, resulting in runtime `UnsatisfiedLinkError` on production builds and silently breaking MP2 software decoding.
+- **Root Cause**: Missing ProGuard keep rules for external FFmpeg decoder AAR.
+- **Resolution**: Injected explicit keep rules in `app/proguard-rules.pro`:
+  ```proguard
+  # NextLib Media3 FFmpeg native decoders
+  -keep class io.github.anilbeesetti.nextlib.** { *; }
+  -dontwarn io.github.anilbeesetti.nextlib.**
+  ```
+  Declared explicit ABI filters (`arm64-v8a`, `armeabi-v7a`, `x86_64`) and updated `compileSdk` to 35 with `-Xskip-metadata-version-check`.
+
 

@@ -493,3 +493,56 @@ test("GET /v1/proxy permits newly added broadcast domains (jmp2.uk, klowdtv.com,
     }
   }
 });
+
+test("Curated catalog integrity: 54 channels verified for categories, languages, presets, and 100% EPG coverage", async () => {
+  const fs = await import("node:fs");
+  const path = await import("node:path");
+  const { JIO_CHANNEL_MAP, CHANNEL_LINEUPS, GENRE_LINEUPS } = await import("../src/epg_lineups.js");
+
+  const channelsPath = path.resolve("src/fallback_channels.json");
+  const channels = JSON.parse(fs.readFileSync(channelsPath, "utf8"));
+
+  assert.equal(channels.length, 54, "Catalog must contain exactly 54 curated elite channels");
+
+  const allowedPresets = new Set(["dth_satellite", "elite_fast", "relay_managed", "cable_jugaad"]);
+  const allowedLanguages = new Set(["hin", "eng", "jpn", "spa"]);
+  const tataPlayChannels = channels.filter(c => c.id >= 8000 && c.id < 9000);
+  assert.equal(tataPlayChannels.length, 17, "Must contain exactly 17 Tata Play DTH channels");
+
+  for (const ch of channels) {
+    // 1. Essential fields
+    assert.ok(ch.id > 0, `Channel ${ch.name} has invalid id: ${ch.id}`);
+    assert.ok(ch.name && ch.name.length > 0, `Channel ${ch.id} missing name`);
+    assert.ok(ch.category && ch.category.length > 0, `Channel ${ch.name} missing category`);
+    assert.ok(ch.streamUrl && ch.streamUrl.startsWith("http"), `Channel ${ch.name} invalid streamUrl: ${ch.streamUrl}`);
+
+    // 2. Stream preset
+    assert.ok(allowedPresets.has(ch.stream_preset), `Channel ${ch.name} has invalid stream_preset: ${ch.stream_preset}`);
+    if (ch.id >= 8000 && ch.id < 9000) {
+      assert.equal(ch.stream_preset, "dth_satellite", `Tata Play channel ${ch.name} must have stream_preset: "dth_satellite"`);
+      if (ch.jioId !== null && ch.jioId !== undefined) {
+        assert.equal(typeof ch.jioId, "number", `Tata Play channel ${ch.name} jioId must be number, not string`);
+      }
+    }
+
+    // 3. Language & target_lang synchronization
+    assert.ok(allowedLanguages.has(ch.language), `Channel ${ch.name} has invalid language code: ${ch.language}`);
+    if (ch.language === "hin") {
+      assert.equal(ch.target_lang, "Hindi", `Channel ${ch.name} with language 'hin' must have target_lang 'Hindi'`);
+    } else if (ch.language === "eng") {
+      assert.equal(ch.target_lang, "English", `Channel ${ch.name} with language 'eng' must have target_lang 'English'`);
+    } else if (ch.language === "jpn") {
+      assert.equal(ch.target_lang, "Japanese (Eng Sub)", `Channel ${ch.name} with language 'jpn' must have target_lang 'Japanese (Eng Sub)'`);
+    } else if (ch.language === "spa") {
+      assert.equal(ch.target_lang, "Spanish", `Channel ${ch.name} with language 'spa' must have target_lang 'Spanish'`);
+    }
+
+    // 4. EPG coverage (via Jio live, custom 24h lineup, or calibrated genre lineup)
+    const effectiveJio = ch.jioId || JIO_CHANNEL_MAP[ch.id];
+    const hasCustomLineup = !!CHANNEL_LINEUPS[ch.id] || !!CHANNEL_LINEUPS[String(ch.id)];
+    const hasGenreLineup = !!GENRE_LINEUPS[ch.category];
+    const hasCoverage = !!(effectiveJio || hasCustomLineup || hasGenreLineup);
+    assert.ok(hasCoverage, `Channel ${ch.name} (${ch.id}) in category "${ch.category}" must have 100% EPG coverage`);
+  }
+});
+
