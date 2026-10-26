@@ -89,3 +89,13 @@ To guarantee that future updates do NOT repeat these architectural mistakes, eve
 - **Rule**: The client must always retain a local disk cache (`channels_cache.json`) and bundled fallback (`assets/channels.json`).
 - **Why**: If the mobile device is offline or Cloudflare Edge is unreachable, the app must load instantly from disk cache or asset fallback without a black screen or infinite loading spinner.
 
+
+---
+
+## 6. Dynamic Audio Track Architecture & Zero Client-Side Channel Hardcodes (v1.9.0 Fix)
+- **Problem**: Baking channel-specific `when (currentChId)` logic or track inversions directly into `PlayerEngine.kt` violated ADR 009.
+- **Solution**:
+  1. All channel metadata (names, languages, audio groups, presets) lives in the Cloudflare Edge Worker (`/v1/channels`).
+  2. The Android client dynamically maps stream audio tracks without any hardcoded channel IDs.
+  3. Multi-audio channels preserve all authentic manifest tracks (`hi`, `en`, `ta`, `te`).
+  4. Cable jugaad feeds (like `#127 Nat Geo Wild` US feed) are cleanly labeled English in SSoT catalogs.

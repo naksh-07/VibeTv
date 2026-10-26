@@ -3,12 +3,12 @@
     "id": 127,
     "name": "National Geographic Wild HD",
     "category": "Wildlife & Nature",
-    "description": "National Geographic Wild HD (Pristine 60fps feed)",
+    "description": "National Geographic Wild HD (English 60fps feed)",
     "streamUrl": "http://23.237.104.106:8080/USA_NAT_GEO_WILD/index.m3u8",
     "logo": "https://i.imgur.com/MFeyj6q.png",
-    "country": "IN",
-    "language": "hin",
-    "target_lang": "Hindi",
+    "country": "US",
+    "language": "eng",
+    "target_lang": "English",
     "jioId": 1332,
     "tvgId": "NatGeo.in",
     "source": "curated_baseline",
@@ -44,8 +44,8 @@
     "rank_score": 95,
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
-    "isSubtitled": true,
-    "is_subtitled_or_dual": true,
+    "isSubtitled": false,
+    "is_subtitled_or_dual": false,
     "stream_preset": "cable_jugaad"
   },
   {
@@ -92,6 +92,8 @@
     "rank_score": 85,
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
+    "isSubtitled": true,
+    "is_subtitled_or_dual": true,
     "stream_preset": "elite_fast"
   },
   {
@@ -107,8 +109,8 @@
     "quality": "1080p",
     "source": "iptv-org-api",
     "channel_id": "RTDocumentary.ru",
-    "is_subtitled_or_dual": true,
-    "isSubtitled": true,
+    "is_subtitled_or_dual": false,
+    "isSubtitled": false,
     "backupUrls": [],
     "isHealthy": true,
     "rank_score": 80,
@@ -120,7 +122,7 @@
     "id": 480,
     "name": "Sony BBC Earth HD",
     "category": "Nature & Science",
-    "description": "Sony BBC Earth HD (Hindi & English Multi-Audio)",
+    "description": "Sony BBC Earth HD (Hindi, English, Tamil, Telugu Multi-Audio)",
     "streamUrl": "http://live.balajibroadband.com:3500/live/821.m3u8",
     "logo": "https://i.imgur.com/XVUGLxa.png",
     "country": "IN",
@@ -135,7 +137,7 @@
     "rank_score": 75,
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
-    "isSubtitled": true,
+    "isSubtitled": false,
     "is_subtitled_or_dual": true,
     "stream_preset": "cable_jugaad"
   },
@@ -143,7 +145,7 @@
     "id": 506,
     "name": "Travelxp",
     "category": "Travel & Culture",
-    "description": "Travelxp HD (Hindi Broadcast & Dual Audio)",
+    "description": "Travelxp HD (Hindi & English Multi-Audio)",
     "streamUrl": "http://live.balajibroadband.com:3500/live/562.m3u8",
     "logo": "https://i.imgur.com/HUWEnc5.png",
     "country": "IN",
@@ -154,7 +156,7 @@
     "quality": "1080p",
     "source": "iptv-org-api",
     "is_subtitled_or_dual": true,
-    "isSubtitled": true,
+    "isSubtitled": false,
     "backupUrls": [
       "https://amg00416-amg00416c9-samsung-in-4882.playouts.now.amagi.tv/playlist/amg00416-travelxp-travelxphd-samsungin/playlist.m3u8"
     ],
@@ -168,12 +170,12 @@
     "id": 1503,
     "name": "Animal Planet HD",
     "category": "Wildlife & Nature",
-    "description": "Wildlife aur nature",
+    "description": "Wildlife & Nature (English Global Feed)",
     "streamUrl": "https://drk6xq0vhn.gpcdn.net/live/animal_planet_hd_abr/index.m3u8",
     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/2018_Animal_Planet_logo.svg/960px-2018_Animal_Planet_logo.svg.png",
     "country": "IN",
     "language": "eng",
-    "target_lang": "Hindi",
+    "target_lang": "English",
     "jioId": 286,
     "quality": "720p HD",
     "source": "gpcdn",
@@ -295,7 +297,8 @@
     "rank_score": 90,
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
-    "is_subtitled_or_dual": true,
+    "is_subtitled_or_dual": false,
+    "isSubtitled": false,
     "stream_preset": "elite_fast"
   },
   {
@@ -312,9 +315,7 @@
     "source": "samsung_fast",
     "channel_id": "EpicTV.in",
     "tvgId": "EpicTV.in",
-    "backupUrls": [
-      "https://d1fodel5fjpe8b.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-68r9vf9490xt2/master.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 95,
     "popularity_tier": "TIER_1_ELITE",
@@ -337,9 +338,7 @@
     "source": "samsung_fast",
     "channel_id": "9XM.in",
     "tvgId": "9XM.in",
-    "backupUrls": [
-      "https://d3r2w7ppbfeedf.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-2gbk0rbth95di/9XMusic_IN.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 92,
     "popularity_tier": "TIER_1_ELITE",
@@ -384,7 +383,7 @@
     "source": "samsung_fast",
     "channel_id": "DocuBay.in",
     "tvgId": "DocuBayTV.in",
-    "is_subtitled_or_dual": true,
+    "is_subtitled_or_dual": false,
     "backupUrls": [
       "https://cc-mgr91yrk4pehy.akamaized.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-mgr91yrk4pehy/playlist.m3u8"
     ],
@@ -393,6 +392,7 @@
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
     "isPriority": true,
+    "isSubtitled": false,
     "stream_preset": "relay_managed"
   },
   {
@@ -518,6 +518,8 @@
     "rank_score": 90,
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
+    "isSubtitled": true,
+    "is_subtitled_or_dual": true,
     "stream_preset": "relay_managed"
   },
   {
@@ -541,6 +543,8 @@
     "rank_score": 86,
     "popularity_tier": "TIER_2_CURATED",
     "device_target": "mobile",
+    "isSubtitled": true,
+    "is_subtitled_or_dual": true,
     "stream_preset": "relay_managed"
   },
   {
@@ -643,6 +647,8 @@
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
     "isPriority": true,
+    "isSubtitled": true,
+    "is_subtitled_or_dual": true,
     "stream_preset": "elite_fast"
   },
   {
@@ -709,9 +715,7 @@
     "source": "amagi_fast",
     "channel_id": "FuelTV.us",
     "tvgId": "FuelTV.us",
-    "backupUrls": [
-      "https://amg01074-fueltv-fueltvsamsung-samsungus.amagi.tv/playlist.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 89,
     "popularity_tier": "TIER_1_ELITE",
@@ -739,6 +743,8 @@
     "rank_score": 84,
     "popularity_tier": "TIER_2_CURATED",
     "device_target": "mobile",
+    "isSubtitled": true,
+    "is_subtitled_or_dual": true,
     "stream_preset": "elite_fast"
   },
   {
@@ -755,9 +761,7 @@
     "source": "samsung_fast",
     "channel_id": "PBSAmerica.us",
     "tvgId": "PBSAmerica.us",
-    "backupUrls": [
-      "https://d1l4qxz5lz9v2h.cloudfront.net/10501/88886029/hls/master.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 90,
     "popularity_tier": "TIER_1_ELITE",
@@ -803,9 +807,7 @@
     "source": "samsung_fast",
     "channel_id": "TheMovieClub.in",
     "tvgId": "TheMovieClub.in",
-    "backupUrls": [
-      "https://d2tiq0lnb179mp.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 94,
     "popularity_tier": "TIER_1_ELITE",
@@ -830,9 +832,7 @@
     "source": "samsung_fast",
     "channel_id": "HollywoodDesi.in",
     "tvgId": "HollywoodDesi.in",
-    "backupUrls": [
-      "https://d21eryt9uyhipq.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 95,
     "popularity_tier": "TIER_1_ELITE",
@@ -905,9 +905,7 @@
     "source": "klowd_fast",
     "channel_id": "SonyCine.us",
     "tvgId": "SonyCine.us",
-    "backupUrls": [
-      "https://cdn.klowdtv.net/803B48A/n1.klowdtv.net/live1/cine_720p/playlist.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 93,
     "popularity_tier": "TIER_1_ELITE",

@@ -25,13 +25,12 @@
     - Configured `TextureView` with `fit` mode and added transient HTTP 5xx retry logic in `PlayerEngine.kt`.
     - Bumped `versionCode = 11`, `versionName = "1.8.9"`, assembled APK `release/VibeTv-Mobile-v1.8.9.apk`, and verified on `emulator-5554`: 100% full-frame 1080p rendering when toggling Hindi, Tamil, and English.
 
-  - [x] **AUDIO TRACK AUTHENTICITY MAPPING & ENCRYPTED DVR VAULT REDESIGN (v1.9.0 - ADR 013)**:
-    - Fixed audio language mismatch across dual-audio feeds: Sun Direct transponder PID inverted mapping on Travelxp `#506` (`hi` <-> `en`) and Sony BBC Earth `#480` (`hi`/`ta` -> English, `en`/`te` -> Tamil) in `PlayerEngine.kt`.
-    - Redesigned Live Play/Pause: Replaced broken segment swapper with presentation-level pause/resume; shows `[⏸ PAUSED 00:xx]` ticker with `[🔴 GO LIVE]` pill and seamless snap back to live edge on $> 10$s resume without buffer starvation.
-    - Origin AES-128-CBC Decryption & AES-128-CTR Private Re-encryption: In `DvrManager.kt`, on-the-fly decrypts origin packager AES-128-CBC segments using upstream keys and re-encrypts clean MPEG-TS (`0x47` sync bytes) via `StreamCipherEngine`, eliminating `ParserException: Cannot find sync byte`.
-    - VOD Playlist `#EXT-X-ENDLIST` guarantee in `DvrManager` and `PlayerEngine.playRecording()` to prevent `PlaylistStuckException`.
-    - Non-blocking glass DVR notification banner with `[▶ WATCH]` and `[📁 VAULT]` buttons; built dedicated `DvrVaultBottomSheet` for session management and 1-tap playback with `🔴 RETURN TO LIVE`.
-    - Bumped `versionCode = 12`, `versionName = "1.9.0"`, 46/46 unit tests passing, assembled and verified on `emulator-5554` (`release/VibeTv-Mobile-v1.9.0.apk`).
+  - [x] **AUDIO TRACK AUTHENTICITY MAPPING & ENCRYPTED DVR VAULT REDESIGN (v1.9.0 - ADR 013 & ADR 014)**:
+    - Zero Hardcoded Channel IDs in Client (ADR 009/014): Eliminated all `currentChId` branches from `PlayerEngine.kt`. Dynamic dumb client maps manifest audio tracks (`hi`, `en`, `ta`, `te`) to authentic display titles (Hindi, English, Tamil, Telugu) with HD auto-promotion (`audio-aacl-98`).
+    - Cloudflare Edge SSoT Catalog Alignment: Synchronized `dist/master_catalog.json`, `fallback_channels*.json`, and `assets/channels.json`. Reclassified #127 (Nat Geo Wild US cable) & #1503 (Animal Planet) as English; authentic 10 Hindi channels preserved in Linguistic Pillar.
+    - Cloudflare Worker Deployed: Deployed self-contained bundled worker (`catalog_rev=fast_elite_curated_v9`) with instant Edge cache invalidation.
+    - Presentation-Level Pause & Encrypted DVR Vault: Live pause/resume with `[⏸ PAUSED 00:xx]` ticker and `[🔴 GO LIVE]` pill; origin AES-128-CBC decryption and AES-128-CTR private re-encryption in `DvrManager.kt`; `DvrVaultBottomSheet` for session playback.
+    - Bumped `versionCode = 12`, `versionName = "1.9.0"`, 46/46 unit tests passing, assembled APK (`release/VibeTv-Mobile-v1.9.0.apk`).
 
 ## Non-Negotiable Invariants
 - **TV Status**: Android TV app is frozen (`release/VibeTv-TV-v1.0.apk`). DO NOT modify or revert TV code.

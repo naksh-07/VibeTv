@@ -373,6 +373,37 @@ class PlayerEngine(
 
                 }
 
+                // Layer 1.9: Auto-promote to HD audio group (audio-aacl-98) if low-quality thumbnail group (audio-aacl-33) is selected
+                if (!userSelectedAudioTrack) {
+                    val audioGroups = tracks.groups.filter { it.type == androidx.media3.common.C.TRACK_TYPE_AUDIO }
+                    val selectedAudio = audioGroups.firstOrNull { it.isSelected }
+                    if (selectedAudio != null) {
+                        val selectedGroupId = selectedAudio.mediaTrackGroup.id.lowercase()
+                        if (selectedGroupId.contains("33") || selectedGroupId.contains("low") || selectedGroupId.contains("180")) {
+                            val selFormat = (0 until selectedAudio.length).firstOrNull { selectedAudio.isTrackSelected(it) }?.let { selectedAudio.getTrackFormat(it) }
+                            val targetLang = selFormat?.language?.lowercase() ?: "hi"
+                            for (group in audioGroups) {
+                                val gId = group.mediaTrackGroup.id.lowercase()
+                                if (!gId.contains("33") && !gId.contains("low") && !gId.contains("180")) {
+                                    for (i in 0 until group.length) {
+                                        val f = group.getTrackFormat(i)
+                                        if (f.language?.lowercase() == targetLang) {
+                                            android.util.Log.i("PlayerEngine", "Auto-promoting audio track to HD group: ${group.mediaTrackGroup.id} (index $i, lang $targetLang)")
+                                            val override = androidx.media3.common.TrackSelectionOverride(group.mediaTrackGroup, i)
+                                            player.trackSelectionParameters = player.trackSelectionParameters
+                                                .buildUpon()
+                                                .clearOverridesOfType(androidx.media3.common.C.TRACK_TYPE_AUDIO)
+                                                .setOverrideForType(override)
+                                                .build()
+                                            break
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
                 // Check if video track exists in stream but is NOT supported (e.g. MPEG-2 on devices without MPEG-2 decoder)
 
                 val videoGroups = tracks.groups.filter { it.type == androidx.media3.common.C.TRACK_TYPE_VIDEO }
@@ -1088,10 +1119,6 @@ class PlayerEngine(
 
                 val groupId = group.mediaTrackGroup.id.lowercase()
 
-                val currentChId = currentChannel?.id ?: -1
-
-
-
                 for (i in 0 until group.length) {
 
                     val format = group.getTrackFormat(i)
@@ -1100,72 +1127,49 @@ class PlayerEngine(
 
 
 
-                    // Layer 1.8: Broadcaster Transponder Audio Normalization (Eliminates packager PID inversions & dummy tags)
-
-                    val (normalizedLangCode, cleanTitle) = when (currentChId) {
-
-                        506 -> { // Travelxp: broadcaster inverted hi and en tags in manifest
-
-                            if (rawLangCode.startsWith("hi")) {
-
-                                Pair("en", "English")
-
-                            } else if (rawLangCode.startsWith("en")) {
-
+                    // Layer 1.8: Dynamic Audio Track Normalization (Generic Edge SSoT, Zero hardcoded channel IDs)
+                    val isSingleAudioFeed = currentTracks.groups.count { it.type == androidx.media3.common.C.TRACK_TYPE_AUDIO } <= 1 && currentChannel?.isSubtitled != true
+                    val (normalizedLangCode, cleanTitle) = when {
+                        isSingleAudioFeed && (currentChannel?.language == "hin" || currentChannel?.target_lang.equals("Hindi", ignoreCase = true)) -> {
+                            Pair("hi", "Hindi")
+                        }
+                        isSingleAudioFeed && (currentChannel?.language == "eng" || currentChannel?.target_lang.equals("English", ignoreCase = true)) -> {
+                            Pair("eng", "English")
+                        }
+                        rawLangCode.isBlank() || rawLangCode == "und" -> {
+                            val chLang = currentChannel?.language?.lowercase() ?: ""
+                            val chTarget = currentChannel?.target_lang ?: ""
+                            if (chLang == "hin" || chTarget.equals("Hindi", ignoreCase = true)) {
                                 Pair("hi", "Hindi")
-
+                            } else if (chLang == "eng" || chTarget.equals("English", ignoreCase = true)) {
+                                Pair("eng", "English")
+                            } else if (chTarget.isNotBlank()) {
+                                Pair(chLang, chTarget)
                             } else {
-
                                 Pair(rawLangCode, null)
-
                             }
-
                         }
-
-                        480 -> { // Sony BBC Earth HD: Sun Direct transponder carries English on muxed/stream 0, Tamil on alternate
-
-                            if (rawLangCode.startsWith("hi") || rawLangCode.startsWith("ta") || format.label?.contains("Hindi", ignoreCase = true) == true || format.label?.contains("Tamil", ignoreCase = true) == true) {
-
-                                Pair("en", "English")
-
-                            } else if (rawLangCode.startsWith("en") || rawLangCode.startsWith("te") || format.label?.contains("English", ignoreCase = true) == true || format.label?.contains("Telugu", ignoreCase = true) == true) {
-
-                                Pair("ta", "Tamil")
-
-                            } else {
-
-                                Pair(rawLangCode, null)
-
-                            }
-
-                        }
-
                         else -> Pair(rawLangCode, null)
-
                     }
 
-
-
                     val langName = if (cleanTitle != null) {
-
                         cleanTitle
-
                     } else if (normalizedLangCode.isNotBlank()) {
-
-                        try {
-
-                            java.util.Locale(normalizedLangCode).displayLanguage.replaceFirstChar { it.uppercase() }
-
-                        } catch (e: Exception) {
-
-                            normalizedLangCode.uppercase()
-
+                        when (normalizedLangCode.lowercase()) {
+                            "hi", "hin" -> "Hindi"
+                            "en", "eng" -> "English"
+                            "ta", "tam" -> "Tamil"
+                            "te", "tel" -> "Telugu"
+                            "ja", "jpn" -> "Japanese"
+                            "es", "spa" -> "Spanish"
+                            else -> try {
+                                java.util.Locale(normalizedLangCode).displayLanguage.replaceFirstChar { it.uppercase() }
+                            } catch (e: Exception) {
+                                normalizedLangCode.uppercase()
+                            }
                         }
-
                     } else {
-
                         format.label ?: "Track ${i + 1}"
-
                     }
 
 
@@ -1224,57 +1228,28 @@ class PlayerEngine(
 
 
 
-        // Sort: Currently selected first, then highest quality/bitrate audio groups (e.g. audio-aacl-98 before audio-aacl-33)
+        // Deduplicate: Group by language (or title) and keep the highest bitrate track
+        val highestQualityByLang = mutableMapOf<String, com.naksh.liteiptv.model.TrackItem>()
+        val selectedLanguages = mutableSetOf<String>()
 
-        rawList.sortWith(
+        for (track in rawList) {
+            val key = track.language ?: track.title.lowercase()
+            if (track.isSelected) {
+                selectedLanguages.add(key)
+            }
+            val existing = highestQualityByLang[key]
+            if (existing == null || track.bitrate > existing.bitrate) {
+                highestQualityByLang[key] = track
+            }
+        }
 
+        val deduplicated = highestQualityByLang.values.map { track ->
+            val key = track.language ?: track.title.lowercase()
+            track.copy(isSelected = selectedLanguages.contains(key))
+        }.sortedWith(
             compareByDescending<com.naksh.liteiptv.model.TrackItem> { it.isSelected }
-
                 .thenByDescending { it.bitrate }
-
         )
-
-
-
-        // Deduplicate: Keep highest quality rendition per language/title
-
-        val deduplicated = mutableListOf<com.naksh.liteiptv.model.TrackItem>()
-
-        val seenKeys = mutableSetOf<String>()
-
-
-
-        // 1. First pass: Add all currently selected tracks so active state is never lost
-
-        rawList.filter { it.isSelected }.forEach { track ->
-
-            val key = track.language ?: track.title.lowercase()
-
-            if (seenKeys.add(key)) {
-
-                deduplicated.add(track)
-
-            }
-
-        }
-
-
-
-        // 2. Second pass: Add remaining unique unselected tracks (already sorted by quality)
-
-        rawList.filter { !it.isSelected }.forEach { track ->
-
-            val key = track.language ?: track.title.lowercase()
-
-            if (seenKeys.add(key)) {
-
-                deduplicated.add(track)
-
-            }
-
-        }
-
-
 
         return deduplicated
 

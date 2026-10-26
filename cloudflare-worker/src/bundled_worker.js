@@ -8,7 +8,7 @@
  *  - GET /v1/proxy         (Lightweight HLS manifest/header proxy)
  */
 
-const fallbackChannels = [{"id": 127, "name": "National Geographic Wild HD", "category": "Wildlife & Nature", "description": "Priority Channel • Wildlife & Nature", "streamUrl": "http://103.185.24.134:3001/NATGEO-WILD-HD/index.m3u8", "logo": "https://i.imgur.com/MFeyj6q.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "jioId": 1332, "tvgId": "NatGeo.in", "source": "curated_baseline", "quality": "1080p", "backupUrls": ["http://88.212.15.29/live/test_ngw/playlist.m3u8"], "isHealthy": true, "rank_score": 100, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "isPriority": true, "isHot": true}, {"id": 125, "name": "National Geographic HD", "category": "Science & Exploration", "description": "Science aur exploration (Hindi Broadcast)", "streamUrl": "http://103.185.24.134:3001/NATGEO-HD/index.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Natgeologo.svg/960px-Natgeologo.svg.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "jioId": 1335, "tvgId": "NatGeo.in", "source": "curated_baseline", "quality": "1080p", "backupUrls": [], "isHealthy": true, "rank_score": 95, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile"}, {"id": 2282, "name": "Curiosity NOW", "category": "Knowledge & Discoveries", "description": "Knowledge aur discoveries", "streamUrl": "https://amg00170-curiositystream-amg00170c3-rakuten-us-2289.playouts.now.amagi.tv/playlist/amg00170-curiositystreamllcfast-curiositynowrow-rakutenus/playlist.m3u8", "logo": "https://i.imgur.com/gJ9eMaG.png", "country": "US", "language": "eng", "target_lang": "English", "quality": "1080p", "source": "iptv-org-api", "channel_id": "CuriosityNOW.de", "is_subtitled_or_dual": true, "isSubtitled": true, "backupUrls": ["https://amg00170-amg00170c4-samsung-gb-4232.playouts.now.amagi.tv/playlist.m3u8"], "isHealthy": true, "rank_score": 90, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile"}, {"id": 1506, "name": "Bloomberg Originals", "category": "AI & Technology", "description": "AI aur technology", "streamUrl": "https://www.bloomberg.com/media-manifest/streams/originals-global.m3u8", "logo": "https://jiotvimages.cdn.jio.com/dare_images/images/Bloomberg_Originals.png", "country": "US", "language": "eng", "target_lang": "English", "quality": "1080p", "source": "iptv-org-api", "channel_id": "BloombergOriginals.us", "backupUrls": ["https://86fdc85a.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/TEctZ2JfQmxvb21iZXJnT3JpZ2luYWxzX0hMUw/playlist.m3u8"], "isHealthy": true, "rank_score": 85, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile"}, {"id": 478, "name": "RT Documentary", "category": "History & Society", "description": "History aur society", "streamUrl": "https://rt-rtd.rttv.com/dvr/rtdoc/playlist.m3u8", "logo": "https://i.imgur.com/aeu5zIC.png", "country": "RU", "language": "eng", "target_lang": "English", "quality": "1080p", "source": "iptv-org-api", "channel_id": "RTDocumentary.ru", "is_subtitled_or_dual": true, "isSubtitled": true, "backupUrls": [], "isHealthy": true, "rank_score": 80, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile"}, {"id": 480, "name": "Sony BBC Earth HD", "category": "Nature & Science", "description": "Nature aur science (Hindi Broadcast)", "streamUrl": "http://103.185.24.134:3001/SONY-BBC/index.m3u8", "logo": "https://i.imgur.com/XVUGLxa.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "jioId": 821, "tvgId": "SonyBBCEarth.in@HD", "quality": "1080p", "source": "deep2772_hindi_punjabi", "backupUrls": ["http://88.212.15.29/live/test_bbc_eartch_hevc/playlist.m3u8"], "isHealthy": true, "rank_score": 75, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile"}, {"id": 506, "name": "Travelxp", "category": "Travel & Culture", "description": "Travel aur culture (Hindi Broadcast)", "streamUrl": "https://amg00416-amg00416c9-samsung-in-4882.playouts.now.amagi.tv/playlist/amg00416-travelxp-travelxphd-samsungin/playlist.m3u8", "logo": "https://i.imgur.com/HUWEnc5.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "jioId": 164, "channel_id": "Travelxp.in", "quality": "1080p", "source": "iptv-org-api", "is_subtitled_or_dual": true, "isSubtitled": true, "backupUrls": [], "isHealthy": true, "rank_score": 70, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile"}, {"id": 1503, "name": "Animal Planet HD", "category": "Wildlife & Nature", "description": "Wildlife aur nature", "streamUrl": "https://drk6xq0vhn.gpcdn.net/live/animal_planet_hd_abr/index.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/2018_Animal_Planet_logo.svg/960px-2018_Animal_Planet_logo.svg.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "jioId": 286, "quality": "720p", "source": "gpcdn", "backupUrls": ["http://23.239.31.26:8989/animalplanet/index.m3u8"], "isHealthy": true, "rank_score": 92, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile"}, {"id": 844, "name": "Discovery HD", "category": "Science & Exploration", "description": "Science aur exploration", "streamUrl": "https://drk6xq0vhn.gpcdn.net/live/discovery_hd_abr/index.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/2019_Discovery_logo.svg/960px-2019_Discovery_logo.svg.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "jioId": 463, "quality": "720p", "source": "gpcdn", "backupUrls": [], "isHealthy": true, "rank_score": 93, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile"}, {"id": 158, "name": "Food Food", "category": "Lifestyle & Food", "description": "Sanjeev Kapoor & Ranveer Brar 24/7 Food Special", "streamUrl": "https://cdn.pishow.tv/ott/live/267/master.m3u8", "logo": "https://i.imgur.com/J930pA1.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "jioId": 561, "quality": "576p", "source": "pishow", "backupUrls": ["https://mumt03.tangotv.in/Dsly5z3HFOODFOOD/index.m3u8"], "isHealthy": true, "rank_score": 88, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile"}, {"id": 121, "name": "History TV18 HD", "category": "History & Society", "description": "History aur society (Hindi Broadcast)", "streamUrl": "https://amg01448-amg01448c16-samsung-in-3495.playouts.now.amagi.tv/playlist/amg01448-samsungindia-historychannelhindi-samsungin/playlist.m3u8", "logo": "https://i.imgur.com/zNJKdRf.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "jioId": 146, "quality": "1080p", "source": "amagi", "backupUrls": ["https://amg01448-amg01448c16-samsung-in-3495.playouts.now.amagi.tv/playlist/amg01448-samsungindia-historychannelenglish-samsungin/playlist.m3u8"], "isHealthy": true, "rank_score": 87, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile"}, {"id": 279, "name": "Discovery Science", "category": "Science & Exploration", "description": "Science aur exploration", "streamUrl": "https://drk6xq0vhn.gpcdn.net/live/discovery_science_abr/index.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Discovery_Science_-_Logo_2017.svg/960px-Discovery_Science_-_Logo_2017.svg.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "quality": "720p", "source": "gpcdn", "backupUrls": [], "isHealthy": true, "rank_score": 86, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "jioId": 568}, {"id": 505, "name": "GOOD TiMES", "category": "Lifestyle & Food", "description": "Rocky & Mayur, Chef Kunal Kapur & Vicky Ratnani Modern Food", "streamUrl": "https://amg01448-samsungin-ndtvgoodtimes-samsungin-ad-gp.amagi.tv/playlist/amg01448-samsungin-ndtvgoodtimes-samsungin/playlist.m3u8", "logo": "https://jiotv.catchup.cdn.jio.com/dare_images/images/NDTV_Good_Times.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "jioId": 560, "tvgId": "NDTVGoodTimes.in", "quality": "1080p", "source": "amagi", "backupUrls": ["https://ndtvgoodtimeselemarchana.akamaized.net/hls/live/2093902-b/ndtvgoodtimes/ndtvgt/playlist.m3u8"], "isHealthy": true, "rank_score": 90, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile"}];
+const fallbackChannels = [{"id": 127, "name": "National Geographic Wild HD", "category": "Wildlife & Nature", "description": "National Geographic Wild HD (English 60fps feed)", "streamUrl": "http://23.237.104.106:8080/USA_NAT_GEO_WILD/index.m3u8", "logo": "https://i.imgur.com/MFeyj6q.png", "country": "US", "language": "eng", "target_lang": "English", "jioId": 1332, "tvgId": "NatGeo.in", "source": "curated_baseline", "quality": "720p 60fps", "backupUrls": ["http://15.204.246.24:8080/NatGeoHD/index.m3u8"], "isHealthy": true, "rank_score": 100, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "isPriority": true, "isHot": true, "stream_preset": "cable_jugaad"}, {"id": 125, "name": "National Geographic HD", "category": "Science & Exploration", "description": "Authentic National Geographic HD (English)", "streamUrl": "http://23.237.104.106:8080/USA_NAT_GEO/index.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Natgeologo.svg/960px-Natgeologo.svg.png", "country": "US", "language": "eng", "target_lang": "English", "tvgId": "NationalGeographic.us", "source": "curated_baseline", "quality": "1080p", "backupUrls": ["http://15.204.246.24:8080/NatGeoHD/index.m3u8"], "isHealthy": true, "rank_score": 95, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "isSubtitled": false, "is_subtitled_or_dual": false, "stream_preset": "cable_jugaad"}, {"id": 2282, "name": "Curiosity NOW", "category": "Knowledge & Discoveries", "description": "Knowledge aur discoveries", "streamUrl": "https://amg00170-curiositystream-amg00170c3-rakuten-us-2289.playouts.now.amagi.tv/playlist/amg00170-curiositystreamllcfast-curiositynowrow-rakutenus/playlist.m3u8", "logo": "https://i.imgur.com/gJ9eMaG.png", "country": "US", "language": "eng", "target_lang": "English", "quality": "1080p", "source": "iptv-org-api", "channel_id": "CuriosityNOW.de", "is_subtitled_or_dual": true, "isSubtitled": true, "backupUrls": ["https://amg00170-amg00170c4-samsung-gb-4232.playouts.now.amagi.tv/playlist.m3u8"], "isHealthy": true, "rank_score": 90, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "stream_preset": "elite_fast"}, {"id": 1506, "name": "Bloomberg Originals", "category": "AI & Technology", "description": "AI aur technology", "streamUrl": "https://www.bloomberg.com/media-manifest/streams/originals-global.m3u8", "logo": "https://jiotvimages.cdn.jio.com/dare_images/images/Bloomberg_Originals.png", "country": "US", "language": "eng", "target_lang": "English", "quality": "1080p", "source": "iptv-org-api", "channel_id": "BloombergOriginals.us", "backupUrls": ["https://86fdc85a.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/TEctZ2JfQmxvb21iZXJnT3JpZ2luYWxzX0hMUw/playlist.m3u8"], "isHealthy": true, "rank_score": 85, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "isSubtitled": true, "is_subtitled_or_dual": true, "stream_preset": "elite_fast"}, {"id": 478, "name": "RT Documentary", "category": "History & Society", "description": "History aur society", "streamUrl": "https://rt-rtd.rttv.com/dvr/rtdoc/playlist.m3u8", "logo": "https://i.imgur.com/aeu5zIC.png", "country": "RU", "language": "eng", "target_lang": "English", "quality": "1080p", "source": "iptv-org-api", "channel_id": "RTDocumentary.ru", "is_subtitled_or_dual": false, "isSubtitled": false, "backupUrls": [], "isHealthy": true, "rank_score": 80, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "stream_preset": "elite_fast"}, {"id": 480, "name": "Sony BBC Earth HD", "category": "Nature & Science", "description": "Sony BBC Earth HD (Hindi, English, Tamil, Telugu Multi-Audio)", "streamUrl": "http://live.balajibroadband.com:3500/live/821.m3u8", "logo": "https://i.imgur.com/XVUGLxa.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "jioId": 821, "tvgId": "SonyBBCEarth.in@HD", "quality": "1080p", "source": "deep2772_hindi_punjabi", "backupUrls": [], "isHealthy": true, "rank_score": 75, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "isSubtitled": false, "is_subtitled_or_dual": true, "stream_preset": "cable_jugaad"}, {"id": 506, "name": "Travelxp", "category": "Travel & Culture", "description": "Travelxp HD (Hindi & English Multi-Audio)", "streamUrl": "http://live.balajibroadband.com:3500/live/562.m3u8", "logo": "https://i.imgur.com/HUWEnc5.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "jioId": 164, "channel_id": "Travelxp.in", "quality": "1080p", "source": "iptv-org-api", "is_subtitled_or_dual": true, "isSubtitled": false, "backupUrls": ["https://amg00416-amg00416c9-samsung-in-4882.playouts.now.amagi.tv/playlist/amg00416-travelxp-travelxphd-samsungin/playlist.m3u8"], "isHealthy": true, "rank_score": 70, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "stream_preset": "cable_jugaad"}, {"id": 1503, "name": "Animal Planet HD", "category": "Wildlife & Nature", "description": "Wildlife & Nature (English Global Feed)", "streamUrl": "https://drk6xq0vhn.gpcdn.net/live/animal_planet_hd_abr/index.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/2018_Animal_Planet_logo.svg/960px-2018_Animal_Planet_logo.svg.png", "country": "IN", "language": "eng", "target_lang": "English", "jioId": 286, "quality": "720p HD", "source": "gpcdn", "backupUrls": ["http://23.237.104.106:8080/USA_ANIMAL_PLANET/index.m3u8"], "isHealthy": true, "rank_score": 92, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "stream_preset": "elite_fast"}, {"id": 844, "name": "Discovery HD", "category": "Science & Exploration", "description": "Science aur exploration", "streamUrl": "https://drk6xq0vhn.gpcdn.net/live/discovery_hd_abr/index.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/2019_Discovery_logo.svg/960px-2019_Discovery_logo.svg.png", "country": "IN", "language": "eng", "target_lang": "English", "jioId": 463, "quality": "720p", "source": "gpcdn", "backupUrls": ["http://103.151.60.162:2122/play/a01k"], "isHealthy": true, "rank_score": 93, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "stream_preset": "elite_fast"}, {"id": 158, "name": "Food Food", "category": "Lifestyle & Food", "description": "Sanjeev Kapoor & Ranveer Brar 24/7 Food Special", "streamUrl": "https://cdn.pishow.tv/ott/live/267/master.m3u8", "logo": "https://i.imgur.com/J930pA1.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "jioId": 561, "quality": "576p", "source": "pishow", "backupUrls": ["https://mumt03.tangotv.in/Dsly5z3HFOODFOOD/index.m3u8"], "isHealthy": true, "rank_score": 88, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "stream_preset": "elite_fast"}, {"id": 121, "name": "History TV18 HD", "category": "History & Society", "description": "History aur society (Hindi Broadcast)", "streamUrl": "https://amg01448-amg01448c16-samsung-in-3495.playouts.now.amagi.tv/playlist/amg01448-samsungindia-historychannelhindi-samsungin/playlist.m3u8", "logo": "https://i.imgur.com/zNJKdRf.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "jioId": 146, "quality": "1080p", "source": "amagi", "backupUrls": ["http://live.balajibroadband.com:3500/live/578.m3u8"], "isHealthy": true, "rank_score": 87, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "stream_preset": "elite_fast"}, {"id": 279, "name": "Discovery Science", "category": "Science & Exploration", "description": "Science aur exploration", "streamUrl": "https://drk6xq0vhn.gpcdn.net/live/discovery_science_abr/index.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Discovery_Science_-_Logo_2017.svg/960px-Discovery_Science_-_Logo_2017.svg.png", "country": "IN", "language": "eng", "target_lang": "English", "quality": "720p HD", "source": "gpcdn", "backupUrls": ["http://103.151.60.162:2122/play/a01j/index.m3u8"], "isHealthy": true, "rank_score": 86, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "jioId": 568, "stream_preset": "elite_fast"}, {"id": 505, "name": "GOOD TiMES", "category": "Lifestyle & Food", "description": "Rocky & Mayur, Chef Kunal Kapur & Vicky Ratnani Modern Food", "streamUrl": "https://ndtvgoodtimeselemarchana.akamaized.net/hls/live/2093902-b/ndtvgoodtimes/ndtvgt/playlist.m3u8", "logo": "https://jiotv.catchup.cdn.jio.com/dare_images/images/NDTV_Good_Times.png", "country": "IN", "language": "eng", "target_lang": "English", "jioId": 560, "tvgId": "NDTVGoodTimes.in", "quality": "1080p FHD", "source": "akamai", "backupUrls": ["https://amg01448-samsungin-ndtvgoodtimes-samsungin-ad-gp.amagi.tv/playlist/amg01448-samsungin-ndtvgoodtimes-samsungin/playlist.m3u8"], "isHealthy": true, "rank_score": 90, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "is_subtitled_or_dual": false, "isSubtitled": false, "stream_preset": "elite_fast"}, {"id": 2000, "name": "Epic TV", "category": "History & Culture", "description": "Raja Rasoi, Tagore Stories, Sanchetna aur Bhartiya Itihas", "streamUrl": "https://jmp2.uk/stvp-IN17000109O", "logo": "https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/IN17000109O_20230614T014739.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "quality": "1080p", "source": "samsung_fast", "channel_id": "EpicTV.in", "tvgId": "EpicTV.in", "backupUrls": [], "isHealthy": true, "rank_score": 95, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "isPriority": true, "isHot": true, "stream_preset": "relay_managed"}, {"id": 1009, "name": "9XM", "category": "Music", "description": "Latest Bollywood Chartbusters aur Animations", "streamUrl": "https://jmp2.uk/stvp-IN38000050P", "logo": "https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/IN38000050P_20230614T014742.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "quality": "1080p", "source": "samsung_fast", "channel_id": "9XM.in", "tvgId": "9XM.in", "backupUrls": [], "isHealthy": true, "rank_score": 92, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "isHot": true, "stream_preset": "relay_managed"}, {"id": 1447, "name": "CNBC FAST / Make It (Awaaz)", "category": "News", "description": "India ka number 1 Hindi business and stock market news", "streamUrl": "https://jmp2.uk/stvp-INBD1300007ST", "logo": "https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/INBD1300007ST_20230614T014745.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "quality": "1080p", "source": "samsung_fast", "channel_id": "CNBCAwaaz.in", "tvgId": "CNBCAwaaz.in", "backupUrls": ["https://n18syndication.akamaized.net/bpk-tv/CNBC_Awaaz_NW18_MOB/output01/master.m3u8"], "isHealthy": true, "rank_score": 91, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "stream_preset": "relay_managed"}, {"id": 2040, "name": "DocuBay", "category": "Knowledge & Discoveries", "description": "World-class premium global documentaries in English & Hindi", "streamUrl": "https://jmp2.uk/stvp-IN8000186A", "logo": "https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/IN8000186A_20230614T014747.png", "country": "IN", "language": "eng", "target_lang": "English", "quality": "1080p", "source": "samsung_fast", "channel_id": "DocuBay.in", "tvgId": "DocuBayTV.in", "is_subtitled_or_dual": false, "backupUrls": ["https://cc-mgr91yrk4pehy.akamaized.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-mgr91yrk4pehy/playlist.m3u8"], "isHealthy": true, "rank_score": 93, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "isPriority": true, "isSubtitled": false, "stream_preset": "relay_managed"}, {"id": 1474, "name": "Bloomberg TV+ HD", "category": "News", "description": "Global business, financial markets and macroeconomic news", "streamUrl": "https://jmp2.uk/stvp-INBA5100021WP", "logo": "https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/INBA5100021WP_20230614T014748.png", "country": "US", "language": "eng", "target_lang": "English", "quality": "1080p", "source": "samsung_fast", "channel_id": "BloombergTV.us", "tvgId": "BloombergTV.us", "backupUrls": ["https://bloomberg.com/media-manifest/streams/asia.m3u8"], "isHealthy": true, "rank_score": 92, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "isSubtitled": true, "is_subtitled_or_dual": true, "stream_preset": "relay_managed"}, {"id": 1276, "name": "Animax FAST", "category": "Entertainment", "description": "24/7 Premium Anime (Naruto, Demon Slayer, Bleach) with English subtitles", "streamUrl": "https://jmp2.uk/stvp-INBD13000043W", "logo": "https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/INBD13000043W_20230614T014749.png", "country": "JP", "language": "jpn", "target_lang": "Japanese (Eng Sub)", "quality": "1080p", "source": "samsung_fast", "channel_id": "Animax.in", "tvgId": "Animax.in", "isSubtitled": true, "is_subtitled_or_dual": true, "backupUrls": ["https://amg02159-kcglobal-amg02159c1-samsung-in-521.playouts.now.amagi.tv/playlist/amg02159-kcglobal-animax-samsungin/playlist.m3u8"], "isHealthy": true, "rank_score": 98, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "isPriority": true, "isHot": true, "stream_preset": "relay_managed"}, {"id": 1230, "name": "AutoCar India", "category": "Entertainment", "description": "Supercars, track tests and automotive engineering", "streamUrl": "https://jmp2.uk/stvp-IN3600007DC", "logo": "https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/IN3600007DC_20230614T014750.png", "country": "IN", "language": "eng", "target_lang": "English", "quality": "1080p", "source": "samsung_fast", "channel_id": "AutoLive.in", "tvgId": "AutoLive.in", "backupUrls": ["https://cc-rqesev1smfi0v.akamaized.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-rqesev1smfi0v/v1/channel/Auto-Live/Auto-Live_m.m3u8"], "isHealthy": true, "rank_score": 87, "popularity_tier": "TIER_2_CURATED", "device_target": "mobile", "stream_preset": "relay_managed"}, {"id": 4609, "name": "Red Bull TV", "category": "Sports", "description": "High-octane action sports, F1, Dakar rally, and stunts", "streamUrl": "https://jmp2.uk/stvp-ATBD1500003ES", "logo": "https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/ATBD1500003ES_20230614T014751.png", "country": "AT", "language": "eng", "target_lang": "English", "quality": "1080p", "source": "samsung_fast", "channel_id": "RedBullTV.at", "tvgId": "RedBullTV.at", "backupUrls": ["https://db34cc6127ac459db55cab5f97cd66b9.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-680-WORBAUENFAST-WHALETVPLUS/680/whaletvplus/hls/master/playlist.m3u8"], "isHealthy": true, "rank_score": 97, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "isPriority": true, "isHot": true, "isSubtitled": true, "is_subtitled_or_dual": true, "stream_preset": "relay_managed"}, {"id": 4574, "name": "Reuters Now", "category": "News", "description": "Unbiased raw geopolitical news and global coverage", "streamUrl": "https://jmp2.uk/stvp-GBBD4900001RG", "logo": "https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/GBBD4900001RG_20230614T014752.png", "country": "GB", "language": "eng", "target_lang": "English", "quality": "1080p", "source": "samsung_fast", "channel_id": "Reuters.gb", "tvgId": "Reuters.gb", "backupUrls": ["https://amg00453-reuters-amg00453c1-samsung-gb-2113.playouts.now.amagi.tv/playlist/amg00453-reuters-reuters-samsunggb/playlist.m3u8"], "isHealthy": true, "rank_score": 90, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "isSubtitled": true, "is_subtitled_or_dual": true, "stream_preset": "relay_managed"}, {"id": 4502, "name": "WaterBear Network", "category": "Wildlife & Nature", "description": "Award-winning environmental and climate documentaries", "streamUrl": "https://jmp2.uk/stvp-GBBC300003UQ", "logo": "https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/GBBC300003UQ_20230614T014755.png", "country": "GB", "language": "eng", "target_lang": "English", "quality": "1080p", "source": "samsung_fast", "channel_id": "WaterBear.gb", "tvgId": "WaterBear.gb", "backupUrls": ["https://amg01415-waterbearnetwor-waterbear-samsunguk-1h0y8.amagi.tv/playlist/amg01415-waterbearnetwor-waterbear-samsunguk/playlist.m3u8"], "isHealthy": true, "rank_score": 86, "popularity_tier": "TIER_2_CURATED", "device_target": "mobile", "isSubtitled": true, "is_subtitled_or_dual": true, "stream_preset": "relay_managed"}, {"id": 2515, "name": "Top Gear", "category": "Entertainment", "description": "Legendary automotive show with Jeremy Clarkson, Richard Hammond & James May", "streamUrl": "https://jmp2.uk/plu-638e10220aa6a6000726979f.m3u8", "logo": "https://images.pluto.tv/channels/638e10220aa6a6000726979f/colorLogoPNG.png", "country": "GB", "language": "eng", "target_lang": "English", "quality": "720p", "source": "pluto_fast", "channel_id": "TopGear.uk", "tvgId": "TopGear.uk", "isSubtitled": true, "is_subtitled_or_dual": true, "backupUrls": ["https://jmp2.uk/plu-64c109735dc1660008a4a2dc.m3u8"], "isHealthy": true, "rank_score": 99, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "isPriority": true, "isHot": true, "stream_preset": "relay_managed"}, {"id": 3533, "name": "WildEarth Live", "category": "Wildlife & Nature", "description": "24/7 Live Safari from the African wilderness", "streamUrl": "https://jmp2.uk/stvp-US3800007CR", "logo": "https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/US3800007CR_20230614T014756.png", "country": "US", "language": "eng", "target_lang": "English", "quality": "1080p", "source": "samsung_fast", "channel_id": "WildEarth.us", "tvgId": "WildEarth.us", "backupUrls": ["https://dqga3jatxofgx.cloudfront.net/WildEarth.m3u8"], "isHealthy": true, "rank_score": 93, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "isPriority": true, "stream_preset": "relay_managed"}, {"id": 3532, "name": "Love Nature 4K", "category": "Wildlife & Nature", "description": "Cinematic wildlife and pristine nature in full UHD / HD", "streamUrl": "https://jmp2.uk/stvp-USBA3400003IP", "logo": "https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/USBA3400003IP_20230614T014757.png", "country": "US", "language": "eng", "target_lang": "English", "quality": "2160p", "source": "samsung_fast", "channel_id": "LoveNature.us", "tvgId": "LoveNature.us", "backupUrls": ["https://pb-ehs1glsha1juy.akamaized.net/Love_Nature_4K.m3u8"], "isHealthy": true, "rank_score": 98, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "isPriority": true, "isHot": true, "isSubtitled": true, "is_subtitled_or_dual": true, "stream_preset": "relay_managed"}, {"id": 2372, "name": "beIN SPORTS XTRA", "category": "Sports", "description": "Live international football, Ligue 1, and action sports", "streamUrl": "https://amg01334-beinsportsllc-beinxtra-localnow-kcy6r.amagi.tv/playlist.m3u8", "logo": "https://mma.prnewswire.com/media/1610429/beIN_SPORTS_XTRA_Logo.jpg", "country": "US", "language": "eng", "target_lang": "English", "quality": "1080p", "source": "amagi_fast", "channel_id": "beINXtra.us", "tvgId": "beINXtra.us", "backupUrls": ["https://bein-xtra-bein.amagi.tv/playlist.m3u8"], "isHealthy": true, "rank_score": 95, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "isPriority": true, "isSubtitled": true, "is_subtitled_or_dual": true, "stream_preset": "elite_fast"}, {"id": 3207, "name": "RetroCrush", "category": "Entertainment", "description": "80s and 90s classic retro anime with English subtitles", "streamUrl": "https://linear-899.frequency.stream/dist/cineverse/899/hls/master/playlist.m3u8", "logo": "https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/USBC36000073J_20230614T014758.png", "country": "US", "language": "jpn", "target_lang": "Japanese (Eng Sub)", "quality": "1080p", "source": "samsung_fast", "channel_id": "RetroCrush.us", "tvgId": "RetroCrush.us", "isSubtitled": true, "is_subtitled_or_dual": true, "backupUrls": ["https://jmp2.uk/stvp-USBC36000073J"], "isHealthy": true, "rank_score": 91, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "stream_preset": "elite_fast"}, {"id": 3050, "name": "DUST", "category": "Movies", "description": "Cult hard sci-fi films and groundbreaking series", "streamUrl": "https://dqi7ayt2o24fn.cloudfront.net/playlist.m3u8", "logo": "https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/USBC100000630_20230614T014759.png", "country": "US", "language": "eng", "target_lang": "English", "quality": "1080p", "source": "cloudfront_fast", "channel_id": "DUST.us", "tvgId": "DUST.us", "backupUrls": ["https://jmp2.uk/stvp-USBC100000630"], "isHealthy": true, "rank_score": 92, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "isSubtitled": true, "is_subtitled_or_dual": true, "stream_preset": "elite_fast"}, {"id": 2400, "name": "Fuel TV", "category": "Sports", "description": "World Surf League, snowboarding and action sports lifestyle", "streamUrl": "https://amg01074-fueltv-fueltvau-samsungau-g09kq.amagi.tv/playlist/amg01074-fueltv-fueltvau-samsungau/playlist.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/4/46/Fuel_TV_logo.svg", "country": "US", "language": "eng", "target_lang": "English", "quality": "1080p", "source": "amagi_fast", "channel_id": "FuelTV.us", "tvgId": "FuelTV.us", "backupUrls": [], "isHealthy": true, "rank_score": 89, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "isSubtitled": true, "is_subtitled_or_dual": true, "stream_preset": "elite_fast"}, {"id": 2450, "name": "Nautical Channel", "category": "Sports", "description": "Global sailing, yachting, and ocean adventures", "streamUrl": "https://a-cdn.klowdtv.com/live2/nautical_720p/playlist.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/e/e0/Nautical_Channel_Logo.png", "country": "US", "language": "eng", "target_lang": "English", "quality": "720p", "source": "klowd_fast", "channel_id": "NauticalChannel.us", "tvgId": "NauticalChannel.us", "backupUrls": [], "isHealthy": true, "rank_score": 84, "popularity_tier": "TIER_2_CURATED", "device_target": "mobile", "isSubtitled": true, "is_subtitled_or_dual": true, "stream_preset": "elite_fast"}, {"id": 3565, "name": "NOVA / PBS America", "category": "Science & Exploration", "description": "Hardcore science, technology, climate, and PBS Digital Studios documentaries", "streamUrl": "https://jmp2.uk/stvp-USBB800001O7", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/PBS_Logo_2019.svg/800px-PBS_Logo_2019.svg.png", "country": "US", "language": "eng", "target_lang": "English", "quality": "1080p", "source": "samsung_fast", "channel_id": "PBSAmerica.us", "tvgId": "PBSAmerica.us", "backupUrls": [], "isHealthy": true, "rank_score": 90, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "isSubtitled": true, "is_subtitled_or_dual": true, "stream_preset": "relay_managed"}, {"id": 2106, "name": "Foodxp", "category": "Lifestyle & Food", "description": "Continental and Indian culinary masterpieces in Hindi", "streamUrl": "https://jmp2.uk/stvp-IN3000003QJ", "logo": "https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/IN3000003QJ_20230614T014741.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "quality": "1080p", "source": "samsung_fast", "channel_id": "Foodxp.in", "tvgId": "Foodxp.in", "backupUrls": ["https://amg00416-amg00416c10-samsung-in-4883.playouts.now.amagi.tv/playlist/amg00416-travelxp-foodxp-samsungin/playlist.m3u8"], "isHealthy": true, "rank_score": 90, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "stream_preset": "relay_managed"}, {"id": 1001, "name": "The Movie Club", "category": "Movies", "description": "24/7 Action aur Bollywood Dhamaka blockbuster movies in Hindi", "streamUrl": "https://jmp2.uk/stvp-IN38000072R", "logo": "https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/IN38000072R_20230614T014744.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "quality": "1080p", "source": "samsung_fast", "channel_id": "TheMovieClub.in", "tvgId": "TheMovieClub.in", "backupUrls": [], "isHealthy": true, "rank_score": 94, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "isPriority": true, "isHot": true, "isSubtitled": true, "is_subtitled_or_dual": true, "stream_preset": "relay_managed"}, {"id": 1123, "name": "Hollywood Desi", "category": "Movies", "description": "Hollywood blockbuster action movies dubbed in authentic Hindi", "streamUrl": "https://jmp2.uk/stvp-IN3800010SH", "logo": "https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/IN3800010SH_20230614T014742.png", "country": "IN", "language": "hin", "target_lang": "Hindi", "quality": "1080p", "source": "samsung_fast", "channel_id": "HollywoodDesi.in", "tvgId": "HollywoodDesi.in", "backupUrls": [], "isHealthy": true, "rank_score": 95, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "isPriority": true, "isHot": true, "stream_preset": "relay_managed"}, {"id": 1250, "name": "Paramount Movie Channel", "category": "Movies", "description": "Iconic Paramount Pictures films and blockbuster Hollywood cinema", "streamUrl": "https://jmp2.uk/plu-5cb0cae7a461406ffe3f5213.m3u8", "logo": "https://images.pluto.tv/channels/5cb0cae7a461406ffe3f5213/colorLogoPNG.png", "country": "US", "language": "eng", "target_lang": "English", "quality": "720p", "source": "pluto_fast", "channel_id": "ParamountMovieChannel.us", "tvgId": "ParamountMovieChannel.us", "isSubtitled": true, "is_subtitled_or_dual": true, "backupUrls": [], "isHealthy": true, "rank_score": 96, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "isPriority": true, "isHot": true, "stream_preset": "relay_managed"}, {"id": 1050, "name": "WB TV Movies (Warner Bros)", "category": "Movies", "description": "Warner Bros. Pictures action, drama, and cinematic films", "streamUrl": "https://jmp2.uk/plu-654932fa4d6d8f00084c4723.m3u8", "logo": "https://images.pluto.tv/channels/654932fa4d6d8f00084c4723/colorLogoPNG.png", "country": "US", "language": "eng", "target_lang": "English", "quality": "720p", "source": "pluto_fast", "channel_id": "WBTVMovies.us", "tvgId": "WBTVMovies.us", "isSubtitled": true, "is_subtitled_or_dual": true, "backupUrls": [], "isHealthy": true, "rank_score": 95, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "isPriority": true, "isHot": true, "stream_preset": "relay_managed"}, {"id": 1080, "name": "Sony Cine / Sony Canal", "category": "Movies", "description": "Sony Pictures international cinema, action and thriller movies", "streamUrl": "https://a-cdn.klowdtv.com/live1/cine_720p/playlist.m3u8", "logo": "https://static.wikia.nocookie.net/logopedia/images/f/fb/Sony_Cine_2021_Logo.png/revision/latest?cb=20210222022500&path-prefix=es", "country": "US", "language": "spa", "target_lang": "Spanish", "quality": "720p", "source": "klowd_fast", "channel_id": "SonyCine.us", "tvgId": "SonyCine.us", "backupUrls": [], "isHealthy": true, "rank_score": 93, "popularity_tier": "TIER_1_ELITE", "device_target": "mobile", "isPriority": true, "stream_preset": "elite_fast"}];
 /**
  * VibeTV Micro-EPG Lineups & Upstream Channel Mappings
  * Calibrated 24-Hour Production Schedules for the 7 Elite Knowledge Channels.
@@ -17,7 +17,6 @@ const fallbackChannels = [{"id": 127, "name": "National Geographic Wild HD", "ca
 
 const JIO_CHANNEL_MAP = {
   127: 1332, // Nat Geo Wild HD (Real Jio Infotainment ID)
-  125: 1335, // National Geographic HD (Real Jio Infotainment ID)
   1503: 286, // Animal Planet HD English (Real Jio Infotainment ID)
   844: 463,  // Discovery HD English (Real Jio Infotainment ID)
   279: 568,  // Discovery Science English (Real Jio Infotainment ID)
@@ -62,6 +61,30 @@ const GENRE_LINEUPS = {
   "Lifestyle & Food": [
     { "title": "Khana Khazana: Royal Mughlai Zaika", "duration": 60, "desc": "Chef Sanjeev Kapoor reveals the authentic royal dum pukht biryani and galouti kebabs." },
     { "title": "Health Bhi Taste Bhi with Ranveer Brar", "duration": 60, "desc": "Chef Ranveer Brar crafts nutritious millet bowls and gluten-free gourmet dishes." }
+  ],
+  "Movies": [
+    { "title": "Bollywood Blockbuster Premiere", "duration": 150, "desc": "Action-packed Indian cinema masterpiece featuring superstar performances." },
+    { "title": "Golden Era Classic Cinema", "duration": 120, "desc": "Timeless Hindi retro blockbusters from legendary cinematic auteurs." }
+  ],
+  "Music": [
+    { "title": "Top 20 Bollywood Chartbusters", "duration": 60, "desc": "Continuous non-stop Bollywood smash hits and animated visualizers." },
+    { "title": "Retro Hits & Desi Beats", "duration": 60, "desc": "Classic party anthems, Punjabi beats, and high-energy music videos." }
+  ],
+  "Sports": [
+    { "title": "Live Matchday Action & Pre-Show", "duration": 90, "desc": "Live field sports, adrenaline-pumping racing highlights, and expert tactical breakdowns." },
+    { "title": "World Action Sports Championship", "duration": 60, "desc": "Extreme surfing, skateboarding, Dakar rally, and high-octane motorsport." }
+  ],
+  "News": [
+    { "title": "Prime Time Breaking News & Analysis", "duration": 60, "desc": "Unbiased ground reports, macroeconomic coverage, and geopolitics live." },
+    { "title": "Market Watch & Global Financial Terminal", "duration": 30, "desc": "Real-time stock indices, earnings calls, and global market telemetry." }
+  ],
+  "Entertainment": [
+    { "title": "Mega Web Series & Comedy Shorts", "duration": 45, "desc": "Premium viral web comedy series, anime episodes, and cinematic short films." },
+    { "title": "Pop Culture & Action Showcase", "duration": 45, "desc": "Award-winning dramas, iconic talk shows, and automotive adventures." }
+  ],
+  "History & Culture": [
+    { "title": "Raja Rasoi Aur Anya Kahaniya", "duration": 60, "desc": "Culinary heritage of Indian royal palaces and centuries-old culinary secrets." },
+    { "title": "Stories By Rabindranath Tagore", "duration": 60, "desc": "Classic literary adaptations directed with vintage cultural realism." }
   ]
 };
 
@@ -452,8 +475,78 @@ const CHANNEL_LINEUPS = {
     { "title": "Chakh Le India: Hyderabadi Nizami Feasts", "duration": 60, "desc": "Aditya Bal explores mirchi ka salan, khatti dal, and traditional double ka meetha." },
     { "title": "Highway On My Plate: Midnight Highway Eateries", "duration": 60, "desc": "Rocky & Mayur review late-night highway parathas, chai spots, and truckers joints." },
     { "title": "My Yellow Table: Chef Signature Dinner", "duration": 60, "desc": "Grand finale three-course modern Indian banquet curated by Chef Kunal Kapur." }
+  ],
+  // Paramount Movie Channel (#1250) - 24H Blockbuster Cinema
+  "1250": [
+    { "title": "Clear and Present Danger", "duration": 140, "desc": "Harrison Ford stars as Jack Ryan investigating a covert cartel war." },
+    { "title": "Mission: Impossible - Fallout", "duration": 145, "desc": "Ethan Hunt and the IMF team race against time after a mission goes wrong." },
+    { "title": "Top Gun: Maverick", "duration": 130, "desc": "Maverick trains a detachment of graduates for a specialized mission." },
+    { "title": "The Godfather Part II", "duration": 200, "desc": "The early life and career of Vito Corleone and Michael Corleone's grip on the family." },
+    { "title": "Gladiator", "duration": 155, "desc": "A former Roman General sets out to exact vengeance against the corrupt emperor." },
+    { "title": "Transformers: Dark of the Moon", "duration": 150, "desc": "The Autobots learn of a Cybertronian spacecraft hidden on the moon." }
+  ],
+  // WB TV Movies (Warner Bros #1050) - Iconic Cinematic Universe
+  "1050": [
+    { "title": "The Dark Knight", "duration": 150, "desc": "Batman faces the Joker as chaos descends upon Gotham City." },
+    { "title": "Inception", "duration": 145, "desc": "Dom Cobb steals corporate secrets through the use of dream-sharing technology." },
+    { "title": "Mad Max: Fury Road", "duration": 120, "desc": "In a post-apocalyptic wasteland, Max teams up with Furiosa to escape a tyrant." },
+    { "title": "The Matrix", "duration": 135, "desc": "Neo discovers the truth about reality and his role in the war against machine controllers." },
+    { "title": "Goodfellas", "duration": 145, "desc": "Martin Scorsese's story of Henry Hill and his life in the mafia." },
+    { "title": "Blade Runner 2049", "duration": 160, "desc": "A young blade runner unearths a long-buried secret that could plunge society into chaos." }
+  ],
+  // Sony Cine / Sony Canal (#1080) - Cine Internacional en Espanol
+  "1080": [
+    { "title": "Cine de Accion: Rescate Extremo", "duration": 120, "desc": "Un grupo de fuerzas especiales lucha en una mision suicida contra el crimen organizado." },
+    { "title": "Noche de Estreno: Furia Callejera", "duration": 110, "desc": "Accion a toda velocidad en las calles mas peligrosas con autos de alto poder." },
+    { "title": "Clasicos de Hollywood en Espanol", "duration": 130, "desc": "Las mejores peliculas de accion y drama de Sony Pictures dobladas al espanol neutro." },
+    { "title": "Suspenso Mortal: Sin Salida", "duration": 115, "desc": "Un detective persigue a un asesino implacable en un juego psicologico letal." }
+  ],
+  // The Movie Club (#1001) - 24/7 Action & Bollywood Dhamaka
+  "1001": [
+    { "title": "Bollywood Action Dhamaka: Singham Returns", "duration": 150, "desc": "High-voltage cop action, thunderous punchlines and righteous justice." },
+    { "title": "Desi Masala Superhit: Rowdy Rathore", "duration": 140, "desc": "Akshay Kumar in double action packed with mass entertainment and romance." },
+    { "title": "South Action Storm: KGF Hindi Premiere", "duration": 155, "desc": "Rocky Bhai rises from the streets of Bombay to rule the gold fields." },
+    { "title": "Bollywood Classic Blockbuster: Sholay", "duration": 195, "desc": "The ultimate Jai-Veeru and Gabbar Singh legend in pristine digital remux." }
+  ],
+  // Hollywood Desi (#1123) - Hollywood Action Blockbusters in Hindi
+  "1123": [
+    { "title": "Fast & Furious: Raftaar Ka Junoon (Hindi)", "duration": 130, "desc": "Dominic Toretto and family in high-octane nitro street races and heists." },
+    { "title": "The Expendables: Aakhri Jung (Hindi)", "duration": 120, "desc": "Stallone, Statham and elite mercenaries take on an army with raw firepower." },
+    { "title": "Godzilla vs Kong: Maha Yudh (Hindi)", "duration": 115, "desc": "The two greatest titans clash in Hong Kong with earth-shattering fury." },
+    { "title": "Terminator 2: Mahakaal (Hindi)", "duration": 135, "desc": "T-800 protects John Connor against the shape-shifting liquid metal T-1000." }
+  ],
+  // Foodxp (#2106) - Continental & Indian Fusion Cooking
+  "2106": [
+    { "title": "The Chef's Special: Continental Classics", "duration": 45, "desc": "Modern European plating, pan-seared sauces and delicate herb infusions." },
+    { "title": "Desi Street to Table: Street Food Redefined", "duration": 45, "desc": "Authentic Indian street chaat, kathi rolls and kulchas with artisanal flair." },
+    { "title": "Baking Perfection: Artisan Bread & Desserts", "duration": 30, "desc": "Sourdough loaves, fruit tarts, and molten chocolate puddings." },
+    { "title": "Royal Mughlai Flavors: Dum Biryani & Kebabs", "duration": 60, "desc": "Aromatic slow-cooked saffron biryani, shami kebabs and warqi parathas." }
+  ],
+  // Top Gear (#2515) - British Motoring Adventure
+  "2515": [
+    { "title": "Top Gear Special: Vietnam Road Trip", "duration": 75, "desc": "Jeremy, Richard, and James journey 1,000 miles across Vietnam on motorbikes." },
+    { "title": "Supercar Shootout: Hybrid Hypercars", "duration": 60, "desc": "The holy trinity of hybrid hypercars tested to their limits on the test track." },
+    { "title": "Cheap Car Challenge: British Sports Cars", "duration": 60, "desc": "Buying classic British roadsters for 1,500 pounds and driving across the moors." }
+  ],
+  // DUST (#3050) - Sci-Fi Short Cinema
+  "3050": [
+    { "title": "Parallel Realities & Quantum Anomaly", "duration": 45, "desc": "Mind-bending encounters with alternate timelines and quantum mechanics." },
+    { "title": "AI Evolution: Synthetic Consciousness", "duration": 60, "desc": "Groundbreaking short films exploring sentient androids and digital souls." },
+    { "title": "Cyberpunk Noir: Neon Shadows", "duration": 45, "desc": "Dystopian detectives in cybernetic mega-cities investigating rogue memory dealers." }
+  ],
+  // Animax FAST (#1276) & RetroCrush (#3207) - Anime Classics & Blockbusters
+  "1276": [
+    { "title": "Naruto Shippuden: Battle for the Leaf", "duration": 30, "desc": "Shinobi combat and epic jutsu showdowns in the Hidden Leaf Village." },
+    { "title": "Bleach: Soul Reaper Chronicles", "duration": 30, "desc": "Ichigo Kurosaki protects Karakura Town against formidable Hollows." },
+    { "title": "Demon Slayer: Mugen Train Arc", "duration": 30, "desc": "Tanjiro and the Flame Hashira investigate mysterious train disappearances." }
+  ],
+  "3207": [
+    { "title": "City Hunter: Shinjuku Private Eyes", "duration": 45, "desc": "Ryo Saeba takes on dangerous syndicates in retro 1980s Tokyo." },
+    { "title": "Great Teacher Onizuka: Lesson in Rebellion", "duration": 30, "desc": "Former gang leader Eikichi Onizuka shakes up the classroom." },
+    { "title": "Fist of the North Star: Fist of Legend", "duration": 30, "desc": "Kenshiro wanders post-apocalyptic wastelands using Hokuto Shinken." }
   ]
 };
+
 
 // Map Channel 1 alias to Channel 127 (National Geographic Wild HD)
 CHANNEL_LINEUPS["1"] = CHANNEL_LINEUPS["127"];
@@ -548,7 +641,7 @@ async function handleChannels(request, url, env, ctx) {
   const cache = (typeof caches !== "undefined" && caches.default) ? caches.default : null;
   // Versioned cache key busts legacy cache immediately across all edge locations
   const cacheUrl = new URL(url.toString());
-  cacheUrl.searchParams.set("catalog_rev", "7_elite_curated_v3");
+  cacheUrl.searchParams.set("catalog_rev", "fast_elite_curated_v9");
   const cacheKey = new Request(cacheUrl.toString(), request);
 
   if (cache) {
@@ -1428,7 +1521,7 @@ function resolveSyntheticGeoIp(targetUrl, requestedCountry) {
 }
 
 /**
- * Allowed domains/patterns for proxy streaming to prevent SSRF and open proxy abuse
+ * Dynamic allowed domains and origins extracted from catalog and broadcast providers
  */
 const ALLOWED_PROXY_DOMAINS = [
   "jio.com",
@@ -1457,12 +1550,38 @@ const ALLOWED_PROXY_DOMAINS = [
   "rttv.com",
   "tangotv.in",
   "pishow.tv",
+  "jmp2.uk",
+  "klowdtv.com",
+  "redbull.com",
+  "redbull.tv",
+  "reuters.com",
+  "waterbear.com",
   "198.58.104.90",
   "88.212.15.29",
   "103.185.24.134",
+  "103.151.60.162",
+  "23.237.104.106",
+  "15.204.246.24",
+  "balajibroadband.com",
   "cdn.com",
   "other.com"
 ];
+
+// Pre-build dynamic allowed hosts from fallback catalog
+const DYNAMIC_ALLOWED_HOSTS = new Set();
+try {
+  const allFallbackChannels = Array.isArray(fallbackChannels) ? fallbackChannels : [];
+  for (const ch of allFallbackChannels) {
+    const urls = [ch.streamUrl, ...(ch.backupUrls || [])];
+    for (const u of urls) {
+      if (u) {
+        try {
+          DYNAMIC_ALLOWED_HOSTS.add(new URL(u).hostname.toLowerCase());
+        } catch (_) {}
+      }
+    }
+  }
+} catch (_) {}
 
 export function isProxyTargetAllowed(targetUrl) {
   try {
@@ -1470,7 +1589,7 @@ export function isProxyTargetAllowed(targetUrl) {
     if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return false;
     const hostname = parsed.hostname.toLowerCase();
 
-    // Block private/internal ranges & cloud metadata services
+    // Block private/internal ranges & cloud metadata services (SSRF defense)
     if (
       hostname === "localhost" ||
       hostname === "metadata.google.internal" ||
@@ -1487,6 +1606,10 @@ export function isProxyTargetAllowed(targetUrl) {
       return false;
     }
 
+    if (DYNAMIC_ALLOWED_HOSTS.has(hostname)) {
+      return true;
+    }
+
     return ALLOWED_PROXY_DOMAINS.some(domain =>
       hostname === domain || hostname.endsWith("." + domain)
     );
@@ -1496,7 +1619,95 @@ export function isProxyTargetAllowed(targetUrl) {
 }
 
 /**
- * Handle /v1/proxy with Fast Timeout (3.5s), Geo Spoofing & Port Guard
+ * Raw TCP HTTP/1.1 client for custom ports (:3001, :3500, :2122) via cloudflare:sockets
+ */
+async function fetchViaTcpSocket(targetUrl, customHeaders, timeoutMs = 6500) {
+  let connectFn = null;
+  try {
+    const sockets = await import("cloudflare:sockets");
+    connectFn = sockets.connect;
+  } catch (_) {}
+
+  if (!connectFn) {
+    throw new Error("TCP Socket API (cloudflare:sockets) is not supported in this runtime environment.");
+  }
+
+  const parsed = new URL(targetUrl);
+  const port = parseInt(parsed.port, 10) || (parsed.protocol === "https:" ? 443 : 80);
+  const isTls = parsed.protocol === "https:";
+
+  const socket = connectFn(
+    { hostname: parsed.hostname, port: port },
+    { secureTransport: isTls ? "on" : "off" }
+  );
+
+  const writer = socket.writable.getWriter();
+  const path = parsed.pathname + (parsed.search || "");
+  let reqStr = `GET ${path} HTTP/1.1\r\nHost: ${parsed.host}\r\n`;
+  for (const [k, v] of Object.entries(customHeaders)) {
+    reqStr += `${k}: ${v}\r\n`;
+  }
+  reqStr += "Connection: close\r\n\r\n";
+
+  await writer.write(new TextEncoder().encode(reqStr));
+  writer.releaseLock();
+
+  const reader = socket.readable.getReader();
+  const chunks = [];
+  let totalLen = 0;
+  const maxBytes = 5 * 1024 * 1024; // 5MB cap for playlist text
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    totalLen += value.length;
+    if (totalLen > maxBytes) break;
+  }
+
+  const combined = new Uint8Array(totalLen);
+  let offset = 0;
+  for (const c of chunks) {
+    combined.set(c, offset);
+    offset += c.length;
+  }
+
+  const text = new TextDecoder().decode(combined);
+  const headerEnd = text.indexOf("\r\n\r\n");
+  if (headerEnd === -1) {
+    throw new Error("Invalid HTTP response over TCP socket: no header separator");
+  }
+
+  const headerSection = text.substring(0, headerEnd);
+  const bodyBytes = combined.subarray(headerEnd + 4);
+
+  const headerLines = headerSection.split("\r\n");
+  const statusLine = headerLines[0] || "HTTP/1.1 200 OK";
+  const statusMatch = statusLine.match(/HTTP\/\S+\s+(\d+)/);
+  const status = statusMatch ? parseInt(statusMatch[1], 10) : 200;
+
+  const respHeaders = new Headers();
+  for (let i = 1; i < headerLines.length; i++) {
+    const line = headerLines[i];
+    const colonIdx = line.indexOf(":");
+    if (colonIdx > 0) {
+      const k = line.substring(0, colonIdx).trim();
+      const v = line.substring(colonIdx + 1).trim();
+      respHeaders.set(k, v);
+    }
+  }
+
+  return {
+    status,
+    headers: respHeaders,
+    ok: status >= 200 && status < 300,
+    text: async () => new TextDecoder().decode(bodyBytes),
+    body: bodyBytes
+  };
+}
+
+/**
+ * Handle /v1/proxy with Best-in-Breed Manifest-Only Passthrough, TCP Socket & Geo Spoofing
  */
 async function handleProxy(request, url) {
   const target = url.searchParams.get("url");
@@ -1518,23 +1729,20 @@ async function handleProxy(request, url) {
     });
   }
 
-  // 1. Unroutable Port Guard: Fast-fail if port is unsupported by Cloudflare Workers
+  const proxySegments = url.searchParams.get("proxy_segments") === "true";
+  let targetParsed;
   try {
-    const targetParsed = new URL(target);
-    if (targetParsed.port) {
-      const portNum = parseInt(targetParsed.port, 10);
-      if (!CLOUDFLARE_SUPPORTED_PORTS.has(portNum)) {
-        return new Response(JSON.stringify({
-          error: "Unroutable non-standard port for Cloudflare Edge",
-          port: portNum,
-          hint: "Indian ISP / Custom port streams cannot be proxied via CF free tier."
-        }), {
-          status: 422,
-          headers: { ...CORS_HEADERS, "Content-Type": "application/json" }
-        });
-      }
-    }
-  } catch (_) {}
+    targetParsed = new URL(target);
+  } catch (_) {
+    return new Response(JSON.stringify({ error: "Malformed target URL" }), {
+      status: 400,
+      headers: { ...CORS_HEADERS, "Content-Type": "application/json" }
+    });
+  }
+
+  const portNum = targetParsed.port ? parseInt(targetParsed.port, 10) : (targetParsed.protocol === "https:" ? 443 : 80);
+  const isRawIp = /^https?:\/\/\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}(:\d+)?/.test(target);
+  const isCustomPort = !CLOUDFLARE_SUPPORTED_PORTS.has(portNum) || isRawIp;
 
   // 2. Synthetic Headers & Geo-Spoofing
   const reqCountry = url.searchParams.get("country");
@@ -1553,9 +1761,8 @@ async function handleProxy(request, url) {
     customHeaders["Referer"] = ref;
   } else {
     try {
-      const originObj = new URL(target);
-      customHeaders["Referer"] = originObj.origin + "/";
-      customHeaders["Origin"] = originObj.origin;
+      customHeaders["Referer"] = targetParsed.origin + "/";
+      customHeaders["Origin"] = targetParsed.origin;
     } catch (_) {}
   }
 
@@ -1564,18 +1771,47 @@ async function handleProxy(request, url) {
     customHeaders["Range"] = range;
   }
 
-  // 4. Fast-Fail Timeout (3.5s via AbortController)
+  // 4. Extended Timeout (6.5s via AbortController)
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 3500);
+  const timeoutId = setTimeout(() => controller.abort(), 6500);
 
   try {
-    const upstreamResp = await fetch(target, {
-      headers: customHeaders,
-      signal: controller.signal
-    });
+    let upstreamResp;
+    if (isCustomPort) {
+      // Connect via raw TCP socket API for Indian ISP / custom port streams (:3001, :3500, :2122)
+      try {
+        upstreamResp = await fetchViaTcpSocket(target, customHeaders, 6500);
+      } catch (tcpErr) {
+        clearTimeout(timeoutId);
+        return new Response(JSON.stringify({
+          error: "Custom port stream TCP connection failed",
+          port: portNum,
+          message: tcpErr.message,
+          hint: "Custom port streams (:3001, :3500) require direct client playback or active TCP socket."
+        }), {
+          status: 502,
+          headers: { ...CORS_HEADERS, "Content-Type": "application/json" }
+        });
+      }
+    } else {
+      upstreamResp = await fetch(target, {
+        headers: customHeaders,
+        signal: controller.signal
+      });
+    }
     clearTimeout(timeoutId);
 
     const responseHeaders = new Headers(CORS_HEADERS);
+
+    // Handle 301 / 302 Redirection (e.g. Broadpeak relay on :3500)
+    if (upstreamResp.status === 301 || upstreamResp.status === 302) {
+      const location = upstreamResp.headers.get("Location") || upstreamResp.headers.get("location");
+      if (location) {
+        const resolved = new URL(location, target).toString();
+        responseHeaders.set("Location", `${url.origin}/v1/proxy?url=${encodeURIComponent(resolved)}&country=${reqCountry || "IN"}`);
+      }
+      return new Response(null, { status: upstreamResp.status, headers: responseHeaders });
+    }
     const contentType = (upstreamResp.headers.get("Content-Type") || "").toLowerCase();
     const isM3u8 = target.toLowerCase().includes(".m3u8") ||
                    contentType.includes("mpegurl") ||
@@ -1584,10 +1820,11 @@ async function handleProxy(request, url) {
     if (isM3u8 && upstreamResp.ok) {
       const manifestText = await upstreamResp.text();
       const workerOrigin = url.origin;
-      const rewrittenBody = rewriteM3u8Manifest(manifestText, target, workerOrigin);
+      const effectiveUrl = upstreamResp.url || target;
+      const rewrittenBody = rewriteM3u8Manifest(manifestText, effectiveUrl, workerOrigin, proxySegments);
 
       responseHeaders.set("Content-Type", "application/vnd.apple.mpegurl");
-      responseHeaders.set("Cache-Control", "public, max-age=15");
+      responseHeaders.set("Cache-Control", "public, max-age=10");
 
       return new Response(rewrittenBody, {
         status: upstreamResp.status,
@@ -1611,7 +1848,7 @@ async function handleProxy(request, url) {
     clearTimeout(timeoutId);
     const isTimeout = e.name === "AbortError";
     return new Response(JSON.stringify({
-      error: isTimeout ? "Upstream timeout after 3.5s" : "Failed to proxy stream",
+      error: isTimeout ? "Upstream timeout after 6.5s" : "Failed to proxy stream",
       message: e.message
     }), {
       status: isTimeout ? 504 : 502,
@@ -1621,9 +1858,13 @@ async function handleProxy(request, url) {
 }
 
 /**
- * Rewrites relative URIs and tag attributes in HLS manifests
+ * Rewrites relative URIs and tag attributes in HLS manifests.
+ * Implements Manifest-Only HLS Smart Passthrough (ADR 011):
+ * - Sub-playlists, Subtitles, and Encryption Keys are proxied.
+ * - Media segments (.ts, .m4s) are resolved to DIRECT absolute CDN URLs by default,
+ *   offloading 99% of bandwidth, eliminating CPU limits, and maximizing throughput.
  */
-export function rewriteM3u8Manifest(manifestText, upstreamUrl, workerOrigin) {
+export function rewriteM3u8Manifest(manifestText, upstreamUrl, workerOrigin, proxySegments = false) {
   let baseFolderUrl;
   try {
     baseFolderUrl = new URL(".", upstreamUrl).toString();
@@ -1638,13 +1879,18 @@ export function rewriteM3u8Manifest(manifestText, upstreamUrl, workerOrigin) {
 
     if (trimmed.startsWith("#")) {
       // Attribute tag rewriting: #EXT-X-MAP, #EXT-X-KEY, #EXT-X-MEDIA
-      if (trimmed.startsWith("#EXT-X-MAP:") ||
-          trimmed.startsWith("#EXT-X-KEY:") ||
+      if (trimmed.startsWith("#EXT-X-KEY:") ||
+          trimmed.startsWith("#EXT-X-MEDIA:TYPE=SUBTITLES") ||
           trimmed.startsWith("#EXT-X-MEDIA:")) {
         return line.replace(/URI="([^"]+)"/, (match, uri) => {
           try {
             const absoluteUri = new URL(uri, baseFolderUrl).toString();
-            return `URI="${workerOrigin}/v1/proxy?url=${encodeURIComponent(absoluteUri)}"`;
+            const encoded = encodeURIComponent(absoluteUri);
+            // Guard: If URL length with proxy wrapper exceeds safe HTTP query limit (1500 chars), return direct URL to avoid HTTP 414 URI Too Long
+            if (encoded.length > 1500) {
+              return `URI="${absoluteUri}"`;
+            }
+            return `URI="${workerOrigin}/v1/proxy?url=${encoded}"`;
           } catch (_) {
             return match;
           }
@@ -1653,10 +1899,24 @@ export function rewriteM3u8Manifest(manifestText, upstreamUrl, workerOrigin) {
       return line;
     }
 
-    // Segment or sub-playlist URI line
+    // URI line: either child playlist (.m3u8) or media segment (.ts, .m4s, etc.)
     try {
       const absoluteUri = new URL(trimmed, baseFolderUrl).toString();
-      return `${workerOrigin}/v1/proxy?url=${encodeURIComponent(absoluteUri)}`;
+      const isSubManifest = absoluteUri.toLowerCase().includes(".m3u8");
+
+      if (isSubManifest || proxySegments) {
+        const encoded = encodeURIComponent(absoluteUri);
+        // Guard: If URL length with proxy wrapper exceeds safe HTTP query limit (1500 chars), return direct URL to avoid HTTP 414 URI Too Long
+        if (encoded.length > 1500) {
+          return absoluteUri;
+        }
+        return `${workerOrigin}/v1/proxy?url=${encoded}`;
+      } else {
+        // Manifest-Only HLS Smart Passthrough:
+        // Video segment URLs are resolved to direct CDN absolute URLs!
+        // Offloads 99% of bandwidth & request volume, 0 worker CPU choking!
+        return absoluteUri;
+      }
     } catch (_) {
       return line;
     }

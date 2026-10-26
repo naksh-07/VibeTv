@@ -134,3 +134,15 @@
   6. **DVR Auto-Save & PiP Overlay Suppression**: Automatically commits active DVR recordings to the private encrypted vault upon channel zapping with toast notification; suppresses HUD and recording pills during Picture-in-Picture mode to ensure zero video obstruction.
   7. **Rigor & Verification**: 16/16 Cloudflare Worker unit tests passed; 39/39 Android unit tests passed (`ClientFeatureAuditTest`); rapid zapping stress-test (10 channels @ 1.2s intervals) passed with 0 decoder leaks, 0 ANRs, and 0 OOMs. Verified on `emulator-5554` (Pixel 7 API 34).
 
+
+---
+
+## ADR 014: Edge SSoT Audio Dynamic Normalization & Dumb-Client Decoupling (v1.9.0)
+- **Context**: In previous commits, channel-specific hardcodes (`when (currentChId) { 158 -> ..., 480 -> ..., 506 -> ... }`) were added directly to `PlayerEngine.kt` to patch audio track tags. This violated ADR 009 (Dumb-Client Principle) and caused desynchronization with the Cloudflare Worker. Furthermore, channel #127 (Nat Geo Wild US cable jugaad feed) and #1503 (Animal Planet English feed) were mistakenly labeled with Hindi in metadata, confusing users.
+- **Decision**:
+  1. **Purge Client-Side Channel Hardcodes**: Completely eliminate all `currentChId` branches from `PlayerEngine.kt`. The client dynamically evaluates stream tracks and channel metadata.
+  2. **Multi-Audio Track Fidelity**: On multi-audio streams (e.g. Broadpeak #480, #506), stream manifest language codes (`hi`, `en`, `ta`, `te`) are parsed directly and mapped to authentic localized language names (Hindi, English, Tamil, Telugu) without inversion or track removal.
+  3. **Generic Single-Audio Normalization**: If a stream has only a single audio track and is not marked as multi-audio, it inherits the channel's dynamic `target_lang` / `language` from Cloudflare Worker metadata.
+  4. **Cloudflare Edge Catalog Alignment**: Synchronize `dist/master_catalog.json`, `cloudflare-worker/src/fallback_channels.json`, `cloudflare-worker/src/fallback_channels_mobile.json`, and `app/src/main/assets/channels.json`. Reclassify #127 as English US 60fps and #1503 as English.
+  5. **Edge Cache Invalidation**: Bump Cloudflare Worker edge cache key to `fast_elite_curated_v9` and deploy `bundled_worker.js` via Cloudflare MCP.
+- **Consequence**: Full adherence to ADR 009 Dumb-Client standard, zero hardcoded channel IDs in Kotlin, authentic multi-audio track switching on live streams, and 100% verified alignment between Cloudflare Edge and mobile clients.

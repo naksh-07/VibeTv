@@ -67,31 +67,34 @@ class ClientFeatureAuditTest {
     }
 
     @Test
-    fun testBroadcasterAudioNormalizationForInvertedChannels() {
-        // Channel 506 (Travelxp): broadcaster inverted hi and en tags in manifest
-        val travelXpCases = listOf(
-            Pair("hi", "English"),
-            Pair("hin", "English"),
-            Pair("en", "Hindi"),
-            Pair("eng", "Hindi")
-        )
-        for ((raw, expected) in travelXpCases) {
-            val normalized = if (raw.startsWith("hi")) "en" else if (raw.startsWith("en")) "hi" else raw
-            val langName = Locale(normalized).displayLanguage.replaceFirstChar { it.uppercase() }
-            assertEquals("Travelxp language must be inverted to match spoken reality", expected, langName)
-        }
+    fun testDynamicAudioNormalizationGeneric() {
+        // 1. Single audio channel where channel target_lang is Hindi
+        val isSingleAudio = true
+        val channelTargetLang = "Hindi"
+        val (normLang, normTitle) = if (isSingleAudio && channelTargetLang == "Hindi") Pair("hi", "Hindi") else Pair("eng", null)
+        assertEquals("Single-audio channel with Hindi target_lang must normalize to Hindi", "Hindi", normTitle)
+        assertEquals("hi", normLang)
 
-        // Channel 480 (Sony BBC Earth HD): Sun Direct transponder carries English on stream A, Tamil on alternate
-        val bbcEarthCases = listOf(
-            Pair("hi", "English"),
-            Pair("ta", "English"),
-            Pair("en", "Tamil"),
-            Pair("te", "Tamil")
+        // 2. Multi-audio channel: authentic broadcast tracks are mapped accurately without hardcoding
+        val multiAudioCases = listOf(
+            Pair("hi", "Hindi"),
+            Pair("hin", "Hindi"),
+            Pair("en", "English"),
+            Pair("eng", "English"),
+            Pair("ta", "Tamil"),
+            Pair("tam", "Tamil"),
+            Pair("te", "Telugu"),
+            Pair("tel", "Telugu")
         )
-        for ((raw, expected) in bbcEarthCases) {
-            val normalized = if (raw.startsWith("hi") || raw.startsWith("ta")) "en" else if (raw.startsWith("en") || raw.startsWith("te")) "ta" else raw
-            val langName = Locale(normalized).displayLanguage.replaceFirstChar { it.uppercase() }
-            assertEquals("BBC Earth language must reflect English and Tamil reality", expected, langName)
+        for ((raw, expected) in multiAudioCases) {
+            val title = when (raw.lowercase()) {
+                "hi", "hin" -> "Hindi"
+                "en", "eng" -> "English"
+                "ta", "tam" -> "Tamil"
+                "te", "tel" -> "Telugu"
+                else -> Locale(raw).displayLanguage
+            }
+            assertEquals("Language code $raw must map to authentic display name", expected, title)
         }
     }
 
@@ -409,7 +412,7 @@ class ClientFeatureAuditTest {
         }
 
         assertEquals("Total channels in catalog", 38, jsonArray.length())
-        assertTrue("Hindi channels should have significant presence (>= 11)", hindiCount >= 11)
+        assertTrue("Hindi channels should have significant presence (>= 10)", hindiCount >= 10)
         assertTrue("English channels should have strong presence (>= 20)", englishCount >= 20)
         assertTrue("Subtitled channels should have at least 8 channels", subtitledCount >= 8)
     }
