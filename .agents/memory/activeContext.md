@@ -45,6 +45,12 @@
     - Diagnosed transponder PTS audio timestamp jumps (`UnexpectedDiscontinuityException`) and tuned watchdog tolerance to 6.0s to allow seamless re-sync.
     - Verified live playback and instant zapping on rooted emulator `Rooted_Pixel7_API34` across Discovery HD and Sony MAX HD with crystal-clear Hindi audio.
 
+  - [x] **CATALOG CURATION & GODI MEDIA PURGE (v1.10.0 prep)**:
+    - Purged CNBC Awaaz (1447) from client fallback `assets/channels.json` (37 channels) and worker backend.
+    - Added 17 curated Tata Play DTH channels across Category 1 (Hindi Elite), Category 4 (Kids & Animation), and Category 5 (English Movies & Entertainment) to Edge Worker (`cloudflare-worker/src/fallback_channels.json`, 54 channels total).
+    - Bumped `catalog_rev = "fast_elite_curated_v11"` and bundled self-contained worker (147KB).
+    - 52/52 mobile tests passing; 16/16 worker tests passing; release APK assembled.
+
 ## Non-Negotiable Invariants
 - **TV Status**: Android TV app is frozen (`release/VibeTv-TV-v1.0.apk`). DO NOT modify or revert TV code.
 - **Mobile Status**: VibeTV Mobile is officially declared LATEST STABLE & FROZEN (`release/VibeTv-Mobile-v1.9.0.apk`). Do not touch or refactor unless explicitly requested.
