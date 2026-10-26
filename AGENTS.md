@@ -14,7 +14,7 @@ Inherits from global `C:\Users\Suraj\.gemini\config\AGENTS.md`.
 - **STRICT AGENT BAN**: NO AGENT IS EVER ALLOWED TO REVERT, REFACTOR, DISCUSS, OR BRING BACK TV CONSTRAINTS (No D-Pad remote logic, no 32-bit armeabi-v7a clamps, no 1GB RAM budget lecturing, no Leanback modifications).
 
 ## 🚨 MANDATORY AGENT DIRECTIVE: MOBILE APP IS COMPLETE & PERMANENTLY STABLE
-- **Mobile Status**: VibeTV Mobile is 100% COMPLETE, FEATURE-FROZEN, ROCK-SOLID, AND SHIPPED (`release/VibeTv-Mobile-v1.9.0.apk`).
+- **Mobile Status**: VibeTV Mobile is 100% COMPLETE, FEATURE-FROZEN, ROCK-SOLID, AND SHIPPED (`release/VibeTv-Mobile-v1.10.0.apk`).
 - **STRICT AGENT DIRECTIVE**: DO NOT TOUCH, REFACTOR, OR MODIFY THE MOBILE CODEBASE UNLESS SURAJ (`naksh-07`) EXPLICITLY DIRECTS SPECIFIC CHANGES.
 - **Production Invariants & Guarantees**:
   - Sub-400ms startup zapping with elastic live cushion (`15s-30s`).
