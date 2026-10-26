@@ -13,12 +13,30 @@ export const JIO_CHANNEL_MAP = {
   480: 821,  // Sony BBC Earth HD (Real Jio Infotainment ID)
   506: 164,  // Travelxp HD (Real Jio Lifestyle ID)
   158: 561,  // Food Food (Real Jio Lifestyle ID)
-  505: 560   // GOOD TiMES (Real Jio Lifestyle ID)
+  505: 560,  // GOOD TiMES (Real Jio Lifestyle ID)
+  8001: 481, // Discovery HD (Tata Play)
+  8002: 482, // Discovery Science (Tata Play)
+  8003: 184, // Sony MAX HD (Tata Play)
+  8004: 144, // Colors HD (Tata Play)
+  8005: 188, // Star Gold 2 HD (Tata Play)
+  8006: 260, // Sony Sports TEN 3 (Tata Play)
+  8007: 506, // Travelxp HD (Tata Play)
+  8008: 142, // Zee TV (Tata Play)
+  8009: 143, // Sony SET HD (Tata Play)
+  8010: 501, // Cartoon Network (Tata Play)
+  8011: 502, // Pogo (Tata Play)
+  8012: 494, // Nick (Tata Play)
+  8013: 496, // Disney International (Tata Play)
+  8014: 196  // Movies Now HD (Tata Play)
 };
 
 export const PLUTO_CHANNEL_MAP = {};
 
 export const GENRE_LINEUPS = {
+  "Kids & Animation": [
+    { "title": "Animated Adventures & Toons", "duration": 30, "desc": "Fun-filled animated adventures and laughter with favorite cartoon characters." },
+    { "title": "Hero Action & Magical Quests", "duration": 30, "desc": "Exciting superhero battles, magical mysteries, and cartoon comedy." }
+  ],
   "Wildlife & Nature": [
     { "title": "Savage Kingdom: Rise of the Dynasty", "duration": 60, "desc": "The reign of Matsumi the marsh lioness in the Okavango." },
     { "title": "Deadly 60: Apex Predators", "duration": 60, "desc": "Steve Backshall encounters formidable reptiles and big cats." }

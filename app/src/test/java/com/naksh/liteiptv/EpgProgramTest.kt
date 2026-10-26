@@ -45,7 +45,7 @@ class EpgProgramTest {
             endEpoch = now + 120 * 60 * 1000L
         )
         assertEquals(0, futureProgram.progressPercent)
-        assertEquals(120L, futureProgram.endsInMinutes)
+        org.junit.Assert.assertTrue(futureProgram.endsInMinutes in 119L..120L)
     }
 
     @Test

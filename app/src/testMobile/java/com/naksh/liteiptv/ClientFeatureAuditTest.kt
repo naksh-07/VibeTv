@@ -222,13 +222,13 @@ class ClientFeatureAuditTest {
         val INITIAL_13_IDS = setOf(127, 125, 2282, 1506, 478, 480, 506, 1503, 844, 158, 121, 279, 505)
 
         // The 25 expanded channels outside the initial 13 lineup (1225 The Q purged)
-        val EXPANDED_25_IDS = setOf(
-            2000, 1009, 1447, 2040, 1474, 1276, 1230, 4609, 4574,
+        val EXPANDED_24_IDS = setOf(
+            2000, 1009, 2040, 1474, 1276, 1230, 4609, 4574,
             4502, 2515, 3533, 3532, 2372, 3207, 3050, 2400, 2450, 3565,
             2106, 1001, 1123, 1250, 1050, 1080
         )
 
-        val ALL_38_IDS = INITIAL_13_IDS + EXPANDED_25_IDS
+        val ALL_37_IDS = INITIAL_13_IDS + EXPANDED_24_IDS
 
         val VALID_CATEGORIES = setOf(
             "Wildlife & Nature",
@@ -256,7 +256,7 @@ class ClientFeatureAuditTest {
         val content = assetFile.readText()
         val jsonArray = JSONArray(content)
 
-        assertEquals("Total channels in channels.json must be exactly 38", 38, jsonArray.length())
+        assertEquals("Total channels in channels.json must be exactly 37", 37, jsonArray.length())
 
         val encounteredIds = mutableSetOf<Int>()
 
@@ -277,7 +277,7 @@ class ClientFeatureAuditTest {
             assertTrue("Channel ID must be positive: $id", id > 0)
             assertFalse("Duplicate channel ID detected: $id ($name)", encounteredIds.contains(id))
             encounteredIds.add(id)
-            assertTrue("Channel ID $id must be in canonical 38 list", ALL_38_IDS.contains(id))
+            assertTrue("Channel ID $id must be in canonical 37 list", ALL_37_IDS.contains(id))
 
             // 2. Name & Category
             assertTrue("Channel $id name cannot be blank", name.isNotBlank())
@@ -310,7 +310,7 @@ class ClientFeatureAuditTest {
             }
         }
 
-        assertEquals("Exactly 38 unique channel IDs must be processed", 38, encounteredIds.size)
+        assertEquals("Exactly 37 unique channel IDs must be processed", 37, encounteredIds.size)
     }
 
     @Test
@@ -342,7 +342,7 @@ class ClientFeatureAuditTest {
         }
 
         // Verify that all 25 expanded channels exist
-        for (id in EXPANDED_25_IDS) {
+        for (id in EXPANDED_24_IDS) {
             assertTrue("Expanded channel $id must exist in catalog", channelMap.containsKey(id))
             val ch = channelMap[id]!!
             assertTrue("Channel $id name must not be blank", ch.name.isNotBlank())
@@ -371,7 +371,7 @@ class ClientFeatureAuditTest {
         assertTrue(retroCrush.isSubtitled)
 
         // Verify Movie channels in the 25 new channels
-        val movieChannels = EXPANDED_25_IDS.mapNotNull { channelMap[it] }.filter { it.category == "Movies" }
+        val movieChannels = EXPANDED_24_IDS.mapNotNull { channelMap[it] }.filter { it.category == "Movies" }
         assertEquals("Must have 6 movie channels in expanded set (DUST, The Movie Club, Hollywood Desi, Paramount, WB TV, Sony Cine)",
             6, movieChannels.size)
 
@@ -411,8 +411,8 @@ class ClientFeatureAuditTest {
             if (isSub) subtitledCount++
         }
 
-        assertEquals("Total channels in catalog", 38, jsonArray.length())
-        assertTrue("Hindi channels should have significant presence (>= 10)", hindiCount >= 10)
+        assertEquals("Total channels in catalog", 37, jsonArray.length())
+        assertTrue("Hindi channels should have significant presence (>= 9)", hindiCount >= 9)
         assertTrue("English channels should have strong presence (>= 20)", englishCount >= 20)
         assertTrue("Subtitled channels should have at least 8 channels", subtitledCount >= 8)
     }
@@ -424,12 +424,12 @@ class ClientFeatureAuditTest {
         val loadedIds = mutableListOf<Int>()
         for (i in 0 until jsonArray.length()) {
             val id = jsonArray.getJSONObject(i).getInt("id")
-            if (id in ALL_38_IDS) {
+            if (id in ALL_37_IDS) {
                 loadedIds.add(id)
             }
         }
 
-        assertEquals("All 38 channels are accepted by the repository dynamically", 38, loadedIds.size)
+        assertEquals("All 37 channels are accepted by the repository dynamically", 37, loadedIds.size)
     }
 
     @Test

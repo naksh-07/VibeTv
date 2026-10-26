@@ -347,29 +347,6 @@
     "stream_preset": "relay_managed"
   },
   {
-    "id": 1447,
-    "name": "CNBC FAST / Make It (Awaaz)",
-    "category": "News",
-    "description": "India ka number 1 Hindi business and stock market news",
-    "streamUrl": "https://jmp2.uk/stvp-INBD1300007ST",
-    "logo": "https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/INBD1300007ST_20230614T014745.png",
-    "country": "IN",
-    "language": "hin",
-    "target_lang": "Hindi",
-    "quality": "1080p",
-    "source": "samsung_fast",
-    "channel_id": "CNBCAwaaz.in",
-    "tvgId": "CNBCAwaaz.in",
-    "backupUrls": [
-      "https://n18syndication.akamaized.net/bpk-tv/CNBC_Awaaz_NW18_MOB/output01/master.m3u8"
-    ],
-    "isHealthy": true,
-    "rank_score": 91,
-    "popularity_tier": "TIER_1_ELITE",
-    "device_target": "mobile",
-    "stream_preset": "relay_managed"
-  },
-  {
     "id": 2040,
     "name": "DocuBay",
     "category": "Knowledge & Discoveries",
