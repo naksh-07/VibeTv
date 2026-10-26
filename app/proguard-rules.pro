@@ -11,6 +11,9 @@
 # Data Models
 -keep class com.naksh.liteiptv.model.** { *; }
 
+# NextLib Media3 FFmpeg native decoders
+-keep class io.github.anilbeesetti.nextlib.** { *; }
+
 # Don't warn on optional codecs/extensions
 -dontwarn androidx.media3.**
 -dontwarn org.checkerframework.**

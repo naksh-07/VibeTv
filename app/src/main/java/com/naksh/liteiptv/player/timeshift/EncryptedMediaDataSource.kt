@@ -68,6 +68,14 @@ class EncryptedMediaDataSource(
                 throw java.io.FileNotFoundException("Timeshift file not found: $path")
             }
 
+            val canonicalPath = file.canonicalPath
+            val allowedVault = java.io.File(context.filesDir, "dvr_vault").canonicalPath
+            val allowedTimeshift = java.io.File(context.cacheDir, "timeshift").canonicalPath
+            val isInsideSandbox = canonicalPath.startsWith(allowedVault) || canonicalPath.startsWith(allowedTimeshift)
+            if (!isInsideSandbox) {
+                throw SecurityException("Access to local path outside DVR sandbox denied: $path")
+            }
+
             if (path.endsWith(".enc")) {
                 // Encrypted segment file
                 isEncryptedLocalFile = true

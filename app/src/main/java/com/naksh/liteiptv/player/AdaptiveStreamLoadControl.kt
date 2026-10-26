@@ -58,63 +58,58 @@ class AdaptiveStreamLoadControl(
         .setBackBuffer(2000, false)
         .build()
 
-    private val allControls = listOf(fastControl, relayControl, jugaadControl)
+    private val satelliteControl: DefaultLoadControl = DefaultLoadControl.Builder()
+        .setAllocator(allocator)
+        .setBufferDurationsMs(
+            StreamTier.DTH_SATELLITE.minBufferMs,
+            StreamTier.DTH_SATELLITE.maxBufferMs,
+            StreamTier.DTH_SATELLITE.startBufferMs,
+            StreamTier.DTH_SATELLITE.rebufferMs
+        )
+        .setPrioritizeTimeOverSizeThresholds(true)
+        .setBackBuffer(2000, false)
+        .build()
+
+    private val allControls = listOf(fastControl, relayControl, jugaadControl, satelliteControl)
 
     private fun getActive(): LoadControl = when (currentTier) {
         StreamTier.ELITE_FAST -> fastControl
         StreamTier.RELAY_MANAGED -> relayControl
         StreamTier.RAW_JUGAAD -> jugaadControl
+        StreamTier.DTH_SATELLITE -> satelliteControl
     }
 
-    override fun onPrepared() {
-        allControls.forEach { it.onPrepared() }
+    override fun onPrepared(playerId: androidx.media3.exoplayer.analytics.PlayerId) {
+        allControls.forEach { it.onPrepared(playerId) }
     }
 
     override fun onTracksSelected(
-        renderers: Array<out Renderer>,
+        parameters: LoadControl.Parameters,
         trackGroups: TrackGroupArray,
-        trackSelections: Array<out ExoTrackSelection>
+        trackSelections: Array<out ExoTrackSelection?>
     ) {
-        allControls.forEach { it.onTracksSelected(renderers, trackGroups, trackSelections) }
+        allControls.forEach { it.onTracksSelected(parameters, trackGroups, trackSelections) }
     }
 
-    override fun onStopped() {
-        allControls.forEach { it.onStopped() }
+    override fun onStopped(playerId: androidx.media3.exoplayer.analytics.PlayerId) {
+        allControls.forEach { it.onStopped(playerId) }
     }
 
-    override fun onReleased() {
-        allControls.forEach { it.onReleased() }
+    override fun onReleased(playerId: androidx.media3.exoplayer.analytics.PlayerId) {
+        allControls.forEach { it.onReleased(playerId) }
     }
 
     override fun getAllocator(): Allocator = allocator
 
-    override fun getBackBufferDurationUs(): Long = 2_000_000L
+    override fun getBackBufferDurationUs(playerId: androidx.media3.exoplayer.analytics.PlayerId): Long = 2_000_000L
 
-    override fun retainBackBufferFromKeyframe(): Boolean = false
+    override fun retainBackBufferFromKeyframe(playerId: androidx.media3.exoplayer.analytics.PlayerId): Boolean = false
 
-    override fun shouldContinueLoading(
-        playbackPositionUs: Long,
-        bufferedDurationUs: Long,
-        playbackSpeed: Float
-    ): Boolean {
-        return getActive().shouldContinueLoading(playbackPositionUs, bufferedDurationUs, playbackSpeed)
+    override fun shouldContinueLoading(parameters: LoadControl.Parameters): Boolean {
+        return getActive().shouldContinueLoading(parameters)
     }
 
-    override fun shouldStartPlayback(
-        timeline: Timeline,
-        mediaPeriodId: MediaPeriodId,
-        bufferedDurationUs: Long,
-        playbackSpeed: Float,
-        rebuffering: Boolean,
-        targetLiveOffsetUs: Long
-    ): Boolean {
-        return getActive().shouldStartPlayback(
-            timeline,
-            mediaPeriodId,
-            bufferedDurationUs,
-            playbackSpeed,
-            rebuffering,
-            targetLiveOffsetUs
-        )
+    override fun shouldStartPlayback(parameters: LoadControl.Parameters): Boolean {
+        return getActive().shouldStartPlayback(parameters)
     }
 }

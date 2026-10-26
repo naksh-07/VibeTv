@@ -13,6 +13,9 @@ import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
 
 import androidx.media3.exoplayer.DefaultRenderersFactory
+import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.NextRenderersFactory
+import androidx.media3.extractor.DefaultExtractorsFactory
+import androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory
 
 import androidx.media3.exoplayer.ExoPlayer
 
@@ -176,13 +179,13 @@ class PlayerEngine(
 
         // 2. Hardware Decoder Selection with Safe Software Fallback
 
-        val renderersFactory = DefaultRenderersFactory(context).apply {
+        val renderersFactory = NextRenderersFactory(context).apply {
 
             setMediaCodecSelector(MediaCodecSelector.DEFAULT)
 
             setEnableDecoderFallback(true) // Fallback to software decoders if hardware decoder fails
 
-            setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_OFF)
+            setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
 
         }
 
@@ -224,7 +227,7 @@ class PlayerEngine(
 
             .setConnectTimeoutMs(8000)
 
-            .setReadTimeoutMs(15000)
+            .setReadTimeoutMs(8000)
 
             .setKeepPostFor302Redirects(true)
 
@@ -246,7 +249,11 @@ class PlayerEngine(
 
 
 
-        val mediaSourceFactory = DefaultMediaSourceFactory(context)
+        // Open-GOP satellite video optimization: instant non-IDR I-frame decoding
+        val extractorsFactory = DefaultExtractorsFactory()
+            .setTsExtractorFlags(DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES)
+
+        val mediaSourceFactory = DefaultMediaSourceFactory(context, extractorsFactory)
 
             .setDataSourceFactory(universalDataSourceFactory)
 

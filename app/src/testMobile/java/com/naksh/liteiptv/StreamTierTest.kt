@@ -54,12 +54,10 @@ class StreamTierTest {
         val natGeoWildIp = "http://103.185.24.134:3001/NATGEO-WILD-HD/index.m3u8"
         val natGeoUsIp = "http://23.237.104.106:8080/USA_NAT_GEO/index.m3u8"
         val balajiBroadband = "http://live.balajibroadband.com:3500/live/821.m3u8"
-        val customPort2122 = "http://103.151.60.162:2122/play/a01k"
 
         assertEquals(StreamTier.RAW_JUGAAD, StreamTier.resolve(natGeoWildIp))
         assertEquals(StreamTier.RAW_JUGAAD, StreamTier.resolve(natGeoUsIp))
         assertEquals(StreamTier.RAW_JUGAAD, StreamTier.resolve(balajiBroadband))
-        assertEquals(StreamTier.RAW_JUGAAD, StreamTier.resolve(customPort2122))
 
         // Invariants
         assertEquals(700, StreamTier.RAW_JUGAAD.startBufferMs)
@@ -67,6 +65,25 @@ class StreamTierTest {
         assertEquals(25000, StreamTier.RAW_JUGAAD.maxBufferMs)
         assertFalse("Raw IP / custom ports cannot be proxied by Cloudflare free tier", StreamTier.RAW_JUGAAD.allowProxyShield)
         assertEquals(10, StreamTier.RAW_JUGAAD.watchdogToleranceTicks) // 5.0s
+    }
+
+    @Test
+    fun testDthSatelliteResolution() {
+        val tataPlayDiscovery = "http://103.151.60.162:2122/play/a01k"
+        val tataPlayGeneric = "http://some-relay.net:2122/play/a01j"
+        val hashPlay = "http://satellite-stream.internal/play/a02q"
+
+        assertEquals(StreamTier.DTH_SATELLITE, StreamTier.resolve(tataPlayDiscovery))
+        assertEquals(StreamTier.DTH_SATELLITE, StreamTier.resolve(tataPlayGeneric))
+        assertEquals(StreamTier.DTH_SATELLITE, StreamTier.resolve(hashPlay))
+
+        // Invariants: Instant zapping, deep 15-30s buffer moat, 6s watchdog
+        assertEquals(500, StreamTier.DTH_SATELLITE.startBufferMs)
+        assertEquals(15000, StreamTier.DTH_SATELLITE.minBufferMs)
+        assertEquals(30000, StreamTier.DTH_SATELLITE.maxBufferMs)
+        assertEquals(1500, StreamTier.DTH_SATELLITE.rebufferMs)
+        assertFalse("Satellite feeds stream directly without proxy", StreamTier.DTH_SATELLITE.allowProxyShield)
+        assertEquals(12, StreamTier.DTH_SATELLITE.watchdogToleranceTicks) // 6.0s
     }
 
     @Test
@@ -89,6 +106,15 @@ class StreamTierTest {
             stream_preset = "elite_fast"
         )
         assertEquals(StreamTier.ELITE_FAST, StreamTier.resolveForChannel(fastChannel))
+
+        val dthChannel = Channel(
+            id = 996,
+            name = "Custom DTH",
+            category = "Entertainment",
+            streamUrl = "http://some-other-origin.net/stream",
+            stream_preset = "dth_satellite"
+        )
+        assertEquals(StreamTier.DTH_SATELLITE, StreamTier.resolveForChannel(dthChannel))
 
         // Channel without preset falls back to URL heuristic
         val fallbackChannel = Channel(

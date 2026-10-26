@@ -641,7 +641,7 @@ async function handleChannels(request, url, env, ctx) {
   const cache = (typeof caches !== "undefined" && caches.default) ? caches.default : null;
   // Versioned cache key busts legacy cache immediately across all edge locations
   const cacheUrl = new URL(url.toString());
-  cacheUrl.searchParams.set("catalog_rev", "fast_elite_curated_v9");
+  cacheUrl.searchParams.set("catalog_rev", "fast_elite_curated_v10");
   const cacheKey = new Request(cacheUrl.toString(), request);
 
   if (cache) {
@@ -1563,8 +1563,6 @@ const ALLOWED_PROXY_DOMAINS = [
   "23.237.104.106",
   "15.204.246.24",
   "balajibroadband.com",
-  "cdn.com",
-  "other.com"
 ];
 
 // Pre-build dynamic allowed hosts from fallback catalog
@@ -1643,9 +1641,10 @@ async function fetchViaTcpSocket(targetUrl, customHeaders, timeoutMs = 6500) {
 
   const writer = socket.writable.getWriter();
   const path = parsed.pathname + (parsed.search || "");
-  let reqStr = `GET ${path} HTTP/1.1\r\nHost: ${parsed.host}\r\n`;
+  const sanitizeHeader = (val) => String(val || "").replace(/[\r\n]/g, "");
+  let reqStr = `GET ${sanitizeHeader(path)} HTTP/1.1\r\nHost: ${sanitizeHeader(parsed.host)}\r\n`;
   for (const [k, v] of Object.entries(customHeaders)) {
-    reqStr += `${k}: ${v}\r\n`;
+    reqStr += `${sanitizeHeader(k)}: ${sanitizeHeader(v)}\r\n`;
   }
   reqStr += "Connection: close\r\n\r\n";
 

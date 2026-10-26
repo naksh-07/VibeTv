@@ -46,7 +46,7 @@ enum class StreamTier(
     ),
 
     /**
-     * Tier 3: Raw IP / Local Cable Server Feeds (:3500, :8080, :2122, balajibroadband)
+     * Tier 3: Raw IP / Local Cable Server Feeds (:3500, :8080, balajibroadband)
      * Broadpeak origin packagers, ISP relays, high-packet-loss domestic streams.
      * Needs: 700ms start buffer, 10s-25s safe shock absorber, direct connection.
      */
@@ -58,6 +58,21 @@ enum class StreamTier(
         watchdogToleranceTicks = 10, // 5.0s
         allowProxyShield = false,   // Direct-only (CF free tier drops custom streaming ports)
         tierLabel = "Raw IPTV Feed"
+    ),
+
+    /**
+     * Tier 4: Direct DTH Satellite MPEG-TS Relay (:2122, raw satellite transport feeds)
+     * Continuous unchunked MPEG-TS socket over HTTP, Open-GOP transponders, MP2/AC3 multi-audio.
+     * Needs: 350ms instant zapping, 15s-30s elastic buffer moat in RAM, 3.0s watchdog, direct connection.
+     */
+    DTH_SATELLITE(
+        minBufferMs = 15000,
+        maxBufferMs = 30000,
+        startBufferMs = 500,
+        rebufferMs = 1500,
+        watchdogToleranceTicks = 12, // 6.0s tolerance for transponder PTS jumps & GOP alignment
+        allowProxyShield = false,   // Direct-only
+        tierLabel = "DTH Satellite Feed"
     );
 
     companion object {
@@ -68,6 +83,7 @@ enum class StreamTier(
                     "elite_fast", "fast_cdn", "fast" -> return ELITE_FAST
                     "relay_managed", "relay", "managed" -> return RELAY_MANAGED
                     "cable_jugaad", "jugaad", "raw_ip", "raw" -> return RAW_JUGAAD
+                    "dth_satellite", "satellite", "dth", "raw_ts" -> return DTH_SATELLITE
                 }
             }
             return resolve(channel.streamUrl)
@@ -76,15 +92,20 @@ enum class StreamTier(
         fun resolve(url: String): StreamTier {
             val lower = url.trim().lowercase()
 
-            // 1. Raw IP or custom streaming ports (:3001, :8080, :3500, :2122, balajibroadband)
+            // 1. Direct DTH Satellite MPEG-TS Relays (:2122 or /play/a0...)
+            if (lower.contains(":2122") || lower.contains("/play/a0")) {
+                return DTH_SATELLITE
+            }
+
+            // 2. Raw IP or custom streaming ports (:3001, :8080, :3500, balajibroadband)
             if (lower.matches(Regex("^https?://\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}(:\\d+)?.*")) ||
                 lower.contains(":3001") || lower.contains(":8080") ||
-                lower.contains(":3500") || lower.contains(":2122") ||
+                lower.contains(":3500") ||
                 lower.contains("balajibroadband.com")) {
                 return RAW_JUGAAD
             }
 
-            // 2. Elite FAST CDNs
+            // 3. Elite FAST CDNs
             if (lower.contains("amagi.tv") || lower.contains("akamaized.net") ||
                 lower.contains("cloudfront.net") || lower.contains("bloomberg.com") ||
                 lower.contains("klowdtv.com") || lower.contains("gpcdn.net") ||
@@ -92,7 +113,7 @@ enum class StreamTier(
                 return ELITE_FAST
             }
 
-            // 3. Managed Relays (jmp2.uk and other tokenized broadcast feeds)
+            // 4. Managed Relays (jmp2.uk and other tokenized broadcast feeds)
             return RELAY_MANAGED
         }
     }

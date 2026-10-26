@@ -32,6 +32,19 @@
     - Presentation-Level Pause & Encrypted DVR Vault: Live pause/resume with `[⏸ PAUSED 00:xx]` ticker and `[🔴 GO LIVE]` pill; origin AES-128-CBC decryption and AES-128-CTR private re-encryption in `DvrManager.kt`; `DvrVaultBottomSheet` for session playback.
     - Bumped `versionCode = 12`, `versionName = "1.9.0"`, 46/46 unit tests passing, assembled APK (`release/VibeTv-Mobile-v1.9.0.apk`).
 
+  - [x] **TATA PLAY DTH RELAY FORENSIC DISCOVERY & MP2 DECODER AUDIT (103.151.60.162:2122)**:
+    - Scanned and verified 39 active raw DTH satellite transport streams (MPEG-TS over HTTP) directly from provider TCV (Tata Play).
+    - Verified Discovery HD (`a01k`), Discovery Science (`a01j`), Sony MAX HD (`a014`), Sony SET HD (`a015`), Colors HD (`a02q`), Star Gold 2 HD (`a01v`), Travelxp HD (`a01s`), TEN 3 (`a01t`), Zee TV (`a01u`) with authentic Hindi audio.
+    - Diagnosed MP2 (`audio/mpeg-L2`) hardware silence in Android MediaCodec vs VLC's bundled CPU software decoding (`libavcodec`).
+    - Integrated `nextlib-media3ext:1.7.1-0.9.0` with `NextRenderersFactory` for native software MP2/AC3 decoding.
+
+  - [x] **DEDICATED DTH_SATELLITE STREAM TIER & BUFFER CALIBRATION**:
+    - Created `StreamTier.DTH_SATELLITE` tailored for continuous raw MPEG-TS over HTTP sockets (`startBufferMs = 500ms`, `minBufferMs = 15000ms`, `maxBufferMs = 30000ms`, `rebufferMs = 1500ms`, `watchdogToleranceTicks = 12` [6.0s]).
+    - Wired `satelliteControl` in `AdaptiveStreamLoadControl.kt`.
+    - Clamped HTTP read timeout to 8000ms (down from 15000ms) for fast socket stall recovery.
+    - Diagnosed transponder PTS audio timestamp jumps (`UnexpectedDiscontinuityException`) and tuned watchdog tolerance to 6.0s to allow seamless re-sync.
+    - Verified live playback and instant zapping on rooted emulator `Rooted_Pixel7_API34` across Discovery HD and Sony MAX HD with crystal-clear Hindi audio.
+
 ## Non-Negotiable Invariants
 - **TV Status**: Android TV app is frozen (`release/VibeTv-TV-v1.0.apk`). DO NOT modify or revert TV code.
 - **Mobile Status**: VibeTV Mobile is officially declared LATEST STABLE & FROZEN (`release/VibeTv-Mobile-v1.9.0.apk`). Do not touch or refactor unless explicitly requested.

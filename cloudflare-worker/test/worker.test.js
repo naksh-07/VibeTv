@@ -206,7 +206,7 @@ segment1.ts
 #EXTINF:6.0,
 chunk/segment2.ts
 #EXTINF:6.0,
-https://cdn.other.com/segment3.ts`;
+https://live.akamaized.net/segment3.ts`;
 
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url) => {
@@ -220,7 +220,7 @@ https://cdn.other.com/segment3.ts`;
   };
 
   try {
-    const targetUrl = "https://origin.cdn.com/live/master.m3u8";
+    const targetUrl = "https://amg00170.amagi.tv/live/master.m3u8";
 
     // 1. Default mode: Manifest-Only Passthrough (Segments direct to CDN, playlists/keys/subs proxied)
     const req1 = new Request(`https://worker.local/v1/proxy?url=${encodeURIComponent(targetUrl)}`, { method: "GET" });
@@ -233,24 +233,24 @@ https://cdn.other.com/segment3.ts`;
     const body1 = await res1.text();
 
     // Key and Subtitles must be proxied
-    assert.ok(body1.includes('URI="https://worker.local/v1/proxy?url=https%3A%2F%2Forigin.cdn.com%2Flive%2Fenc.key"'));
-    assert.ok(body1.includes('URI="https://worker.local/v1/proxy?url=https%3A%2F%2Forigin.cdn.com%2Flive%2Fsubs%2Fen.m3u8"'));
+    assert.ok(body1.includes('URI="https://worker.local/v1/proxy?url=https%3A%2F%2Famg00170.amagi.tv%2Flive%2Fenc.key"'));
+    assert.ok(body1.includes('URI="https://worker.local/v1/proxy?url=https%3A%2F%2Famg00170.amagi.tv%2Flive%2Fsubs%2Fen.m3u8"'));
 
     // Sub-manifests must be proxied
-    assert.ok(body1.includes("https://worker.local/v1/proxy?url=https%3A%2F%2Forigin.cdn.com%2Flive%2Fvariant%2F720p.m3u8"));
+    assert.ok(body1.includes("https://worker.local/v1/proxy?url=https%3A%2F%2Famg00170.amagi.tv%2Flive%2Fvariant%2F720p.m3u8"));
 
     // Media segments (.ts) must be DIRECT absolute CDN URLs by default (99% bandwidth offload!)
-    assert.ok(body1.includes("https://origin.cdn.com/live/segment1.ts"));
-    assert.ok(body1.includes("https://origin.cdn.com/live/chunk/segment2.ts"));
-    assert.ok(body1.includes("https://cdn.other.com/segment3.ts"));
+    assert.ok(body1.includes("https://amg00170.amagi.tv/live/segment1.ts"));
+    assert.ok(body1.includes("https://amg00170.amagi.tv/live/chunk/segment2.ts"));
+    assert.ok(body1.includes("https://live.akamaized.net/segment3.ts"));
 
     // 2. Explicit segment proxy mode: proxy_segments=true
     const req2 = new Request(`https://worker.local/v1/proxy?url=${encodeURIComponent(targetUrl)}&proxy_segments=true`, { method: "GET" });
     const res2 = await worker.fetch(req2, {}, {});
     const body2 = await res2.text();
 
-    assert.ok(body2.includes("https://worker.local/v1/proxy?url=https%3A%2F%2Forigin.cdn.com%2Flive%2Fsegment1.ts"));
-    assert.ok(body2.includes("https://worker.local/v1/proxy?url=https%3A%2F%2Forigin.cdn.com%2Flive%2Fchunk%2Fsegment2.ts"));
+    assert.ok(body2.includes("https://worker.local/v1/proxy?url=https%3A%2F%2Famg00170.amagi.tv%2Flive%2Fsegment1.ts"));
+    assert.ok(body2.includes("https://worker.local/v1/proxy?url=https%3A%2F%2Famg00170.amagi.tv%2Flive%2Fchunk%2Fsegment2.ts"));
   } finally {
     globalThis.fetch = originalFetch;
   }
