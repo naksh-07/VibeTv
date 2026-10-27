@@ -1,8 +1,8 @@
 #EXTM3U
 #EXTINF:-1 tvg-id="127" tvg-name="National Geographic Wild HD" tvg-logo="https://i.imgur.com/MFeyj6q.png" group-title="Wildlife & Nature",National Geographic Wild HD
-http://103.185.24.134:3001/NATGEO-WILD-HD/index.m3u8
+http://23.237.104.106:8080/USA_NAT_GEO_WILD/index.m3u8
 #EXTINF:-1 tvg-id="125" tvg-name="National Geographic HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Natgeologo.svg/960px-Natgeologo.svg.png" group-title="Science & Exploration",National Geographic HD
-http://103.185.24.134:3001/NATGEO-HD/index.m3u8
+http://23.237.104.106:8080/USA_NAT_GEO/index.m3u8
 #EXTINF:-1 tvg-id="2282" tvg-name="Curiosity NOW" tvg-logo="https://i.imgur.com/gJ9eMaG.png" group-title="Knowledge & Discoveries",Curiosity NOW
 https://amg00170-curiositystream-amg00170c3-rakuten-us-2289.playouts.now.amagi.tv/playlist/amg00170-curiositystreamllcfast-curiositynowrow-rakutenus/playlist.m3u8
 #EXTINF:-1 tvg-id="1506" tvg-name="Bloomberg Originals" tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/Bloomberg_Originals.png" group-title="AI & Technology",Bloomberg Originals
@@ -10,18 +10,100 @@ https://www.bloomberg.com/media-manifest/streams/originals-global.m3u8
 #EXTINF:-1 tvg-id="478" tvg-name="RT Documentary" tvg-logo="https://i.imgur.com/aeu5zIC.png" group-title="History & Society",RT Documentary
 https://rt-rtd.rttv.com/dvr/rtdoc/playlist.m3u8
 #EXTINF:-1 tvg-id="480" tvg-name="Sony BBC Earth HD" tvg-logo="https://i.imgur.com/XVUGLxa.png" group-title="Nature & Science",Sony BBC Earth HD
-http://103.185.24.134:3001/SONY-BBC/index.m3u8
-#EXTINF:-1 tvg-id="506" tvg-name="Travelxp" tvg-logo="https://i.imgur.com/HUWEnc5.png" group-title="Travel & Culture",Travelxp
-https://amg00416-amg00416c9-samsung-in-4882.playouts.now.amagi.tv/playlist/amg00416-travelxp-travelxphd-samsungin/playlist.m3u8
+http://live.balajibroadband.com:3500/live/821.m3u8
+#EXTINF:-1 tvg-id="506" tvg-name="Travelxp HD" tvg-logo="https://raw.githubusercontent.com/naksh-07/vibetv-playlist/main/assets/logos/travelxp.png" group-title="Travel & Culture",Travelxp HD
+http://103.151.60.162:2122/play/a01s
 #EXTINF:-1 tvg-id="1503" tvg-name="Animal Planet HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/2018_Animal_Planet_logo.svg/960px-2018_Animal_Planet_logo.svg.png" group-title="Wildlife & Nature",Animal Planet HD
 https://drk6xq0vhn.gpcdn.net/live/animal_planet_hd_abr/index.m3u8
-#EXTINF:-1 tvg-id="844" tvg-name="Discovery HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/2019_Discovery_logo.svg/960px-2019_Discovery_logo.svg.png" group-title="Science & Exploration",Discovery HD
-https://drk6xq0vhn.gpcdn.net/live/discovery_hd_abr/index.m3u8
+#EXTINF:-1 tvg-id="844" tvg-name="Discovery HD" tvg-logo="https://raw.githubusercontent.com/naksh-07/vibetv-playlist/main/assets/logos/discovery_hd.png" group-title="Science & Exploration",Discovery HD
+http://103.151.60.162:2122/play/a01k
 #EXTINF:-1 tvg-id="158" tvg-name="Food Food" tvg-logo="https://i.imgur.com/J930pA1.png" group-title="Lifestyle & Food",Food Food
 https://cdn.pishow.tv/ott/live/267/master.m3u8
 #EXTINF:-1 tvg-id="121" tvg-name="History TV18 HD" tvg-logo="https://i.imgur.com/zNJKdRf.png" group-title="History & Society",History TV18 HD
-https://amg01448-amg01448c16-samsung-in-3495.playouts.now.amagi.tv/playlist/amg01448-samsungindia-historychannelenglish-samsungin/playlist.m3u8
-#EXTINF:-1 tvg-id="279" tvg-name="Discovery Science" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Discovery_Science_-_Logo_2017.svg/960px-Discovery_Science_-_Logo_2017.svg.png" group-title="Science & Exploration",Discovery Science
-https://drk6xq0vhn.gpcdn.net/live/discovery_science_abr/index.m3u8
+https://amg01448-amg01448c16-samsung-in-3495.playouts.now.amagi.tv/playlist/amg01448-samsungindia-historychannelhindi-samsungin/playlist.m3u8
+#EXTINF:-1 tvg-id="279" tvg-name="Discovery Science" tvg-logo="https://raw.githubusercontent.com/naksh-07/vibetv-playlist/main/assets/logos/discovery_science.png" group-title="Science & Exploration",Discovery Science
+http://103.151.60.162:2122/play/a01j
 #EXTINF:-1 tvg-id="505" tvg-name="GOOD TiMES" tvg-logo="https://jiotv.catchup.cdn.jio.com/dare_images/images/NDTV_Good_Times.png" group-title="Lifestyle & Food",GOOD TiMES
 https://ndtvgoodtimeselemarchana.akamaized.net/hls/live/2093902-b/ndtvgoodtimes/ndtvgt/playlist.m3u8
+#EXTINF:-1 tvg-id="2000" tvg-name="Epic TV" tvg-logo="https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/IN17000109O_20230614T014739.png" group-title="History & Culture",Epic TV
+https://jmp2.uk/stvp-IN17000109O
+#EXTINF:-1 tvg-id="1009" tvg-name="9XM" tvg-logo="https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/IN38000050P_20230614T014742.png" group-title="Music",9XM
+https://jmp2.uk/stvp-IN38000050P
+#EXTINF:-1 tvg-id="2040" tvg-name="DocuBay" tvg-logo="https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/IN8000186A_20230614T014747.png" group-title="Knowledge & Discoveries",DocuBay
+https://jmp2.uk/stvp-IN8000186A
+#EXTINF:-1 tvg-id="1474" tvg-name="Bloomberg TV+ HD" tvg-logo="https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/INBA5100021WP_20230614T014748.png" group-title="News",Bloomberg TV+ HD
+https://jmp2.uk/stvp-INBA5100021WP
+#EXTINF:-1 tvg-id="1276" tvg-name="Animax FAST" tvg-logo="https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/INBD13000043W_20230614T014749.png" group-title="Entertainment",Animax FAST
+https://jmp2.uk/stvp-INBD13000043W
+#EXTINF:-1 tvg-id="1230" tvg-name="AutoCar India" tvg-logo="https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/IN3600007DC_20230614T014750.png" group-title="Entertainment",AutoCar India
+https://jmp2.uk/stvp-IN3600007DC
+#EXTINF:-1 tvg-id="4609" tvg-name="Red Bull TV" tvg-logo="https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/ATBD1500003ES_20230614T014751.png" group-title="Sports",Red Bull TV
+https://jmp2.uk/stvp-ATBD1500003ES
+#EXTINF:-1 tvg-id="4574" tvg-name="Reuters Now" tvg-logo="https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/GBBD4900001RG_20230614T014752.png" group-title="News",Reuters Now
+https://jmp2.uk/stvp-GBBD4900001RG
+#EXTINF:-1 tvg-id="4502" tvg-name="WaterBear Network" tvg-logo="https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/GBBC300003UQ_20230614T014755.png" group-title="Wildlife & Nature",WaterBear Network
+https://jmp2.uk/stvp-GBBC300003UQ
+#EXTINF:-1 tvg-id="2515" tvg-name="Top Gear" tvg-logo="https://images.pluto.tv/channels/638e10220aa6a6000726979f/colorLogoPNG.png" group-title="Entertainment",Top Gear
+https://jmp2.uk/plu-638e10220aa6a6000726979f.m3u8
+#EXTINF:-1 tvg-id="3533" tvg-name="WildEarth Live" tvg-logo="https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/US3800007CR_20230614T014756.png" group-title="Wildlife & Nature",WildEarth Live
+https://jmp2.uk/stvp-US3800007CR
+#EXTINF:-1 tvg-id="3532" tvg-name="Love Nature 4K" tvg-logo="https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/USBA3400003IP_20230614T014757.png" group-title="Wildlife & Nature",Love Nature 4K
+https://jmp2.uk/stvp-USBA3400003IP
+#EXTINF:-1 tvg-id="2372" tvg-name="beIN SPORTS XTRA" tvg-logo="https://mma.prnewswire.com/media/1610429/beIN_SPORTS_XTRA_Logo.jpg" group-title="Sports",beIN SPORTS XTRA
+https://amg01334-beinsportsllc-beinxtra-localnow-kcy6r.amagi.tv/playlist.m3u8
+#EXTINF:-1 tvg-id="3207" tvg-name="RetroCrush" tvg-logo="https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/USBC36000073J_20230614T014758.png" group-title="Entertainment",RetroCrush
+https://linear-899.frequency.stream/dist/cineverse/899/hls/master/playlist.m3u8
+#EXTINF:-1 tvg-id="3050" tvg-name="DUST" tvg-logo="https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/USBC100000630_20230614T014759.png" group-title="Movies",DUST
+https://dqi7ayt2o24fn.cloudfront.net/playlist.m3u8
+#EXTINF:-1 tvg-id="2400" tvg-name="Fuel TV" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/4/46/Fuel_TV_logo.svg" group-title="Sports",Fuel TV
+https://amg01074-fueltv-fueltvau-samsungau-g09kq.amagi.tv/playlist/amg01074-fueltv-fueltvau-samsungau/playlist.m3u8
+#EXTINF:-1 tvg-id="2450" tvg-name="Nautical Channel" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/e/e0/Nautical_Channel_Logo.png" group-title="Sports",Nautical Channel
+https://a-cdn.klowdtv.com/live2/nautical_720p/playlist.m3u8
+#EXTINF:-1 tvg-id="3565" tvg-name="NOVA / PBS America" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/PBS_Logo_2019.svg/800px-PBS_Logo_2019.svg.png" group-title="Science & Exploration",NOVA / PBS America
+https://jmp2.uk/stvp-USBB800001O7
+#EXTINF:-1 tvg-id="2106" tvg-name="Foodxp" tvg-logo="https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/IN3000003QJ_20230614T014741.png" group-title="Lifestyle & Food",Foodxp
+https://jmp2.uk/stvp-IN3000003QJ
+#EXTINF:-1 tvg-id="1001" tvg-name="The Movie Club" tvg-logo="https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/IN38000072R_20230614T014744.png" group-title="Movies",The Movie Club
+https://jmp2.uk/stvp-IN38000072R
+#EXTINF:-1 tvg-id="1123" tvg-name="Hollywood Desi" tvg-logo="https://tvpmlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/70/02/76/IN3800010SH_20230614T014742.png" group-title="Movies",Hollywood Desi
+https://jmp2.uk/stvp-IN3800010SH
+#EXTINF:-1 tvg-id="1250" tvg-name="Paramount Movie Channel" tvg-logo="https://images.pluto.tv/channels/5cb0cae7a461406ffe3f5213/colorLogoPNG.png" group-title="Movies",Paramount Movie Channel
+https://jmp2.uk/plu-5cb0cae7a461406ffe3f5213.m3u8
+#EXTINF:-1 tvg-id="1050" tvg-name="WB TV Movies (Warner Bros)" tvg-logo="https://images.pluto.tv/channels/654932fa4d6d8f00084c4723/colorLogoPNG.png" group-title="Movies",WB TV Movies (Warner Bros)
+https://jmp2.uk/plu-654932fa4d6d8f00084c4723.m3u8
+#EXTINF:-1 tvg-id="1080" tvg-name="Sony Cine / Sony Canal" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/f/fb/Sony_Cine_2021_Logo.png/revision/latest?cb=20210222022500&path-prefix=es" group-title="Movies",Sony Cine / Sony Canal
+https://a-cdn.klowdtv.com/live1/cine_720p/playlist.m3u8
+#EXTINF:-1 tvg-id="8001" tvg-name="Sony SAB (Tata Play)" tvg-logo="https://raw.githubusercontent.com/naksh-07/vibetv-playlist/main/assets/logos/sony_sab.png" group-title="Entertainment",Sony SAB (Tata Play)
+http://103.151.60.162:2122/play/a01q
+#EXTINF:-1 tvg-id="8002" tvg-name="Star Movies Select HD (Tata Play)" tvg-logo="https://raw.githubusercontent.com/naksh-07/vibetv-playlist/main/assets/logos/star_movies_select.png" group-title="Movies",Star Movies Select HD (Tata Play)
+http://103.151.60.162:2122/play/a02l
+#EXTINF:-1 tvg-id="8003" tvg-name="Sony MAX HD (Tata Play)" tvg-logo="https://raw.githubusercontent.com/naksh-07/vibetv-playlist/main/assets/logos/sony_max.png" group-title="Movies",Sony MAX HD (Tata Play)
+http://103.151.60.162:2122/play/a014
+#EXTINF:-1 tvg-id="8004" tvg-name="Colors HD (Tata Play)" tvg-logo="https://raw.githubusercontent.com/naksh-07/vibetv-playlist/main/assets/logos/colors_hd.png" group-title="Entertainment",Colors HD (Tata Play)
+http://103.151.60.162:2122/play/a02q
+#EXTINF:-1 tvg-id="8005" tvg-name="Star Gold 2 HD (Tata Play)" tvg-logo="https://raw.githubusercontent.com/naksh-07/vibetv-playlist/main/assets/logos/star_gold_2.png" group-title="Movies",Star Gold 2 HD (Tata Play)
+http://103.151.60.162:2122/play/a01v
+#EXTINF:-1 tvg-id="8006" tvg-name="Sony Sports TEN 3 (Tata Play)" tvg-logo="https://raw.githubusercontent.com/naksh-07/vibetv-playlist/main/assets/logos/sony_sports_3.png" group-title="Sports",Sony Sports TEN 3 (Tata Play)
+http://103.151.60.162:2122/play/a01t
+#EXTINF:-1 tvg-id="8007" tvg-name="Star Sports Select 1 HD (Tata Play)" tvg-logo="https://raw.githubusercontent.com/naksh-07/vibetv-playlist/main/assets/logos/star_sports_select_1.png" group-title="Sports",Star Sports Select 1 HD (Tata Play)
+http://103.151.60.162:2122/play/a026
+#EXTINF:-1 tvg-id="8008" tvg-name="Zee TV (Tata Play)" tvg-logo="https://raw.githubusercontent.com/naksh-07/vibetv-playlist/main/assets/logos/zee_tv.png" group-title="Entertainment",Zee TV (Tata Play)
+http://103.151.60.162:2122/play/a01u
+#EXTINF:-1 tvg-id="8009" tvg-name="Sony SET HD (Tata Play)" tvg-logo="https://raw.githubusercontent.com/naksh-07/vibetv-playlist/main/assets/logos/sony_set.png" group-title="Entertainment",Sony SET HD (Tata Play)
+http://103.151.60.162:2122/play/a015
+#EXTINF:-1 tvg-id="8010" tvg-name="Cartoon Network (Tata Play)" tvg-logo="https://raw.githubusercontent.com/naksh-07/vibetv-playlist/main/assets/logos/cartoon_network.png" group-title="Kids & Animation",Cartoon Network (Tata Play)
+http://103.151.60.162:2122/play/a010
+#EXTINF:-1 tvg-id="8011" tvg-name="Pogo (Tata Play)" tvg-logo="https://raw.githubusercontent.com/naksh-07/vibetv-playlist/main/assets/logos/pogo.png" group-title="Kids & Animation",Pogo (Tata Play)
+http://103.151.60.162:2122/play/a01e
+#EXTINF:-1 tvg-id="8012" tvg-name="Nickelodeon (Tata Play)" tvg-logo="https://raw.githubusercontent.com/naksh-07/vibetv-playlist/main/assets/logos/nick.png" group-title="Kids & Animation",Nickelodeon (Tata Play)
+http://103.151.60.162:2122/play/a00s
+#EXTINF:-1 tvg-id="8013" tvg-name="Disney International (Tata Play)" tvg-logo="https://raw.githubusercontent.com/naksh-07/vibetv-playlist/main/assets/logos/disney_international.png" group-title="Kids & Animation",Disney International (Tata Play)
+http://103.151.60.162:2122/play/a018
+#EXTINF:-1 tvg-id="8014" tvg-name="Movies Now HD (Tata Play)" tvg-logo="https://raw.githubusercontent.com/naksh-07/vibetv-playlist/main/assets/logos/movies_now.png" group-title="Movies",Movies Now HD (Tata Play)
+http://103.151.60.162:2122/play/a02w
+#EXTINF:-1 tvg-id="8015" tvg-name="WWE 24*7 (Tata Play)" tvg-logo="https://raw.githubusercontent.com/naksh-07/vibetv-playlist/main/assets/logos/wwe.png" group-title="Sports",WWE 24*7 (Tata Play)
+http://103.151.60.162:2122/play/a00p
+#EXTINF:-1 tvg-id="8016" tvg-name="HBO HD (Tata Play)" tvg-logo="https://raw.githubusercontent.com/naksh-07/vibetv-playlist/main/assets/logos/hbo.png" group-title="Movies",HBO HD (Tata Play)
+http://103.151.60.162:2122/play/a00q
+#EXTINF:-1 tvg-id="8017" tvg-name="HITS MOVIES (Tata Play)" tvg-logo="https://raw.githubusercontent.com/naksh-07/vibetv-playlist/main/assets/logos/hits_movies.png" group-title="Movies",HITS MOVIES (Tata Play)
+http://103.151.60.162:2122/play/a01h
