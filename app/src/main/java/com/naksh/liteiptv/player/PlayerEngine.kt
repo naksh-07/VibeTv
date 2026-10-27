@@ -16,6 +16,8 @@ import androidx.media3.exoplayer.DefaultRenderersFactory
 import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.NextRenderersFactory
 import androidx.media3.extractor.DefaultExtractorsFactory
 import androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory
+import androidx.media3.extractor.ts.TsExtractor
+import com.naksh.liteiptv.player.audio.AudioDspMaster
 
 import androidx.media3.exoplayer.ExoPlayer
 
@@ -106,6 +108,7 @@ class PlayerEngine(
     val timeshiftRecorder = com.naksh.liteiptv.player.timeshift.TimeshiftRecorder(context, cipherEngine)
 
     val dvrManager = com.naksh.liteiptv.player.timeshift.DvrManager(context, cipherEngine)
+    val audioDspMaster = AudioDspMaster()
 
 
 
@@ -249,9 +252,13 @@ class PlayerEngine(
 
 
 
-        // Open-GOP satellite video optimization: instant non-IDR I-frame decoding
+        // Open-GOP satellite video optimization: instant non-IDR I-frame decoding, slice AUD detection & Multi-PMT transponder support
         val extractorsFactory = DefaultExtractorsFactory()
-            .setTsExtractorFlags(DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES)
+            .setTsExtractorFlags(
+                DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES or
+                DefaultTsPayloadReaderFactory.FLAG_DETECT_ACCESS_UNITS
+            )
+            .setTsExtractorMode(TsExtractor.MODE_MULTI_PMT)
 
         val mediaSourceFactory = DefaultMediaSourceFactory(context, extractorsFactory)
 
@@ -321,6 +328,10 @@ class PlayerEngine(
 
                 android.util.Log.i("PlayerEngine", ">>> onVideoSizeChanged: ${videoSize.width}x${videoSize.height} (ratio=${videoSize.pixelWidthHeightRatio})")
 
+            }
+
+            override fun onAudioSessionIdChanged(audioSessionId: Int) {
+                audioDspMaster.attach(audioSessionId)
             }
 
 
@@ -546,252 +557,47 @@ class PlayerEngine(
 
 
 
-        // 8. Start Proactive Head-of-Line Watchdog Ticker (500ms cadence)
-
-        watchdogRunnable = object : Runnable {
-
-            override fun run() {
-
-                val ch = currentChannel
-
-                if (ch != null && !isPlayingRecording && hasPlaybackStartedForCurrentChannel && (currentStageIndex + 1 < failoverStages.size)) {
-
-                    val bufferedPos = player.bufferedPosition
-
-                    val currentPos = player.currentPosition
-
-                    val remainingBufferMs = maxOf(0L, bufferedPos - currentPos)
-
-
-
-                    // Dynamic starvation tolerance based on stream tier (2s for FAST, 4s for Relay, 8s for Raw IP)
-
-                    val activeTier = adaptiveLoadControl.currentTier
-
-                    val maxStarvationTicks = activeTier.watchdogToleranceTicks
-
-
-
-                    if (player.playbackState == Player.STATE_BUFFERING && remainingBufferMs < 300L) {
-
-                        consecutiveStarvationTicks++
-
-                        if (consecutiveStarvationTicks >= maxStarvationTicks) {
-
-                            android.util.Log.w(
-
-                                "PlayerEngine",
-
-                                "Proactive Watchdog: Stream starving (<300ms for ${maxStarvationTicks * 500}ms on ${activeTier.tierLabel}). Triggering proactive failover..."
-
-                            )
-
-                            consecutiveStarvationTicks = 0
-
-                            hasPlaybackStartedForCurrentChannel = false
-
-                            val proactiveException = androidx.media3.common.PlaybackException(
-
-                                "Proactive failover: buffer starved on ${activeTier.tierLabel}",
-
-                                null,
-
-                                androidx.media3.common.PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT
-
-                            )
-
-                            advanceToNextFailoverStage(ch, proactiveException)
-
-                        }
-
-                    } else {
-
-                        consecutiveStarvationTicks = 0
-
-                    }
-
-                } else {
-
-                    consecutiveStarvationTicks = 0
-
-                }
-
-                watchdogHandler.postDelayed(this, 500L)
-
-            }
-
-        }
-
-        watchdogHandler.postDelayed(watchdogRunnable, 500L)
-
+        // 8. Head-of-Line Watchdog Decommissioned:
+        // Native ExoPlayer AdaptiveStreamLoadControl & 8s socket timeout manage playback buffering.
+        // False-positive artificial starvation kills eliminated; streams buffer naturally.
+        watchdogRunnable = Runnable { /* No-op: decommissioned to prevent false-positive abortion of live edge streams */ }
     }
 
 
 
     private fun buildFailoverStages(channel: Channel, forceProxy: Boolean): List<HealingStage> {
-
         val stages = mutableListOf<HealingStage>()
-
         val primaryUrl = channel.streamUrl.trim()
-
-        val backupUrls = channel.backupUrls.map { it.trim() }.filter { it.isNotBlank() && it != primaryUrl }
-
-
-
         val primaryTier = StreamTier.resolveForChannel(channel)
 
-        val shouldOnlyProxy = (forceProxy || (proxyShieldMode == ProxyShieldMode.FORCE_PROXY)) && primaryTier.allowProxyShield
-
-        val canPrimaryUseProxy = primaryTier.allowProxyShield && (proxyShieldMode != ProxyShieldMode.DIRECT_ONLY)
-
-
-
+        // Strict Single-Stream Policy: Zero silent link swapping.
+        // Secondary/English backups are preserved in catalog data for manual reference only.
         if (primaryUrl.isNotBlank()) {
-
-            // Ponytail Fast Startup: 1 direct attempt, then immediate failover to Edge Shield or Backup
-
-            if (!shouldOnlyProxy) {
-
-                stages.add(
-
-                    HealingStage(
-
-                        url = primaryUrl,
-
-                        isProxied = false,
-
-                        description = "Connecting to Primary Stream (${primaryTier.tierLabel})...",
-
-                        stageNumber = 0,
-
-                        totalStages = 0
-
-                    )
-
+            stages.add(
+                HealingStage(
+                    url = primaryUrl,
+                    isProxied = false,
+                    description = "Connecting to ${channel.name} (${primaryTier.tierLabel})...",
+                    stageNumber = 0,
+                    totalStages = 0
                 )
-
-                // Resilience retry for single-stream feeds before unrecoverable death
-
-                if (backupUrls.isEmpty()) {
-
-                    stages.add(
-
-                        HealingStage(
-
-                            url = primaryUrl,
-
-                            isProxied = false,
-
-                            description = "Re-syncing Primary Stream (${primaryTier.tierLabel})...",
-
-                            stageNumber = 0,
-
-                            totalStages = 0
-
-                        )
-
-                    )
-
-                }
-
-            }
-
-            // Primary via Cloudflare Edge Shield (Only for tiers that benefit from proxy)
-
-            if (canPrimaryUseProxy) {
-
-                val proxiedPrimary = getProxiedStreamUrl(primaryUrl, channel.country)
-
-                stages.add(
-
-                    HealingStage(
-
-                        url = proxiedPrimary,
-
-                        isProxied = true,
-
-                        description = "Routing Primary via Cloudflare Edge Shield...",
-
-                        stageNumber = 0,
-
-                        totalStages = 0
-
-                    )
-
+            )
+            // Resilience retry for connection drops before declaring unrecoverable
+            stages.add(
+                HealingStage(
+                    url = primaryUrl,
+                    isProxied = false,
+                    description = "Re-syncing ${channel.name} (${primaryTier.tierLabel})...",
+                    stageNumber = 0,
+                    totalStages = 0
                 )
-
-            }
-
+            )
         }
-
-
-
-        // Secondary / Backup Mirrors (STRICTLY when all 3-4 primary attempts fail!)
-
-        backupUrls.forEachIndexed { index, backupUrl ->
-
-            val backupTier = StreamTier.resolve(backupUrl)
-
-            val mirrorNum = index + 1
-
-            if (!shouldOnlyProxy) {
-
-                stages.add(
-
-                    HealingStage(
-
-                        url = backupUrl,
-
-                        isProxied = false,
-
-                        description = "Failing over to Backup Mirror $mirrorNum (${backupTier.tierLabel})...",
-
-                        stageNumber = 0,
-
-                        totalStages = 0
-
-                    )
-
-                )
-
-            }
-
-            if (backupTier.allowProxyShield && (proxyShieldMode != ProxyShieldMode.DIRECT_ONLY)) {
-
-                val proxiedBackup = getProxiedStreamUrl(backupUrl, channel.country)
-
-                stages.add(
-
-                    HealingStage(
-
-                        url = proxiedBackup,
-
-                        isProxied = true,
-
-                        description = "Routing Backup Mirror $mirrorNum via Edge Shield...",
-
-                        stageNumber = 0,
-
-                        totalStages = 0
-
-                    )
-
-                )
-
-            }
-
-        }
-
-
 
         val total = stages.size
-
         return stages.mapIndexed { idx, stage ->
-
             stage.copy(stageNumber = idx + 1, totalStages = total)
-
         }
-
     }
 
 
@@ -816,7 +622,7 @@ class PlayerEngine(
 
             builder.setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8)
 
-        } else if (cleanUrl.endsWith(".ts")) {
+        } else if (cleanUrl.endsWith(".ts") || cleanUrl.contains(":2122") || cleanUrl.contains("/play/a0")) {
 
             builder.setMimeType(androidx.media3.common.MimeTypes.VIDEO_MP2T)
 
@@ -1058,7 +864,7 @@ class PlayerEngine(
 
             "PlayerEngine",
 
-            "playChannel: #${channel.id} ${channel.name} -> Tier: ${streamTier.tierLabel} (${streamTier.name}) [Buffer: ${streamTier.minBufferMs}-${streamTier.maxBufferMs}ms, Start: ${streamTier.startBufferMs}ms, Watchdog: ${streamTier.watchdogToleranceTicks * 500}ms, ProxyAllowed: ${streamTier.allowProxyShield}]"
+            "playChannel: #${channel.id} ${channel.name} -> Tier: ${streamTier.tierLabel} (${streamTier.name}) [Buffer: ${streamTier.minBufferMs}-${streamTier.maxBufferMs}ms, Start: ${streamTier.startBufferMs}ms, Watchdog: Decommissioned, ProxyAllowed: ${streamTier.allowProxyShield}]"
 
         )
 
@@ -1825,6 +1631,8 @@ class PlayerEngine(
             timeshiftRecorder.clearStorage()
 
             dvrManager.release()
+
+            audioDspMaster.release()
 
         } catch (_: Exception) {}
 

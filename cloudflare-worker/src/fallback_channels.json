@@ -13,9 +13,7 @@
     "tvgId": "NatGeo.in",
     "source": "curated_baseline",
     "quality": "720p 60fps",
-    "backupUrls": [
-      "http://15.204.246.24:8080/NatGeoHD/index.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 100,
     "popularity_tier": "TIER_1_ELITE",
@@ -37,9 +35,7 @@
     "tvgId": "NationalGeographic.us",
     "source": "curated_baseline",
     "quality": "1080p",
-    "backupUrls": [
-      "http://15.204.246.24:8080/NatGeoHD/index.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 95,
     "popularity_tier": "TIER_1_ELITE",
@@ -63,9 +59,7 @@
     "channel_id": "CuriosityNOW.de",
     "is_subtitled_or_dual": true,
     "isSubtitled": true,
-    "backupUrls": [
-      "https://amg00170-amg00170c4-samsung-gb-4232.playouts.now.amagi.tv/playlist.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 90,
     "popularity_tier": "TIER_1_ELITE",
@@ -85,9 +79,7 @@
     "quality": "1080p",
     "source": "iptv-org-api",
     "channel_id": "BloombergOriginals.us",
-    "backupUrls": [
-      "https://86fdc85a.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/TEctZ2JfQmxvb21iZXJnT3JpZ2luYWxzX0hMUw/playlist.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 85,
     "popularity_tier": "TIER_1_ELITE",
@@ -143,28 +135,29 @@
   },
   {
     "id": 506,
-    "name": "Travelxp",
+    "name": "Travelxp HD",
     "category": "Travel & Culture",
-    "description": "Travelxp HD (Hindi & English Multi-Audio)",
-    "streamUrl": "http://live.balajibroadband.com:3500/live/562.m3u8",
-    "logo": "https://i.imgur.com/HUWEnc5.png",
+    "description": "Authentic Travelxp HD (Hindi & English Multi-Audio)",
+    "streamUrl": "http://103.151.60.162:2122/play/a01s",
+    "logo": "https://raw.githubusercontent.com/naksh-07/vibetv-playlist/main/assets/logos/travelxp.png",
     "country": "IN",
     "language": "hin",
     "target_lang": "Hindi",
-    "jioId": 164,
+    "jioId": 506,
     "channel_id": "Travelxp.in",
     "quality": "1080p",
-    "source": "iptv-org-api",
+    "source": "tata_play_dth",
     "is_subtitled_or_dual": true,
     "isSubtitled": false,
     "backupUrls": [
-      "https://amg00416-amg00416c9-samsung-in-4882.playouts.now.amagi.tv/playlist/amg00416-travelxp-travelxphd-samsungin/playlist.m3u8"
+      "http://live.balajibroadband.com:3500/live/562.m3u8"
     ],
     "isHealthy": true,
     "rank_score": 70,
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
-    "stream_preset": "cable_jugaad"
+    "stream_preset": "dth_satellite",
+    "tvgId": "Travelxp HD"
   },
   {
     "id": 1503,
@@ -179,9 +172,7 @@
     "jioId": 286,
     "quality": "720p HD",
     "source": "gpcdn",
-    "backupUrls": [
-      "http://23.237.104.106:8080/USA_ANIMAL_PLANET/index.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 92,
     "popularity_tier": "TIER_1_ELITE",
@@ -192,23 +183,24 @@
     "id": 844,
     "name": "Discovery HD",
     "category": "Science & Exploration",
-    "description": "Science aur exploration",
-    "streamUrl": "https://drk6xq0vhn.gpcdn.net/live/discovery_hd_abr/index.m3u8",
-    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/2019_Discovery_logo.svg/960px-2019_Discovery_logo.svg.png",
+    "description": "Authentic Discovery HD (Hindi & English Multi-Audio)",
+    "streamUrl": "http://103.151.60.162:2122/play/a01k",
+    "logo": "https://raw.githubusercontent.com/naksh-07/vibetv-playlist/main/assets/logos/discovery_hd.png",
     "country": "IN",
-    "language": "eng",
-    "target_lang": "English",
-    "jioId": 463,
-    "quality": "720p",
-    "source": "gpcdn",
+    "language": "hin",
+    "target_lang": "Hindi",
+    "jioId": 481,
+    "quality": "1080p",
+    "source": "tata_play_dth",
     "backupUrls": [
-      "http://103.151.60.162:2122/play/a01k"
+      "https://drk6xq0vhn.gpcdn.net/live/discovery_hd_abr/index.m3u8"
     ],
     "isHealthy": true,
     "rank_score": 93,
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
-    "stream_preset": "elite_fast"
+    "stream_preset": "dth_satellite",
+    "tvgId": "Discovery HD"
   },
   {
     "id": 158,
@@ -223,9 +215,7 @@
     "jioId": 561,
     "quality": "576p",
     "source": "pishow",
-    "backupUrls": [
-      "https://mumt03.tangotv.in/Dsly5z3HFOODFOOD/index.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 88,
     "popularity_tier": "TIER_1_ELITE",
@@ -245,9 +235,7 @@
     "jioId": 146,
     "quality": "1080p",
     "source": "amagi",
-    "backupUrls": [
-      "http://live.balajibroadband.com:3500/live/578.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 87,
     "popularity_tier": "TIER_1_ELITE",
@@ -258,23 +246,24 @@
     "id": 279,
     "name": "Discovery Science",
     "category": "Science & Exploration",
-    "description": "Science aur exploration",
-    "streamUrl": "https://drk6xq0vhn.gpcdn.net/live/discovery_science_abr/index.m3u8",
-    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Discovery_Science_-_Logo_2017.svg/960px-Discovery_Science_-_Logo_2017.svg.png",
+    "description": "Authentic Discovery Science (Hindi & English Multi-Audio)",
+    "streamUrl": "http://103.151.60.162:2122/play/a01j",
+    "logo": "https://raw.githubusercontent.com/naksh-07/vibetv-playlist/main/assets/logos/discovery_science.png",
     "country": "IN",
-    "language": "eng",
-    "target_lang": "English",
-    "quality": "720p HD",
-    "source": "gpcdn",
+    "language": "hin",
+    "target_lang": "Hindi",
+    "quality": "576p",
+    "source": "tata_play_dth",
     "backupUrls": [
-      "http://103.151.60.162:2122/play/a01j/index.m3u8"
+      "https://drk6xq0vhn.gpcdn.net/live/discovery_science_abr/index.m3u8"
     ],
     "isHealthy": true,
     "rank_score": 86,
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
-    "jioId": 568,
-    "stream_preset": "elite_fast"
+    "jioId": 482,
+    "stream_preset": "dth_satellite",
+    "tvgId": "Discovery Science"
   },
   {
     "id": 505,
@@ -290,9 +279,7 @@
     "tvgId": "NDTVGoodTimes.in",
     "quality": "1080p FHD",
     "source": "akamai",
-    "backupUrls": [
-      "https://amg01448-samsungin-ndtvgoodtimes-samsungin-ad-gp.amagi.tv/playlist/amg01448-samsungin-ndtvgoodtimes-samsungin/playlist.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 90,
     "popularity_tier": "TIER_1_ELITE",
@@ -361,9 +348,7 @@
     "channel_id": "DocuBay.in",
     "tvgId": "DocuBayTV.in",
     "is_subtitled_or_dual": false,
-    "backupUrls": [
-      "https://cc-mgr91yrk4pehy.akamaized.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-mgr91yrk4pehy/playlist.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 93,
     "popularity_tier": "TIER_1_ELITE",
@@ -386,9 +371,7 @@
     "source": "samsung_fast",
     "channel_id": "BloombergTV.us",
     "tvgId": "BloombergTV.us",
-    "backupUrls": [
-      "https://bloomberg.com/media-manifest/streams/asia.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 92,
     "popularity_tier": "TIER_1_ELITE",
@@ -413,9 +396,7 @@
     "tvgId": "Animax.in",
     "isSubtitled": true,
     "is_subtitled_or_dual": true,
-    "backupUrls": [
-      "https://amg02159-kcglobal-amg02159c1-samsung-in-521.playouts.now.amagi.tv/playlist/amg02159-kcglobal-animax-samsungin/playlist.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 98,
     "popularity_tier": "TIER_1_ELITE",
@@ -438,9 +419,7 @@
     "source": "samsung_fast",
     "channel_id": "AutoLive.in",
     "tvgId": "AutoLive.in",
-    "backupUrls": [
-      "https://cc-rqesev1smfi0v.akamaized.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-rqesev1smfi0v/v1/channel/Auto-Live/Auto-Live_m.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 87,
     "popularity_tier": "TIER_2_CURATED",
@@ -461,9 +440,7 @@
     "source": "samsung_fast",
     "channel_id": "RedBullTV.at",
     "tvgId": "RedBullTV.at",
-    "backupUrls": [
-      "https://db34cc6127ac459db55cab5f97cd66b9.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-680-WORBAUENFAST-WHALETVPLUS/680/whaletvplus/hls/master/playlist.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 97,
     "popularity_tier": "TIER_1_ELITE",
@@ -488,9 +465,7 @@
     "source": "samsung_fast",
     "channel_id": "Reuters.gb",
     "tvgId": "Reuters.gb",
-    "backupUrls": [
-      "https://amg00453-reuters-amg00453c1-samsung-gb-2113.playouts.now.amagi.tv/playlist/amg00453-reuters-reuters-samsunggb/playlist.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 90,
     "popularity_tier": "TIER_1_ELITE",
@@ -513,9 +488,7 @@
     "source": "samsung_fast",
     "channel_id": "WaterBear.gb",
     "tvgId": "WaterBear.gb",
-    "backupUrls": [
-      "https://amg01415-waterbearnetwor-waterbear-samsunguk-1h0y8.amagi.tv/playlist/amg01415-waterbearnetwor-waterbear-samsunguk/playlist.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 86,
     "popularity_tier": "TIER_2_CURATED",
@@ -540,9 +513,7 @@
     "tvgId": "TopGear.uk",
     "isSubtitled": true,
     "is_subtitled_or_dual": true,
-    "backupUrls": [
-      "https://jmp2.uk/plu-64c109735dc1660008a4a2dc.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 99,
     "popularity_tier": "TIER_1_ELITE",
@@ -565,9 +536,7 @@
     "source": "samsung_fast",
     "channel_id": "WildEarth.us",
     "tvgId": "WildEarth.us",
-    "backupUrls": [
-      "https://dqga3jatxofgx.cloudfront.net/WildEarth.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 93,
     "popularity_tier": "TIER_1_ELITE",
@@ -589,9 +558,7 @@
     "source": "samsung_fast",
     "channel_id": "LoveNature.us",
     "tvgId": "LoveNature.us",
-    "backupUrls": [
-      "https://pb-ehs1glsha1juy.akamaized.net/Love_Nature_4K.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 98,
     "popularity_tier": "TIER_1_ELITE",
@@ -616,9 +583,7 @@
     "source": "amagi_fast",
     "channel_id": "beINXtra.us",
     "tvgId": "beINXtra.us",
-    "backupUrls": [
-      "https://bein-xtra-bein.amagi.tv/playlist.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 95,
     "popularity_tier": "TIER_1_ELITE",
@@ -644,9 +609,7 @@
     "tvgId": "RetroCrush.us",
     "isSubtitled": true,
     "is_subtitled_or_dual": true,
-    "backupUrls": [
-      "https://jmp2.uk/stvp-USBC36000073J"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 91,
     "popularity_tier": "TIER_1_ELITE",
@@ -667,9 +630,7 @@
     "source": "cloudfront_fast",
     "channel_id": "DUST.us",
     "tvgId": "DUST.us",
-    "backupUrls": [
-      "https://jmp2.uk/stvp-USBC100000630"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 92,
     "popularity_tier": "TIER_1_ELITE",
@@ -761,9 +722,7 @@
     "source": "samsung_fast",
     "channel_id": "Foodxp.in",
     "tvgId": "Foodxp.in",
-    "backupUrls": [
-      "https://amg00416-amg00416c10-samsung-in-4883.playouts.now.amagi.tv/playlist/amg00416-travelxp-foodxp-samsungin/playlist.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 90,
     "popularity_tier": "TIER_1_ELITE",
@@ -892,31 +851,35 @@
   },
   {
     "id": 8001,
-    "name": "Discovery HD (Tata Play)",
-    "category": "Science & Exploration",
-    "streamUrl": "http://103.151.60.162:2122/play/a01k",
-    "logo": "https://raw.githubusercontent.com/naksh-07/vibetv-playlist/main/assets/logos/discovery_hd.png",
-    "jioId": 481,
-    "tvgId": "Discovery HD",
+    "name": "Sony SAB (Tata Play)",
+    "category": "Entertainment",
+    "streamUrl": "http://103.151.60.162:2122/play/a01q",
+    "logo": "https://raw.githubusercontent.com/naksh-07/vibetv-playlist/main/assets/logos/sony_sab.png",
+    "jioId": 144,
+    "tvgId": "Sony SAB",
     "country": "IN",
     "language": "hin",
     "target_lang": "Hindi",
     "stream_preset": "dth_satellite",
-    "quality": "1080p"
+    "quality": "576p",
+    "backupUrls": [],
+    "description": "Sony SAB TV - Taarak Mehta & Family Comedy in Hindi"
   },
   {
     "id": 8002,
-    "name": "Discovery Science (Tata Play)",
-    "category": "Science & Exploration",
-    "streamUrl": "http://103.151.60.162:2122/play/a01j",
-    "logo": "https://raw.githubusercontent.com/naksh-07/vibetv-playlist/main/assets/logos/discovery_science.png",
-    "jioId": 482,
-    "tvgId": "Discovery Science",
+    "name": "Star Movies Select HD (Tata Play)",
+    "category": "Movies",
+    "streamUrl": "http://103.151.60.162:2122/play/a02l",
+    "logo": "https://raw.githubusercontent.com/naksh-07/vibetv-playlist/main/assets/logos/star_movies_select.png",
+    "jioId": 550,
+    "tvgId": "Star Movies Select HD",
     "country": "IN",
-    "language": "hin",
-    "target_lang": "Hindi",
+    "language": "eng",
+    "target_lang": "English",
     "stream_preset": "dth_satellite",
-    "quality": "576p"
+    "quality": "1080p",
+    "backupUrls": [],
+    "description": "Premier Hollywood Cinema and Blockbusters in Full HD"
   },
   {
     "id": 8003,
@@ -930,7 +893,8 @@
     "language": "hin",
     "target_lang": "Hindi",
     "stream_preset": "dth_satellite",
-    "quality": "1080p"
+    "quality": "1080p",
+    "backupUrls": []
   },
   {
     "id": 8004,
@@ -944,7 +908,8 @@
     "language": "hin",
     "target_lang": "Hindi",
     "stream_preset": "dth_satellite",
-    "quality": "1080p"
+    "quality": "1080p",
+    "backupUrls": []
   },
   {
     "id": 8005,
@@ -958,7 +923,8 @@
     "language": "hin",
     "target_lang": "Hindi",
     "stream_preset": "dth_satellite",
-    "quality": "1080p"
+    "quality": "1080p",
+    "backupUrls": []
   },
   {
     "id": 8006,
@@ -972,21 +938,24 @@
     "language": "hin",
     "target_lang": "Hindi",
     "stream_preset": "dth_satellite",
-    "quality": "576p"
+    "quality": "576p",
+    "backupUrls": []
   },
   {
     "id": 8007,
-    "name": "Travelxp HD (Tata Play)",
-    "category": "Travel & Culture",
-    "streamUrl": "http://103.151.60.162:2122/play/a01s",
-    "logo": "https://raw.githubusercontent.com/naksh-07/vibetv-playlist/main/assets/logos/travelxp.png",
-    "jioId": 506,
-    "tvgId": "Travelxp HD",
+    "name": "Star Sports Select 1 HD (Tata Play)",
+    "category": "Sports",
+    "streamUrl": "http://103.151.60.162:2122/play/a026",
+    "logo": "https://raw.githubusercontent.com/naksh-07/vibetv-playlist/main/assets/logos/star_sports_select_1.png",
+    "jioId": 561,
+    "tvgId": "Star Sports Select 1 HD",
     "country": "IN",
-    "language": "hin",
-    "target_lang": "Hindi",
+    "language": "eng",
+    "target_lang": "English",
     "stream_preset": "dth_satellite",
-    "quality": "1080p"
+    "quality": "1080p",
+    "backupUrls": [],
+    "description": "Premier League Football, Grand Slam Tennis & Live Sports in 1080p"
   },
   {
     "id": 8008,
@@ -1000,7 +969,8 @@
     "language": "hin",
     "target_lang": "Hindi",
     "stream_preset": "dth_satellite",
-    "quality": "576p"
+    "quality": "576p",
+    "backupUrls": []
   },
   {
     "id": 8009,
@@ -1014,7 +984,8 @@
     "language": "hin",
     "target_lang": "Hindi",
     "stream_preset": "dth_satellite",
-    "quality": "576p"
+    "quality": "576p",
+    "backupUrls": []
   },
   {
     "id": 8010,
@@ -1028,7 +999,8 @@
     "language": "hin",
     "target_lang": "Hindi",
     "stream_preset": "dth_satellite",
-    "quality": "576p"
+    "quality": "576p",
+    "backupUrls": []
   },
   {
     "id": 8011,
@@ -1042,7 +1014,8 @@
     "language": "hin",
     "target_lang": "Hindi",
     "stream_preset": "dth_satellite",
-    "quality": "576p"
+    "quality": "576p",
+    "backupUrls": []
   },
   {
     "id": 8012,
@@ -1056,7 +1029,8 @@
     "language": "hin",
     "target_lang": "Hindi",
     "stream_preset": "dth_satellite",
-    "quality": "576p"
+    "quality": "576p",
+    "backupUrls": []
   },
   {
     "id": 8013,
@@ -1070,7 +1044,8 @@
     "language": "eng",
     "target_lang": "English",
     "stream_preset": "dth_satellite",
-    "quality": "720p"
+    "quality": "720p",
+    "backupUrls": []
   },
   {
     "id": 8014,
@@ -1084,7 +1059,8 @@
     "language": "eng",
     "target_lang": "English",
     "stream_preset": "dth_satellite",
-    "quality": "1080p"
+    "quality": "1080p",
+    "backupUrls": []
   },
   {
     "id": 8015,
@@ -1098,7 +1074,8 @@
     "language": "eng",
     "target_lang": "English",
     "stream_preset": "dth_satellite",
-    "quality": "1080p"
+    "quality": "1080p",
+    "backupUrls": []
   },
   {
     "id": 8016,
@@ -1112,7 +1089,8 @@
     "language": "eng",
     "target_lang": "English",
     "stream_preset": "dth_satellite",
-    "quality": "576p"
+    "quality": "576p",
+    "backupUrls": []
   },
   {
     "id": 8017,
@@ -1126,6 +1104,7 @@
     "language": "eng",
     "target_lang": "English",
     "stream_preset": "dth_satellite",
-    "quality": "576p"
+    "quality": "576p",
+    "backupUrls": []
   }
 ]

@@ -108,10 +108,10 @@ class AdaptiveStreamLoadControlTest {
         assertFalse(jugaad.allowProxyShield)
 
         val satellite = StreamTier.DTH_SATELLITE
-        assertEquals(500, satellite.startBufferMs)
+        assertEquals(1500, satellite.startBufferMs)
         assertEquals(15000, satellite.minBufferMs)
         assertEquals(30000, satellite.maxBufferMs)
-        assertEquals(1500, satellite.rebufferMs)
+        assertEquals(2500, satellite.rebufferMs)
         assertEquals(12, satellite.watchdogToleranceTicks) // 6.0s
         assertFalse(satellite.allowProxyShield)
     }

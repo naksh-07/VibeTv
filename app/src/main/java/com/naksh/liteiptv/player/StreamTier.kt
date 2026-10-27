@@ -68,8 +68,8 @@ enum class StreamTier(
     DTH_SATELLITE(
         minBufferMs = 15000,
         maxBufferMs = 30000,
-        startBufferMs = 500,
-        rebufferMs = 1500,
+        startBufferMs = 1500, // 1.5s RAM cushion to smooth raw TCP transport stream jitter
+        rebufferMs = 2500,    // 2.5s safe shock absorber on transponder hiccup
         watchdogToleranceTicks = 12, // 6.0s tolerance for transponder PTS jumps & GOP alignment
         allowProxyShield = false,   // Direct-only
         tierLabel = "DTH Satellite Feed"

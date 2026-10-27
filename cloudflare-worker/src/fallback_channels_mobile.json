@@ -13,9 +13,7 @@
     "tvgId": "NatGeo.in",
     "source": "curated_baseline",
     "quality": "720p 60fps",
-    "backupUrls": [
-      "http://15.204.246.24:8080/NatGeoHD/index.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 100,
     "popularity_tier": "TIER_1_ELITE",
@@ -37,9 +35,7 @@
     "tvgId": "NationalGeographic.us",
     "source": "curated_baseline",
     "quality": "1080p",
-    "backupUrls": [
-      "http://15.204.246.24:8080/NatGeoHD/index.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 95,
     "popularity_tier": "TIER_1_ELITE",
@@ -63,9 +59,7 @@
     "channel_id": "CuriosityNOW.de",
     "is_subtitled_or_dual": true,
     "isSubtitled": true,
-    "backupUrls": [
-      "https://amg00170-amg00170c4-samsung-gb-4232.playouts.now.amagi.tv/playlist.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 90,
     "popularity_tier": "TIER_1_ELITE",
@@ -85,9 +79,7 @@
     "quality": "1080p",
     "source": "iptv-org-api",
     "channel_id": "BloombergOriginals.us",
-    "backupUrls": [
-      "https://86fdc85a.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/TEctZ2JfQmxvb21iZXJnT3JpZ2luYWxzX0hMUw/playlist.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 85,
     "popularity_tier": "TIER_1_ELITE",
@@ -157,9 +149,7 @@
     "source": "iptv-org-api",
     "is_subtitled_or_dual": true,
     "isSubtitled": false,
-    "backupUrls": [
-      "https://amg00416-amg00416c9-samsung-in-4882.playouts.now.amagi.tv/playlist/amg00416-travelxp-travelxphd-samsungin/playlist.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 70,
     "popularity_tier": "TIER_1_ELITE",
@@ -179,9 +169,7 @@
     "jioId": 286,
     "quality": "720p HD",
     "source": "gpcdn",
-    "backupUrls": [
-      "http://23.237.104.106:8080/USA_ANIMAL_PLANET/index.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 92,
     "popularity_tier": "TIER_1_ELITE",
@@ -201,9 +189,7 @@
     "jioId": 463,
     "quality": "720p",
     "source": "gpcdn",
-    "backupUrls": [
-      "http://103.151.60.162:2122/play/a01k"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 93,
     "popularity_tier": "TIER_1_ELITE",
@@ -223,9 +209,7 @@
     "jioId": 561,
     "quality": "576p",
     "source": "pishow",
-    "backupUrls": [
-      "https://mumt03.tangotv.in/Dsly5z3HFOODFOOD/index.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 88,
     "popularity_tier": "TIER_1_ELITE",
@@ -245,9 +229,7 @@
     "jioId": 146,
     "quality": "1080p",
     "source": "amagi",
-    "backupUrls": [
-      "http://live.balajibroadband.com:3500/live/578.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 87,
     "popularity_tier": "TIER_1_ELITE",
@@ -266,9 +248,7 @@
     "target_lang": "English",
     "quality": "720p HD",
     "source": "gpcdn",
-    "backupUrls": [
-      "http://103.151.60.162:2122/play/a01j/index.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 86,
     "popularity_tier": "TIER_1_ELITE",
@@ -290,9 +270,7 @@
     "tvgId": "NDTVGoodTimes.in",
     "quality": "1080p FHD",
     "source": "akamai",
-    "backupUrls": [
-      "https://amg01448-samsungin-ndtvgoodtimes-samsungin-ad-gp.amagi.tv/playlist/amg01448-samsungin-ndtvgoodtimes-samsungin/playlist.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 90,
     "popularity_tier": "TIER_1_ELITE",
@@ -360,9 +338,7 @@
     "source": "samsung_fast",
     "channel_id": "CNBCAwaaz.in",
     "tvgId": "CNBCAwaaz.in",
-    "backupUrls": [
-      "https://n18syndication.akamaized.net/bpk-tv/CNBC_Awaaz_NW18_MOB/output01/master.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 91,
     "popularity_tier": "TIER_1_ELITE",
@@ -384,9 +360,7 @@
     "channel_id": "DocuBay.in",
     "tvgId": "DocuBayTV.in",
     "is_subtitled_or_dual": false,
-    "backupUrls": [
-      "https://cc-mgr91yrk4pehy.akamaized.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-mgr91yrk4pehy/playlist.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 93,
     "popularity_tier": "TIER_1_ELITE",
@@ -409,9 +383,7 @@
     "source": "samsung_fast",
     "channel_id": "BloombergTV.us",
     "tvgId": "BloombergTV.us",
-    "backupUrls": [
-      "https://bloomberg.com/media-manifest/streams/asia.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 92,
     "popularity_tier": "TIER_1_ELITE",
@@ -436,9 +408,7 @@
     "tvgId": "Animax.in",
     "isSubtitled": true,
     "is_subtitled_or_dual": true,
-    "backupUrls": [
-      "https://amg02159-kcglobal-amg02159c1-samsung-in-521.playouts.now.amagi.tv/playlist/amg02159-kcglobal-animax-samsungin/playlist.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 98,
     "popularity_tier": "TIER_1_ELITE",
@@ -461,9 +431,7 @@
     "source": "samsung_fast",
     "channel_id": "AutoLive.in",
     "tvgId": "AutoLive.in",
-    "backupUrls": [
-      "https://cc-rqesev1smfi0v.akamaized.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-rqesev1smfi0v/v1/channel/Auto-Live/Auto-Live_m.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 87,
     "popularity_tier": "TIER_2_CURATED",
@@ -484,9 +452,7 @@
     "source": "samsung_fast",
     "channel_id": "RedBullTV.at",
     "tvgId": "RedBullTV.at",
-    "backupUrls": [
-      "https://db34cc6127ac459db55cab5f97cd66b9.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-680-WORBAUENFAST-WHALETVPLUS/680/whaletvplus/hls/master/playlist.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 97,
     "popularity_tier": "TIER_1_ELITE",
@@ -511,9 +477,7 @@
     "source": "samsung_fast",
     "channel_id": "Reuters.gb",
     "tvgId": "Reuters.gb",
-    "backupUrls": [
-      "https://amg00453-reuters-amg00453c1-samsung-gb-2113.playouts.now.amagi.tv/playlist/amg00453-reuters-reuters-samsunggb/playlist.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 90,
     "popularity_tier": "TIER_1_ELITE",
@@ -536,9 +500,7 @@
     "source": "samsung_fast",
     "channel_id": "WaterBear.gb",
     "tvgId": "WaterBear.gb",
-    "backupUrls": [
-      "https://amg01415-waterbearnetwor-waterbear-samsunguk-1h0y8.amagi.tv/playlist/amg01415-waterbearnetwor-waterbear-samsunguk/playlist.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 86,
     "popularity_tier": "TIER_2_CURATED",
@@ -563,9 +525,7 @@
     "tvgId": "TopGear.uk",
     "isSubtitled": true,
     "is_subtitled_or_dual": true,
-    "backupUrls": [
-      "https://jmp2.uk/plu-64c109735dc1660008a4a2dc.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 99,
     "popularity_tier": "TIER_1_ELITE",
@@ -588,9 +548,7 @@
     "source": "samsung_fast",
     "channel_id": "WildEarth.us",
     "tvgId": "WildEarth.us",
-    "backupUrls": [
-      "https://dqga3jatxofgx.cloudfront.net/WildEarth.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 93,
     "popularity_tier": "TIER_1_ELITE",
@@ -612,9 +570,7 @@
     "source": "samsung_fast",
     "channel_id": "LoveNature.us",
     "tvgId": "LoveNature.us",
-    "backupUrls": [
-      "https://pb-ehs1glsha1juy.akamaized.net/Love_Nature_4K.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 98,
     "popularity_tier": "TIER_1_ELITE",
@@ -639,9 +595,7 @@
     "source": "amagi_fast",
     "channel_id": "beINXtra.us",
     "tvgId": "beINXtra.us",
-    "backupUrls": [
-      "https://bein-xtra-bein.amagi.tv/playlist.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 95,
     "popularity_tier": "TIER_1_ELITE",
@@ -667,9 +621,7 @@
     "tvgId": "RetroCrush.us",
     "isSubtitled": true,
     "is_subtitled_or_dual": true,
-    "backupUrls": [
-      "https://jmp2.uk/stvp-USBC36000073J"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 91,
     "popularity_tier": "TIER_1_ELITE",
@@ -690,9 +642,7 @@
     "source": "cloudfront_fast",
     "channel_id": "DUST.us",
     "tvgId": "DUST.us",
-    "backupUrls": [
-      "https://jmp2.uk/stvp-USBC100000630"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 92,
     "popularity_tier": "TIER_1_ELITE",
@@ -784,9 +734,7 @@
     "source": "samsung_fast",
     "channel_id": "Foodxp.in",
     "tvgId": "Foodxp.in",
-    "backupUrls": [
-      "https://amg00416-amg00416c10-samsung-in-4883.playouts.now.amagi.tv/playlist/amg00416-travelxp-foodxp-samsungin/playlist.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 90,
     "popularity_tier": "TIER_1_ELITE",

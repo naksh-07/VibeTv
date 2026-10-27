@@ -78,10 +78,10 @@ class StreamTierTest {
         assertEquals(StreamTier.DTH_SATELLITE, StreamTier.resolve(hashPlay))
 
         // Invariants: Instant zapping, deep 15-30s buffer moat, 6s watchdog
-        assertEquals(500, StreamTier.DTH_SATELLITE.startBufferMs)
+        assertEquals(1500, StreamTier.DTH_SATELLITE.startBufferMs)
         assertEquals(15000, StreamTier.DTH_SATELLITE.minBufferMs)
         assertEquals(30000, StreamTier.DTH_SATELLITE.maxBufferMs)
-        assertEquals(1500, StreamTier.DTH_SATELLITE.rebufferMs)
+        assertEquals(2500, StreamTier.DTH_SATELLITE.rebufferMs)
         assertFalse("Satellite feeds stream directly without proxy", StreamTier.DTH_SATELLITE.allowProxyShield)
         assertEquals(12, StreamTier.DTH_SATELLITE.watchdogToleranceTicks) // 6.0s
     }
