@@ -65,42 +65,31 @@ class AudioDspMaster {
             // Tune Pre-EQ for Vocal Clarity & Dialogue Presence across both channels
             for (ch in 0 until channelCount) {
                 // Band 0: High-pass / sub-rumble attenuation (80 Hz, -2.5 dB)
-                val band0 = config.getPreEqBandByChannelIndex(ch, 0)
-                band0.cutoffFrequency = 80f
-                band0.gain = -2.5f
-                band0.enabled = true
-                config.setPreEqBandByChannelIndex(ch, 0, band0)
+                config.setPreEqBandByChannelIndex(ch, 0, DynamicsProcessing.EqBand(true, 80f, -2.5f))
 
                 // Band 1: Lower warmth (300 Hz, 0.0 dB)
-                val band1 = config.getPreEqBandByChannelIndex(ch, 1)
-                band1.cutoffFrequency = 300f
-                band1.gain = 0.0f
-                band1.enabled = true
-                config.setPreEqBandByChannelIndex(ch, 1, band1)
+                config.setPreEqBandByChannelIndex(ch, 1, DynamicsProcessing.EqBand(true, 300f, 0.0f))
 
                 // Band 2: Vocal Presence (2500 Hz, +3.5 dB dialogue boost)
-                val band2 = config.getPreEqBandByChannelIndex(ch, 2)
-                band2.cutoffFrequency = 2500f
-                band2.gain = 3.5f
-                band2.enabled = true
-                config.setPreEqBandByChannelIndex(ch, 2, band2)
+                config.setPreEqBandByChannelIndex(ch, 2, DynamicsProcessing.EqBand(true, 2500f, 3.5f))
 
                 // Band 3: Air & Consonant Crispness (7000 Hz, +1.5 dB)
-                val band3 = config.getPreEqBandByChannelIndex(ch, 3)
-                band3.cutoffFrequency = 7000f
-                band3.gain = 1.5f
-                band3.enabled = true
-                config.setPreEqBandByChannelIndex(ch, 3, band3)
+                config.setPreEqBandByChannelIndex(ch, 3, DynamicsProcessing.EqBand(true, 7000f, 1.5f))
 
                 // Limiter: Brickwall clamping at -2.0 dBFS to prevent sudden ad blasts
-                val limiter = config.getLimiterByChannelIndex(ch)
-                limiter.attackTime = 1.0f  // 1ms instant brickwall attack
-                limiter.releaseTime = 60.0f // 60ms smooth release
-                limiter.ratio = 10.0f     // 10:1 aggressive peak ratio
-                limiter.threshold = -2.0f  // -2.0 dBFS ceiling
-                limiter.postGain = 0.0f
-                limiter.enabled = true
-                config.setLimiterByChannelIndex(ch, limiter)
+                config.setLimiterByChannelIndex(
+                    ch,
+                    DynamicsProcessing.Limiter(
+                        /* inUse = */ true,
+                        /* enabled = */ true,
+                        /* linkGroup = */ 0,
+                        /* attackTime = */ 1.0f,
+                        /* releaseTime = */ 60.0f,
+                        /* ratio = */ 10.0f,
+                        /* threshold = */ -2.0f,
+                        /* postGain = */ 0.0f
+                    )
+                )
             }
 
             val dp = DynamicsProcessing(0, audioSessionId, config)
