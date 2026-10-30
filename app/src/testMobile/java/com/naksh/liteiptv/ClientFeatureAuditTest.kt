@@ -230,7 +230,8 @@ class ClientFeatureAuditTest {
 
         val TATA_PLAY_17_IDS = (8001..8017).toSet()
 
-        val ALL_54_IDS = INITIAL_13_IDS + EXPANDED_24_IDS + TATA_PLAY_17_IDS
+        val NEW_EXPANSION_10_IDS = setOf(845, 1504, 8018, 8019, 8021, 8022, 8023, 8024, 8025, 8026)
+        val ALL_54_IDS = INITIAL_13_IDS + EXPANDED_24_IDS + TATA_PLAY_17_IDS + NEW_EXPANSION_10_IDS
 
         val VALID_CATEGORIES = setOf(
             "Wildlife & Nature",
@@ -259,7 +260,7 @@ class ClientFeatureAuditTest {
         val content = assetFile.readText()
         val jsonArray = JSONArray(content)
 
-        assertEquals("Total channels in channels.json must be exactly 54", 54, jsonArray.length())
+        assertEquals("Total channels in channels.json must be exactly 64", 64, jsonArray.length())
 
         val encounteredIds = mutableSetOf<Int>()
 
@@ -313,7 +314,7 @@ class ClientFeatureAuditTest {
             }
         }
 
-        assertEquals("Exactly 54 unique channel IDs must be processed", 54, encounteredIds.size)
+        assertEquals("Exactly 64 unique channel IDs must be processed", 64, encounteredIds.size)
     }
 
     @Test
@@ -414,7 +415,7 @@ class ClientFeatureAuditTest {
             if (isSub) subtitledCount++
         }
 
-        assertEquals("Total channels in catalog", 54, jsonArray.length())
+        assertEquals("Total channels in catalog", 64, jsonArray.length())
         assertTrue("Hindi channels should have significant presence (>= 15)", hindiCount >= 15)
         assertTrue("English channels should have strong presence (>= 20)", englishCount >= 20)
         assertTrue("Subtitled channels should have at least 8 channels", subtitledCount >= 8)
@@ -432,7 +433,7 @@ class ClientFeatureAuditTest {
             }
         }
 
-        assertEquals("All 54 channels are accepted by the repository dynamically", 54, loadedIds.size)
+        assertEquals("All 64 channels are accepted by the repository dynamically", 64, loadedIds.size)
     }
 
     @Test

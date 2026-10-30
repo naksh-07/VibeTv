@@ -24,6 +24,12 @@
     - Verified on-the-fly HLS AES-128-CBC decryption across Broadpeak BkS350 & Nimble origins with 0 CC errors.
     - Confirmed Sony SET HD and Nat Geo buffer cushion (1500ms start, 2500ms rebuffer) absorbs $R = 0.7\times - 1.2\times$ single-VPS server lag without starvation loops.
     - Validated VLC comparison: VibeTV starts up to 7x faster (350ms vs 3000ms), provides native touch/PiP, and matches VLC's stream resilience. Codified ADR 016 & [`docs/FIVE_TIER_STREAM_ORIGIN_AND_PLAYBACK_AUDIT.md`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/FIVE_TIER_STREAM_ORIGIN_AND_PLAYBACK_AUDIT.md).
+  - [x] **V1.10.2 SHIPPED & 64 DUAL HINDI/ENGLISH DTH CATALOG**:
+    - Discovered & STT-verified authentic Hindi feeds: Discovery Channel Hindi (`discovery_sd_abr`), Animal Planet Hindi (`animal_planet_sd_abr`), TLC Hindi (`tlc_sd_abr`), Discovery Turbo Hindi (`discovery_turbo_abr`), Discovery Kids Hindi (`discovery_kids_abr`), Cartoon Network Hindi (`cn_sd_abr`).
+    - Discovered SunDirect DTH & US transponders: Nat Geo India HD (`NATGEO-HD` SunDirect), Nat Geo Wild HD (`natgeowild` 1080p), Discovery Science, ID, Cartoon Network HD, Star Sports 1 HD, Hungama TV, Sony YAY!, B4U Movies.
+    - Preserved dual-feed DTH lineup: Dedicated SD Hindi and HD English channels segregated cleanly under Linguistic Pillar chips (`Hindi` vs `English`).
+    - Synchronized all 6 catalog JSON sources to 64 channels, bumped `CURRENT_CATALOG_VERSION = 26`, updated worker bundle (`fast_elite_curated_v15`).
+    - 17/17 Cloudflare Worker tests passed; 57/57 Android Mobile unit tests passed. Shipped `release/VibeTv-Mobile-v1.10.2.apk`.
 
 ## Non-Negotiable Invariants
 - **TV Status**: Android TV app is frozen (`release/VibeTv-TV-v1.0.apk`). DO NOT modify or revert TV code.

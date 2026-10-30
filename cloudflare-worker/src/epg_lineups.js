@@ -27,7 +27,17 @@ export const JIO_CHANNEL_MAP = {
   8011: 502, // Pogo (Tata Play)
   8012: 494, // Nick (Tata Play)
   8013: 496, // Disney International (Tata Play)
-  8014: 196  // Movies Now HD (Tata Play)
+  8014: 196, // Movies Now HD (Tata Play)
+  845: 481,  // Discovery Channel Hindi
+  1504: 286, // Animal Planet Hindi
+  8018: 184, // TLC Hindi
+  8019: 834, // Investigation Discovery
+  8021: 648, // Cartoon Network HD
+  8022: 125, // National Geographic India HD
+  8023: 651, // Hungama TV
+  8024: 652, // Sony YAY!
+  8025: 460, // Star Sports 1 HD
+  8026: 142  // B4U Movies
 };
 
 export const PLUTO_CHANNEL_MAP = {};

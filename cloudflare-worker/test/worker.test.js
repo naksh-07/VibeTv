@@ -256,7 +256,7 @@ https://live.akamaized.net/segment3.ts`;
   }
 });
 
-test("GET /v1/epg/now-next returns 200 with proper JSON structure and covers 54 curated elite channels", async () => {
+test("GET /v1/epg/now-next returns 200 with proper JSON structure and covers 64 curated elite channels", async () => {
   const req = new Request("https://worker.local/v1/epg/now-next", { method: "GET" });
   const res = await worker.fetch(req, {}, {});
 
@@ -268,7 +268,7 @@ test("GET /v1/epg/now-next returns 200 with proper JSON structure and covers 54 
   const data = await res.json();
   assert.ok(typeof data.updated_at === "number");
   assert.ok(data.updated_at > 0);
-  assert.equal(data.total_channels, 54);
+  assert.equal(data.total_channels, 64);
   assert.ok(data.channels && typeof data.channels === "object");
 
   // Verify priority channel exists: Nat Geo Wild HD (127)
@@ -406,7 +406,7 @@ test("GET /v1/epg/now-next merges live JioTV CDN EPG when available and falls ba
     assert.equal(earth.current.progress, 25); // 15 mins into 60 mins = 25%
 
     // 2. All 13 channels must still have valid rolling schedules (100% coverage)
-    assert.equal(data.total_channels, 54);
+    assert.equal(data.total_channels, 64);
     const natgeo = data.channels["125"];
     assert.ok(natgeo && natgeo.current && natgeo.current.title);
 
@@ -417,14 +417,14 @@ test("GET /v1/epg/now-next merges live JioTV CDN EPG when available and falls ba
   }
 });
 
-test("GET /v1/epg/now-next provides rolling schedules with 100% coverage across all 54 channels", async () => {
+test("GET /v1/epg/now-next provides rolling schedules with 100% coverage across all 64 channels", async () => {
   const req = new Request("https://worker.local/v1/epg/now-next", { method: "GET" });
   const res = await worker.fetch(req, {}, {});
 
   assert.equal(res.status, 200);
   const data = await res.json();
 
-  assert.equal(data.total_channels, 54);
+  assert.equal(data.total_channels, 64);
   const expectedIds = ["127", "125", "2282", "1506", "478", "480", "506", "1503", "844", "158", "121", "279", "505"];
   for (const id of expectedIds) {
     const ch = data.channels[id];
@@ -494,7 +494,7 @@ test("GET /v1/proxy permits newly added broadcast domains (jmp2.uk, klowdtv.com,
   }
 });
 
-test("Curated catalog integrity: 54 channels verified for categories, languages, presets, and 100% EPG coverage", async () => {
+test("Curated catalog integrity: 64 channels verified for categories, languages, presets, and 100% EPG coverage", async () => {
   const fs = await import("node:fs");
   const path = await import("node:path");
   const { JIO_CHANNEL_MAP, CHANNEL_LINEUPS, GENRE_LINEUPS } = await import("../src/epg_lineups.js");
@@ -502,12 +502,12 @@ test("Curated catalog integrity: 54 channels verified for categories, languages,
   const channelsPath = path.resolve("src/fallback_channels.json");
   const channels = JSON.parse(fs.readFileSync(channelsPath, "utf8"));
 
-  assert.equal(channels.length, 54, "Catalog must contain exactly 54 curated elite channels");
+  assert.equal(channels.length, 64, "Catalog must contain exactly 64 curated elite channels");
 
   const allowedPresets = new Set(["dth_satellite", "elite_fast", "relay_managed", "cable_jugaad"]);
   const allowedLanguages = new Set(["hin", "eng", "jpn", "spa"]);
   const tataPlayChannels = channels.filter(c => c.id >= 8000 && c.id < 9000);
-  assert.equal(tataPlayChannels.length, 17, "Must contain exactly 17 Tata Play DTH channels");
+  assert.equal(tataPlayChannels.length, 25, "Must contain exactly 25 Tata Play / DTH channels");
 
   for (const ch of channels) {
     // 1. Essential fields
