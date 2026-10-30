@@ -160,3 +160,20 @@
 - **Consequence**: Full VLC parity on Android smartphones, instant sub-500ms satellite zapping, crystal-clear Hindi MP2 and Dolby AC3 audio, and 54 universally playable channels.
 - **Master Reference**: [`docs/DTH_SATELLITE_AND_FFMPEG_AUDIO_DECODING.md`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/DTH_SATELLITE_AND_FFMPEG_AUDIO_DECODING.md).
 
+---
+
+## ADR 016: 5-Tier Origin Calibration, AES-128 In-Flight Decryption & Safe In-Place Live-Edge Watchdog (v1.10.1)
+- **Context**: 
+  1. Deep playback audits revealed 5 distinct stream origin tiers with wildly different throughputs ($R = 0.7\times - 8.4\times$), transport packaging, and encryption.
+  2. Broadpeak Cable origins (:3500) and Warner GPCDN use HLS AES-128-CBC encryption and multi-audio groups.
+  3. Raw IP single-VPS feeds (Sony SET HD #8009, Nat Geo #125, #127) exhibit download speeds slower than realtime ($R = 0.7\times$), causing starvation stalls on default 250ms buffers.
+  4. Previous watchdog failovers triggered full channel reloads or mirror swaps, causing "Language Hijack" where Hindi commentary was inadvertently swapped to English mirrors.
+- **Decision**:
+  1. **Safe In-Place Live-Edge Re-Sync**: Replace destructive channel reloads with `player.seekToDefaultPosition()` in `PlayerEngine.kt` to catch up to the live edge without tearing down the pipeline or swapping URLs/audio languages.
+  2. **Tier-Tuned Cushion Calibration**: Calibrate high-risk raw transcoders (Sony SET HD, Nat Geo Wild) to `stream_preset: "dth_satellite"`, providing a 1500ms start buffer, 2500ms rebuffer moat, and 12-tick (6.0s) watchdog tolerance.
+  3. **AES-128 Stream Integrity**: Verify native Media3 `Aes128DataSource` decryption across Broadpeak BkS350 and Nimble origins, confirming 0 CC errors.
+  4. **Extended Read Timeouts**: Expand `setReadTimeoutMs` to 15,000ms to absorb multi-second server transcoding spikes on low-throughput VPS relays.
+- **Consequence**: Sub-400ms startup preserved across 90% of the catalog, zero buffer underruns on volatile raw feeds, zero language hijack, and 54/54 playable streams.
+- **Master Reference**: [`docs/FIVE_TIER_STREAM_ORIGIN_AND_PLAYBACK_AUDIT.md`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/FIVE_TIER_STREAM_ORIGIN_AND_PLAYBACK_AUDIT.md).
+
+

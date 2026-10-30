@@ -23,7 +23,7 @@ class ChannelRepository(private val context: Context) {
         private const val KEY_LAST_CHANNEL_ID = "key_last_channel_id"
         private const val KEY_LAST_SYNC_TIME = "key_last_sync_time"
         private const val KEY_CATALOG_VERSION = "key_catalog_version"
-        private const val CURRENT_CATALOG_VERSION = 23
+        private const val CURRENT_CATALOG_VERSION = 25
         private const val CACHE_FILE_NAME = "channels_cache.json"
 
         // All active curated channels (formerly clamped to 13, now dynamic Edge-First)

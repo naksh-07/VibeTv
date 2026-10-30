@@ -1,0 +1,674 @@
+[
+  {
+    "tier": "Tier 1 (FAST CDN)",
+    "id": 121,
+    "name": "History TV18 HD",
+    "status": "SUCCESS",
+    "initialTtfbMs": 492,
+    "finalResolvedUrl": "https://amg01448-amg01448c16-samsung-in-3495.playouts.now.amagi.tv/ts-ap-s1...",
+    "isMaster": true,
+    "audioTracksCount": 0,
+    "audioLanguages": [],
+    "selectedVariant": {
+      "resolution": "320x180",
+      "bandwidth": "288kbps"
+    },
+    "targetDurationSec": 4,
+    "slidingWindowSegments": 15,
+    "slidingWindowDurationSec": 60,
+    "encryption": "NONE",
+    "chunkPerformance": {
+      "chunkDurationSec": 4,
+      "chunkSizeBytes": 114680,
+      "chunkSizeKB": 112,
+      "downloadMs": 476,
+      "speedKbps": 1927,
+      "realtimeRatio": 8.4
+    },
+    "container": {
+      "isTs": true,
+      "packetCountSampled": 500,
+      "uniquePids": [
+        0,
+        32,
+        33,
+        34
+      ],
+      "ccErrors": 0,
+      "hasMultiplePids": true
+    },
+    "streamHealth": "EXCELLENT (Zero buffer risk, 3x+ realtime)"
+  },
+  {
+    "tier": "Tier 1 (FAST CDN)",
+    "id": 2515,
+    "name": "Top Gear",
+    "status": "SUCCESS",
+    "initialTtfbMs": 1437,
+    "finalResolvedUrl": "https://service-stitcher.clusters.pluto.tv/v1/stitch/embed/hls/channel/60d3...",
+    "isMaster": true,
+    "audioTracksCount": 0,
+    "audioLanguages": [],
+    "selectedVariant": {
+      "resolution": "N/A",
+      "bandwidth": "1042kbps"
+    },
+    "targetDurationSec": 5,
+    "slidingWindowSegments": 5,
+    "slidingWindowDurationSec": 25,
+    "encryption": "AES-128",
+    "chunkPerformance": {
+      "chunkDurationSec": 5,
+      "chunkSizeBytes": 466256,
+      "chunkSizeKB": 455,
+      "downloadMs": 859,
+      "speedKbps": 4342,
+      "realtimeRatio": 5.8
+    },
+    "encryptionDecryptedSuccessfully": true,
+    "container": {
+      "isTs": true,
+      "packetCountSampled": 500,
+      "uniquePids": [
+        0,
+        256,
+        258,
+        257
+      ],
+      "ccErrors": 0,
+      "hasMultiplePids": true
+    },
+    "streamHealth": "EXCELLENT (Zero buffer risk, 3x+ realtime)"
+  },
+  {
+    "tier": "Tier 1 (FAST CDN)",
+    "id": 1506,
+    "name": "Bloomberg Originals",
+    "status": "SUCCESS",
+    "initialTtfbMs": 1007,
+    "finalResolvedUrl": "https://www.bloomberg.com/media-manifest/streams/originals-global.m3u8...",
+    "isMaster": true,
+    "audioTracksCount": 0,
+    "audioLanguages": [],
+    "selectedVariant": {
+      "resolution": "1280x720",
+      "bandwidth": "1500kbps"
+    },
+    "targetDurationSec": 9,
+    "slidingWindowSegments": 10,
+    "slidingWindowDurationSec": 59,
+    "encryption": "NONE",
+    "chunkPerformance": {
+      "chunkDurationSec": 6.206,
+      "chunkSizeBytes": 909732,
+      "chunkSizeKB": 888,
+      "downloadMs": 790,
+      "speedKbps": 9212,
+      "realtimeRatio": 7.9
+    },
+    "container": {
+      "isTs": true,
+      "packetCountSampled": 500,
+      "uniquePids": [
+        0,
+        32,
+        272,
+        256
+      ],
+      "ccErrors": 0,
+      "hasMultiplePids": true
+    },
+    "streamHealth": "EXCELLENT (Zero buffer risk, 3x+ realtime)"
+  },
+  {
+    "tier": "Tier 2 (GPCDN)",
+    "id": 8010,
+    "name": "Cartoon Network",
+    "status": "SUCCESS",
+    "initialTtfbMs": 776,
+    "finalResolvedUrl": "https://drk6xq0vhn.gpcdn.net/live/cn_sd_abr/index.m3u8...",
+    "isMaster": true,
+    "audioTracksCount": 0,
+    "audioLanguages": [],
+    "selectedVariant": {
+      "resolution": "1280x720",
+      "bandwidth": "1751kbps"
+    },
+    "targetDurationSec": 4,
+    "slidingWindowSegments": 3,
+    "slidingWindowDurationSec": 12,
+    "encryption": "AES-128",
+    "chunkPerformance": {
+      "chunkDurationSec": 4,
+      "chunkSizeBytes": 879280,
+      "chunkSizeKB": 859,
+      "downloadMs": 1653,
+      "speedKbps": 4255,
+      "realtimeRatio": 2.4
+    },
+    "encryptionDecryptedSuccessfully": true,
+    "container": {
+      "isTs": true,
+      "packetCountSampled": 500,
+      "uniquePids": [
+        0,
+        4095,
+        256,
+        257
+      ],
+      "ccErrors": 0,
+      "hasMultiplePids": true
+    },
+    "streamHealth": "GOOD (Smooth on 4G/Wi-Fi, 1.5x-3x realtime)"
+  },
+  {
+    "tier": "Tier 2 (GPCDN)",
+    "id": 844,
+    "name": "Discovery HD",
+    "status": "SUCCESS",
+    "initialTtfbMs": 178,
+    "finalResolvedUrl": "https://drk6xq0vhn.gpcdn.net/live/discovery_hd_abr/index.m3u8...",
+    "isMaster": true,
+    "audioTracksCount": 0,
+    "audioLanguages": [],
+    "selectedVariant": {
+      "resolution": "1280x720",
+      "bandwidth": "1781kbps"
+    },
+    "targetDurationSec": 4,
+    "slidingWindowSegments": 3,
+    "slidingWindowDurationSec": 12,
+    "encryption": "AES-128",
+    "chunkPerformance": {
+      "chunkDurationSec": 4,
+      "chunkSizeBytes": 858416,
+      "chunkSizeKB": 838,
+      "downloadMs": 1007,
+      "speedKbps": 6820,
+      "realtimeRatio": 4
+    },
+    "encryptionDecryptedSuccessfully": true,
+    "container": {
+      "isTs": true,
+      "packetCountSampled": 500,
+      "uniquePids": [
+        0,
+        4095,
+        256,
+        257
+      ],
+      "ccErrors": 0,
+      "hasMultiplePids": true
+    },
+    "streamHealth": "EXCELLENT (Zero buffer risk, 3x+ realtime)"
+  },
+  {
+    "tier": "Tier 2 (GPCDN)",
+    "id": 8011,
+    "name": "Pogo",
+    "status": "SUCCESS",
+    "initialTtfbMs": 231,
+    "finalResolvedUrl": "https://drk6xq0vhn.gpcdn.net/live/pogo_sd_abr/index.m3u8...",
+    "isMaster": true,
+    "audioTracksCount": 0,
+    "audioLanguages": [],
+    "selectedVariant": {
+      "resolution": "1280x720",
+      "bandwidth": "1770kbps"
+    },
+    "targetDurationSec": 4,
+    "slidingWindowSegments": 3,
+    "slidingWindowDurationSec": 12,
+    "encryption": "AES-128",
+    "chunkPerformance": {
+      "chunkDurationSec": 4,
+      "chunkSizeBytes": 892448,
+      "chunkSizeKB": 872,
+      "downloadMs": 615,
+      "speedKbps": 11609,
+      "realtimeRatio": 6.5
+    },
+    "encryptionDecryptedSuccessfully": true,
+    "container": {
+      "isTs": true,
+      "packetCountSampled": 500,
+      "uniquePids": [
+        0,
+        4095,
+        256,
+        257
+      ],
+      "ccErrors": 0,
+      "hasMultiplePids": true
+    },
+    "streamHealth": "EXCELLENT (Zero buffer risk, 3x+ realtime)"
+  },
+  {
+    "tier": "Tier 3 (jmp2.uk)",
+    "id": 1009,
+    "name": "9XM",
+    "status": "SUCCESS",
+    "initialTtfbMs": 386,
+    "finalResolvedUrl": "https://d3r2w7ppbfeedf.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b7...",
+    "isMaster": true,
+    "audioTracksCount": 0,
+    "audioLanguages": [],
+    "selectedVariant": {
+      "resolution": "1920x1080",
+      "bandwidth": "5570kbps"
+    },
+    "targetDurationSec": 8,
+    "slidingWindowSegments": 10,
+    "slidingWindowDurationSec": 72,
+    "encryption": "NONE",
+    "chunkPerformance": {
+      "chunkDurationSec": 7.2,
+      "chunkSizeBytes": 4833668,
+      "chunkSizeKB": 4720,
+      "downloadMs": 1054,
+      "speedKbps": 36688,
+      "realtimeRatio": 6.8
+    },
+    "container": {
+      "isTs": true,
+      "packetCountSampled": 500,
+      "uniquePids": [
+        0,
+        480,
+        481
+      ],
+      "ccErrors": 0,
+      "hasMultiplePids": true
+    },
+    "streamHealth": "EXCELLENT (Zero buffer risk, 3x+ realtime)"
+  },
+  {
+    "tier": "Tier 3 (jmp2.uk)",
+    "id": 2040,
+    "name": "DocuBay",
+    "status": "SUCCESS",
+    "initialTtfbMs": 604,
+    "finalResolvedUrl": "https://cc-mgr91yrk4pehy.akamaized.net/v1/master/3722c60a815c199d9c0ef36c5b...",
+    "isMaster": true,
+    "audioTracksCount": 0,
+    "audioLanguages": [],
+    "selectedVariant": {
+      "resolution": "1920x1080",
+      "bandwidth": "4000kbps"
+    },
+    "targetDurationSec": 4,
+    "slidingWindowSegments": 6,
+    "slidingWindowDurationSec": 24,
+    "encryption": "NONE",
+    "chunkPerformance": {
+      "chunkDurationSec": 4,
+      "chunkSizeBytes": 2386096,
+      "chunkSizeKB": 2330,
+      "downloadMs": 1126,
+      "speedKbps": 16953,
+      "realtimeRatio": 3.6
+    },
+    "container": {
+      "isTs": true,
+      "packetCountSampled": 500,
+      "uniquePids": [
+        0,
+        4095,
+        256,
+        257
+      ],
+      "ccErrors": 0,
+      "hasMultiplePids": true
+    },
+    "streamHealth": "EXCELLENT (Zero buffer risk, 3x+ realtime)"
+  },
+  {
+    "tier": "Tier 3 (jmp2.uk)",
+    "id": 2000,
+    "name": "Epic TV",
+    "status": "SUCCESS",
+    "initialTtfbMs": 1005,
+    "finalResolvedUrl": "https://d1fodel5fjpe8b.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b7...",
+    "isMaster": true,
+    "audioTracksCount": 0,
+    "audioLanguages": [],
+    "selectedVariant": {
+      "resolution": "1920x1080",
+      "bandwidth": "4000kbps"
+    },
+    "targetDurationSec": 4,
+    "slidingWindowSegments": 6,
+    "slidingWindowDurationSec": 24,
+    "encryption": "NONE",
+    "chunkPerformance": {
+      "chunkDurationSec": 4,
+      "chunkSizeBytes": 2544016,
+      "chunkSizeKB": 2484,
+      "downloadMs": 637,
+      "speedKbps": 31950,
+      "realtimeRatio": 6.3
+    },
+    "container": {
+      "isTs": true,
+      "packetCountSampled": 500,
+      "uniquePids": [
+        0,
+        4095,
+        256,
+        257
+      ],
+      "ccErrors": 0,
+      "hasMultiplePids": true
+    },
+    "streamHealth": "EXCELLENT (Zero buffer risk, 3x+ realtime)"
+  },
+  {
+    "tier": "Tier 4 (Balaji Cable)",
+    "id": 8001,
+    "name": "Sony SAB HD",
+    "status": "SUCCESS",
+    "initialTtfbMs": 174,
+    "finalResolvedUrl": "http://live.balajibroadband.com:3500/render.m3u8?auth=U9vy3jJyTBdlOlI_U0Yz-...",
+    "isMaster": true,
+    "audioTracksCount": 2,
+    "audioLanguages": [
+      "Hindi(hi)",
+      "Hindi(hi)"
+    ],
+    "selectedVariant": {
+      "resolution": "320x180",
+      "bandwidth": "212kbps"
+    },
+    "targetDurationSec": 6,
+    "slidingWindowSegments": 14,
+    "slidingWindowDurationSec": 56,
+    "encryption": "AES-128",
+    "chunkPerformance": {
+      "chunkDurationSec": 4,
+      "chunkSizeBytes": 72576,
+      "chunkSizeKB": 71,
+      "downloadMs": 1908,
+      "speedKbps": 304,
+      "realtimeRatio": 2.1
+    },
+    "encryptionDecryptedSuccessfully": true,
+    "container": {
+      "isTs": true,
+      "packetCountSampled": 386,
+      "uniquePids": [
+        0,
+        32,
+        33,
+        34
+      ],
+      "ccErrors": 0,
+      "hasMultiplePids": true
+    },
+    "streamHealth": "GOOD (Smooth on 4G/Wi-Fi, 1.5x-3x realtime)"
+  },
+  {
+    "tier": "Tier 4 (Balaji Cable)",
+    "id": 8003,
+    "name": "Sony MAX HD",
+    "status": "SUCCESS",
+    "initialTtfbMs": 174,
+    "finalResolvedUrl": "http://live.balajibroadband.com:3500/render.m3u8?auth=E9JvNOXxvCN7EfcXEM2Ea...",
+    "isMaster": true,
+    "audioTracksCount": 2,
+    "audioLanguages": [
+      "Hindi(hi)",
+      "Hindi(hi)"
+    ],
+    "selectedVariant": {
+      "resolution": "320x180",
+      "bandwidth": "212kbps"
+    },
+    "targetDurationSec": 6,
+    "slidingWindowSegments": 14,
+    "slidingWindowDurationSec": 56,
+    "encryption": "AES-128",
+    "chunkPerformance": {
+      "chunkDurationSec": 4,
+      "chunkSizeBytes": 78592,
+      "chunkSizeKB": 77,
+      "downloadMs": 822,
+      "speedKbps": 765,
+      "realtimeRatio": 4.9
+    },
+    "encryptionDecryptedSuccessfully": true,
+    "container": {
+      "isTs": true,
+      "packetCountSampled": 418,
+      "uniquePids": [
+        0,
+        32,
+        33,
+        34
+      ],
+      "ccErrors": 0,
+      "hasMultiplePids": true
+    },
+    "streamHealth": "EXCELLENT (Zero buffer risk, 3x+ realtime)"
+  },
+  {
+    "tier": "Tier 4 (Balaji Cable)",
+    "id": 8012,
+    "name": "Nickelodeon (7-Audio)",
+    "status": "SUCCESS",
+    "initialTtfbMs": 260,
+    "finalResolvedUrl": "http://live.balajibroadband.com:3500/render.m3u8?auth=NPKMPHkZRH0pvlm07WX5-...",
+    "isMaster": true,
+    "audioTracksCount": 14,
+    "audioLanguages": [
+      "Hindi(hi)",
+      "Kannada(kn)",
+      "Telugu(te)",
+      "Tamil(ta)",
+      "Malayalam(ml)",
+      "Bengali(bn)",
+      "Marathi(mr)",
+      "Hindi(hi)",
+      "Kannada(kn)",
+      "Telugu(te)",
+      "Tamil(ta)",
+      "Malayalam(ml)",
+      "Bengali(bn)",
+      "Marathi(mr)"
+    ],
+    "selectedVariant": {
+      "resolution": "416x234",
+      "bandwidth": "212kbps"
+    },
+    "targetDurationSec": 6,
+    "slidingWindowSegments": 14,
+    "slidingWindowDurationSec": 56,
+    "encryption": "AES-128",
+    "chunkPerformance": {
+      "chunkDurationSec": 4,
+      "chunkSizeBytes": 75584,
+      "chunkSizeKB": 74,
+      "downloadMs": 563,
+      "speedKbps": 1074,
+      "realtimeRatio": 7.1
+    },
+    "encryptionDecryptedSuccessfully": true,
+    "container": {
+      "isTs": true,
+      "packetCountSampled": 402,
+      "uniquePids": [
+        0,
+        32,
+        33,
+        34
+      ],
+      "ccErrors": 0,
+      "hasMultiplePids": true
+    },
+    "streamHealth": "EXCELLENT (Zero buffer risk, 3x+ realtime)"
+  },
+  {
+    "tier": "Tier 4 (Balaji Cable)",
+    "id": 8004,
+    "name": "Colors HD",
+    "status": "SUCCESS",
+    "initialTtfbMs": 233,
+    "finalResolvedUrl": "http://live.balajibroadband.com:3500/render.m3u8?auth=qqN19BOVJdJsnn6yHn26y...",
+    "isMaster": true,
+    "audioTracksCount": 1,
+    "audioLanguages": [
+      "Hindi(hi)"
+    ],
+    "selectedVariant": {
+      "resolution": "320x180",
+      "bandwidth": "212kbps"
+    },
+    "targetDurationSec": 6,
+    "slidingWindowSegments": 15,
+    "slidingWindowDurationSec": 60,
+    "encryption": "AES-128",
+    "chunkPerformance": {
+      "chunkDurationSec": 4,
+      "chunkSizeBytes": 81600,
+      "chunkSizeKB": 80,
+      "downloadMs": 1291,
+      "speedKbps": 506,
+      "realtimeRatio": 3.1
+    },
+    "encryptionDecryptedSuccessfully": true,
+    "container": {
+      "isTs": true,
+      "packetCountSampled": 434,
+      "uniquePids": [
+        0,
+        32,
+        33,
+        34
+      ],
+      "ccErrors": 0,
+      "hasMultiplePids": true
+    },
+    "streamHealth": "EXCELLENT (Zero buffer risk, 3x+ realtime)"
+  },
+  {
+    "tier": "Tier 5 (Raw IP)",
+    "id": 127,
+    "name": "Nat Geo Wild HD",
+    "status": "SUCCESS",
+    "initialTtfbMs": 705,
+    "finalResolvedUrl": "http://23.237.104.106:8080/USA_NAT_GEO_WILD/index.m3u8...",
+    "isMaster": true,
+    "audioTracksCount": 0,
+    "audioLanguages": [],
+    "selectedVariant": {
+      "resolution": "1280x720",
+      "bandwidth": "3420kbps"
+    },
+    "targetDurationSec": 7,
+    "slidingWindowSegments": 4,
+    "slidingWindowDurationSec": 24,
+    "encryption": "NONE",
+    "chunkPerformance": {
+      "chunkDurationSec": 6.006,
+      "chunkSizeBytes": 3384000,
+      "chunkSizeKB": 3305,
+      "downloadMs": 5003,
+      "speedKbps": 5411,
+      "realtimeRatio": 1.2
+    },
+    "container": {
+      "isTs": true,
+      "packetCountSampled": 500,
+      "uniquePids": [
+        17,
+        0,
+        4095,
+        211
+      ],
+      "ccErrors": 0,
+      "hasMultiplePids": true
+    },
+    "streamHealth": "BORDERLINE (Tight margin 1.0x-1.5x, vulnerable to 4G packet drop)"
+  },
+  {
+    "tier": "Tier 5 (Raw IP)",
+    "id": 125,
+    "name": "Nat Geo HD",
+    "status": "SUCCESS",
+    "initialTtfbMs": 326,
+    "finalResolvedUrl": "http://23.237.104.106:8080/USA_NAT_GEO/index.m3u8...",
+    "isMaster": true,
+    "audioTracksCount": 0,
+    "audioLanguages": [],
+    "selectedVariant": {
+      "resolution": "1280x720",
+      "bandwidth": "3150kbps"
+    },
+    "targetDurationSec": 7,
+    "slidingWindowSegments": 4,
+    "slidingWindowDurationSec": 24,
+    "encryption": "NONE",
+    "chunkPerformance": {
+      "chunkDurationSec": 6.89,
+      "chunkSizeBytes": 1338560,
+      "chunkSizeKB": 1307,
+      "downloadMs": 1359,
+      "speedKbps": 7880,
+      "realtimeRatio": 5.1
+    },
+    "container": {
+      "isTs": true,
+      "packetCountSampled": 500,
+      "uniquePids": [
+        17,
+        0,
+        4095,
+        211,
+        221
+      ],
+      "ccErrors": 0,
+      "hasMultiplePids": true
+    },
+    "streamHealth": "EXCELLENT (Zero buffer risk, 3x+ realtime)"
+  },
+  {
+    "tier": "Tier 5 (Raw IP)",
+    "id": 8009,
+    "name": "Sony SET HD",
+    "status": "SUCCESS",
+    "initialTtfbMs": 579,
+    "finalResolvedUrl": "http://38.96.178.205/SONYHD/index.m3u8...",
+    "isMaster": true,
+    "audioTracksCount": 0,
+    "audioLanguages": [],
+    "selectedVariant": {
+      "resolution": "1920x1080",
+      "bandwidth": "3080kbps"
+    },
+    "targetDurationSec": 6,
+    "slidingWindowSegments": 4,
+    "slidingWindowDurationSec": 24,
+    "encryption": "NONE",
+    "chunkPerformance": {
+      "chunkDurationSec": 6,
+      "chunkSizeBytes": 2307136,
+      "chunkSizeKB": 2253,
+      "downloadMs": 8318,
+      "speedKbps": 2219,
+      "realtimeRatio": 0.7
+    },
+    "container": {
+      "isTs": true,
+      "packetCountSampled": 500,
+      "uniquePids": [
+        17,
+        0,
+        4095,
+        211,
+        221
+      ],
+      "ccErrors": 0,
+      "hasMultiplePids": true
+    },
+    "streamHealth": "STARVATION RISK (< 1.0x realtime, buffer empties faster than download)"
+  }
+]

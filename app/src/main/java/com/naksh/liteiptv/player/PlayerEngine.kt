@@ -230,7 +230,7 @@ class PlayerEngine(
 
             .setConnectTimeoutMs(8000)
 
-            .setReadTimeoutMs(8000)
+            .setReadTimeoutMs(15000)
 
             .setKeepPostFor302Redirects(true)
 
@@ -560,7 +560,31 @@ class PlayerEngine(
         // 8. Head-of-Line Watchdog Decommissioned:
         // Native ExoPlayer AdaptiveStreamLoadControl & 8s socket timeout manage playback buffering.
         // False-positive artificial starvation kills eliminated; streams buffer naturally.
-        watchdogRunnable = Runnable { /* No-op: decommissioned to prevent false-positive abortion of live edge streams */ }
+        watchdogRunnable = object : Runnable {
+            override fun run() {
+                val ch = currentChannel
+                if (ch != null && !isPlayingRecording && hasPlaybackStartedForCurrentChannel) {
+                    val bufferedPos = player.bufferedPosition
+                    val currentPos = player.currentPosition
+                    val remainingBufferMs = maxOf(0L, bufferedPos - currentPos)
+                    if (player.playbackState == Player.STATE_BUFFERING && remainingBufferMs < 300L) {
+                        consecutiveStarvationTicks++
+                        if (consecutiveStarvationTicks >= 20) { // 10s freeze
+                            android.util.Log.w("PlayerEngine", "Mid-stream stall on ${ch.name}! Re-syncing live edge of CURRENT stream (Zero URL switch)...")
+                            consecutiveStarvationTicks = 0
+                            player.seekToDefaultPosition()
+                            player.prepare()
+                            player.play()
+                        }
+                    } else {
+                        consecutiveStarvationTicks = 0
+                    }
+                } else {
+                    consecutiveStarvationTicks = 0
+                }
+                watchdogHandler.postDelayed(this, 500L)
+            }
+        }
     }
 
 
@@ -913,6 +937,9 @@ class PlayerEngine(
         player.prepare()
 
         player.play()
+
+        watchdogHandler.removeCallbacks(watchdogRunnable)
+        watchdogHandler.postDelayed(watchdogRunnable, 500L)
 
     }
 

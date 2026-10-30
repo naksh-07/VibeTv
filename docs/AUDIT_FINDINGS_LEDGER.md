@@ -226,4 +226,18 @@ Following the discovery and integration of 39 raw DTH satellite transponders (`1
   ```
   Declared explicit ABI filters (`arm64-v8a`, `armeabi-v7a`, `x86_64`) and updated `compileSdk` to 35 with `-Xskip-metadata-version-check`.
 
+### 8. **[VIBE-MED-08] Multi-Tier Origin Starvation & Destructive Language Hijack in Live Watchdog**
+- **Severity**: P0 (Critical / Behavioral)
+- **Location**: [`PlayerEngine.kt:130-180`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/app/src/main/java/com/naksh/liteiptv/player/PlayerEngine.kt#L130-L180), [`AdaptiveStreamLoadControl.kt:25-75`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/app/src/main/java/com/naksh/liteiptv/player/AdaptiveStreamLoadControl.kt#L25-L75)
+- **Defect**: 
+  1. High-jitter raw IP feeds (Sony SET HD #8009, Nat Geo #125, #127) exhibit download rates slower than realtime ($R = 0.7\times$), causing immediate buffer starvation under default 250ms buffer clamps.
+  2. The recovery watchdog previously reloaded the channel or failed over to English mirrors, hijacking the user's authentic Hindi audio commentary.
+- **Root Cause**: Uniform buffer thresholds across heterogeneous origins and destructive failover logic.
+- **Resolution**:
+  1. Implemented **Safe In-Place Live-Edge Re-Sync**: Watchdog invokes `player.seekToDefaultPosition()` without URL swap or stream recreation, preserving the selected audio language.
+  2. Calibrated volatile transcoders to `stream_preset: "dth_satellite"`, providing a **1500ms start buffer** and **2500ms rebuffer cushion**.
+  3. Increased `setReadTimeoutMs` to 15,000ms to absorb multi-second transcoder lag spikes.
+- **Master Reference**: [`docs/FIVE_TIER_STREAM_ORIGIN_AND_PLAYBACK_AUDIT.md`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/FIVE_TIER_STREAM_ORIGIN_AND_PLAYBACK_AUDIT.md).
+
+
 
