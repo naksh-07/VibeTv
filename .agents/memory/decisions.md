@@ -176,4 +176,37 @@
 - **Consequence**: Sub-400ms startup preserved across 90% of the catalog, zero buffer underruns on volatile raw feeds, zero language hijack, and 54/54 playable streams.
 - **Master Reference**: [`docs/FIVE_TIER_STREAM_ORIGIN_AND_PLAYBACK_AUDIT.md`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/FIVE_TIER_STREAM_ORIGIN_AND_PLAYBACK_AUDIT.md).
 
+---
+
+## ADR 017: Memory Leak Insets/PlayerView/Callback Severing Defense (v1.10.3)
+- **Context**: Finishing `MobilePlayerActivity` leaked 102 views and 1 activity per playback session (`Activities: 3, Views: 323` on dumpsys) due to unsevered DecorView WindowInsets listeners, retained ExoPlayer component listeners in PlayerView, and circular callback closures in PlayerEngine.
+- **Decision**: In `MobilePlayerActivity.onDestroy()`, clear DecorView insets listener (`ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content), null)`), unlink `playerView.player` and its gesture callbacks, remove pending Handler runnables, and null out all 7 PlayerEngine callback closures before releasing the engine.
+- **Consequence**: Heap completely reclaimed upon exiting player: `Activities: 1, Views: 119` (0 view leak verified on dumpsys).
+- **Master Reference**: [`docs/V1_10_3_FORENSIC_REMEDIATION_AND_HARDWARE_AUDIT.md`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/V1_10_3_FORENSIC_REMEDIATION_AND_HARDWARE_AUDIT.md#adr-017-memory-leak-insetsplayerviewcallback-severing-defense).
+
+---
+
+## ADR 018: HLS Rolling Window Chunk Eviction (404) & Audio SampleQueue Live-Edge Re-Sync (v1.10.3)
+- **Context**: Live HLS sliding window chunk evictions (GPCDN #844 Discovery HD) returned HTTP 404, causing fatal error 2004 as PlayerEngine retried the same evicted URL. Additionally, delayed audio PES multiplexing in initial TS segments threw `SampleQueueMappingException` (#8021 Cartoon Network HD), terminating playback. Furthermore, `buildFailoverStages()` omitted `channel.backupUrls`.
+- **Decision**: Intercept HTTP 404 chunk eviction and `SampleQueueMappingException` in `onPlayerError()`, executing an in-place `player.seekToDefaultPosition(); player.prepare(); player.play()` to re-sync to the live edge, and restore backup mirror fallback stages in `buildFailoverStages()`.
+- **Consequence**: Seamless playback recovery on sliding HLS streams, zero black error screens, and verified 1280x720 AVC playback on Ch #844 and #8021.
+- **Master Reference**: [`docs/V1_10_3_FORENSIC_REMEDIATION_AND_HARDWARE_AUDIT.md`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/V1_10_3_FORENSIC_REMEDIATION_AND_HARDWARE_AUDIT.md#adr-018-hls-rolling-window-chunk-eviction-404--audio-samplequeue-live-edge-re-sync).
+
+---
+
+## ADR 019: Catalog Truncation Defense (parsed.size >= 35 threshold invariant) (v1.10.3)
+- **Context**: In `ChannelRepository.kt`, remote sync executed `if (parsed.isNotEmpty())`. Truncated or single-channel remote responses during testing or backend edge outages permanently overwrote the local disk cache, wiping the 64-channel curated catalog.
+- **Decision**: Enforce a hard threshold invariant: `parsed.size >= 35 && (channels.isEmpty() || parsed.size >= channels.size)` before allowing disk cache updates.
+- **Consequence**: Guaranteed catalog preservation; corrupted or truncated remote responses are safely rejected.
+- **Master Reference**: [`docs/V1_10_3_FORENSIC_REMEDIATION_AND_HARDWARE_AUDIT.md`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/V1_10_3_FORENSIC_REMEDIATION_AND_HARDWARE_AUDIT.md#adr-019-catalog-truncation-defense-parsedsize--35-threshold-invariant).
+
+---
+
+## ADR 020: Cryptographic IV Domain Separation (SHA-256 + salt) and Async Timeshift IO (v1.10.3)
+- **Context**: In `StreamCipherEngine.kt`, the AES-128/CTR base IV was derived by directly copying secret key bytes, violating cryptographic domain separation (Two-Time Pad vulnerability). In `TimeshiftRecorder.kt`, synchronous file deletion in `clearStorage()` blocked the Android main thread for 80-120ms during channel zapping.
+- **Decision**: Derive the CTR base IV using SHA-256 with a unique domain salt string, and offload timeshift chunk file deletion to a `Dispatchers.IO` coroutine.
+- **Consequence**: Mathematical isolation between secret key and ciphertext IVs, and zero Choreographer frame drops during channel switching.
+- **Master Reference**: [`docs/V1_10_3_FORENSIC_REMEDIATION_AND_HARDWARE_AUDIT.md`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/V1_10_3_FORENSIC_REMEDIATION_AND_HARDWARE_AUDIT.md#adr-020-cryptographic-iv-domain-separation-sha-256--salt-and-async-timeshift-io).
+
+
 

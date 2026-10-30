@@ -88,7 +88,7 @@ class AdaptiveStreamLoadControl(
         trackGroups: TrackGroupArray,
         trackSelections: Array<out ExoTrackSelection?>
     ) {
-        allControls.forEach { it.onTracksSelected(parameters, trackGroups, trackSelections) }
+        getActive().onTracksSelected(parameters, trackGroups, trackSelections)
     }
 
     override fun onStopped(playerId: androidx.media3.exoplayer.analytics.PlayerId) {

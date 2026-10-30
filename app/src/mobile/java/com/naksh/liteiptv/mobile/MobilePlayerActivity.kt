@@ -787,11 +787,9 @@ class MobilePlayerActivity : AppCompatActivity() {
         // 5. Setup HUD Button Actions
 
         btnAspectRatio.setOnClickListener {
-
+            it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
             cycleAspectRatio()
-
             scheduleHudHide()
-
         }
 
 
@@ -2404,25 +2402,35 @@ class MobilePlayerActivity : AppCompatActivity() {
 
 
     override fun onDestroy() {
-
         sleepTimerJob?.cancel()
-
         super.onDestroy()
 
+        // P0-MEM-01: Sever DecorView insets listener to prevent Activity & View hierarchy leak
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content), null)
+
+        // P0-MEM-02: Unlink PlayerView callbacks & media player instance
+        playerView.player = null
+        playerView.gestureOverlay = null
+        playerView.onToggleHud = null
+        playerView.onToggleAspectRatio = null
+        playerView.onChannelZap = null
+
         // P0-CON-03: Remove all pending Handler runnables to prevent activity context leaks
-
         hudHandler.removeCallbacksAndMessages(null)
-
         hudHandler.removeCallbacks(subtitleDismissRunnable)
-
         epgTickerJob?.cancel()
-
         channelTuneJob?.cancel()
-
         liveSubtitleEngine.release()
 
+        // P0-MEM-03: Sever circular callback graph before releasing player
+        playerEngine.onStreamPlaybackReady = null
+        playerEngine.onStreamUnrecoverable = null
+        playerEngine.onStreamFailed = null
+        playerEngine.onHealingProgress = null
+        playerEngine.onProxyFallbackActivated = null
+        playerEngine.onTimeshiftOffsetChanged = null
+        playerEngine.onDvrStateChanged = null
         playerEngine.release()
-
     }
 
 

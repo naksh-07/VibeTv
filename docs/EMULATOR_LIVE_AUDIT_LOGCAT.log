@@ -1,0 +1,193 @@
+
+=== CHANNEL #845 - Discovery Channel (Hindi) ===
+--------- beginning of main
+10-30 22:22:45.837 16985 16985 I NextRenderersFactory: Loaded FfmpegVideoRenderer.
+10-30 22:22:45.842 16985 16985 I NextRenderersFactory: Loaded FfmpegAudioRenderer.
+10-30 22:22:45.874 16985 16985 I PlayerEngine: playChannel: #845 Discovery Channel (Hindi) -> Tier: DTH Satellite Feed (DTH_SATELLITE) [Buffer: 15000-30000ms, Start: 1500ms, Watchdog: Decommissioned, ProxyAllowed: false]
+10-30 22:22:45.874 16985 16985 I PlayerEngine: playChannel: #845 Discovery Channel (Hindi) -> https://drk6xq0vhn.gpcdn.net/live/discovery_sd_abr/index.m3u8 (proxied=false)
+10-30 22:22:47.773 16985 16985 I PlayerEngine: >>> Selected Track: [VIDEO] id=0, res=1280x720, lang=null, mime=video/avc, label=null, br=1823436
+10-30 22:22:47.774 16985 16985 I PlayerEngine: >>> Selected Track: [VIDEO] id=1, res=854x480, lang=null, mime=video/avc, label=null, br=1047986
+10-30 22:22:47.774 16985 16985 I PlayerEngine: >>> Selected Track: [AUDIO] id=0, res=-1x-1, lang=null, mime=audio/mp4a-latm, label=null, br=-1
+10-30 22:22:47.775 16985 16985 I PlayerEngine: >>> Selected Track: [OTHER] id=ID3, res=-1x-1, lang=null, mime=application/id3, label=null, br=-1
+10-30 22:22:50.037 16985 16985 I PlayerEngine: >>> onVideoSizeChanged: 854x480 (ratio=0.99921936)
+
+=== CHANNEL #844 - Discovery HD ===
+--------- beginning of main
+10-30 22:22:55.321 17099 17099 I NextRenderersFactory: Loaded FfmpegVideoRenderer.
+10-30 22:22:55.328 17099 17099 I NextRenderersFactory: Loaded FfmpegAudioRenderer.
+10-30 22:22:55.362 17099 17099 I PlayerEngine: playChannel: #844 Discovery HD -> Tier: Elite FAST CDN (ELITE_FAST) [Buffer: 15000-30000ms, Start: 250ms, Watchdog: Decommissioned, ProxyAllowed: false]
+10-30 22:22:55.363 17099 17099 I PlayerEngine: playChannel: #844 Discovery HD -> https://drk6xq0vhn.gpcdn.net/live/discovery_hd_abr/index.m3u8 (proxied=false)
+10-30 22:22:56.188 17099 17099 I PlayerEngine: >>> Selected Track: [VIDEO] id=0, res=1280x720, lang=null, mime=video/avc, label=null, br=1726017
+10-30 22:22:56.189 17099 17099 I PlayerEngine: >>> Selected Track: [AUDIO] id=0, res=-1x-1, lang=null, mime=audio/mp4a-latm, label=null, br=-1
+10-30 22:22:56.189 17099 17099 I PlayerEngine: >>> Selected Track: [OTHER] id=ID3, res=-1x-1, lang=null, mime=application/id3, label=null, br=-1
+10-30 22:22:57.692 17099 17099 I PlayerEngine: >>> onVideoSizeChanged: 1280x720 (ratio=1.0)
+
+=== CHANNEL #1504 - Animal Planet (Hindi) ===
+--------- beginning of main
+10-30 22:23:04.479 17211 17211 I NextRenderersFactory: Loaded FfmpegVideoRenderer.
+10-30 22:23:04.490 17211 17211 I NextRenderersFactory: Loaded FfmpegAudioRenderer.
+10-30 22:23:04.519 17211 17211 I PlayerEngine: playChannel: #1504 Animal Planet (Hindi) -> Tier: DTH Satellite Feed (DTH_SATELLITE) [Buffer: 15000-30000ms, Start: 1500ms, Watchdog: Decommissioned, ProxyAllowed: false]
+10-30 22:23:04.527 17211 17211 I PlayerEngine: playChannel: #1504 Animal Planet (Hindi) -> https://drk6xq0vhn.gpcdn.net/live/animal_planet_sd_abr/index.m3u8 (proxied=false)
+10-30 22:23:05.831 17211 17211 I PlayerEngine: >>> Selected Track: [VIDEO] id=0, res=1280x720, lang=null, mime=video/avc, label=null, br=1735295
+10-30 22:23:05.831 17211 17211 I PlayerEngine: >>> Selected Track: [AUDIO] id=0, res=-1x-1, lang=null, mime=audio/mp4a-latm, label=null, br=-1
+10-30 22:23:05.831 17211 17211 I PlayerEngine: >>> Selected Track: [OTHER] id=ID3, res=-1x-1, lang=null, mime=application/id3, label=null, br=-1
+10-30 22:23:07.525 17211 17211 I PlayerEngine: >>> onVideoSizeChanged: 1280x720 (ratio=1.0)
+
+=== CHANNEL #1503 - Animal Planet HD ===
+--------- beginning of main
+10-30 22:23:13.860 17328 17328 I NextRenderersFactory: Loaded FfmpegVideoRenderer.
+10-30 22:23:13.867 17328 17328 I NextRenderersFactory: Loaded FfmpegAudioRenderer.
+10-30 22:23:13.903 17328 17328 I PlayerEngine: playChannel: #1503 Animal Planet HD -> Tier: Elite FAST CDN (ELITE_FAST) [Buffer: 15000-30000ms, Start: 250ms, Watchdog: Decommissioned, ProxyAllowed: false]
+10-30 22:23:13.903 17328 17328 I PlayerEngine: playChannel: #1503 Animal Planet HD -> https://drk6xq0vhn.gpcdn.net/live/animal_planet_hd_abr/index.m3u8 (proxied=false)
+10-30 22:23:14.901 17328 17328 I PlayerEngine: >>> Selected Track: [VIDEO] id=0, res=1280x720, lang=null, mime=video/avc, label=null, br=1827819
+10-30 22:23:14.901 17328 17328 I PlayerEngine: >>> Selected Track: [AUDIO] id=0, res=-1x-1, lang=null, mime=audio/mp4a-latm, label=null, br=-1
+10-30 22:23:14.901 17328 17328 I PlayerEngine: >>> Selected Track: [OTHER] id=ID3, res=-1x-1, lang=null, mime=application/id3, label=null, br=-1
+10-30 22:23:17.219 17328 17328 I PlayerEngine: >>> onVideoSizeChanged: 1280x720 (ratio=1.0)
+
+=== CHANNEL #8018 - TLC (Hindi) ===
+--------- beginning of main
+10-30 22:23:23.094 17443 17443 I NextRenderersFactory: Loaded FfmpegVideoRenderer.
+10-30 22:23:23.100 17443 17443 I NextRenderersFactory: Loaded FfmpegAudioRenderer.
+10-30 22:23:23.132 17443 17443 I PlayerEngine: playChannel: #8018 TLC (Hindi) -> Tier: DTH Satellite Feed (DTH_SATELLITE) [Buffer: 15000-30000ms, Start: 1500ms, Watchdog: Decommissioned, ProxyAllowed: false]
+10-30 22:23:23.132 17443 17443 I PlayerEngine: playChannel: #8018 TLC (Hindi) -> https://drk6xq0vhn.gpcdn.net/live/tlc_sd_abr/index.m3u8 (proxied=false)
+10-30 22:23:24.372 17443 17443 I PlayerEngine: >>> Selected Track: [VIDEO] id=0, res=1280x720, lang=null, mime=video/avc, label=null, br=1762138
+10-30 22:23:24.373 17443 17443 I PlayerEngine: >>> Selected Track: [AUDIO] id=0, res=-1x-1, lang=null, mime=audio/mp4a-latm, label=null, br=-1
+10-30 22:23:24.373 17443 17443 I PlayerEngine: >>> Selected Track: [OTHER] id=ID3, res=-1x-1, lang=null, mime=application/id3, label=null, br=-1
+10-30 22:23:25.807 17443 17443 I PlayerEngine: >>> onVideoSizeChanged: 1280x720 (ratio=1.0)
+
+=== CHANNEL #8017 - TLC HD ===
+--------- beginning of main
+10-30 22:23:32.495 17560 17560 I NextRenderersFactory: Loaded FfmpegVideoRenderer.
+10-30 22:23:32.501 17560 17560 I NextRenderersFactory: Loaded FfmpegAudioRenderer.
+10-30 22:23:32.534 17560 17560 I PlayerEngine: playChannel: #8017 TLC HD -> Tier: DTH Satellite Feed (DTH_SATELLITE) [Buffer: 15000-30000ms, Start: 1500ms, Watchdog: Decommissioned, ProxyAllowed: false]
+10-30 22:23:32.534 17560 17560 I PlayerEngine: playChannel: #8017 TLC HD -> https://drk6xq0vhn.gpcdn.net/live/tlc_hd_abr/index.m3u8 (proxied=false)
+10-30 22:23:33.826 17560 17560 I PlayerEngine: >>> Selected Track: [VIDEO] id=0, res=1280x720, lang=null, mime=video/avc, label=null, br=1757609
+10-30 22:23:33.826 17560 17560 I PlayerEngine: >>> Selected Track: [AUDIO] id=0, res=-1x-1, lang=null, mime=audio/mp4a-latm, label=null, br=-1
+10-30 22:23:33.827 17560 17560 I PlayerEngine: >>> Selected Track: [OTHER] id=ID3, res=-1x-1, lang=null, mime=application/id3, label=null, br=-1
+10-30 22:23:35.566 17560 17560 I PlayerEngine: >>> onVideoSizeChanged: 1280x720 (ratio=1.0)
+
+=== CHANNEL #8010 - Cartoon Network (Hindi) ===
+--------- beginning of main
+10-30 22:23:41.726 17677 17677 I NextRenderersFactory: Loaded FfmpegVideoRenderer.
+10-30 22:23:41.734 17677 17677 I NextRenderersFactory: Loaded FfmpegAudioRenderer.
+10-30 22:23:41.775 17677 17677 I PlayerEngine: playChannel: #8010 Cartoon Network (Hindi) -> Tier: DTH Satellite Feed (DTH_SATELLITE) [Buffer: 15000-30000ms, Start: 1500ms, Watchdog: Decommissioned, ProxyAllowed: false]
+10-30 22:23:41.775 17677 17677 I PlayerEngine: playChannel: #8010 Cartoon Network (Hindi) -> https://drk6xq0vhn.gpcdn.net/live/cn_sd_abr/index.m3u8 (proxied=false)
+10-30 22:23:42.940 17677 17677 I PlayerEngine: >>> Selected Track: [VIDEO] id=0, res=1280x720, lang=null, mime=video/avc, label=null, br=1755074
+10-30 22:23:42.940 17677 17677 I PlayerEngine: >>> Selected Track: [AUDIO] id=0, res=-1x-1, lang=null, mime=audio/mp4a-latm, label=null, br=-1
+10-30 22:23:42.940 17677 17677 I PlayerEngine: >>> Selected Track: [OTHER] id=ID3, res=-1x-1, lang=null, mime=application/id3, label=null, br=-1
+10-30 22:23:44.326 17677 17677 I PlayerEngine: >>> onVideoSizeChanged: 1280x720 (ratio=1.0)
+
+=== CHANNEL #8021 - Cartoon Network HD ===
+--------- beginning of main
+10-30 22:23:51.036 17789 17789 I NextRenderersFactory: Loaded FfmpegVideoRenderer.
+10-30 22:23:51.043 17789 17789 I NextRenderersFactory: Loaded FfmpegAudioRenderer.
+10-30 22:23:51.074 17789 17789 I PlayerEngine: playChannel: #8021 Cartoon Network HD -> Tier: DTH Satellite Feed (DTH_SATELLITE) [Buffer: 15000-30000ms, Start: 1500ms, Watchdog: Decommissioned, ProxyAllowed: false]
+10-30 22:23:51.075 17789 17789 I PlayerEngine: playChannel: #8021 Cartoon Network HD -> https://drk6xq0vhn.gpcdn.net/live/cn_hd_abr/index.m3u8 (proxied=false)
+10-30 22:23:52.698 17789 17789 I PlayerEngine: >>> Selected Track: [VIDEO] id=0, res=1280x720, lang=null, mime=video/avc, label=null, br=1758458
+10-30 22:23:52.698 17789 17789 I PlayerEngine: >>> Selected Track: [AUDIO] id=0, res=-1x-1, lang=null, mime=audio/mp4a-latm, label=null, br=-1
+10-30 22:23:52.698 17789 17789 I PlayerEngine: >>> Selected Track: [OTHER] id=ID3, res=-1x-1, lang=null, mime=application/id3, label=null, br=-1
+
+=== CHANNEL #8022 - National Geographic India HD ===
+--------- beginning of main
+10-30 22:24:00.057 17886 17886 I NextRenderersFactory: Loaded FfmpegVideoRenderer.
+10-30 22:24:00.063 17886 17886 I NextRenderersFactory: Loaded FfmpegAudioRenderer.
+10-30 22:24:00.087 17886 17886 I PlayerEngine: playChannel: #8022 National Geographic (India HD) -> Tier: DTH Satellite Feed (DTH_SATELLITE) [Buffer: 15000-30000ms, Start: 1500ms, Watchdog: Decommissioned, ProxyAllowed: false]
+10-30 22:24:00.087 17886 17886 I PlayerEngine: playChannel: #8022 National Geographic (India HD) -> http://103.135.253.32:8080/NATGEO-HD/index.m3u8 (proxied=false)
+10-30 22:24:01.017 17886 17886 I PlayerEngine: >>> Selected Track: [VIDEO] id=0, res=1920x1080, lang=null, mime=video/avc, label=null, br=5010000
+10-30 22:24:01.017 17886 17886 I PlayerEngine: >>> Selected Track: [AUDIO] id=0, res=-1x-1, lang=null, mime=audio/mp4a-latm, label=null, br=-1
+10-30 22:24:01.017 17886 17886 I PlayerEngine: >>> Selected Track: [OTHER] id=ID3, res=-1x-1, lang=null, mime=application/id3, label=null, br=-1
+10-30 22:24:03.804 17886 17886 I PlayerEngine: >>> onVideoSizeChanged: 1920x1080 (ratio=1.0)
+
+=== CHANNEL #127 - National Geographic Wild HD ===
+--------- beginning of main
+10-30 22:24:09.453 17992 17992 I NextRenderersFactory: Loaded FfmpegVideoRenderer.
+10-30 22:24:09.459 17992 17992 I NextRenderersFactory: Loaded FfmpegAudioRenderer.
+10-30 22:24:09.492 17992 17992 I PlayerEngine: playChannel: #127 National Geographic Wild HD -> Tier: DTH Satellite Feed (DTH_SATELLITE) [Buffer: 15000-30000ms, Start: 1500ms, Watchdog: Decommissioned, ProxyAllowed: false]
+10-30 22:24:09.492 17992 17992 I PlayerEngine: playChannel: #127 National Geographic Wild HD -> http://23.237.104.106:8080/USA_NAT_GEO_WILD/index.m3u8 (proxied=false)
+10-30 22:24:10.789 17992 17992 I PlayerEngine: >>> Selected Track: [VIDEO] id=0, res=1280x720, lang=null, mime=video/avc, label=null, br=3590000
+10-30 22:24:10.789 17992 17992 I PlayerEngine: >>> Selected Track: [AUDIO] id=0, res=-1x-1, lang=null, mime=audio/mp4a-latm, label=null, br=-1
+10-30 22:24:10.789 17992 17992 I PlayerEngine: >>> Selected Track: [OTHER] id=ID3, res=-1x-1, lang=null, mime=application/id3, label=null, br=-1
+10-30 22:24:14.435 17992 17992 I PlayerEngine: >>> onVideoSizeChanged: 1280x720 (ratio=1.0)
+
+=== CHANNEL #8025 - Star Sports 1 HD ===
+--------- beginning of main
+10-30 22:24:18.555 18095 18095 I NextRenderersFactory: Loaded FfmpegVideoRenderer.
+10-30 22:24:18.561 18095 18095 I NextRenderersFactory: Loaded FfmpegAudioRenderer.
+10-30 22:24:18.586 18095 18095 I PlayerEngine: playChannel: #8025 Star Sports 1 HD -> Tier: DTH Satellite Feed (DTH_SATELLITE) [Buffer: 15000-30000ms, Start: 1500ms, Watchdog: Decommissioned, ProxyAllowed: false]
+10-30 22:24:18.586 18095 18095 I PlayerEngine: playChannel: #8025 Star Sports 1 HD -> http://103.135.253.32:8080/STAR-SPORTS-1-HD/index.m3u8 (proxied=false)
+10-30 22:24:19.272 18095 18095 I PlayerEngine: >>> Selected Track: [VIDEO] id=0, res=1920x1080, lang=null, mime=video/avc, label=null, br=5130000
+10-30 22:24:19.272 18095 18095 I PlayerEngine: >>> Selected Track: [AUDIO] id=0, res=-1x-1, lang=null, mime=audio/mp4a-latm, label=null, br=-1
+10-30 22:24:19.272 18095 18095 I PlayerEngine: >>> Selected Track: [OTHER] id=ID3, res=-1x-1, lang=null, mime=application/id3, label=null, br=-1
+10-30 22:24:20.672 18095 18095 I PlayerEngine: >>> onVideoSizeChanged: 1920x1080 (ratio=1.0)
+
+=== CHANNEL #8023 - Hungama TV ===
+--------- beginning of main
+10-30 22:24:27.915 18205 18205 I NextRenderersFactory: Loaded FfmpegVideoRenderer.
+10-30 22:24:27.922 18205 18205 I NextRenderersFactory: Loaded FfmpegAudioRenderer.
+10-30 22:24:27.961 18205 18205 I PlayerEngine: playChannel: #8023 Hungama TV -> Tier: DTH Satellite Feed (DTH_SATELLITE) [Buffer: 15000-30000ms, Start: 1500ms, Watchdog: Decommissioned, ProxyAllowed: false]
+10-30 22:24:27.961 18205 18205 I PlayerEngine: playChannel: #8023 Hungama TV -> http://103.135.253.32:8080/HUNGAMA/index.m3u8 (proxied=false)
+10-30 22:24:28.579 18205 18205 I PlayerEngine: >>> Selected Track: [VIDEO] id=0, res=1048x576, lang=null, mime=video/avc, label=null, br=3720000
+10-30 22:24:28.579 18205 18205 I PlayerEngine: >>> Selected Track: [AUDIO] id=0, res=-1x-1, lang=null, mime=audio/mp4a-latm, label=null, br=-1
+10-30 22:24:28.579 18205 18205 I PlayerEngine: >>> Selected Track: [OTHER] id=ID3, res=-1x-1, lang=null, mime=application/id3, label=null, br=-1
+10-30 22:24:29.197 18205 18205 I PlayerEngine: >>> onVideoSizeChanged: 720x576 (ratio=1.4545455)
+
+=== CHANNEL #8024 - Sony YAY! ===
+--------- beginning of main
+10-30 22:24:37.641 18315 18315 I NextRenderersFactory: Loaded FfmpegVideoRenderer.
+10-30 22:24:37.647 18315 18315 I NextRenderersFactory: Loaded FfmpegAudioRenderer.
+10-30 22:24:37.684 18315 18315 I PlayerEngine: playChannel: #8024 Sony YAY! -> Tier: DTH Satellite Feed (DTH_SATELLITE) [Buffer: 15000-30000ms, Start: 1500ms, Watchdog: Decommissioned, ProxyAllowed: false]
+10-30 22:24:37.685 18315 18315 I PlayerEngine: playChannel: #8024 Sony YAY! -> http://103.135.253.32:8080/SONY-YAY/index.m3u8 (proxied=false)
+10-30 22:24:38.342 18315 18315 I PlayerEngine: >>> Selected Track: [VIDEO] id=0, res=1048x576, lang=null, mime=video/avc, label=null, br=3890000
+10-30 22:24:38.342 18315 18315 I PlayerEngine: >>> Selected Track: [AUDIO] id=0, res=-1x-1, lang=null, mime=audio/mp4a-latm, label=null, br=-1
+10-30 22:24:38.342 18315 18315 I PlayerEngine: >>> Selected Track: [OTHER] id=ID3, res=-1x-1, lang=null, mime=application/id3, label=null, br=-1
+10-30 22:24:39.121 18315 18315 I PlayerEngine: >>> onVideoSizeChanged: 720x576 (ratio=1.4545455)
+
+=== CHANNEL #8019 - Investigation Discovery ===
+--------- beginning of main
+10-30 22:24:46.936 18428 18428 I NextRenderersFactory: Loaded FfmpegVideoRenderer.
+10-30 22:24:46.941 18428 18428 I NextRenderersFactory: Loaded FfmpegAudioRenderer.
+10-30 22:24:46.973 18428 18428 I PlayerEngine: playChannel: #8019 Investigation Discovery (ID) -> Tier: DTH Satellite Feed (DTH_SATELLITE) [Buffer: 15000-30000ms, Start: 1500ms, Watchdog: Decommissioned, ProxyAllowed: false]
+10-30 22:24:46.974 18428 18428 I PlayerEngine: playChannel: #8019 Investigation Discovery (ID) -> https://drk6xq0vhn.gpcdn.net/live/id_hd_abr/index.m3u8 (proxied=false)
+10-30 22:24:48.606 18428 18428 I PlayerEngine: >>> Selected Track: [VIDEO] id=0, res=1280x720, lang=null, mime=video/avc, label=null, br=1777220
+10-30 22:24:48.606 18428 18428 I PlayerEngine: >>> Selected Track: [AUDIO] id=0, res=-1x-1, lang=null, mime=audio/mp4a-latm, label=null, br=-1
+10-30 22:24:48.606 18428 18428 I PlayerEngine: >>> Selected Track: [OTHER] id=ID3, res=-1x-1, lang=null, mime=application/id3, label=null, br=-1
+10-30 22:24:51.353 18428 18428 I PlayerEngine: >>> onVideoSizeChanged: 1280x720 (ratio=1.0)
+
+=== CHANNEL #8026 - B4U Movies ===
+--------- beginning of main
+10-30 22:24:56.175 18544 18544 I NextRenderersFactory: Loaded FfmpegVideoRenderer.
+10-30 22:24:56.181 18544 18544 I NextRenderersFactory: Loaded FfmpegAudioRenderer.
+10-30 22:24:56.209 18544 18544 I PlayerEngine: playChannel: #8026 B4U Movies -> Tier: DTH Satellite Feed (DTH_SATELLITE) [Buffer: 15000-30000ms, Start: 1500ms, Watchdog: Decommissioned, ProxyAllowed: false]
+10-30 22:24:56.210 18544 18544 I PlayerEngine: playChannel: #8026 B4U Movies -> http://103.135.253.32:8080/B4U-MOVIES/index.m3u8 (proxied=false)
+10-30 22:24:59.681 18544 18544 I PlayerEngine: >>> Selected Track: [VIDEO] id=0, res=1920x1080, lang=null, mime=video/avc, label=null, br=5690000
+10-30 22:24:59.682 18544 18544 I PlayerEngine: >>> Selected Track: [AUDIO] id=0, res=-1x-1, lang=null, mime=audio/mp4a-latm, label=null, br=-1
+10-30 22:24:59.682 18544 18544 I PlayerEngine: >>> Selected Track: [OTHER] id=ID3, res=-1x-1, lang=null, mime=application/id3, label=null, br=-1
+10-30 22:25:01.594 18544 18544 I PlayerEngine: >>> onVideoSizeChanged: 1920x1080 (ratio=1.0)
+
+=== CHANNEL #480 - Sony BBC Earth HD ===
+--------- beginning of main
+10-30 22:25:05.365 18659 18659 I NextRenderersFactory: Loaded FfmpegVideoRenderer.
+10-30 22:25:05.377 18659 18659 I NextRenderersFactory: Loaded FfmpegAudioRenderer.
+10-30 22:25:05.413 18659 18659 I PlayerEngine: playChannel: #480 Sony BBC Earth HD -> Tier: Raw IPTV Feed (RAW_JUGAAD) [Buffer: 10000-25000ms, Start: 700ms, Watchdog: Decommissioned, ProxyAllowed: false]
+10-30 22:25:05.413 18659 18659 I PlayerEngine: playChannel: #480 Sony BBC Earth HD -> http://live.balajibroadband.com:3500/live/821.m3u8 (proxied=false)
+10-30 22:25:06.278 18659 18659 I PlayerEngine: >>> Selected Track: [VIDEO] id=1, res=640x360, lang=null, mime=video/avc, label=null, br=467000
+10-30 22:25:06.278 18659 18659 I PlayerEngine: >>> Selected Track: [VIDEO] id=2, res=960x540, lang=null, mime=video/avc, label=null, br=884000
+10-30 22:25:06.278 18659 18659 I PlayerEngine: >>> Selected Track: [VIDEO] id=3, res=1280x720, lang=null, mime=video/avc, label=null, br=1599000
+10-30 22:25:06.278 18659 18659 I PlayerEngine: >>> Selected Track: [VIDEO] id=4, res=1920x1080, lang=null, mime=video/avc, label=null, br=2790000
+10-30 22:25:06.278 18659 18659 I PlayerEngine: >>> Selected Track: [AUDIO] id=0, res=-1x-1, lang=hi, mime=audio/mp4a-latm, label=Hindi, br=-1
+10-30 22:25:06.279 18659 18659 I PlayerEngine: >>> Selected Track: [OTHER] id=ID3, res=-1x-1, lang=null, mime=application/id3, label=null, br=-1
+10-30 22:25:07.503 18659 18659 I PlayerEngine: >>> onVideoSizeChanged: 1280x720 (ratio=1.0)
+
+=== CHANNEL #506 - Travelxp HD ===
+--------- beginning of main
+10-30 22:25:15.109 18772 18772 I NextRenderersFactory: Loaded FfmpegVideoRenderer.
+10-30 22:25:15.114 18772 18772 I NextRenderersFactory: Loaded FfmpegAudioRenderer.
+10-30 22:25:15.148 18772 18772 I PlayerEngine: playChannel: #506 Travelxp HD -> Tier: Raw IPTV Feed (RAW_JUGAAD) [Buffer: 10000-25000ms, Start: 700ms, Watchdog: Decommissioned, ProxyAllowed: false]
+10-30 22:25:15.148 18772 18772 I PlayerEngine: playChannel: #506 Travelxp HD -> http://live.balajibroadband.com:3500/live/562.m3u8 (proxied=false)
+10-30 22:25:15.943 18772 18772 I PlayerEngine: >>> Selected Track: [VIDEO] id=1, res=640x360, lang=null, mime=video/avc, label=null, br=467000
+10-30 22:25:15.944 18772 18772 I PlayerEngine: >>> Selected Track: [VIDEO] id=2, res=960x540, lang=null, mime=video/avc, label=null, br=884000
+10-30 22:25:15.944 18772 18772 I PlayerEngine: >>> Selected Track: [VIDEO] id=3, res=1280x720, lang=null, mime=video/avc, label=null, br=1599000
+10-30 22:25:15.945 18772 18772 I PlayerEngine: >>> Selected Track: [VIDEO] id=4, res=1920x1080, lang=null, mime=video/avc, label=null, br=2790000
+10-30 22:25:15.945 18772 18772 I PlayerEngine: >>> Selected Track: [AUDIO] id=0, res=-1x-1, lang=hi, mime=audio/mp4a-latm, label=Hindi, br=-1
+10-30 22:25:15.945 18772 18772 I PlayerEngine: >>> Selected Track: [OTHER] id=ID3, res=-1x-1, lang=null, mime=application/id3, label=null, br=-1
+10-30 22:25:16.917 18772 18772 I PlayerEngine: >>> onVideoSizeChanged: 1280x720 (ratio=1.0)

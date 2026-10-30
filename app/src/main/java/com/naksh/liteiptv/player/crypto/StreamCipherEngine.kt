@@ -27,8 +27,10 @@ class StreamCipherEngine(
 
     private val secretKeyBytes: ByteArray = injectedKey ?: getOrCreateSecretKey(context!!)
     private val baseIvBytes: ByteArray = ByteArray(16).apply {
-        // Deterministic base IV derived from secret key hash
-        System.arraycopy(secretKeyBytes, 0, this, 0, 16)
+        // Domain-separated IV derivation prevents key material exposure
+        val md = java.security.MessageDigest.getInstance("SHA-256")
+        val hash = md.digest(secretKeyBytes + "vibetv_ctr_iv_salt".toByteArray())
+        System.arraycopy(hash, 0, this, 0, 16)
     }
 
     private fun getOrCreateSecretKey(context: Context): ByteArray {

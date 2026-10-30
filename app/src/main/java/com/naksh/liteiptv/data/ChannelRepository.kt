@@ -170,7 +170,7 @@ class ChannelRepository(private val context: Context) {
                     val jsonStr = conn.inputStream.bufferedReader().use { it.readText() }
                     val parsed = parseChannelsJson(jsonStr)
 
-                    if (parsed.isNotEmpty()) {
+                    if (parsed.size >= 35 && (channels.isEmpty() || parsed.size >= channels.size)) {
                         // Atomic disk cache write
                         val cacheFile = File(context.filesDir, CACHE_FILE_NAME)
                         val tmpFile = File(context.filesDir, "$CACHE_FILE_NAME.tmp")

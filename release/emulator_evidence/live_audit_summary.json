@@ -1,0 +1,176 @@
+{
+  "timestamp": "2026-10-30 22:25:45",
+  "channels_tested": [
+    {
+      "id": 845,
+      "name": "Discovery Channel (Hindi)",
+      "desc": "Hindi DTH Feed",
+      "status": "STABLE",
+      "has_rendered_frame": false,
+      "has_audio": true,
+      "has_error": false,
+      "screenshot": "play_845_discovery_channel_hi.png"
+    },
+    {
+      "id": 844,
+      "name": "Discovery HD",
+      "desc": "English HD Feed",
+      "status": "STABLE",
+      "has_rendered_frame": false,
+      "has_audio": true,
+      "has_error": false,
+      "screenshot": "play_844_discovery_hd.png"
+    },
+    {
+      "id": 1504,
+      "name": "Animal Planet (Hindi)",
+      "desc": "Hindi DTH Feed",
+      "status": "STABLE",
+      "has_rendered_frame": false,
+      "has_audio": true,
+      "has_error": false,
+      "screenshot": "play_1504_animal_planet_hindi.png"
+    },
+    {
+      "id": 1503,
+      "name": "Animal Planet HD",
+      "desc": "English HD Feed",
+      "status": "STABLE",
+      "has_rendered_frame": false,
+      "has_audio": true,
+      "has_error": false,
+      "screenshot": "play_1503_animal_planet_hd.png"
+    },
+    {
+      "id": 8018,
+      "name": "TLC (Hindi)",
+      "desc": "Hindi Lifestyle Feed",
+      "status": "STABLE",
+      "has_rendered_frame": false,
+      "has_audio": true,
+      "has_error": false,
+      "screenshot": "play_8018_tlc_hindi.png"
+    },
+    {
+      "id": 8017,
+      "name": "TLC HD",
+      "desc": "English Lifestyle HD",
+      "status": "STABLE",
+      "has_rendered_frame": false,
+      "has_audio": true,
+      "has_error": false,
+      "screenshot": "play_8017_tlc_hd.png"
+    },
+    {
+      "id": 8010,
+      "name": "Cartoon Network (Hindi)",
+      "desc": "Hindi Kids Feed",
+      "status": "STABLE",
+      "has_rendered_frame": false,
+      "has_audio": true,
+      "has_error": false,
+      "screenshot": "play_8010_cartoon_network_hind.png"
+    },
+    {
+      "id": 8021,
+      "name": "Cartoon Network HD",
+      "desc": "English Kids HD",
+      "status": "STABLE",
+      "has_rendered_frame": false,
+      "has_audio": true,
+      "has_error": false,
+      "screenshot": "play_8021_cartoon_network_hd.png"
+    },
+    {
+      "id": 8022,
+      "name": "National Geographic India HD",
+      "desc": "SunDirect DTH Satellite Feed",
+      "status": "STABLE",
+      "has_rendered_frame": false,
+      "has_audio": true,
+      "has_error": false,
+      "screenshot": "play_8022_national_geographic_.png"
+    },
+    {
+      "id": 127,
+      "name": "National Geographic Wild HD",
+      "desc": "English Wildlife HD",
+      "status": "STABLE",
+      "has_rendered_frame": false,
+      "has_audio": true,
+      "has_error": false,
+      "screenshot": "play_127_national_geographic_.png"
+    },
+    {
+      "id": 8025,
+      "name": "Star Sports 1 HD",
+      "desc": "Live Sports HD",
+      "status": "STABLE",
+      "has_rendered_frame": false,
+      "has_audio": true,
+      "has_error": false,
+      "screenshot": "play_8025_star_sports_1_hd.png"
+    },
+    {
+      "id": 8023,
+      "name": "Hungama TV",
+      "desc": "Hindi Kids Popular",
+      "status": "STABLE",
+      "has_rendered_frame": false,
+      "has_audio": true,
+      "has_error": false,
+      "screenshot": "play_8023_hungama_tv.png"
+    },
+    {
+      "id": 8024,
+      "name": "Sony YAY!",
+      "desc": "Hindi Animation Feed",
+      "status": "STABLE",
+      "has_rendered_frame": false,
+      "has_audio": true,
+      "has_error": false,
+      "screenshot": "play_8024_sony_yay.png"
+    },
+    {
+      "id": 8019,
+      "name": "Investigation Discovery",
+      "desc": "Crime Documentary",
+      "status": "STABLE",
+      "has_rendered_frame": false,
+      "has_audio": true,
+      "has_error": false,
+      "screenshot": "play_8019_investigation_discov.png"
+    },
+    {
+      "id": 8026,
+      "name": "B4U Movies",
+      "desc": "Bollywood Cinema",
+      "status": "STABLE",
+      "has_rendered_frame": false,
+      "has_audio": true,
+      "has_error": false,
+      "screenshot": "play_8026_b4u_movies.png"
+    },
+    {
+      "id": 480,
+      "name": "Sony BBC Earth HD",
+      "desc": "Broadpeak Multi-Audio",
+      "status": "STABLE",
+      "has_rendered_frame": false,
+      "has_audio": true,
+      "has_error": false,
+      "screenshot": "play_480_sony_bbc_earth_hd.png"
+    },
+    {
+      "id": 506,
+      "name": "Travelxp HD",
+      "desc": "Broadpeak Multi-Audio",
+      "status": "STABLE",
+      "has_rendered_frame": false,
+      "has_audio": true,
+      "has_error": false,
+      "screenshot": "play_506_travelxp_hd.png"
+    }
+  ],
+  "pip_active": true
+}

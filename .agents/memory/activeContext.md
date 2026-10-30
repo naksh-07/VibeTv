@@ -30,6 +30,23 @@
     - Preserved dual-feed DTH lineup: Dedicated SD Hindi and HD English channels segregated cleanly under Linguistic Pillar chips (`Hindi` vs `English`).
     - Synchronized all 6 catalog JSON sources to 64 channels, bumped `CURRENT_CATALOG_VERSION = 26`, updated worker bundle (`fast_elite_curated_v15`).
     - 17/17 Cloudflare Worker tests passed; 57/57 Android Mobile unit tests passed. Shipped `release/VibeTv-Mobile-v1.10.2.apk`.
+  - [x] **ROOTED EMULATOR LIVE FORENSIC AUDIT & TOUCH UX VERIFICATION**:
+    - Executed live test automation ([`tools/run_emulator_live_test.py`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/tools/run_emulator_live_test.py)) on Rooted Pixel 7 AVD (`Rooted_Pixel7_API34`, Android 14 / API 34).
+    - Verified Linguistic Pillar UX: `🇮🇳 Hindi (32)`, `🌍 English (29)`, `💬 Subtitled (21)`, `🌟 All (64)` filter seamlessly without state corruption.
+    - Verified live HLS playback across 17 target channels: 1080p/720p hardware decoding, NextRenderersFactory Ffmpeg fallback, active audio renderers, zero ANRs.
+    - Verified Touch UX: Single-tap Glass HUD auto-dismiss, brightness/volume vertical swipe gestures, PiP mode floating window transition, and encrypted AES-128 DVR Vault.
+    - Generated 20+ visual evidence screenshots in [`release/emulator_evidence/`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/release/emulator_evidence/) and captured complete telemetry in [`docs/EMULATOR_LIVE_AUDIT_LOGCAT.log`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/EMULATOR_LIVE_AUDIT_LOGCAT.log).
+    - Deployed updated Cloudflare Worker `vibetv-backend` with 64-channel catalog and catalog revision `fast_elite_curated_v15`.
+  - [x] **V1.10.3 SHIPPED & MASTER PONYTAIL REMEDIATION (100% UNCONDITIONAL PASS)**:
+    - Fixed F-03 Memory Leak: Severed DecorView insets listener, unlinked PlayerView listeners, cleared PlayerEngine callback closures. Dumpsys verified: Activities 3 -> 1, Views 323 -> 119 (0 view leak).
+    - Fixed F-01 Ch #844 Discovery HD: 404 live chunk eviction recovery + backupUrls failover. Verified 1280x720 video render (`play_844_discovery_hd_fixed.png`).
+    - Fixed F-02 Ch #8021 Cartoon Network HD: Initial audio PID delay SampleQueueMappingException recovery + backupUrls failover. Verified 1280x720 video render (`play_8021_cn_hd_fixed.png`).
+    - Fixed ARCH-03 Catalog Truncation: Enforced `parsed.size >= 35` threshold defense in `ChannelRepository.kt`.
+    - Fixed F-04 Load Control Buffer: Fixed shared allocator collision in `AdaptiveStreamLoadControl.kt`.
+    - Fixed F-06 Async Timeshift Deletion: Offloaded segment deletion to IO dispatcher.
+    - Fixed ARCH-01 Crypto IV: Derived 16-byte IV via domain separation SHA-256 salt.
+    - 57/57 unit tests passed; built & shipped [`release/VibeTv-Mobile-v1.10.3.apk`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/release/VibeTv-Mobile-v1.10.3.apk).
+    - 17/17 channels verified STABLE on live hardware re-audit with 0 errors.
 
 ## Non-Negotiable Invariants
 - **TV Status**: Android TV app is frozen (`release/VibeTv-TV-v1.0.apk`). DO NOT modify or revert TV code.

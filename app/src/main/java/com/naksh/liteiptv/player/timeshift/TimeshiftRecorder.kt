@@ -321,9 +321,11 @@ class TimeshiftRecorder(
     }
 
     fun clearStorage() {
-        try {
-            timeshiftDir.listFiles()?.forEach { it.delete() }
-        } catch (_: Exception) {}
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            try {
+                timeshiftDir.listFiles()?.forEach { it.delete() }
+            } catch (_: Exception) {}
+        }
         synchronized(recordedSegments) {
             recordedSegments.clear()
         }

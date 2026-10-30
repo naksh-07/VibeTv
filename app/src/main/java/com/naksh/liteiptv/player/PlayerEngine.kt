@@ -507,6 +507,35 @@ class PlayerEngine(
 
 
 
+                // Check 1.2: SampleQueueMappingException on initial audio packet delay
+                val isSampleQueueIssue = error.cause is androidx.media3.exoplayer.hls.SampleQueueMappingException ||
+                        error.message?.contains("SampleQueueMappingException") == true
+                if (isSampleQueueIssue && consecutiveServerErrorRetries < 2) {
+                    consecutiveServerErrorRetries++
+                    android.util.Log.w("PlayerEngine", "SampleQueueMappingException on ${channel.name}! Re-syncing live edge ($consecutiveServerErrorRetries/2)...")
+                    hasPlaybackStartedForCurrentChannel = false
+                    consecutiveStarvationTicks = 0
+                    player.seekToDefaultPosition()
+                    player.prepare()
+                    player.play()
+                    return
+                }
+
+                // Check 1.3: Rolling chunk eviction / transient HTTP 404 on live HLS window
+                val isChunkEviction = (error.cause is androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException &&
+                        (error.cause as androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException).responseCode == 404) ||
+                        error.message?.contains("404") == true
+                if (isChunkEviction && consecutiveServerErrorRetries < 2) {
+                    consecutiveServerErrorRetries++
+                    android.util.Log.w("PlayerEngine", "Live chunk 404/eviction on ${channel.name}! Seeking forward to live edge ($consecutiveServerErrorRetries/2)...")
+                    hasPlaybackStartedForCurrentChannel = false
+                    consecutiveStarvationTicks = 0
+                    player.seekToDefaultPosition()
+                    player.prepare()
+                    player.play()
+                    return
+                }
+
                 // Check 1.5: Transient HTTP 5xx Server Jitter recovery (e.g. Balaji Broadband packager brief 500)
 
                 val isTransientServerJitter = error.cause is androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException &&
@@ -616,6 +645,21 @@ class PlayerEngine(
                     totalStages = 0
                 )
             )
+            // Explicit backup mirrors failover
+            channel.backupUrls.forEachIndexed { bIdx, bUrl ->
+                val trimmed = bUrl.trim()
+                if (trimmed.isNotBlank() && trimmed != primaryUrl) {
+                    stages.add(
+                        HealingStage(
+                            url = trimmed,
+                            isProxied = false,
+                            description = "Switching to backup mirror ${bIdx + 1} for ${channel.name}...",
+                            stageNumber = 0,
+                            totalStages = 0
+                        )
+                    )
+                }
+            }
         }
 
         val total = stages.size
@@ -805,11 +849,9 @@ class PlayerEngine(
 
 
             val mediaItem = createMediaItem(nextStage.url, currentSessionId, channel.id)
-
             player.setMediaItem(mediaItem)
-
+            player.seekToDefaultPosition()
             player.prepare()
-
             player.play()
 
         } else {
@@ -1648,23 +1690,21 @@ class PlayerEngine(
 
 
     fun release() {
-
         try {
-
             watchdogHandler.removeCallbacks(watchdogRunnable)
-
             timeshiftRecorder.stopCapture()
-
             timeshiftRecorder.clearStorage()
-
             dvrManager.release()
-
             audioDspMaster.release()
-
         } catch (_: Exception) {}
-
+        onProxyFallbackActivated = null
+        onHealingProgress = null
+        onStreamPlaybackReady = null
+        onStreamFailed = null
+        onStreamUnrecoverable = null
+        onTimeshiftOffsetChanged = null
+        onDvrStateChanged = null
         player.release()
-
     }
 
 }
