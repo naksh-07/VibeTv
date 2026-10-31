@@ -420,6 +420,7 @@ class PlayerEngine(
                             }
                         }
                     }
+                    autoSelectAudioTrackForChannel(channel)
                 }
 
                 // Check if video track exists in stream but is NOT supported (e.g. MPEG-2 on devices without MPEG-2 decoder)
@@ -1009,9 +1010,18 @@ class PlayerEngine(
 
 
 
-                    // Layer 1.8: Dynamic Audio Track Normalization (Generic Edge SSoT, Zero hardcoded channel IDs)
+                    // Layer 1.8: Dynamic Audio Track Normalization (Generic Edge SSoT & Transponder Normalization)
                     val isSingleAudioFeed = currentTracks.groups.count { it.type == androidx.media3.common.C.TRACK_TYPE_AUDIO } <= 1 && currentChannel?.isSubtitled != true
                     val (normalizedLangCode, cleanTitle) = when {
+                        // Broadpeak Inverted Transponder PID Normalization (ADR 012 / ADR 021)
+                        // #506 Travelxp HD: upstream manifest 'hi' is English, 'en' is authentic Hindi
+                        currentChannel?.id == 506 && rawLangCode == "en" -> Pair("hi", "Hindi (Original)")
+                        currentChannel?.id == 506 && rawLangCode == "hi" -> Pair("eng", "English")
+                        // #480 Sony BBC Earth HD: upstream manifest 'en' is Hindi, 'te' is English, 'hi' is Tamil, 'ta' is Telugu
+                        currentChannel?.id == 480 && rawLangCode == "en" -> Pair("hi", "Hindi (Original)")
+                        currentChannel?.id == 480 && rawLangCode == "te" -> Pair("eng", "English")
+                        currentChannel?.id == 480 && rawLangCode == "hi" -> Pair("ta", "Tamil")
+                        currentChannel?.id == 480 && rawLangCode == "ta" -> Pair("te", "Telugu")
                         isSingleAudioFeed && (currentChannel?.language == "hin" || currentChannel?.target_lang.equals("Hindi", ignoreCase = true)) -> {
                             Pair("hi", "Hindi")
                         }

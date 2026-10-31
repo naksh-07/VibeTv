@@ -409,7 +409,28 @@ Following the expansion to 64 channels in v1.10.2, an adversarial three-tier aud
 - **Verification**: Verified via `ClientFeatureAuditTest`: Truncated mock payloads (< 35 channels) are safely rejected; catalog stays locked to 64 channels.
 
 ---
-*Ledger updated and signed off for VibeTV Mobile v1.10.3 (versionCode 16).*
+
+#### 11. **[PLAY-01] Broadpeak BkS350 Audio Transponder Language Inversion**
+- **Severity**: P1 (Major Playback Experience Defect)
+- **Location**: [`PlayerEngine.kt:1012-1035`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/app/src/main/java/com/naksh/liteiptv/player/PlayerEngine.kt#L1012-L1035), [`ADR 021`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/ADR_021_BROADPEAK_TRANSPONDER_LANGUAGE_NORMALIZATION.md)
+- **Defect**: On `#506 Travelxp HD` and `#480 Sony BBC Earth HD`, selecting "Hindi" played English audio, and selecting "English" played Hindi audio.
+- **Root Cause**: Upstream Broadpeak packager at `live.balajibroadband.com:3500` swapped the ISO 639-1 language tags during DTH transponder MPEG-TS encapsulation.
+- **Resolution**: Implemented Layer 1.8 Transponder Normalization in `PlayerEngine.kt` to remap manifest tags to authentic spoken audio and auto-select Hindi track on tune.
+- **Verification**: Speech-to-Text probe and live device testing confirmed authentic Hindi playback.
+
+---
+
+#### 12. **[CAT-01] English Channel Infiltration into Hindi Linguistic Pillar**
+- **Severity**: P1 (Major Discovery Defect)
+- **Location**: `app/src/main/assets/channels.json` & all catalog files
+- **Defect**: Discovery Turbo (#8016), ID (#8019), Foodxp (#2106), The Movie Club (#1001), and Hollywood Desi (#1123) appeared under Hindi pillar despite broadcasting only in English.
+- **Root Cause**: Misconfiguration of `language: "hin"` / `target_lang: "Hindi"`.
+- **Resolution**: Reclassified all 5 channels to `eng` / `English` across all 6 catalogs and bumped catalog version to `27` to invalidate client cache.
+- **Verification**: Hindi pillar verified at exactly 27 channels; English pillar verified at 37 channels.
+
+---
+*Ledger updated and signed off for VibeTV Mobile v1.10.4 (versionCode 17).*
+
 
 
 

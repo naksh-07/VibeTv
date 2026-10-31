@@ -208,5 +208,18 @@
 - **Consequence**: Mathematical isolation between secret key and ciphertext IVs, and zero Choreographer frame drops during channel switching.
 - **Master Reference**: [`docs/V1_10_3_FORENSIC_REMEDIATION_AND_HARDWARE_AUDIT.md`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/V1_10_3_FORENSIC_REMEDIATION_AND_HARDWARE_AUDIT.md#adr-020-cryptographic-iv-domain-separation-sha-256--salt-and-async-timeshift-io).
 
+---
+
+## ADR 021: Broadpeak MPEG-TS Transponder Language Tag Normalization & Linguistic Pillar Accuracy (v1.10.4)
+- **Context**: 
+  1. Discovery Turbo (#8016), ID (#8019), Foodxp (#2106), The Movie Club (#1001), and Hollywood Desi (#1123) broadcast in English but were misclassified under Hindi (`language: "hin"` / `target_lang: "Hindi"`), polluting the Hindi Discovery hub.
+  2. Broadpeak BkS350 packagers inverted audio metadata tags on #506 Travelxp HD (tag `hi` = English speech, tag `en` = Hindi speech) and #480 Sony BBC Earth HD (tag `en` = Hindi speech, tag `te` = English speech), causing inverted audio selection.
+- **Decision**:
+  1. Reclassify all 5 channels to `eng` / `English` across all 6 repo/dist/worker catalogs and bump catalog version to `27` in `ChannelRepository.kt` to invalidate device cache.
+  2. Implement Layer 1.8 Transponder Normalization in `PlayerEngine.kt` (`getAudioTracks` and `autoSelectAudioTrackForChannel`) to map manifest codes to authentic spoken languages.
+- **Consequence**: Verified authentic Hindi audio when Hindi is selected, exact 27-channel Hindi pillar without English leakage, and seamless client cache invalidation.
+- **Master Reference**: [`docs/ADR_021_BROADPEAK_TRANSPONDER_LANGUAGE_NORMALIZATION.md`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/ADR_021_BROADPEAK_TRANSPONDER_LANGUAGE_NORMALIZATION.md).
+
+
 
 

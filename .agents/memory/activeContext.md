@@ -47,6 +47,12 @@
     - Fixed ARCH-01 Crypto IV: Derived 16-byte IV via domain separation SHA-256 salt.
     - 57/57 unit tests passed; built & shipped [`release/VibeTv-Mobile-v1.10.3.apk`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/release/VibeTv-Mobile-v1.10.3.apk).
     - 17/17 channels verified STABLE on live hardware re-audit with 0 errors.
+  - [x] **V1.10.4 SHIPPED & BROADPEAK AUDIO PID / HINDI PILLAR REMEDIATION**:
+    - Empirical STT Probe: Confirmed Broadpeak BkS350 inverted audio tags on #506 Travelxp HD & #480 Sony BBC Earth HD.
+    - Transponder Normalization: Layer 1.8 in `PlayerEngine.kt` remapped manifest tags to authentic spoken audio + auto-selection on startup.
+    - Linguistic Pillar Integrity: Reclassified 5 English-only channels (#8016 Discovery Turbo, #8019 ID, #2106 Foodxp, #1001 The Movie Club, #1123 Hollywood Desi) from Hindi to English across all 6 catalog files.
+    - Client Cache Busting: Bumped `CURRENT_CATALOG_VERSION = 27` in `ChannelRepository.kt` & deployed Cloudflare Worker (`fast_elite_curated_v16`).
+    - Unit tests passed 100%; built & verified [`release/VibeTv-Mobile-v1.10.4.apk`](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/release/VibeTv-Mobile-v1.10.4.apk) on hardware.
 
 ## Non-Negotiable Invariants
 - **TV Status**: Android TV app is frozen (`release/VibeTv-TV-v1.0.apk`). DO NOT modify or revert TV code.

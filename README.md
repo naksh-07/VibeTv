@@ -3,7 +3,7 @@
 > **Next-Gen, Zero-Bloat Native IPTV Player Built for Android 15 Smartphones**
 
 [![Android 15](https://img.shields.io/badge/Android-15%20(API%2035)-34A853?style=flat&logo=android&logoColor=white)](https://developer.android.com/about/versions/15)
-[![Status](https://img.shields.io/badge/Status-v1.10.3%20Production%20Stable-success?style=flat&logo=checkmarx&logoColor=white)](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/release/VibeTv-Mobile-v1.10.3.apk)
+[![Status](https://img.shields.io/badge/Status-v1.10.4%20Production%20Stable-success?style=flat&logo=checkmarx&logoColor=white)](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/release/VibeTv-Mobile-v1.10.4.apk)
 [![Media3](https://img.shields.io/badge/Media3-1.3.1%20%2B%20NextLib%201.7.1-4285F4?style=flat&logo=google&logoColor=white)](https://developer.android.com/media/media3)
 [![Kotlin](https://img.shields.io/badge/Kotlin-1.9.22-7F52FF?style=flat&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
 [![Cloudflare Edge](https://img.shields.io/badge/Cloudflare-Workers%20Edge%20SSoT-F38020?style=flat&logo=cloudflare&logoColor=white)](https://workers.cloudflare.com/)
@@ -15,14 +15,14 @@
 
 ### 📥 Downloads
 
-- 📱 **[VibeTv Mobile v1.10.3 (release/VibeTv-Mobile-v1.10.3.apk)](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/release/VibeTv-Mobile-v1.10.3.apk)** — **64.2 MB** (`versionCode = 16`, R8 minified & shrink-wrapped)
-  *(Latest Production Release: Android 8.0 to Android 15, Zero View Leaks [ADR 017], HLS 404 Live-Edge Re-Sync & SampleQueue Delay Defense [ADR 018], Catalog Truncation Defense [ADR 019], Cryptographic Salted IV Derivation [ADR 020], 64 Curated Universal Elite Channels with Dual Hindi/English DTH Feeds, NextLib FFmpeg In-App MP2/AC3 Audio Decoding [ADR 015], 5-Tier Origin Calibration [ADR 016], Sub-400ms Zapping, 2-Tier Touch HUD, Seamless PiP, Encrypted DVR Vault, JioTV 24h EPG)*
+- 📱 **[VibeTv Mobile v1.10.4 (release/VibeTv-Mobile-v1.10.4.apk)](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/release/VibeTv-Mobile-v1.10.4.apk)** — **91.2 MB** (`versionCode = 17`, R8 minified & shrink-wrapped)
+  *(Latest Production Release: Android 8.0 to Android 15, Broadpeak Transponder Audio Inversion Normalization & Auto-Selection [ADR 021], Hindi Linguistic Pillar Purity, Zero View Leaks [ADR 017], HLS 404 Live-Edge Re-Sync & SampleQueue Delay Defense [ADR 018], Catalog Truncation Defense [ADR 019], Cryptographic Salted IV Derivation [ADR 020], 64 Curated Universal Elite Channels with Dual Hindi/English DTH Feeds, NextLib FFmpeg In-App MP2/AC3 Audio Decoding [ADR 015], 5-Tier Origin Calibration [ADR 016], Sub-400ms Zapping, 2-Tier Touch HUD, Seamless PiP, Encrypted DVR Vault, JioTV 24h EPG)*
 - 📺 **[VibeTv TV v1.0 (release/VibeTv-TV-v1.0.apk)](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/release/VibeTv-TV-v1.0.apk)** — **18.5 MB**
   *(Android TV 9+ / 1GB RAM DTH Remote Edition — Complete & permanently frozen)*
 
 > [!IMPORTANT]
 > **Platform Status**:
-> - 📱 **VibeTV Mobile Edition**: 100% complete, rock-solid, and permanently stabilized as the Latest Production Release (`release/VibeTv-Mobile-v1.10.3.apk`).
+> - 📱 **VibeTV Mobile Edition**: 100% complete, rock-solid, and permanently stabilized as the Latest Production Release (`release/VibeTv-Mobile-v1.10.4.apk`).
 > - 📺 **Android TV Edition**: Complete and permanently frozen (`release/VibeTv-TV-v1.0.apk`).
 
 ---
@@ -37,6 +37,7 @@
 | **Touch UX** | 100% Touch-First: Vertical swipe (Brightness left, Volume right), double-tap seek, pinch-to-zoom aspect ratios |
 | **Memory Isolation** | **0 View Leaks Confirmed** ([ADR 017](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/V1_10_3_FORENSIC_REMEDIATION_AND_HARDWARE_AUDIT.md#adr-017-memory-leak-insetsplayerviewcallback-severing-defense)): DecorView insets unhooked, PlayerView callbacks unlinked, circular listener closures severed (`Activities: 1, Views: 119` on dumpsys) |
 | **Live HLS Resiliency** | **Chunk Eviction 404 & Audio Queue Re-Sync** ([ADR 018](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/V1_10_3_FORENSIC_REMEDIATION_AND_HARDWARE_AUDIT.md#adr-018-hls-rolling-window-chunk-eviction-404--audio-samplequeue-live-edge-re-sync)): Seamless in-place `seekToDefaultPosition()` recovery on live chunk 404 eviction and audio PID delay, plus automated `backupUrls` mirror failover |
+| **Broadpeak Audio Transponder Normalization** | **Transponder Inversion Remapping & Hindi Pillar Purity** ([ADR 021](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/ADR_021_BROADPEAK_TRANSPONDER_LANGUAGE_NORMALIZATION.md)): Empirical speech-to-text verified remapping of Broadpeak BkS350 inverted audio PID metadata on #506 Travelxp and #480 Sony BBC Earth, plus purification of the Hindi linguistic pillar |
 | **Audio & Stride Defense** | HLS Multi-Audio Demotion Defense & TextureView Stride Protection ([ADR 012](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/HLS_MULTI_AUDIO_AND_STRIDE_PROTECTION.md)) + NextLib Media3 FFmpeg software decoding for MP2/AC3/EAC3 ([ADR 015](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/DTH_SATELLITE_AND_FFMPEG_AUDIO_DECODING.md)) |
 | **Perception Engine** | Zero-Buffer Perception Engine ([ADR 010](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/ZERO_BUFFER_PERCEPTION_ENGINE.md)): Asymmetric Elastic Buffer (`bufferForPlaybackMs = 400ms`), Sonic WSOLA micro-rate time-warping ($0.95\times - 1.05\times$), 800ms debounced ghost-frame hold |
 | **Edge Proxy Shield** | Best-in-Breed Edge Proxy ([ADR 011](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/BEST_IN_BREED_EDGE_PROXY_ARCHITECTURE.md)): Manifest-Only HLS Smart Passthrough (99% bandwidth offload), raw TCP socket client (`cloudflare:sockets`) for custom raw IP origins (Nat Geo HD `:8080`), 301/302 Location rewriting |
