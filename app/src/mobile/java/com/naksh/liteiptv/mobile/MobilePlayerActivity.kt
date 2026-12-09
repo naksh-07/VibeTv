@@ -64,8 +64,6 @@ import com.naksh.liteiptv.data.model.ChannelSchedule
 
 import com.naksh.liteiptv.data.model.EpgShow
 
-import com.naksh.liteiptv.mobile.subtitle.LiveSubtitleEngine
-
 import com.naksh.liteiptv.model.Channel
 
 import com.naksh.liteiptv.player.PlayerEngine
@@ -99,10 +97,6 @@ class MobilePlayerActivity : AppCompatActivity() {
     private var activeSchedule: ChannelSchedule? = null
 
 
-
-    // Subtitle & Neural Translation Engine
-
-    private val liveSubtitleEngine = LiveSubtitleEngine()
 
     private lateinit var tvSubtitleOverlay: TextView
 
@@ -139,6 +133,14 @@ class MobilePlayerActivity : AppCompatActivity() {
 
 
     private lateinit var btnMobileBack: ImageButton
+
+    private lateinit var btnScreenLock: ImageButton
+
+    private lateinit var btnUnlockScreen: LinearLayout
+
+    private var isScreenLocked: Boolean = false
+
+    private val unlockPillHideRunnable = Runnable { btnUnlockScreen.visibility = View.GONE }
 
     private lateinit var btnAspectRatio: ImageButton
 
@@ -318,14 +320,6 @@ class MobilePlayerActivity : AppCompatActivity() {
 
     private var channelTuneJob: kotlinx.coroutines.Job? = null
 
-    private val subtitleDismissRunnable = Runnable {
-
-        tvSubtitleOverlay.visibility = View.GONE
-
-        tvSubtitleOverlay.text = ""
-
-    }
-
 
 
     private val resizeModes = listOf(
@@ -437,6 +431,10 @@ class MobilePlayerActivity : AppCompatActivity() {
 
 
         btnMobileBack = findViewById(R.id.btnMobileBack)
+
+        btnScreenLock = findViewById(R.id.btnScreenLock)
+
+        btnUnlockScreen = findViewById(R.id.btnUnlockScreen)
 
         btnAspectRatio = findViewById(R.id.btnAspectRatio)
 
@@ -688,7 +686,9 @@ class MobilePlayerActivity : AppCompatActivity() {
 
             maxVideoHeight = 1080,
 
-            userAgent = com.naksh.liteiptv.data.NetworkConfig.USER_AGENT
+            userAgent = com.naksh.liteiptv.data.NetworkConfig.USER_AGENT,
+
+            workerBaseUrl = com.naksh.liteiptv.data.NetworkConfig.getWorkerBaseUrl(this)
 
         )
 
@@ -782,9 +782,34 @@ class MobilePlayerActivity : AppCompatActivity() {
 
         }
 
+        playerView.onLockedTap = {
+            showUnlockPillTemporarily()
+        }
+
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (isScreenLocked) {
+                    showUnlockPillTemporarily()
+                } else {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                }
+            }
+        })
+
 
 
         // 5. Setup HUD Button Actions
+
+        btnScreenLock.setOnClickListener {
+            it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+            lockScreen()
+        }
+
+        btnUnlockScreen.setOnClickListener {
+            it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+            unlockScreen()
+        }
 
         btnAspectRatio.setOnClickListener {
             it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
@@ -1222,7 +1247,9 @@ class MobilePlayerActivity : AppCompatActivity() {
 
 
 
-        // Reset Healing, Unrecoverable, Timeshift, and DVR Saved overlays
+        // Reset Healing, Unrecoverable, Timeshift, Zoom, and DVR Saved overlays
+
+        playerView.resetZoom()
 
         isPausedByUser = false
 
@@ -1247,8 +1274,6 @@ class MobilePlayerActivity : AppCompatActivity() {
         epgTickerJob?.cancel()
 
         channelTuneJob?.cancel()
-
-        hudHandler.removeCallbacks(subtitleDismissRunnable)
 
         tvSubtitleOverlay.visibility = View.GONE
 
@@ -1278,19 +1303,7 @@ class MobilePlayerActivity : AppCompatActivity() {
 
         playerEngine.playChannel(channel)
 
-
-
-        // Live Neural Translation: update active caption stream if enabled
-
-        if (liveSubtitleEngine.isLiveTranslationActive) {
-
-            startLiveSubtitleTranslation(channel)
-
-        } else {
-
-            tvSubtitleOverlay.visibility = View.GONE
-
-        }
+        tvSubtitleOverlay.visibility = View.GONE
 
 
 
@@ -1501,28 +1514,6 @@ class MobilePlayerActivity : AppCompatActivity() {
         } catch (_: Exception) {
 
             ""
-
-        }
-
-    }
-
-
-
-    private fun startLiveSubtitleTranslation(channel: Channel) {
-
-        liveSubtitleEngine.startCaptionStream(channel) { _, translated ->
-
-            runOnUiThread {
-
-                hudHandler.removeCallbacks(subtitleDismissRunnable)
-
-                tvSubtitleOverlay.text = translated
-
-                tvSubtitleOverlay.visibility = View.VISIBLE
-
-                hudHandler.postDelayed(subtitleDismissRunnable, 3500L)
-
-            }
 
         }
 
@@ -1800,6 +1791,8 @@ class MobilePlayerActivity : AppCompatActivity() {
 
 
     private fun cycleAspectRatio() {
+
+        playerView.resetZoom()
 
         currentResizeModeIndex = (currentResizeModeIndex + 1) % resizeModes.size
 
@@ -2085,6 +2078,8 @@ class MobilePlayerActivity : AppCompatActivity() {
 
             dvrStatusPill.visibility = View.GONE
 
+            btnUnlockScreen.visibility = View.GONE
+
             tvSubtitleOverlay.visibility = View.GONE
 
             val builder = PictureInPictureParams.Builder()
@@ -2149,6 +2144,8 @@ class MobilePlayerActivity : AppCompatActivity() {
 
             dvrStatusPill.visibility = View.GONE
 
+            btnUnlockScreen.visibility = View.GONE
+
             tvSubtitleOverlay.visibility = View.GONE
 
             timeshiftHudRow.visibility = View.GONE
@@ -2161,7 +2158,11 @@ class MobilePlayerActivity : AppCompatActivity() {
 
         } else {
 
-            showHud()
+            if (isScreenLocked) {
+                hideHud()
+            } else {
+                showHud()
+            }
 
             if (playerEngine.dvrManager.isRecordingActive()) {
 
@@ -2175,7 +2176,32 @@ class MobilePlayerActivity : AppCompatActivity() {
 
 
 
+    private fun lockScreen() {
+        isScreenLocked = true
+        playerView.isTouchLocked = true
+        hideHud()
+        showUnlockPillTemporarily()
+    }
+
+    private fun unlockScreen() {
+        isScreenLocked = false
+        playerView.isTouchLocked = false
+        hudHandler.removeCallbacks(unlockPillHideRunnable)
+        btnUnlockScreen.visibility = View.GONE
+        showHud()
+    }
+
+    private fun showUnlockPillTemporarily() {
+        hudHandler.removeCallbacks(unlockPillHideRunnable)
+        btnUnlockScreen.visibility = View.VISIBLE
+        hudHandler.postDelayed(unlockPillHideRunnable, 2200L)
+    }
+
     private fun showHud() {
+        if (isScreenLocked) {
+            showUnlockPillTemporarily()
+            return
+        }
 
         hudHandler.removeCallbacks(hideHudRunnable)
 
@@ -2214,6 +2240,12 @@ class MobilePlayerActivity : AppCompatActivity() {
     override fun onResume() {
 
         super.onResume()
+
+        playerEngine.proxyShieldMode = runCatching {
+            com.naksh.liteiptv.player.ProxyShieldMode.valueOf(
+                com.naksh.liteiptv.data.NetworkConfig.getProxyShieldModeName(this)
+            )
+        }.getOrDefault(com.naksh.liteiptv.player.ProxyShieldMode.AUTO)
 
         hideSystemUi()
 
@@ -2414,13 +2446,12 @@ class MobilePlayerActivity : AppCompatActivity() {
         playerView.onToggleHud = null
         playerView.onToggleAspectRatio = null
         playerView.onChannelZap = null
+        playerView.onLockedTap = null
 
         // P0-CON-03: Remove all pending Handler runnables to prevent activity context leaks
         hudHandler.removeCallbacksAndMessages(null)
-        hudHandler.removeCallbacks(subtitleDismissRunnable)
         epgTickerJob?.cancel()
         channelTuneJob?.cancel()
-        liveSubtitleEngine.release()
 
         // P0-MEM-03: Sever circular callback graph before releasing player
         playerEngine.onStreamPlaybackReady = null

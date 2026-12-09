@@ -77,7 +77,7 @@ class PlayerEngine(
 
     userAgent: String = com.naksh.liteiptv.data.NetworkConfig.USER_AGENT,
 
-    val workerBaseUrl: String = com.naksh.liteiptv.data.NetworkConfig.DEFAULT_WORKER_URL
+    val workerBaseUrl: String = com.naksh.liteiptv.data.NetworkConfig.getWorkerBaseUrl(context)
 
 ) {
 
@@ -87,7 +87,9 @@ class PlayerEngine(
 
     val adaptiveLoadControl = AdaptiveStreamLoadControl()
 
-    var proxyShieldMode: ProxyShieldMode = ProxyShieldMode.DIRECT_ONLY
+    var proxyShieldMode: ProxyShieldMode = runCatching {
+        ProxyShieldMode.valueOf(com.naksh.liteiptv.data.NetworkConfig.getProxyShieldModeName(context))
+    }.getOrDefault(ProxyShieldMode.AUTO)
 
     var onProxyFallbackActivated: ((channel: Channel, proxiedUrl: String) -> Unit)? = null
 
@@ -238,7 +240,27 @@ class PlayerEngine(
 
             .setUserAgent(userAgent)
 
-
+        val normalizedWorkerBase = workerBaseUrl.trimEnd('/')
+        val apiAwareHttpFactory = androidx.media3.datasource.DataSource.Factory {
+            val ds = httpDataSourceFactory.createDataSource()
+            val apiKey = com.naksh.liteiptv.data.NetworkConfig.getWorkerApiKey(context)
+            if (apiKey.isNotBlank() && normalizedWorkerBase.isNotBlank()) {
+                object : androidx.media3.datasource.DataSource by ds {
+                    override fun open(dataSpec: androidx.media3.datasource.DataSpec): Long {
+                        val targetSpec = if (dataSpec.uri.toString().startsWith(normalizedWorkerBase)) {
+                            dataSpec.buildUpon()
+                                .setHttpRequestHeaders(dataSpec.httpRequestHeaders + mapOf("X-Vibe-Key" to apiKey))
+                                .build()
+                        } else {
+                            dataSpec
+                        }
+                        return ds.open(targetSpec)
+                    }
+                }
+            } else {
+                ds
+            }
+        }
 
         val universalDataSourceFactory = com.naksh.liteiptv.player.timeshift.EncryptedMediaDataSource.Factory(
 
@@ -246,7 +268,7 @@ class PlayerEngine(
 
             cipherEngine,
 
-            httpDataSourceFactory
+            apiAwareHttpFactory
 
         )
 
@@ -620,53 +642,12 @@ class PlayerEngine(
 
 
     private fun buildFailoverStages(channel: Channel, forceProxy: Boolean): List<HealingStage> {
-        val stages = mutableListOf<HealingStage>()
-        val primaryUrl = channel.streamUrl.trim()
-        val primaryTier = StreamTier.resolveForChannel(channel)
-
-        // Strict Single-Stream Policy: Zero silent link swapping.
-        // Secondary/English backups are preserved in catalog data for manual reference only.
-        if (primaryUrl.isNotBlank()) {
-            stages.add(
-                HealingStage(
-                    url = primaryUrl,
-                    isProxied = false,
-                    description = "Connecting to ${channel.name} (${primaryTier.tierLabel})...",
-                    stageNumber = 0,
-                    totalStages = 0
-                )
-            )
-            // Resilience retry for connection drops before declaring unrecoverable
-            stages.add(
-                HealingStage(
-                    url = primaryUrl,
-                    isProxied = false,
-                    description = "Re-syncing ${channel.name} (${primaryTier.tierLabel})...",
-                    stageNumber = 0,
-                    totalStages = 0
-                )
-            )
-            // Explicit backup mirrors failover
-            channel.backupUrls.forEachIndexed { bIdx, bUrl ->
-                val trimmed = bUrl.trim()
-                if (trimmed.isNotBlank() && trimmed != primaryUrl) {
-                    stages.add(
-                        HealingStage(
-                            url = trimmed,
-                            isProxied = false,
-                            description = "Switching to backup mirror ${bIdx + 1} for ${channel.name}...",
-                            stageNumber = 0,
-                            totalStages = 0
-                        )
-                    )
-                }
-            }
-        }
-
-        val total = stages.size
-        return stages.mapIndexed { idx, stage ->
-            stage.copy(stageNumber = idx + 1, totalStages = total)
-        }
+        return buildFailoverStagesFor(
+            channel = channel,
+            mode = proxyShieldMode,
+            forceProxy = forceProxy,
+            workerBaseUrl = workerBaseUrl
+        )
     }
 
 
@@ -1715,6 +1696,125 @@ class PlayerEngine(
         onTimeshiftOffsetChanged = null
         onDvrStateChanged = null
         player.release()
+    }
+
+    companion object {
+        fun buildProxyUrl(rawUrl: String, workerBaseUrl: String, country: String?): String {
+            val base = workerBaseUrl.trimEnd('/')
+            val encoded = java.net.URLEncoder.encode(rawUrl, "UTF-8")
+            val c = country?.takeIf { it.isNotBlank() } ?: "IN"
+            return "$base/v1/proxy?url=$encoded&country=$c"
+        }
+
+        fun buildFailoverStagesFor(
+            channel: Channel,
+            mode: ProxyShieldMode,
+            forceProxy: Boolean = false,
+            workerBaseUrl: String = com.naksh.liteiptv.data.NetworkConfig.DEFAULT_WORKER_URL
+        ): List<HealingStage> {
+            val stages = mutableListOf<HealingStage>()
+            val primaryUrl = channel.streamUrl.trim()
+            if (primaryUrl.isBlank()) return emptyList()
+
+            val primaryTier = StreamTier.resolveForChannel(channel)
+            val cleanBackups = channel.backupUrls
+                .map { it.trim() }
+                .filter { it.isNotBlank() && it != primaryUrl }
+                .distinct()
+
+            val hasWorker = workerBaseUrl.isNotBlank()
+            val shouldForceProxy = forceProxy || mode == ProxyShieldMode.FORCE_PROXY
+
+            if (shouldForceProxy && hasWorker) {
+                stages.add(
+                    HealingStage(
+                        url = buildProxyUrl(primaryUrl, workerBaseUrl, channel.country),
+                        isProxied = true,
+                        description = "Connecting via Edge Proxy (${channel.name})...",
+                        stageNumber = 0,
+                        totalStages = 0
+                    )
+                )
+                cleanBackups.forEachIndexed { idx, bUrl ->
+                    stages.add(
+                        HealingStage(
+                            url = buildProxyUrl(bUrl, workerBaseUrl, channel.country),
+                            isProxied = true,
+                            description = "Proxy backup mirror ${idx + 1} for ${channel.name}...",
+                            stageNumber = 0,
+                            totalStages = 0
+                        )
+                    )
+                }
+                // Last-resort direct fallback if worker is unreachable
+                stages.add(
+                    HealingStage(
+                        url = primaryUrl,
+                        isProxied = false,
+                        description = "Direct fallback for ${channel.name}...",
+                        stageNumber = 0,
+                        totalStages = 0
+                    )
+                )
+            } else {
+                stages.add(
+                    HealingStage(
+                        url = primaryUrl,
+                        isProxied = false,
+                        description = "Connecting to ${channel.name} (${primaryTier.tierLabel})...",
+                        stageNumber = 0,
+                        totalStages = 0
+                    )
+                )
+                stages.add(
+                    HealingStage(
+                        url = primaryUrl,
+                        isProxied = false,
+                        description = "Re-syncing ${channel.name} (${primaryTier.tierLabel})...",
+                        stageNumber = 0,
+                        totalStages = 0
+                    )
+                )
+                cleanBackups.forEachIndexed { bIdx, bUrl ->
+                    stages.add(
+                        HealingStage(
+                            url = bUrl,
+                            isProxied = false,
+                            description = "Switching to backup mirror ${bIdx + 1} for ${channel.name}...",
+                            stageNumber = 0,
+                            totalStages = 0
+                        )
+                    )
+                }
+                if (mode == ProxyShieldMode.AUTO && hasWorker) {
+                    stages.add(
+                        HealingStage(
+                            url = buildProxyUrl(primaryUrl, workerBaseUrl, channel.country),
+                            isProxied = true,
+                            description = "Edge Proxy failover for ${channel.name}...",
+                            stageNumber = 0,
+                            totalStages = 0
+                        )
+                    )
+                    cleanBackups.forEachIndexed { idx, bUrl ->
+                        stages.add(
+                            HealingStage(
+                                url = buildProxyUrl(bUrl, workerBaseUrl, channel.country),
+                                isProxied = true,
+                                description = "Edge Proxy mirror ${idx + 1} for ${channel.name}...",
+                                stageNumber = 0,
+                                totalStages = 0
+                            )
+                        )
+                    }
+                }
+            }
+
+            val total = stages.size
+            return stages.mapIndexed { idx, stage ->
+                stage.copy(stageNumber = idx + 1, totalStages = total)
+            }
+        }
     }
 
 }

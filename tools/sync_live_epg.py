@@ -183,7 +183,8 @@ def fetch_xmltv_matches(missing_ids):
                     continue
                 t_el = prog.find("title")
                 d_el = prog.find("desc")
-                title = (t_el.text or "").strip() if t_el is not None else "Live Broadcast"
+                raw_title = (t_el.text or "").strip() if t_el is not None else "Live Broadcast"
+                title = raw_title.split(";")[0].strip() or raw_title
                 desc = (d_el.text or "").strip() if d_el is not None else ""
                 grouped.setdefault(vid, []).append({
                     "title": title,

@@ -192,60 +192,72 @@
             android:gravity="end|center_vertical"
             android:layout_marginTop="8dp">
 
+            <!-- Screen Lock Button -->
+            <ImageButton
+                android:id="@+id/btnScreenLock"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:padding="10dp"
+                android:scaleType="fitCenter"
+                android:background="@drawable/bg_glass_pill"
+                android:src="@drawable/ic_lock"
+                android:contentDescription="Lock Screen Touch"
+                android:layout_marginEnd="8dp" />
+
             <!-- Aspect Ratio Button -->
             <ImageButton
                 android:id="@+id/btnAspectRatio"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:padding="12dp"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:padding="10dp"
                 android:scaleType="fitCenter"
                 android:background="@drawable/bg_glass_pill"
                 android:src="@drawable/ic_aspect_ratio"
                 android:contentDescription="Aspect Ratio"
-                android:layout_marginEnd="12dp" />
+                android:layout_marginEnd="8dp" />
 
             <!-- Subtitles CC Button -->
             <ImageButton
                 android:id="@+id/btnSubtitles"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:padding="12dp"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:padding="10dp"
                 android:scaleType="fitCenter"
                 android:background="@drawable/bg_glass_pill"
                 android:src="@drawable/ic_subtitles"
                 android:contentDescription="Subtitles and Captions"
-                android:layout_marginEnd="12dp" />
+                android:layout_marginEnd="8dp" />
 
             <!-- Audio Tracks Button -->
             <ImageButton
                 android:id="@+id/btnAudioTracks"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:padding="12dp"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:padding="10dp"
                 android:scaleType="fitCenter"
                 android:background="@drawable/bg_glass_pill"
                 android:src="@drawable/ic_audio_track"
                 android:contentDescription="Audio Tracks"
-                android:layout_marginEnd="12dp" />
+                android:layout_marginEnd="8dp" />
 
             <!-- TV Guide Button -->
             <ImageButton
                 android:id="@+id/btnTvGuide"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:padding="12dp"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:padding="10dp"
                 android:scaleType="fitCenter"
                 android:background="@drawable/bg_glass_pill"
                 android:src="@drawable/ic_calendar_guide"
                 android:contentDescription="24h TV Guide and Programme Catalogue"
-                android:layout_marginEnd="12dp" />
+                android:layout_marginEnd="8dp" />
 
             <!-- Channel Drawer Trigger Button -->
             <ImageButton
                 android:id="@+id/btnChannelsDrawer"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:padding="12dp"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:padding="10dp"
                 android:scaleType="fitCenter"
                 android:background="@drawable/bg_glass_pill"
                 android:src="@drawable/ic_channels"
@@ -284,6 +296,39 @@
             android:text="REC 00:00 (Expires in 2h)"
             android:textColor="@color/white"
             android:textSize="11sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- 4.2 Floating Screen Unlock Pill (Shown briefly on tap while locked) -->
+    <LinearLayout
+        android:id="@+id/btnUnlockScreen"
+        android:layout_width="wrap_content"
+        android:layout_height="44dp"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="40dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@drawable/bg_glass_pill"
+        android:paddingStart="16dp"
+        android:paddingEnd="18dp"
+        android:elevation="8dp"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:src="@drawable/ic_unlock"
+            android:layout_marginEnd="8dp"
+            android:contentDescription="Unlock Screen" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Locked • Tap to Unlock"
+            android:textColor="@color/white"
+            android:textSize="13sp"
             android:textStyle="bold" />
     </LinearLayout>
 

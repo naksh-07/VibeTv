@@ -416,13 +416,14 @@ class HomeActivity : AppCompatActivity() {
     private fun updateResumeCard() {
         val prefs = getSharedPreferences("vibetv_mobile_prefs", Context.MODE_PRIVATE)
         val lastChannelId = prefs.getInt("last_channel_id", -1)
-
         val isLastWatched = (lastChannelId != -1)
         lastWatchedChannel = if (isLastWatched) {
             allChannels.find { it.id == lastChannelId }
         } else {
             allChannels.firstOrNull()
         }
+        cardResumeLastWatched.visibility = View.GONE
+        return
 
         if (lastWatchedChannel != null && searchQuery.isEmpty() && activeCategory == "All") {
             val ch = lastWatchedChannel!!
@@ -609,7 +610,8 @@ class HomeActivity : AppCompatActivity() {
                 for (item in picks) {
                     val chId = item.optInt("channel_id", 0)
                     val chName = item.optString("channel_name", "VibeTV")
-                    val title = item.optString("title", "")
+                    val rawTitle = item.optString("title", "")
+                    val title = rawTitle.split(";").firstOrNull()?.trim()?.ifBlank { rawTitle } ?: rawTitle
                     val timeStr = item.optString("start_time_str", "")
                     val reason = item.optString("reason", "")
 

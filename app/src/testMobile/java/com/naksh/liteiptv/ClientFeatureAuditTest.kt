@@ -570,4 +570,50 @@ class ClientFeatureAuditTest {
         assertEquals("Watchdog must cut over in 5.0 seconds persistent starvation tolerance", 5000L, starvationTimeBeforeFailoverMs)
         assertEquals("Buffer threshold must trigger below 300ms remaining", 300L, starvationBufferThresholdMs)
     }
+
+    @Test
+    fun testProxyShieldFailoverStageBuilding() {
+        val ch = Channel(
+            id = 844,
+            name = "Discovery HD",
+            category = "Science",
+            streamUrl = "https://cdn.example/discovery.m3u8",
+            country = "IN",
+            backupUrls = listOf("https://mirror.example/discovery.m3u8")
+        )
+        val worker = "https://vibetv-test.workers.dev"
+
+        // 1. AUTO: Direct primary + retry + direct backup + proxied primary + proxied backup
+        val autoStages = com.naksh.liteiptv.player.PlayerEngine.buildFailoverStagesFor(
+            channel = ch,
+            mode = com.naksh.liteiptv.player.ProxyShieldMode.AUTO,
+            workerBaseUrl = worker
+        )
+        assertEquals(5, autoStages.size)
+        assertFalse(autoStages[0].isProxied)
+        assertFalse(autoStages[2].isProxied)
+        assertTrue(autoStages[3].isProxied)
+        assertTrue(autoStages[3].url.startsWith("$worker/v1/proxy?url="))
+        assertTrue(autoStages[4].isProxied)
+
+        // 2. FORCE_PROXY: Proxied primary + proxied backup + direct fallback
+        val forceStages = com.naksh.liteiptv.player.PlayerEngine.buildFailoverStagesFor(
+            channel = ch,
+            mode = com.naksh.liteiptv.player.ProxyShieldMode.FORCE_PROXY,
+            workerBaseUrl = worker
+        )
+        assertEquals(3, forceStages.size)
+        assertTrue(forceStages[0].isProxied)
+        assertTrue(forceStages[1].isProxied)
+        assertFalse(forceStages[2].isProxied)
+
+        // 3. DIRECT_ONLY: Zero proxied stages
+        val directStages = com.naksh.liteiptv.player.PlayerEngine.buildFailoverStagesFor(
+            channel = ch,
+            mode = com.naksh.liteiptv.player.ProxyShieldMode.DIRECT_ONLY,
+            workerBaseUrl = worker
+        )
+        assertEquals(3, directStages.size)
+        assertTrue(directStages.none { it.isProxied })
+    }
 }

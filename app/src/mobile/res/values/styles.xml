@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- VibeTV Mobile Premium Light Theme for Discovery Hub (HomeActivity) -->
-    <style name="Theme.VibeTv.Mobile.Light" parent="Theme.AppCompat.Light.NoActionBar">
+    <!-- VibeTV Mobile Obsidian Dark Theme for Discovery Hub (HomeActivity) -->
+    <style name="Theme.VibeTv.Mobile.Light" parent="Theme.AppCompat.NoActionBar">
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowActionBar">false</item>
         <item name="android:windowFullscreen">false</item>
         <item name="android:windowBackground">@color/bg_canvas</item>
         <item name="android:statusBarColor">@color/bg_canvas</item>
-        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightStatusBar">false</item>
         <item name="android:navigationBarColor">@color/bg_canvas</item>
-        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowLightNavigationBar">false</item>
         <item name="colorPrimary">@color/accent_indigo</item>
         <item name="colorAccent">@color/accent_live</item>
     </style>

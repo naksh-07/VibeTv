@@ -94,13 +94,18 @@ class EpgRepository(context: Context? = null) {
 
         var conn: HttpURLConnection? = null
         try {
-            val url = URL(EPG_NOW_NEXT_URL)
+            val workerBase = NetworkConfig.getWorkerBaseUrl(appContext)
+            val apiKey = NetworkConfig.getWorkerApiKey(appContext)
+            val url = URL("$workerBase/v1/epg/now-next")
             conn = (url.openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
                 connectTimeout = NETWORK_TIMEOUT_MS
                 readTimeout = NETWORK_TIMEOUT_MS
                 setRequestProperty("User-Agent", DEFAULT_USER_AGENT)
                 setRequestProperty("Accept", "application/json")
+                if (apiKey.isNotBlank()) {
+                    setRequestProperty("X-Vibe-Key", apiKey)
+                }
             }
 
             if (conn.responseCode == 200) {
@@ -862,13 +867,18 @@ class EpgRepository(context: Context? = null) {
     ): EpgChannelCatalogue? {
         var conn: HttpURLConnection? = null
         try {
-            val url = URL("$EPG_CATALOGUE_URL?channel_id=$channelId")
+            val workerBase = NetworkConfig.getWorkerBaseUrl(appContext)
+            val apiKey = NetworkConfig.getWorkerApiKey(appContext)
+            val url = URL("$workerBase/v1/epg/catalogue?channel_id=$channelId")
             conn = (url.openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
                 connectTimeout = NETWORK_TIMEOUT_MS
                 readTimeout = NETWORK_TIMEOUT_MS
                 setRequestProperty("User-Agent", DEFAULT_USER_AGENT)
                 setRequestProperty("Accept", "application/json")
+                if (apiKey.isNotBlank()) {
+                    setRequestProperty("X-Vibe-Key", apiKey)
+                }
             }
 
             if (conn.responseCode == 200) {

@@ -23,13 +23,13 @@ class ChannelRepository(private val context: Context) {
         private const val KEY_LAST_CHANNEL_ID = "key_last_channel_id"
         private const val KEY_LAST_SYNC_TIME = "key_last_sync_time"
         private const val KEY_CATALOG_VERSION = "key_catalog_version"
-        private const val CURRENT_CATALOG_VERSION = 30
+        private const val CURRENT_CATALOG_VERSION = 31
         private const val CACHE_FILE_NAME = "channels_cache.json"
 
         // All active curated channels (formerly clamped to 13, now dynamic Edge-First)
         val ALLOWED_ELITE_IDS = emptySet<Int>()
 
-        const val MIN_CURATED_CATALOG_SIZE = 35
+        const val MIN_CURATED_CATALOG_SIZE = 15
 
         fun isAcceptedRemoteCatalog(parsedCount: Int, isCustomPlaylist: Boolean = false): Boolean {
             return if (isCustomPlaylist) parsedCount > 0 else parsedCount >= MIN_CURATED_CATALOG_SIZE

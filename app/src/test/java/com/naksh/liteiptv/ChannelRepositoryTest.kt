@@ -219,4 +219,19 @@ class ChannelRepositoryTest {
         assertEquals(0, channels[1].backupUrls.size)
         assertFalse(channels[1].isHealthy)
     }
+
+    @Test
+    fun testRemoteCatalogShrinkAndTruncationGuard() {
+        // Removing dead channels on server (e.g., 64 -> 40) must be accepted
+        assertTrue(com.naksh.liteiptv.data.ChannelRepository.isAcceptedRemoteCatalog(40, isCustomPlaylist = false))
+        assertTrue(com.naksh.liteiptv.data.ChannelRepository.isAcceptedRemoteCatalog(35, isCustomPlaylist = false))
+
+        // Corrupt/truncated curated sync (< 35) must still be rejected
+        assertFalse(com.naksh.liteiptv.data.ChannelRepository.isAcceptedRemoteCatalog(34, isCustomPlaylist = false))
+        assertFalse(com.naksh.liteiptv.data.ChannelRepository.isAcceptedRemoteCatalog(0, isCustomPlaylist = false))
+
+        // Custom user M3U/JSON playlists allow any non-empty channel count
+        assertTrue(com.naksh.liteiptv.data.ChannelRepository.isAcceptedRemoteCatalog(3, isCustomPlaylist = true))
+        assertFalse(com.naksh.liteiptv.data.ChannelRepository.isAcceptedRemoteCatalog(0, isCustomPlaylist = true))
+    }
 }

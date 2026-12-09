@@ -10,6 +10,7 @@ import android.os.VibratorManager
 import android.util.AttributeSet
 import android.view.GestureDetector
 import android.view.MotionEvent
+import android.view.ScaleGestureDetector
 import android.view.WindowManager
 import androidx.media3.ui.PlayerView
 import kotlin.math.abs
@@ -28,6 +29,23 @@ class CustomPlayerView @JvmOverloads constructor(
     var onToggleHud: (() -> Unit)? = null
     var onToggleAspectRatio: (() -> Unit)? = null
     var onChannelZap: ((delta: Int) -> Unit)? = null
+    var onLockedTap: (() -> Unit)? = null
+    var isTouchLocked: Boolean = false
+
+    private var videoScale = 1.0f
+
+    private val scaleGestureDetector = ScaleGestureDetector(
+        context,
+        object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            override fun onScale(detector: ScaleGestureDetector): Boolean {
+                if (isTouchLocked) return false
+                videoScale = (videoScale * detector.scaleFactor).coerceIn(1.0f, 2.5f)
+                applyVideoScale(videoScale)
+                gestureOverlay?.showZoom(videoScale)
+                return true
+            }
+        }
+    )
 
     private val gestureDetector = GestureDetector(context, this).apply {
         setOnDoubleTapListener(this@CustomPlayerView)
@@ -50,7 +68,26 @@ class CustomPlayerView @JvmOverloads constructor(
         context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
     }
 
+    fun resetZoom() {
+        videoScale = 1.0f
+        applyVideoScale(1.0f)
+    }
+
+    private fun applyVideoScale(scale: Float) {
+        val target = videoSurfaceView ?: return
+        target.scaleX = scale
+        target.scaleY = scale
+    }
+
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (!isTouchLocked) {
+            scaleGestureDetector.onTouchEvent(event)
+            if (scaleGestureDetector.isInProgress) {
+                currentGestureMode = GestureMode.NONE
+                return true
+            }
+        }
+
         if (gestureDetector.onTouchEvent(event)) {
             return true
         }
@@ -84,7 +121,7 @@ class CustomPlayerView @JvmOverloads constructor(
         distanceX: Float,
         distanceY: Float
     ): Boolean {
-        if (e1 == null) return false
+        if (isTouchLocked || scaleGestureDetector.isInProgress || e1 == null) return false
 
         val width = width.toFloat()
         val height = height.toFloat()
@@ -150,7 +187,7 @@ class CustomPlayerView @JvmOverloads constructor(
         velocityX: Float,
         velocityY: Float
     ): Boolean {
-        if (e1 == null) return false
+        if (isTouchLocked || e1 == null) return false
 
         // P0-UX-02: Do not intercept flings originating from screen edges (Android 15 Predictive Back zones)
         val edgeGuardPx = dpToPx(40)
@@ -175,13 +212,18 @@ class CustomPlayerView @JvmOverloads constructor(
     }
 
     override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
-        onToggleHud?.invoke()
+        if (isTouchLocked) {
+            onLockedTap?.invoke()
+        } else {
+            onToggleHud?.invoke()
+        }
         return true
     }
 
     override fun onSingleTapUp(e: MotionEvent): Boolean = false
 
     override fun onDoubleTap(e: MotionEvent): Boolean {
+        if (isTouchLocked) return false
         vibrateTick()
         onToggleAspectRatio?.invoke()
         return true

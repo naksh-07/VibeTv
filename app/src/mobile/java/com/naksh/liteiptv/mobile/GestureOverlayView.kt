@@ -128,6 +128,16 @@ class GestureOverlayView @JvmOverloads constructor(
         scheduleHide(1200L)
     }
 
+    fun showZoom(scaleFactor: Float) {
+        hideHandler.removeCallbacksAndMessages(null)
+        indicatorContainer.visibility = View.GONE
+
+        tvChannelPill.text = String.format(java.util.Locale.US, "Zoom %.1fx", scaleFactor)
+        channelPillContainer.visibility = View.VISIBLE
+
+        scheduleHide(900L)
+    }
+
     private fun scheduleHide(delayMs: Long = 800L) {
         hideHandler.postDelayed({
             indicatorContainer.visibility = View.GONE

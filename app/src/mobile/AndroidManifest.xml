@@ -8,13 +8,12 @@
 
     <application>
 
-        <!-- Home Activity (Default Launcher - Light Theme) -->
+        <!-- Home Activity (Default Launcher - Obsidian Theme, Adaptive Orientation) -->
         <activity
             android:name=".mobile.HomeActivity"
             android:exported="true"
             android:theme="@style/Theme.VibeTv.Mobile.Light"
             android:launchMode="singleTop"
-            android:screenOrientation="portrait"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden"
             android:windowSoftInputMode="adjustPan">
             <intent-filter>
