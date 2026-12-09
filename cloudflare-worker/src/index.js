@@ -100,7 +100,7 @@ async function handleChannels(request, url, env, ctx) {
   const cache = (typeof caches !== "undefined" && caches.default) ? caches.default : null;
   // Versioned cache key busts legacy cache immediately across all edge locations
   const cacheUrl = new URL(url.toString());
-  cacheUrl.searchParams.set("catalog_rev", "fast_elite_curated_v18");
+  cacheUrl.searchParams.set("catalog_rev", "fast_elite_curated_v19");
   const cacheKey = new Request(cacheUrl.toString(), request);
 
   if (cache) {
