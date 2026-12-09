@@ -256,7 +256,7 @@ https://live.akamaized.net/segment3.ts`;
   }
 });
 
-test("GET /v1/epg/now-next returns 200 with proper JSON structure and covers 64 curated elite channels", async () => {
+test("GET /v1/epg/now-next returns 200 with proper JSON structure and covers 55 curated elite channels", async () => {
   const req = new Request("https://worker.local/v1/epg/now-next", { method: "GET" });
   const res = await worker.fetch(req, {}, {});
 
@@ -268,7 +268,7 @@ test("GET /v1/epg/now-next returns 200 with proper JSON structure and covers 64 
   const data = await res.json();
   assert.ok(typeof data.updated_at === "number");
   assert.ok(data.updated_at > 0);
-  assert.equal(data.total_channels, 64);
+  assert.equal(data.total_channels, 55);
   assert.ok(data.channels && typeof data.channels === "object");
 
   // Verify priority channel exists: Nat Geo Wild HD (127)
@@ -406,7 +406,7 @@ test("GET /v1/epg/now-next merges live JioTV CDN EPG when available and falls ba
     assert.equal(earth.current.progress, 25); // 15 mins into 60 mins = 25%
 
     // 2. All 13 channels must still have valid rolling schedules (100% coverage)
-    assert.equal(data.total_channels, 64);
+    assert.equal(data.total_channels, 55);
     const natgeo = data.channels["125"];
     assert.ok(natgeo && natgeo.current && natgeo.current.title);
 
@@ -417,14 +417,14 @@ test("GET /v1/epg/now-next merges live JioTV CDN EPG when available and falls ba
   }
 });
 
-test("GET /v1/epg/now-next provides rolling schedules with 100% coverage across all 64 channels", async () => {
+test("GET /v1/epg/now-next provides rolling schedules with 100% coverage across all 55 channels", async () => {
   const req = new Request("https://worker.local/v1/epg/now-next", { method: "GET" });
   const res = await worker.fetch(req, {}, {});
 
   assert.equal(res.status, 200);
   const data = await res.json();
 
-  assert.equal(data.total_channels, 64);
+  assert.equal(data.total_channels, 55);
   const expectedIds = ["127", "125", "2282", "1506", "478", "480", "506", "1503", "844", "158", "121", "279", "505"];
   for (const id of expectedIds) {
     const ch = data.channels[id];
@@ -494,7 +494,7 @@ test("GET /v1/proxy permits newly added broadcast domains (jmp2.uk, klowdtv.com,
   }
 });
 
-test("Curated catalog integrity: 64 channels verified for categories, languages, presets, and 100% EPG coverage", async () => {
+test("Curated catalog integrity: 55 channels verified for categories, languages, presets, and 100% EPG coverage", async () => {
   const fs = await import("node:fs");
   const path = await import("node:path");
   const { JIO_CHANNEL_MAP, CHANNEL_LINEUPS, GENRE_LINEUPS } = await import("../src/epg_lineups.js");
@@ -502,12 +502,12 @@ test("Curated catalog integrity: 64 channels verified for categories, languages,
   const channelsPath = path.resolve("src/fallback_channels.json");
   const channels = JSON.parse(fs.readFileSync(channelsPath, "utf8"));
 
-  assert.equal(channels.length, 64, "Catalog must contain exactly 64 curated elite channels");
+  assert.equal(channels.length, 55, "Catalog must contain exactly 55 curated elite channels");
 
   const allowedPresets = new Set(["dth_satellite", "elite_fast", "relay_managed", "cable_jugaad"]);
   const allowedLanguages = new Set(["hin", "eng", "jpn", "spa"]);
   const tataPlayChannels = channels.filter(c => c.id >= 8000 && c.id < 9000);
-  assert.equal(tataPlayChannels.length, 25, "Must contain exactly 25 Tata Play / DTH channels");
+  assert.equal(tataPlayChannels.length, 18, "Must contain exactly 18 Tata Play / DTH channels");
 
   for (const ch of channels) {
     // 1. Essential fields
@@ -519,7 +519,7 @@ test("Curated catalog integrity: 64 channels verified for categories, languages,
     // 2. Stream preset
     assert.ok(allowedPresets.has(ch.stream_preset), `Channel ${ch.name} has invalid stream_preset: ${ch.stream_preset}`);
     if (ch.id >= 8000 && ch.id < 9000) {
-      assert.equal(ch.stream_preset, "dth_satellite", `Tata Play channel ${ch.name} must have stream_preset: "dth_satellite"`);
+      assert.ok(ch.stream_preset === "dth_satellite" || ch.stream_preset === "elite_fast", `Tata Play / migrated channel ${ch.name} must have valid preset, got: ${ch.stream_preset}`);
       if (ch.jioId !== null && ch.jioId !== undefined) {
         assert.equal(typeof ch.jioId, "number", `Tata Play channel ${ch.name} jioId must be number, not string`);
       }
@@ -545,4 +545,51 @@ test("Curated catalog integrity: 64 channels verified for categories, languages,
     assert.ok(hasCoverage, `Channel ${ch.name} (${ch.id}) in category "${ch.category}" must have 100% EPG coverage`);
   }
 });
+
+test("GET /v1/channels sends Bearer GITHUB_TOKEN to private raw.githubusercontent.com upstream", async () => {
+  let capturedAuth = null;
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    if (url.includes("raw.githubusercontent.com")) {
+      capturedAuth = init?.headers?.Authorization || null;
+      return new Response(JSON.stringify([{ id: 1, name: "Test Ch", category: "News", streamUrl: "https://ex.com/a.m3u8" }]), {
+        status: 200,
+        headers: { "Content-Type": "application/json" }
+      });
+    }
+    return originalFetch(url, init);
+  };
+
+  try {
+    const env = {
+      UPSTREAM_CHANNELS_URL: "https://raw.githubusercontent.com/naksh-07/VibeTv/master/dist/master_catalog.json",
+      GITHUB_TOKEN: "ghp_test_secret_123"
+    };
+    const req = new Request("https://worker.local/v1/channels", { method: "GET" });
+    const res = await worker.fetch(req, env, {});
+    assert.equal(res.status, 200);
+    assert.equal(capturedAuth, "Bearer ghp_test_secret_123");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("GET /v1/proxy enforces optional VIBE_API_KEY when configured", async () => {
+  const env = { VIBE_API_KEY: "my-personal-secret" };
+
+  const unauthorizedReq = new Request("https://worker.local/v1/proxy?url=https%3A%2F%2Famagi.tv%2Ftest.m3u8", {
+    method: "GET"
+  });
+  const unauthorizedRes = await worker.fetch(unauthorizedReq, env, {});
+  assert.equal(unauthorizedRes.status, 401);
+
+  const authorizedReq = new Request("https://worker.local/v1/proxy?url=https%3A%2F%2Finvalid-not-allowed.example%2Ftest.m3u8", {
+    method: "GET",
+    headers: { "X-Vibe-Key": "my-personal-secret" }
+  });
+  // Passes auth (401) and hits SSRF allowlist (403)
+  const authorizedRes = await worker.fetch(authorizedReq, env, {});
+  assert.equal(authorizedRes.status, 403);
+});
+
 

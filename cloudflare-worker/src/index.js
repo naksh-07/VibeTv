@@ -14,7 +14,7 @@ import { JIO_CHANNEL_MAP, PLUTO_CHANNEL_MAP, CHANNEL_LINEUPS, GENRE_LINEUPS } fr
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Range, Authorization, User-Agent",
+  "Access-Control-Allow-Headers": "Content-Type, Range, Authorization, User-Agent, X-Vibe-Key",
   "Access-Control-Max-Age": "86400"
 };
 
@@ -75,7 +75,7 @@ export default {
 
       // 5. Stream Proxy Endpoint (/v1/proxy, /v1/proxy.m3u8, /v1/proxy/playlist.m3u8)
       if (url.pathname.startsWith("/v1/proxy")) {
-        return await handleProxy(request, url);
+        return await handleProxy(request, url, env);
       }
 
       // 6. 404 Route
@@ -100,7 +100,7 @@ async function handleChannels(request, url, env, ctx) {
   const cache = (typeof caches !== "undefined" && caches.default) ? caches.default : null;
   // Versioned cache key busts legacy cache immediately across all edge locations
   const cacheUrl = new URL(url.toString());
-  cacheUrl.searchParams.set("catalog_rev", "fast_elite_curated_v15");
+  cacheUrl.searchParams.set("catalog_rev", "fast_elite_curated_v17");
   const cacheKey = new Request(cacheUrl.toString(), request);
 
   if (cache) {
@@ -115,8 +115,12 @@ async function handleChannels(request, url, env, ctx) {
   let channels = [];
 
   try {
+    const upstreamHeaders = { "User-Agent": DEFAULT_USER_AGENT };
+    if (env.GITHUB_TOKEN && upstreamUrl.includes("raw.githubusercontent.com")) {
+      upstreamHeaders["Authorization"] = `Bearer ${env.GITHUB_TOKEN}`;
+    }
     const upstreamResp = await fetch(upstreamUrl, {
-      headers: { "User-Agent": DEFAULT_USER_AGENT }
+      headers: upstreamHeaders
     });
     if (upstreamResp.ok) {
       channels = await upstreamResp.json();
@@ -1167,7 +1171,18 @@ async function fetchViaTcpSocket(targetUrl, customHeaders, timeoutMs = 6500) {
 /**
  * Handle /v1/proxy with Best-in-Breed Manifest-Only Passthrough, TCP Socket & Geo Spoofing
  */
-async function handleProxy(request, url) {
+async function handleProxy(request, url, env = {}) {
+  // Optional shared secret check when VIBE_API_KEY is configured in Worker environment
+  if (env.VIBE_API_KEY) {
+    const providedKey = request.headers.get("X-Vibe-Key") || url.searchParams.get("key") || "";
+    if (providedKey !== env.VIBE_API_KEY) {
+      return new Response(JSON.stringify({ error: "Unauthorized proxy access" }), {
+        status: 401,
+        headers: { ...CORS_HEADERS, "Content-Type": "application/json" }
+      });
+    }
+  }
+
   const target = url.searchParams.get("url");
   if (!target || !target.startsWith("http")) {
     return new Response(JSON.stringify({ error: "Missing or invalid url parameter" }), {
