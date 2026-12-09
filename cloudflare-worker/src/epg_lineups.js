@@ -40,7 +40,11 @@ export const JIO_CHANNEL_MAP = {
   8026: 142  // B4U Movies
 };
 
-export const PLUTO_CHANNEL_MAP = {};
+export const PLUTO_CHANNEL_MAP = {
+  2515: "60d356a534f63f000850cdd7", // Top Gear
+  1250: "5cb0cae7a461406ffe3f5213", // Paramount Movie Channel
+  1050: "654932fa4d6d8f00084c4723"  // WB TV Movies
+};
 
 export const GENRE_LINEUPS = {
   "Kids & Animation": [

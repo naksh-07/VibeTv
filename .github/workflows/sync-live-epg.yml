@@ -1,0 +1,36 @@
+name: Sync Real Live EPG (22 Channels)
+
+on:
+  schedule:
+    - cron: '0 */6 * * *' # Runs automatically every 6 hours
+  workflow_dispatch:      # Manual trigger anytime from GitHub Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  sync-live-epg:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          ref: vibetv-mobile
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Fetch Real-Time EPG (Pluto + JioTV + XMLTV)
+        run: |
+          python tools/sync_live_epg.py
+
+      - name: Commit and Push Live EPG
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "chore(epg): auto-sync live 24h EPG [skip ci]"
+          file_pattern: "dist/epg_live.json"
+          commit_user_name: "github-actions[bot]"
+          commit_user_email: "github-actions[bot]@users.noreply.github.com"
