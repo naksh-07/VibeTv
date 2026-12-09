@@ -30,7 +30,7 @@
                 android:layout_height="wrap_content"
                 android:text="VIBE"
                 android:textColor="@color/text_primary"
-                android:textSize="22sp"
+                android:textSize="20sp"
                 android:textStyle="bold"
                 android:letterSpacing="0.04" />
 
@@ -38,8 +38,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="TV"
-                android:textColor="@color/accent_indigo"
-                android:textSize="22sp"
+                android:textColor="@color/text_secondary"
+                android:textSize="20sp"
                 android:textStyle="bold"
                 android:letterSpacing="0.04" />
 
@@ -56,47 +56,59 @@
                 android:paddingEnd="6dp"
                 android:paddingTop="2dp"
                 android:paddingBottom="2dp"
-                android:layout_marginStart="8dp" />
+                android:layout_marginStart="6dp"
+                android:visibility="gone" />
         </LinearLayout>
 
-        <!-- Channel Count Badge -->
+        <!-- Channel Count Badge (Hidden for Minimal Look) -->
         <TextView
             android:id="@+id/tvHomeTotalCount"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_pill_light"
-            android:text="114 Channels"
+            android:text="22 Channels"
             android:textColor="@color/text_secondary"
-            android:textSize="11sp"
+            android:textSize="10sp"
             android:textStyle="bold"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
             android:paddingTop="4dp"
-            android:paddingBottom="4dp" />
+            android:paddingBottom="4dp"
+            android:visibility="gone" />
 
     <!-- TV Guide / Programme Catalogue Button -->
         <ImageView
             android:id="@+id/ivHomeTvGuide"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:src="@drawable/ic_calendar_guide"
             android:tint="@color/accent_indigo"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:padding="12dp"
-            android:layout_marginStart="4dp"
+            android:padding="9dp"
+            android:layout_marginStart="2dp"
             android:contentDescription="24h TV Guide and Programme Catalogue" />
 
-    <!-- Cloud Sync / Refresh Button (P1-17: 48x48dp touch target) -->
+    <!-- Cloud Sync / Refresh Button -->
         <ImageView
             android:id="@+id/ivHomeSync"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:src="@drawable/ic_sync"
             android:tint="@color/accent_indigo"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:padding="12dp"
-            android:layout_marginStart="4dp"
+            android:padding="9dp"
             android:contentDescription="Sync Channels from Cloud" />
+
+    <!-- Personal Settings Button -->
+        <ImageView
+            android:id="@+id/ivHomeSettings"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:src="@drawable/ic_settings"
+            android:tint="@color/accent_indigo"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:padding="9dp"
+            android:contentDescription="App Settings" />
     </LinearLayout>
 
     <!-- 2. Search Bar (Floating White Pill) -->
@@ -150,7 +162,47 @@
             android:background="?attr/selectableItemBackgroundBorderless" />
     </LinearLayout>
 
-    <!-- 2b. Linguistic Pillar Chips (Hindi, English, Subtitled, All) -->
+    <!-- Clean 2-Tab Segmented Switcher: Live | Today's Top 5 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:orientation="horizontal"
+        android:background="@drawable/bg_search_light"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="10dp"
+        android:padding="3dp">
+
+        <TextView
+            android:id="@+id/tabLiveChannels"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="Live"
+            android:textColor="@color/black"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:background="@drawable/bg_pill_light"
+            android:backgroundTint="@color/white"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <TextView
+            android:id="@+id/tabDailyTop5"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="Today's Top 5"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:clickable="true"
+            android:focusable="true" />
+    </LinearLayout>
+
+    <!-- 2b. Linguistic Pillar Chips (Hidden for 22-channel Minimal UI) -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvHomePillars"
         android:layout_width="match_parent"
@@ -159,9 +211,10 @@
         android:clipToPadding="false"
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
-        android:layout_marginBottom="8dp" />
+        android:layout_marginBottom="8dp"
+        android:visibility="gone" />
 
-    <!-- 3. Category Horizontal Chips -->
+    <!-- 3. Category Horizontal Chips (Hidden for 22-channel Minimal UI) -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvHomeCategories"
         android:layout_width="match_parent"
@@ -170,9 +223,10 @@
         android:clipToPadding="false"
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
-        android:layout_marginBottom="10dp" />
+        android:layout_marginBottom="10dp"
+        android:visibility="gone" />
 
-    <!-- 4. True Cinematic Apple TV Spotlight Hero Showcase -->
+    <!-- 4. Hero Spotlight (Hidden for Minimal UI) -->
     <LinearLayout
         android:id="@+id/cardResumeLastWatched"
         android:layout_width="match_parent"
@@ -189,7 +243,8 @@
         android:paddingBottom="14dp"
         android:elevation="4dp"
         android:clickable="true"
-        android:focusable="true">
+        android:focusable="true"
+        android:visibility="gone">
 
         <!-- Top Header inside Hero Banner: Badges & Live Status -->
         <LinearLayout
@@ -404,6 +459,61 @@
                 android:clipToPadding="false"
                 android:nestedScrollingEnabled="true"
                 android:scrollbars="vertical" />
+
+            <!-- Today's Top 5 Planner View (Zero Weekly Clutter) -->
+            <ScrollView
+                android:id="@+id/svHomeTop5"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="4dp"
+                android:paddingBottom="24dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Worth Watching Today"
+                        android:textColor="@color/text_primary"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Curated Top 5 · Plan your watch time &amp; close the app"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp"
+                        android:layout_marginTop="2dp"
+                        android:layout_marginBottom="14dp" />
+
+                    <LinearLayout
+                        android:id="@+id/llTop5List"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+
+                    <TextView
+                        android:id="@+id/btnOpenFullGuideFromTop5"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:gravity="center"
+                        android:text="View Full 24h Schedule →"
+                        android:textColor="@color/text_primary"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        android:background="@drawable/bg_card_light"
+                        android:layout_marginTop="12dp"
+                        android:clickable="true"
+                        android:focusable="true" />
+                </LinearLayout>
+            </ScrollView>
 
         </FrameLayout>
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

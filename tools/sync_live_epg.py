@@ -241,7 +241,125 @@ def main():
     with open("dist/epg_live.json", "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False)
 
+    # Generate Daily Top 5 Picks (zero weekly clutter)
+    highlights = build_daily_top_5(channels, epg_channels)
+    with open("dist/epg_highlights.json", "w", encoding="utf-8") as f:
+        json.dump(highlights, f, indent=2, ensure_ascii=False)
+
     print(f"Saved dist/epg_live.json: {len(epg_channels)}/{len(channels)} channels mapped with real EPG.")
+    print(f"Saved dist/epg_highlights.json: {len(highlights['daily_top_5'])} Daily Top 5 picks.")
+
+
+ACCLAIMED_SHOWS = [
+    ("planet earth", "Iconic BBC wildlife cinematography"),
+    ("blue planet", "Deep ocean natural history"),
+    ("dynasties", "BBC wildlife drama"),
+    ("frozen planet", "Polar wilderness epic"),
+    ("cosmos", "Space & astrophysics landmark"),
+    ("forged in fire", "Master bladesmith competition"),
+    ("raja rasoi", "Indian royal culinary history"),
+    ("tagore", "Classic Indian literary storytelling"),
+    ("mythbusters", "Hands-on science experiments"),
+    ("drain the oceans", "3D underwater archaeology"),
+    ("lost cities", "Archaeological expedition"),
+    ("lost treasures", "Ancient history investigation"),
+    ("top gear", "Classic automotive road trips"),
+    ("river monsters", "Freshwater expedition"),
+    ("demon slayer", "Top-rated anime arc"),
+    ("naruto", "Classic anime series"),
+    ("the godfather", "All-time cinema classic"),
+    ("inception", "Sci-fi thriller masterpiece"),
+    ("dark knight", "Landmark superhero cinema"),
+    ("gladiator", "Epic historical drama"),
+    ("interstellar", "Sci-fi space epic"),
+    ("how it's made", "Satisfying engineering deep-dive"),
+    ("how it is made", "Satisfying engineering deep-dive"),
+    ("stephen hawking", "Theoretical physics documentary"),
+    ("james webb", "Deep space telescope discoveries"),
+    ("quantum", "Frontier physics & reality"),
+    ("uncharted", "Culinary & culture expedition"),
+    ("safari", "Live wilderness wildlife"),
+]
+
+
+def format_ist(ms):
+    ist_sec = (ms / 1000.0) + (5.5 * 3600)
+    dt = datetime.fromtimestamp(ist_sec, tz=timezone.utc)
+    return dt.strftime("%I:%M %p").lstrip("0")
+
+
+def build_daily_top_5(channels, epg_channels):
+    now_ms = int(time.time() * 1000)
+    horizon_ms = now_ms + 24 * 3600_000
+    ch_map = {c["id"]: c for c in channels}
+
+    candidates = []
+    for cid_str, shows in epg_channels.items():
+        cid = int(cid_str)
+        ch = ch_map.get(cid)
+        if not ch:
+            continue
+        for sh in shows:
+            st, en = sh.get("start", 0), sh.get("end", 0)
+            if en <= now_ms or st > horizon_ms:
+                continue
+            title = (sh.get("title") or "").strip()
+            if not title or title.lower() in ("live broadcast", "to be announced", "tba"):
+                continue
+
+            low = (title + " " + (sh.get("desc") or "")).lower()
+            score = 10
+            reason = f"{ch.get('category', 'Featured')} pick"
+            for kw, rsn in ACCLAIMED_SHOWS:
+                if kw in low:
+                    score += 50
+                    reason = rsn
+                    break
+
+            # Boost prime evening / night IST hours (6 PM - 11:30 PM)
+            ist_hour = int(((st / 1000.0 + 5.5 * 3600) % 86400) // 3600)
+            if 18 <= ist_hour <= 23:
+                score += 20
+            elif 8 <= ist_hour < 18:
+                score += 10
+
+            # Slight boost for upcoming within next 12h so user can plan today
+            if st >= now_ms and st <= now_ms + 12 * 3600_000:
+                score += 12
+
+            candidates.append({
+                "channel_id": cid,
+                "channel_name": ch.get("name"),
+                "language": ch.get("language"),
+                "title": title,
+                "desc": (sh.get("desc") or "")[:140],
+                "reason": reason,
+                "start": st,
+                "end": en,
+                "start_time_str": format_ist(st),
+                "score": score,
+            })
+
+    # Sort by score desc, pick at most 1 per channel for diversity, max 5
+    candidates.sort(key=lambda x: (-x["score"], x["start"]))
+    top5 = []
+    used_channels = set()
+    for item in candidates:
+        if item["channel_id"] in used_channels:
+            continue
+        used_channels.add(item["channel_id"])
+        item.pop("score", None)
+        top5.append(item)
+        if len(top5) == 5:
+            break
+
+    # Sort final Top 5 chronologically by start time for clean day-planning
+    top5.sort(key=lambda x: x["start"])
+    return {
+        "generated_at": now_ms,
+        "timezone": "Asia/Kolkata",
+        "daily_top_5": top5,
+    }
 
 
 if __name__ == "__main__":

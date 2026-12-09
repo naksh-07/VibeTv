@@ -83,6 +83,12 @@ class HomeChannelAdapter(
             holder.tvLiveShowTitle.visibility = View.VISIBLE
             holder.pbLiveProgress.progress = currentShow.progress.coerceIn(0, 100)
             holder.pbLiveProgress.visibility = View.VISIBLE
+            val nextShow = schedule?.next
+            if (nextShow != null && nextShow.title.isNotBlank()) {
+                val minsLeft = currentShow.endsInMinutes
+                val prefix = if (minsLeft > 0) "${minsLeft}m left · " else ""
+                holder.tvCategory.text = "${prefix}Next: ${nextShow.title}"
+            }
         } else {
             val fallbackLabel = channel.jioId?.let { liveShowMap[it] }
             if (!fallbackLabel.isNullOrBlank()) {
@@ -132,6 +138,13 @@ class HomeChannelAdapter(
     override fun getItemCount(): Int = channels.size
 
     fun getSchedule(channelId: Int): ChannelSchedule? = schedulesMap[channelId]
+
+    fun refreshChannel(channelId: Int) {
+        val index = channels.indexOfFirst { it.id == channelId }
+        if (index != -1) {
+            notifyItemChanged(index)
+        }
+    }
 
     fun setSchedule(channelId: Int, schedule: ChannelSchedule) {
         schedulesMap[channelId] = schedule

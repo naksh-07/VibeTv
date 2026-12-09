@@ -23,11 +23,17 @@ class ChannelRepository(private val context: Context) {
         private const val KEY_LAST_CHANNEL_ID = "key_last_channel_id"
         private const val KEY_LAST_SYNC_TIME = "key_last_sync_time"
         private const val KEY_CATALOG_VERSION = "key_catalog_version"
-        private const val CURRENT_CATALOG_VERSION = 27
+        private const val CURRENT_CATALOG_VERSION = 30
         private const val CACHE_FILE_NAME = "channels_cache.json"
 
         // All active curated channels (formerly clamped to 13, now dynamic Edge-First)
         val ALLOWED_ELITE_IDS = emptySet<Int>()
+
+        const val MIN_CURATED_CATALOG_SIZE = 35
+
+        fun isAcceptedRemoteCatalog(parsedCount: Int, isCustomPlaylist: Boolean = false): Boolean {
+            return if (isCustomPlaylist) parsedCount > 0 else parsedCount >= MIN_CURATED_CATALOG_SIZE
+        }
     }
 
     /**
@@ -141,16 +147,21 @@ class ChannelRepository(private val context: Context) {
 
     /**
      * Background remote playlist sync:
-     * Queries Cloudflare Worker endpoint /v1/channels (or fallback raw Github url).
-     * Validates and persists new channel list to disk cache atomically.
+     * Queries custom playlist URL (if configured), or Cloudflare Worker /v1/channels (plus fallback raw Github url).
+     * Validates (min 35 channels on curated sync to prevent truncation while allowing dead-channel pruning)
+     * and persists to disk cache atomically.
      */
     suspend fun syncRemoteChannels(
-        workerBaseUrl: String = NetworkConfig.DEFAULT_WORKER_URL
+        workerBaseUrl: String = NetworkConfig.getWorkerBaseUrl(context)
     ): Result<List<Channel>> = withContext(Dispatchers.IO) {
-        val endpoints = listOf(
-            "$workerBaseUrl/v1/channels",
-            NetworkConfig.DEFAULT_PLAYLIST_URL
-        )
+        val customUrl = NetworkConfig.getCustomPlaylistUrl(context)
+        val resolvedWorker = workerBaseUrl.trimEnd('/')
+        val apiKey = NetworkConfig.getWorkerApiKey(context)
+        val endpoints = if (customUrl.isNotBlank()) {
+            listOf(customUrl, "$resolvedWorker/v1/channels", NetworkConfig.DEFAULT_PLAYLIST_URL)
+        } else {
+            listOf("$resolvedWorker/v1/channels", NetworkConfig.DEFAULT_PLAYLIST_URL)
+        }
 
         var lastError: Exception? = null
 
@@ -163,18 +174,37 @@ class ChannelRepository(private val context: Context) {
                     connectTimeout = 8000
                     readTimeout = 8000
                     setRequestProperty("User-Agent", NetworkConfig.USER_AGENT)
-                    setRequestProperty("Accept", "application/json")
+                    setRequestProperty("Accept", "application/json, audio/x-mpegurl, */*")
+                    if (apiKey.isNotBlank() && endpoint.startsWith(resolvedWorker)) {
+                        setRequestProperty("X-Vibe-Key", apiKey)
+                    }
                 }
 
                 if (conn.responseCode == HttpURLConnection.HTTP_OK) {
-                    val jsonStr = conn.inputStream.bufferedReader().use { it.readText() }
-                    val parsed = parseChannelsJson(jsonStr)
+                    val rawBody = conn.inputStream.bufferedReader().use { it.readText() }
+                    val isCustomEndpoint = (customUrl.isNotBlank() && endpoint == customUrl)
+                    val trimmed = rawBody.trimStart()
+                    val parsed = if (trimmed.startsWith("#EXTM3U")) {
+                        parseM3uAll(BufferedReader(java.io.StringReader(rawBody)))
+                    } else {
+                        parseChannelsJson(rawBody)
+                    }
 
-                    if (parsed.size >= 35 && (channels.isEmpty() || parsed.size >= channels.size)) {
+                    val isValidPayload = isAcceptedRemoteCatalog(
+                        parsedCount = parsed.size,
+                        isCustomPlaylist = isCustomEndpoint
+                    )
+
+                    if (isValidPayload) {
+                        val cachePayload = if (trimmed.startsWith("#EXTM3U")) {
+                            serializeChannelsToJson(parsed)
+                        } else {
+                            rawBody
+                        }
                         // Atomic disk cache write
                         val cacheFile = File(context.filesDir, CACHE_FILE_NAME)
                         val tmpFile = File(context.filesDir, "$CACHE_FILE_NAME.tmp")
-                        tmpFile.writeText(jsonStr)
+                        tmpFile.writeText(cachePayload)
                         tmpFile.renameTo(cacheFile)
 
                         // Update in-memory state
@@ -184,6 +214,8 @@ class ChannelRepository(private val context: Context) {
                         prefs.edit().putInt(KEY_CATALOG_VERSION, CURRENT_CATALOG_VERSION).apply()
 
                         return@withContext Result.success(parsed)
+                    } else {
+                        lastError = Exception("Rejected truncated payload (${parsed.size} channels) from $endpoint")
                     }
                 } else {
                     lastError = Exception("HTTP error: ${conn.responseCode} on $endpoint")
@@ -196,6 +228,71 @@ class ChannelRepository(private val context: Context) {
         }
 
         return@withContext Result.failure(lastError ?: Exception("Unknown network sync failure"))
+    }
+
+    fun clearCacheAndReload(): List<Channel> {
+        val cacheFile = File(context.filesDir, CACHE_FILE_NAME)
+        if (cacheFile.exists()) cacheFile.delete()
+        try {
+            com.naksh.liteiptv.data.epg.EpgDatabaseHelper.getInstance(context).clearAll()
+        } catch (_: Exception) {}
+        channels.clear()
+        return loadChannels()
+    }
+
+    private fun serializeChannelsToJson(list: List<Channel>): String {
+        val arr = JSONArray()
+        for (ch in list) {
+            val obj = org.json.JSONObject()
+            obj.put("id", ch.id)
+            obj.put("name", ch.name)
+            obj.put("category", ch.category)
+            obj.put("streamUrl", ch.streamUrl)
+            ch.logo?.let { obj.put("logo", it) }
+            ch.country?.let { obj.put("country", it) }
+            ch.language?.let { obj.put("language", it) }
+            obj.put("isHealthy", ch.isHealthy)
+            arr.put(obj)
+        }
+        return arr.toString()
+    }
+
+    /**
+     * Parses every channel in a generic #EXTM3U playlist (for custom personal playlists).
+     */
+    fun parseM3uAll(reader: BufferedReader): List<Channel> {
+        val list = mutableListOf<Channel>()
+        var line: String?
+        var pendingName: String? = null
+        var pendingCategory = "General"
+        var pendingLogo: String? = null
+        var idCounter = 1
+
+        while (reader.readLine().also { line = it } != null) {
+            val l = line!!.trim()
+            if (l.startsWith("#EXTINF:")) {
+                val commaIdx = l.lastIndexOf(',')
+                val name = if (commaIdx != -1) l.substring(commaIdx + 1).trim() else ""
+                if (name.isNotBlank()) {
+                    pendingName = name
+                    pendingCategory = Regex("group-title=\"([^\"]+)\"").find(l)?.groupValues?.get(1)?.ifBlank { "General" } ?: "General"
+                    pendingLogo = Regex("tvg-logo=\"([^\"]+)\"").find(l)?.groupValues?.get(1)?.takeIf { it.isNotBlank() }
+                }
+            } else if (l.isNotEmpty() && !l.startsWith("#") && pendingName != null) {
+                list.add(
+                    Channel(
+                        id = idCounter++,
+                        name = pendingName,
+                        category = pendingCategory,
+                        streamUrl = l,
+                        logo = pendingLogo
+                    )
+                )
+                pendingName = null
+                pendingLogo = null
+            }
+        }
+        return list
     }
 
     fun getLastSyncTime(): Long {

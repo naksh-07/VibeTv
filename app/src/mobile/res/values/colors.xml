@@ -4,49 +4,42 @@
     <color name="black">#000000</color>
     <color name="white">#FFFFFF</color>
 
-    <!-- Apple TV Cozy Obsidian Glass Palette -->
-    <!-- Deep Charcoal Obsidian Canvas (Zero harsh pure-black, cinema aesthetic) -->
-    <color name="bg_canvas">#0B0D11</color>
-    <!-- Dark Acrylic Surfaces (Cards, Search bar, Bottom sheets) -->
-    <color name="surface_raised">#141720</color>
-    <!-- Elevated Translucent Slate (Unselected chips, progress tracks, pill backgrounds) -->
-    <color name="surface_muted">#1C202C</color>
-    <!-- Specular Glass Border (8% translucent white inner stroke) -->
-    <color name="border_hairline">#1AFFFFFF</color>
+    <!-- Apple TV Monochrome Minimal Palette (Pure Black & Clean Hairlines) -->
+    <color name="bg_canvas">#000000</color>
+    <color name="surface_raised">#141416</color>
+    <color name="surface_muted">#222226</color>
+    <color name="border_hairline">#1FFFFFFF</color>
 
-    <!-- High-Contrast Cinematic Typography (WCAG AAA Compliance against Obsidian) -->
-    <color name="text_primary">#F8FAFC</color>
-    <color name="text_secondary">#94A3B8</color>
-    <color name="text_tertiary">#64748B</color>
+    <!-- High-Contrast Typography -->
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#A1A1AA</color>
+    <color name="text_tertiary">#71717A</color>
 
-    <!-- Brand Accents -->
-    <!-- Luminous Crimson: Used for Live Badges, Broadcast Beacon -->
-    <color name="accent_live">#EF4444</color>
-    <!-- Electric Indigo: Active Linguistic Pillars, Verified Badges, Primary Actions -->
-    <color name="accent_indigo">#6366F1</color>
-    <color name="accent_indigo_light">#266366F1</color>
-    <!-- Warm Apple Amber: Favorites, Star Badges, Highlights -->
+    <!-- Monochrome Accents (Zero Crypto Indigo/Neon) -->
+    <color name="accent_live">#E11D48</color>
+    <color name="accent_indigo">#FFFFFF</color>
+    <color name="accent_indigo_light">#1FFFFFFF</color>
     <color name="accent_apple_amber">#F59E0B</color>
     <color name="accent_amber">#F59E0B</color>
 
     <!-- Translucent Overlay / Glassmorphism -->
     <color name="glass_white_translucent">#1AFFFFFF</color>
-    <color name="glass_dark_translucent">#990B0D11</color>
-    <color name="glass_dark_hud">#CC0B0D11</color>
-    <color name="glass_border_specular">#1AFFFFFF</color>
+    <color name="glass_dark_translucent">#CC000000</color>
+    <color name="glass_dark_hud">#E6000000</color>
+    <color name="glass_border_specular">#1FFFFFFF</color>
 
-    <!-- Legacy Compatibility Mappings for Existing Layouts -->
-    <color name="apple_bg_translucent">#CC0B0D11</color>
-    <color name="apple_hud_bg">#141720</color>
-    <color name="apple_card_normal">#141720</color>
-    <color name="apple_card_playing">#266366F1</color>
-    <color name="apple_card_focus">#1C202C</color>
-    <color name="apple_hairline">#1AFFFFFF</color>
-    <color name="apple_text_primary">#F8FAFC</color>
-    <color name="apple_text_secondary">#94A3B8</color>
-    <color name="apple_live_red">#EF4444</color>
-    <color name="apple_blue">#6366F1</color>
-    <color name="apple_badge_bg">#1C202C</color>
-    <color name="apple_badge_focus_bg">#266366F1</color>
-    <color name="apple_number_bg">#1C202C</color>
+    <!-- Legacy Compatibility Mappings -->
+    <color name="apple_bg_translucent">#CC000000</color>
+    <color name="apple_hud_bg">#141416</color>
+    <color name="apple_card_normal">#141416</color>
+    <color name="apple_card_playing">#26FFFFFF</color>
+    <color name="apple_card_focus">#222226</color>
+    <color name="apple_hairline">#1FFFFFFF</color>
+    <color name="apple_text_primary">#FFFFFF</color>
+    <color name="apple_text_secondary">#A1A1AA</color>
+    <color name="apple_live_red">#E11D48</color>
+    <color name="apple_blue">#FFFFFF</color>
+    <color name="apple_badge_bg">#222226</color>
+    <color name="apple_badge_focus_bg">#33FFFFFF</color>
+    <color name="apple_number_bg">#222226</color>
 </resources>

@@ -12,63 +12,64 @@
     android:focusable="true"
     android:clickable="true">
 
-    <!-- Top Row: Channel ID, Country Badge, SUB badge and LIVE indicator -->
+    <!-- Top Row: Hidden for Apple Minimal Look (kept for ID compatibility) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:gravity="center_vertical">
+        android:gravity="center_vertical"
+        android:visibility="gone">
 
         <TextView
             android:id="@+id/tvHomeChannelId"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:minHeight="22dp"
+            android:minHeight="20dp"
             android:gravity="center"
             android:background="@drawable/bg_pill_light"
             android:text="#1"
-            android:paddingStart="7dp"
-            android:paddingEnd="7dp"
+            android:paddingStart="5dp"
+            android:paddingEnd="5dp"
             android:paddingTop="2dp"
             android:paddingBottom="2dp"
             android:textColor="@color/text_secondary"
-            android:textSize="11sp"
+            android:textSize="10sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tvHomeChannelCountry"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:minHeight="22dp"
+            android:minHeight="20dp"
             android:gravity="center"
             android:background="@drawable/bg_pill_light"
             android:text="IN"
-            android:paddingStart="6dp"
-            android:paddingEnd="6dp"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
             android:paddingTop="2dp"
             android:paddingBottom="2dp"
             android:textColor="@color/text_secondary"
-            android:textSize="10sp"
+            android:textSize="9sp"
             android:textStyle="bold"
-            android:layout_marginStart="6dp" />
+            android:layout_marginStart="3dp" />
 
         <TextView
             android:id="@+id/tvHomeSubBadge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:minHeight="22dp"
+            android:minHeight="20dp"
             android:gravity="center"
             android:background="@drawable/bg_pill_light"
             android:backgroundTint="@color/accent_indigo_light"
             android:text="SUB"
             android:textColor="@color/accent_indigo"
-            android:textSize="9sp"
+            android:textSize="8sp"
             android:textStyle="bold"
-            android:paddingStart="6dp"
-            android:paddingEnd="6dp"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
             android:paddingTop="2dp"
             android:paddingBottom="2dp"
-            android:layout_marginStart="4dp"
+            android:layout_marginStart="3dp"
             android:visibility="gone" />
 
         <View
@@ -80,26 +81,26 @@
             android:id="@+id/tvHomeLiveBadge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:minHeight="20dp"
+            android:minHeight="18dp"
             android:gravity="center"
             android:background="@drawable/badge_background"
             android:backgroundTint="@color/accent_live"
-            android:text="● LIVE"
+            android:text="LIVE"
             android:textColor="@color/white"
-            android:textSize="9sp"
+            android:textSize="8sp"
             android:textStyle="bold"
-            android:paddingStart="7dp"
-            android:paddingEnd="7dp"
+            android:paddingStart="5dp"
+            android:paddingEnd="5dp"
             android:paddingTop="2dp"
             android:paddingBottom="2dp" />
 
         <ImageView
             android:id="@+id/ivHomeFavorite"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:padding="12dp"
-            android:layout_marginEnd="-10dp"
-            android:layout_marginTop="-10dp"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:padding="8dp"
+            android:layout_marginEnd="-6dp"
+            android:layout_marginTop="-6dp"
             android:src="@drawable/ic_star_outline"
             android:contentDescription="Favorite"
             android:background="?attr/selectableItemBackgroundBorderless"
@@ -191,7 +192,8 @@
             android:layout_height="18dp"
             android:src="@drawable/ic_play_arrow"
             android:contentDescription="Play"
-            android:tint="@color/accent_indigo" />
+            android:visibility="gone"
+            android:tint="@color/text_secondary" />
     </LinearLayout>
 
 </LinearLayout>

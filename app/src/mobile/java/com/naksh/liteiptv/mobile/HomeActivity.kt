@@ -2,6 +2,7 @@ package com.naksh.liteiptv.mobile
 
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -42,6 +43,7 @@ class HomeActivity : AppCompatActivity() {
     private lateinit var tvHomeTotalCount: TextView
     private lateinit var ivHomeSync: ImageView
     private lateinit var ivHomeTvGuide: ImageView
+    private lateinit var ivHomeSettings: ImageView
     private lateinit var etHomeSearch: EditText
     private lateinit var ivHomeClearSearch: ImageView
     private lateinit var rvHomePillars: RecyclerView
@@ -61,11 +63,17 @@ class HomeActivity : AppCompatActivity() {
     private lateinit var pillarAdapter: PillarChipAdapter
     private lateinit var categoryAdapter: CategoryChipAdapter
 
-    private var activePillar: String = "hindi" // Default to Hindi as per core invariant
+    private var activePillar: String = "all" // Show all 22 curated channels in minimal Live tab
     private var activeCategory: String = "All"
     private var searchQuery: String = ""
     private var lastWatchedChannel: Channel? = null
     private lateinit var favoritesManager: com.naksh.liteiptv.data.FavoritesManager
+
+    private lateinit var tabLiveChannels: TextView
+    private lateinit var tabDailyTop5: TextView
+    private lateinit var svHomeTop5: android.widget.ScrollView
+    private lateinit var llTop5List: LinearLayout
+    private lateinit var btnOpenFullGuideFromTop5: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -75,6 +83,7 @@ class HomeActivity : AppCompatActivity() {
         tvHomeTotalCount = findViewById(R.id.tvHomeTotalCount)
         ivHomeSync = findViewById(R.id.ivHomeSync)
         ivHomeTvGuide = findViewById(R.id.ivHomeTvGuide)
+        ivHomeSettings = findViewById(R.id.ivHomeSettings)
         etHomeSearch = findViewById(R.id.etHomeSearch)
         ivHomeClearSearch = findViewById(R.id.ivHomeClearSearch)
         rvHomePillars = findViewById(R.id.rvHomePillars)
@@ -89,6 +98,15 @@ class HomeActivity : AppCompatActivity() {
         swipeHomeRefresh = findViewById(R.id.swipeHomeRefresh)
         llHomeEmptyState = findViewById(R.id.llHomeEmptyState)
         rvHomeChannels = findViewById(R.id.rvHomeChannels)
+        tabLiveChannels = findViewById(R.id.tabLiveChannels)
+        tabDailyTop5 = findViewById(R.id.tabDailyTop5)
+        svHomeTop5 = findViewById(R.id.svHomeTop5)
+        llTop5List = findViewById(R.id.llTop5List)
+        btnOpenFullGuideFromTop5 = findViewById(R.id.btnOpenFullGuideFromTop5)
+
+        tabLiveChannels.setOnClickListener { switchHomeTab(showTop5 = false) }
+        tabDailyTop5.setOnClickListener { switchHomeTab(showTop5 = true) }
+        btnOpenFullGuideFromTop5.setOnClickListener { showEpgCatalogue() }
 
         // Android 15 Edge-to-Edge: Apply window insets for status & navigation bars
         val rootLayout = findViewById<View>(R.id.llHomeRoot)
@@ -124,6 +142,10 @@ class HomeActivity : AppCompatActivity() {
             showEpgCatalogue()
         }
 
+        ivHomeSettings.setOnClickListener {
+            showSettingsSheet()
+        }
+
         // 2. Load Channels (Local Cache / Bundled Assets)
         favoritesManager = com.naksh.liteiptv.data.FavoritesManager(this)
         repository = ChannelRepository(this)
@@ -157,7 +179,7 @@ class HomeActivity : AppCompatActivity() {
             isFavorite = { id -> favoritesManager.isFavorite(id) },
             onFavoriteClick = { channel ->
                 val isFav = favoritesManager.toggleFavorite(channel.id)
-                channelAdapter.notifyDataSetChanged()
+                channelAdapter.refreshChannel(channel.id)
                 rebuildPillarChips()
                 if (activePillar == "favorites") {
                     filterChannels()
@@ -166,7 +188,7 @@ class HomeActivity : AppCompatActivity() {
                 Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
             }
         )
-        rvHomeChannels.layoutManager = GridLayoutManager(this, 2)
+        rvHomeChannels.layoutManager = GridLayoutManager(this, calculateGridSpanCount())
         rvHomeChannels.adapter = channelAdapter
         rvHomeChannels.setHasFixedSize(true)
         rvHomeChannels.isNestedScrollingEnabled = true
@@ -354,6 +376,20 @@ class HomeActivity : AppCompatActivity() {
         }
     }
 
+    private fun calculateGridSpanCount(): Int {
+        val widthDp = resources.configuration.screenWidthDp
+        return when {
+            widthDp >= 900 -> 4
+            widthDp >= 600 -> 3
+            else -> 2
+        }
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        (rvHomeChannels.layoutManager as? GridLayoutManager)?.spanCount = calculateGridSpanCount()
+    }
+
     override fun onResume() {
         super.onResume()
         updateResumeCard()
@@ -469,6 +505,26 @@ class HomeActivity : AppCompatActivity() {
         startActivity(intent)
     }
 
+    private fun showSettingsSheet() {
+        val sheet = SettingsBottomSheet(
+            context = this,
+            onSaveAndSync = {
+                swipeHomeRefresh.isRefreshing = true
+                syncChannelsFromCloud(showToast = true)
+            },
+            onClearCache = {
+                allChannels = repository.clearCacheAndReload()
+                rebuildPillarChips()
+                rebuildCategoryChips()
+                filterChannels()
+                Toast.makeText(this, "Cache cleared. Reloading from cloud...", Toast.LENGTH_SHORT).show()
+                swipeHomeRefresh.isRefreshing = true
+                syncChannelsFromCloud(showToast = true)
+            }
+        )
+        sheet.show()
+    }
+
     private fun showEpgCatalogue(channelId: Int? = null) {
         if (allChannels.isEmpty()) return
         val targetId = channelId ?: lastWatchedChannel?.id ?: allChannels.first().id
@@ -482,5 +538,118 @@ class HomeActivity : AppCompatActivity() {
             }
         )
         sheet.show()
+    }
+
+    private fun switchHomeTab(showTop5: Boolean) {
+        if (showTop5) {
+            tabDailyTop5.setBackgroundResource(R.drawable.bg_pill_light)
+            tabDailyTop5.backgroundTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.white))
+            tabDailyTop5.setTextColor(getColor(R.color.black))
+            tabLiveChannels.background = null
+            tabLiveChannels.setTextColor(getColor(R.color.text_secondary))
+            rvHomeChannels.visibility = View.GONE
+            llHomeEmptyState.visibility = View.GONE
+            svHomeTop5.visibility = View.VISIBLE
+            loadDailyTop5()
+        } else {
+            tabLiveChannels.setBackgroundResource(R.drawable.bg_pill_light)
+            tabLiveChannels.backgroundTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.white))
+            tabLiveChannels.setTextColor(getColor(R.color.black))
+            tabDailyTop5.background = null
+            tabDailyTop5.setTextColor(getColor(R.color.text_secondary))
+            svHomeTop5.visibility = View.GONE
+            filterChannels()
+        }
+    }
+
+    private fun loadDailyTop5() {
+        llTop5List.removeAllViews()
+        val loading = TextView(this).apply {
+            text = "Loading Today's Top 5..."
+            setTextColor(getColor(R.color.text_secondary))
+            textSize = 13f
+            setPadding(4, 16, 4, 16)
+        }
+        llTop5List.addView(loading)
+
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            val picks = mutableListOf<org.json.JSONObject>()
+            try {
+                val url = java.net.URL("https://vibetv-backend.riyasaksena502.workers.dev/v1/epg/highlights")
+                val conn = (url.openConnection() as java.net.HttpURLConnection).apply {
+                    connectTimeout = 8000
+                    readTimeout = 8000
+                    setRequestProperty("User-Agent", com.naksh.liteiptv.data.NetworkConfig.USER_AGENT)
+                }
+                if (conn.responseCode == 200) {
+                    val body = conn.inputStream.bufferedReader().readText()
+                    val arr = org.json.JSONObject(body).optJSONArray("daily_top_5")
+                    if (arr != null) {
+                        for (i in 0 until arr.length()) {
+                            picks.add(arr.getJSONObject(i))
+                        }
+                    }
+                }
+                conn.disconnect()
+            } catch (_: Exception) {}
+
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                llTop5List.removeAllViews()
+                if (picks.isEmpty()) {
+                    val empty = TextView(this@HomeActivity).apply {
+                        text = "Unable to load Top 5 right now. Pull to refresh or open 24h Schedule below."
+                        setTextColor(getColor(R.color.text_secondary))
+                        textSize = 13f
+                        setPadding(4, 16, 4, 16)
+                    }
+                    llTop5List.addView(empty)
+                    return@withContext
+                }
+                val dp = resources.displayMetrics.density
+                for (item in picks) {
+                    val chId = item.optInt("channel_id", 0)
+                    val chName = item.optString("channel_name", "VibeTV")
+                    val title = item.optString("title", "")
+                    val timeStr = item.optString("start_time_str", "")
+                    val reason = item.optString("reason", "")
+
+                    val card = LinearLayout(this@HomeActivity).apply {
+                        orientation = LinearLayout.VERTICAL
+                        setBackgroundResource(R.drawable.bg_card_light)
+                        val p = (14 * dp).toInt()
+                        setPadding(p, p, p, p)
+                        val lp = LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT
+                        ).apply { bottomMargin = (10 * dp).toInt() }
+                        layoutParams = lp
+                        isClickable = true
+                        isFocusable = true
+                        setOnClickListener { if (chId > 0) openPlayer(chId) }
+                    }
+                    val meta = TextView(this@HomeActivity).apply {
+                        text = if (timeStr.isNotBlank()) "$timeStr · $chName" else chName
+                        setTextColor(getColor(R.color.text_secondary))
+                        textSize = 12f
+                    }
+                    val showTv = TextView(this@HomeActivity).apply {
+                        text = title
+                        setTextColor(getColor(R.color.text_primary))
+                        textSize = 15f
+                        setTypeface(null, android.graphics.Typeface.BOLD)
+                        setPadding(0, (3 * dp).toInt(), 0, (2 * dp).toInt())
+                    }
+                    val reasonTv = TextView(this@HomeActivity).apply {
+                        text = reason
+                        setTextColor(getColor(R.color.text_tertiary))
+                        textSize = 12f
+                    }
+                    card.addView(meta)
+                    card.addView(showTv)
+                    if (reason.isNotBlank()) card.addView(reasonTv)
+                    llTop5List.addView(card)
+                }
+            }
+        }
     }
 }

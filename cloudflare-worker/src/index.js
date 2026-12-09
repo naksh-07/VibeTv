@@ -68,6 +68,11 @@ export default {
         return await handleCatalogue(request, url, env, ctx);
       }
 
+      // 4c. Daily Top 5 Picks (/v1/epg/highlights) - zero weekly clutter
+      if (url.pathname === "/v1/epg/highlights") {
+        return await handleHighlights(request, url, env, ctx);
+      }
+
       // 5. EPG Endpoint (/v1/epg?channel_id=...)
       if (url.pathname === "/v1/epg") {
         return await handleEpg(request, url, env, ctx);
@@ -618,6 +623,48 @@ export function generateInstantSchedule(channels, now) {
 /**
  * Handle GET /v1/epg/now-next with Cloudflare Edge Caching (15-30 min SWR)
  */
+export async function handleHighlights(request, url, env, ctx) {
+  const highlightsUrl = "https://raw.githubusercontent.com/naksh-07/VibeTv/vibetv-mobile/dist/epg_highlights.json";
+  const nowMs = Date.now();
+  try {
+    const resp = await fetch(highlightsUrl, { headers: { "User-Agent": DEFAULT_USER_AGENT } });
+    if (resp.ok) {
+      const data = await resp.json();
+      if (Array.isArray(data?.daily_top_5) && data.daily_top_5.length > 0) {
+        return new Response(JSON.stringify(data), {
+          status: 200,
+          headers: { ...CORS_HEADERS, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300, s-maxage=600" }
+        });
+      }
+    }
+  } catch (_) {}
+
+  const pickIds = [480, 125, 121, 2000, 2515];
+  const top5 = pickIds
+    .map(id => fallbackChannels.find(c => c.id === id))
+    .filter(Boolean)
+    .map(ch => {
+      const sched = generateRollingSchedule(ch, nowMs);
+      const show = sched.current.progress > 75 ? sched.next : sched.current;
+      return {
+        channel_id: ch.id,
+        channel_name: cleanChannelName(ch.name),
+        language: ch.language,
+        title: show.title,
+        desc: "",
+        reason: `${ch.category} pick`,
+        start: show.start,
+        end: show.end,
+        start_time_str: formatISTTimeString(show.start)
+      };
+    });
+
+  return new Response(JSON.stringify({ generated_at: nowMs, timezone: "Asia/Kolkata", daily_top_5: top5 }), {
+    status: 200,
+    headers: { ...CORS_HEADERS, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=180, s-maxage=300" }
+  });
+}
+
 export async function handleNowNext(request, url, env, ctx) {
   const cache = (typeof caches !== "undefined" && caches.default) ? caches.default : null;
   const cacheKey = new Request(url.toString(), request);

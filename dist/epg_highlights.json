@@ -1,0 +1,61 @@
+{
+  "generated_at": 1796832417469,
+  "timezone": "Asia/Kolkata",
+  "daily_top_5": [
+    {
+      "channel_id": 121,
+      "channel_name": "History TV18 HD",
+      "language": "hin",
+      "title": "Forged in Fire",
+      "desc": "Top bladesmiths from different walks of life compete to create the best weapons and prove their effectiveness in a series of daunting challe",
+      "reason": "Master bladesmith competition",
+      "start": 1796830200000,
+      "end": 1796833200000,
+      "start_time_str": "9:00 PM"
+    },
+    {
+      "channel_id": 480,
+      "channel_name": "Sony BBC Earth HD",
+      "language": "hin",
+      "title": "Planet Earth III",
+      "desc": "Sir David Attenborough explores the wilderness to experience incredible flora and fauna thriving in habitats ranging from frigid mountain ra",
+      "reason": "Iconic BBC wildlife cinematography",
+      "start": 1796831340000,
+      "end": 1796834280000,
+      "start_time_str": "9:19 PM"
+    },
+    {
+      "channel_id": 506,
+      "channel_name": "Travelxp HD",
+      "language": "hin",
+      "title": "Timeless Tamil Nadu",
+      "desc": "The presenter showcases Tamil Nadu's timeless allure and rich heritage, offering unforgettable experiences for visitors to explore and cheri",
+      "reason": "Travel & Culture pick",
+      "start": 1796833800000,
+      "end": 1796835600000,
+      "start_time_str": "10:00 PM"
+    },
+    {
+      "channel_id": 127,
+      "channel_name": "National Geographic Wild HD",
+      "language": "eng",
+      "title": "Killer Safari",
+      "desc": "Life in the African jungle is a constant, brutal game of survival, where motherly instincts, fierce and unbreakable, ultimately rule.",
+      "reason": "Live wilderness wildlife",
+      "start": 1796839620000,
+      "end": 1796842260000,
+      "start_time_str": "11:37 PM"
+    },
+    {
+      "channel_id": 2000,
+      "channel_name": "Epic TV",
+      "language": "hin",
+      "title": "Rajvansh: Dynasties of India",
+      "desc": "The host sheds light on several kingdoms in ancient India while also exploring the history of their dynasties.",
+      "reason": "BBC wildlife drama",
+      "start": 1796845800000,
+      "end": 1796846400000,
+      "start_time_str": "1:20 AM"
+    }
+  ]
+}
