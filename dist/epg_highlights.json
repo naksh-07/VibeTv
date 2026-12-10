@@ -1,61 +1,61 @@
 {
-  "generated_at": 1796832820711,
+  "generated_at": 1796887646561,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
+    {
+      "channel_id": 2000,
+      "channel_name": "Epic TV",
+      "language": "hin",
+      "title": "Raja Rasoi Aur Andaaz Anokha",
+      "desc": "A renowned Indian chef shares the recipes of a variety of mouthwatering dishes and demonstrates the steps involved in their preparation.",
+      "reason": "Indian royal culinary history",
+      "start": 1796889000000,
+      "end": 1796890500000,
+      "start_time_str": "1:20 PM"
+    },
     {
       "channel_id": 121,
       "channel_name": "History TV18 HD",
       "language": "hin",
       "title": "Forged In Fire Tournament Of Champions",
-      "desc": "Discover the skilled smith who passes three gruelling challenges in order to win 20,000 dollars for themselves and $10,000 in forging equipm",
+      "desc": "Elite bladesmiths gather at Texarkana's Bill Moran School, America's oldest bladesmithing institution where the three top artisans face grue",
       "reason": "Master bladesmith competition",
-      "start": 1796830200000,
-      "end": 1796833200000,
-      "start_time_str": "9:00 PM"
-    },
-    {
-      "channel_id": 480,
-      "channel_name": "Sony BBC Earth HD",
-      "language": "hin",
-      "title": "Planet Earth III",
-      "desc": "Sir David Attenborough explores the dangerous frontiers created by the world's coasts, where animals fight for survival amidst constant chan",
-      "reason": "Iconic BBC wildlife cinematography",
-      "start": 1796831340000,
-      "end": 1796834280000,
-      "start_time_str": "9:19 PM"
+      "start": 1796897700000,
+      "end": 1796900400000,
+      "start_time_str": "3:45 PM"
     },
     {
       "channel_id": 1503,
       "channel_name": "Animal Planet HD",
       "language": "eng",
-      "title": "Super Snakes",
-      "desc": "The presenter focuses on a variety of lethal snakes whose killer instincts, bites and skills help them subdue prey and thrive in the wild.",
+      "title": "Battle of the Alphas",
+      "desc": "Animals know some intelligent strategies to avoid becoming a meal in the deadly wilderness where everything is on the menu.",
       "reason": "Wildlife & Nature pick",
-      "start": 1796833800000,
-      "end": 1796837400000,
-      "start_time_str": "10:00 PM"
+      "start": 1796905800000,
+      "end": 1796907600000,
+      "start_time_str": "6:00 PM"
     },
     {
       "channel_id": 844,
       "channel_name": "Discovery HD",
       "language": "eng",
-      "title": "فيل ذا بيرن; Naked and Afraid",
-      "desc": "Two superfans battle oppressive heat and relentless insect attacks in Guyana's scorching savannah. Severe dehydration forces a desperate fan",
+      "title": "Las Montañas Rocosas de Canadá",
+      "desc": "In the Canadian Rockies, Bear Grylls tackles survival situations that include being buried alive in an avalanche, swimming in an icy lake an",
       "reason": "Science & Exploration pick",
-      "start": 1796833800000,
-      "end": 1796837400000,
-      "start_time_str": "10:00 PM"
+      "start": 1796905800000,
+      "end": 1796909400000,
+      "start_time_str": "6:00 PM"
     },
     {
-      "channel_id": 2000,
-      "channel_name": "Epic TV",
+      "channel_id": 480,
+      "channel_name": "Sony BBC Earth HD",
       "language": "hin",
-      "title": "Rajvansh: Dynasties of India",
-      "desc": "The host sheds light on several kingdoms in ancient India while also exploring the history of their dynasties.",
-      "reason": "BBC wildlife drama",
-      "start": 1796845800000,
-      "end": 1796846400000,
-      "start_time_str": "1:20 AM"
+      "title": "Planet Earth",
+      "desc": "The filmmaker explores the wide open ocean, the biggest habitat on Earth and reveals how it still hides many secrets and hidden wonders.",
+      "reason": "Iconic BBC wildlife cinematography",
+      "start": 1796917140000,
+      "end": 1796920200000,
+      "start_time_str": "9:09 PM"
     }
   ]
 }
