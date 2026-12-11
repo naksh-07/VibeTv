@@ -1,61 +1,61 @@
 {
-  "generated_at": 1796887646561,
+  "generated_at": 1796967155615,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
     {
       "channel_id": 2000,
       "channel_name": "Epic TV",
       "language": "hin",
-      "title": "Raja Rasoi Aur Andaaz Anokha",
-      "desc": "A renowned Indian chef shares the recipes of a variety of mouthwatering dishes and demonstrates the steps involved in their preparation.",
+      "title": "Raja Rasoi Aur Anya Kahaniyaan",
+      "desc": "The cuisine of Bhopal is influenced by the brave female rulers who brought many culinary and cultural changes.",
       "reason": "Indian royal culinary history",
-      "start": 1796889000000,
-      "end": 1796890500000,
-      "start_time_str": "1:20 PM"
+      "start": 1796972400000,
+      "end": 1796973900000,
+      "start_time_str": "12:30 PM"
     },
     {
-      "channel_id": 121,
-      "channel_name": "History TV18 HD",
-      "language": "hin",
-      "title": "Forged In Fire Tournament Of Champions",
-      "desc": "Elite bladesmiths gather at Texarkana's Bill Moran School, America's oldest bladesmithing institution where the three top artisans face grue",
-      "reason": "Master bladesmith competition",
-      "start": 1796897700000,
-      "end": 1796900400000,
-      "start_time_str": "3:45 PM"
-    },
-    {
-      "channel_id": 1503,
-      "channel_name": "Animal Planet HD",
+      "channel_id": 8002,
+      "channel_name": "Star Movies Select HD",
       "language": "eng",
-      "title": "Battle of the Alphas",
-      "desc": "Animals know some intelligent strategies to avoid becoming a meal in the deadly wilderness where everything is on the menu.",
-      "reason": "Wildlife & Nature pick",
-      "start": 1796905800000,
-      "end": 1796907600000,
+      "title": "Movie To Be Announced",
+      "desc": "Bringing the best in cinema.",
+      "reason": "Movies pick",
+      "start": 1796992200000,
+      "end": 1797003000000,
       "start_time_str": "6:00 PM"
     },
     {
       "channel_id": 844,
       "channel_name": "Discovery HD",
       "language": "eng",
-      "title": "Las Montañas Rocosas de Canadá",
-      "desc": "In the Canadian Rockies, Bear Grylls tackles survival situations that include being buried alive in an avalanche, swimming in an icy lake an",
+      "title": "شوتينغ سورفايفل",
+      "desc": "Adventurer Bear Grylls's camera crew follows him as he treks to the ends of the Earth, often going to extremes to film his journeys.",
       "reason": "Science & Exploration pick",
-      "start": 1796905800000,
-      "end": 1796909400000,
+      "start": 1796992200000,
+      "end": 1796995800000,
       "start_time_str": "6:00 PM"
     },
     {
-      "channel_id": 480,
-      "channel_name": "Sony BBC Earth HD",
-      "language": "hin",
-      "title": "Planet Earth",
-      "desc": "The filmmaker explores the wide open ocean, the biggest habitat on Earth and reveals how it still hides many secrets and hidden wonders.",
-      "reason": "Iconic BBC wildlife cinematography",
-      "start": 1796917140000,
-      "end": 1796920200000,
-      "start_time_str": "9:09 PM"
+      "channel_id": 127,
+      "channel_name": "National Geographic Wild HD",
+      "language": "eng",
+      "title": "Secrets Of The Zoo: Columbus",
+      "desc": "Staff get ready to take in an orphaned baby gorilla. Pregnant giraffe Lulu has keepers on the edge of their seats and flamingo Annyung loses",
+      "reason": "Wildlife & Nature pick",
+      "start": 1796994000000,
+      "end": 1796997600000,
+      "start_time_str": "6:30 PM"
+    },
+    {
+      "channel_id": 3565,
+      "channel_name": "NOVA / PBS America",
+      "language": "eng",
+      "title": "Eons: Life and Death on Pangea",
+      "desc": "How the Formation of Pangea Changed the World: In the Late Carboniferous Period, predatory amphibians and giant arthropods ruled the swamps.",
+      "reason": "Science & Exploration pick",
+      "start": 1796994000000,
+      "end": 1796996100000,
+      "start_time_str": "6:30 PM"
     }
   ]
 }
