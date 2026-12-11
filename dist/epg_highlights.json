@@ -1,61 +1,61 @@
 {
-  "generated_at": 1796967155615,
+  "generated_at": 1797030075122,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
     {
-      "channel_id": 2000,
-      "channel_name": "Epic TV",
+      "channel_id": 480,
+      "channel_name": "Sony BBC Earth HD",
       "language": "hin",
-      "title": "Raja Rasoi Aur Anya Kahaniyaan",
-      "desc": "The cuisine of Bhopal is influenced by the brave female rulers who brought many culinary and cultural changes.",
-      "reason": "Indian royal culinary history",
-      "start": 1796972400000,
-      "end": 1796973900000,
-      "start_time_str": "12:30 PM"
+      "title": "Planet Earth",
+      "desc": "The filmmaker travels across deserts and open plains, uncovering how animals adapt, survive and thrive in some of the world's most challengi",
+      "reason": "Iconic BBC wildlife cinematography",
+      "start": 1797032040000,
+      "end": 1797032580000,
+      "start_time_str": "5:04 AM"
     },
     {
-      "channel_id": 8002,
-      "channel_name": "Star Movies Select HD",
+      "channel_id": 1503,
+      "channel_name": "Animal Planet HD",
       "language": "eng",
-      "title": "Movie To Be Announced",
-      "desc": "Bringing the best in cinema.",
-      "reason": "Movies pick",
-      "start": 1796992200000,
-      "end": 1797003000000,
-      "start_time_str": "6:00 PM"
+      "title": "Wild Dynasties",
+      "desc": "In the formidable African wilderness, diverse animal species demonstrate remarkable teamwork to overcome the challenges of their harsh envir",
+      "reason": "BBC wildlife drama",
+      "start": 1797041460000,
+      "end": 1797044400000,
+      "start_time_str": "7:41 AM"
+    },
+    {
+      "channel_id": 121,
+      "channel_name": "History TV18 HD",
+      "language": "hin",
+      "title": "How Disney Built America",
+      "desc": "Discover how Disney overcomes personal tragedy, construction delays and more in order to transform 27,000 acres of Florida swampland into th",
+      "reason": "History & Society pick",
+      "start": 1797043440000,
+      "end": 1797046080000,
+      "start_time_str": "8:14 AM"
     },
     {
       "channel_id": 844,
       "channel_name": "Discovery HD",
       "language": "eng",
-      "title": "شوتينغ سورفايفل",
-      "desc": "Adventurer Bear Grylls's camera crew follows him as he treks to the ends of the Earth, often going to extremes to film his journeys.",
+      "title": "Ultimate Survival: Man vs Wild",
+      "desc": "The host tackles some of the most gruelling trials, while navigating remote global terrains and sharing essential survival tactics.",
       "reason": "Science & Exploration pick",
-      "start": 1796992200000,
-      "end": 1796995800000,
-      "start_time_str": "6:00 PM"
+      "start": 1797044100000,
+      "end": 1797047100000,
+      "start_time_str": "8:25 AM"
     },
     {
-      "channel_id": 127,
-      "channel_name": "National Geographic Wild HD",
-      "language": "eng",
-      "title": "Secrets Of The Zoo: Columbus",
-      "desc": "Staff get ready to take in an orphaned baby gorilla. Pregnant giraffe Lulu has keepers on the edge of their seats and flamingo Annyung loses",
-      "reason": "Wildlife & Nature pick",
-      "start": 1796994000000,
-      "end": 1796997600000,
-      "start_time_str": "6:30 PM"
-    },
-    {
-      "channel_id": 3565,
-      "channel_name": "NOVA / PBS America",
-      "language": "eng",
-      "title": "Eons: Life and Death on Pangea",
-      "desc": "How the Formation of Pangea Changed the World: In the Late Carboniferous Period, predatory amphibians and giant arthropods ruled the swamps.",
-      "reason": "Science & Exploration pick",
-      "start": 1796994000000,
-      "end": 1796996100000,
-      "start_time_str": "6:30 PM"
+      "channel_id": 2000,
+      "channel_name": "Epic TV",
+      "language": "hin",
+      "title": "Raja Rasoi Aur Andaaz Anokha",
+      "desc": "A renowned Indian chef shares the recipes of a variety of mouthwatering dishes and demonstrates the steps involved in their preparation.",
+      "reason": "Indian royal culinary history",
+      "start": 1797047400000,
+      "end": 1797048900000,
+      "start_time_str": "9:20 AM"
     }
   ]
 }
