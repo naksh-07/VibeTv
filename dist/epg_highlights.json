@@ -1,61 +1,61 @@
 {
-  "generated_at": 1797030075122,
+  "generated_at": 1797084329761,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
     {
-      "channel_id": 480,
-      "channel_name": "Sony BBC Earth HD",
-      "language": "hin",
-      "title": "Planet Earth",
-      "desc": "The filmmaker travels across deserts and open plains, uncovering how animals adapt, survive and thrive in some of the world's most challengi",
-      "reason": "Iconic BBC wildlife cinematography",
-      "start": 1797032040000,
-      "end": 1797032580000,
-      "start_time_str": "5:04 AM"
+      "channel_id": 844,
+      "channel_name": "Discovery HD",
+      "language": "eng",
+      "title": "An der Steilküste Irlands",
+      "desc": "While attempting to scale the unforgiving rock cliffs of the rugged Irish coast, Bear faces a tough survival test. Yet, the real ordeal begi",
+      "reason": "Science & Exploration pick",
+      "start": 1797085380000,
+      "end": 1797089880000,
+      "start_time_str": "7:53 PM"
+    },
+    {
+      "channel_id": 1050,
+      "channel_name": "WB TV Movies (Warner Bros)",
+      "language": "eng",
+      "title": "Bad Girls All Star Battle",
+      "desc": "The girls get up close and personal with male partners; a game of flag football.",
+      "reason": "Movies pick",
+      "start": 1797085500000,
+      "end": 1797088500000,
+      "start_time_str": "7:55 PM"
     },
     {
       "channel_id": 1503,
       "channel_name": "Animal Planet HD",
       "language": "eng",
-      "title": "Wild Dynasties",
-      "desc": "In the formidable African wilderness, diverse animal species demonstrate remarkable teamwork to overcome the challenges of their harsh envir",
-      "reason": "BBC wildlife drama",
-      "start": 1797041460000,
-      "end": 1797044400000,
-      "start_time_str": "7:41 AM"
+      "title": "Secret Ways",
+      "desc": "Wild life experts offer detailed insights into the unique features of Hyenas, which enable them to thrive amidst the challenges of their hab",
+      "reason": "Wildlife & Nature pick",
+      "start": 1797085800000,
+      "end": 1797089400000,
+      "start_time_str": "8:00 PM"
     },
     {
       "channel_id": 121,
       "channel_name": "History TV18 HD",
       "language": "hin",
-      "title": "How Disney Built America",
-      "desc": "Discover how Disney overcomes personal tragedy, construction delays and more in order to transform 27,000 acres of Florida swampland into th",
+      "title": "India: Marvels & Mysteries With William Dalrymple",
+      "desc": "The host, William Dalrymple, travels across India to uncover previously unknown information about its ancient civilisation.",
       "reason": "History & Society pick",
-      "start": 1797043440000,
-      "end": 1797046080000,
-      "start_time_str": "8:14 AM"
-    },
-    {
-      "channel_id": 844,
-      "channel_name": "Discovery HD",
-      "language": "eng",
-      "title": "Ultimate Survival: Man vs Wild",
-      "desc": "The host tackles some of the most gruelling trials, while navigating remote global terrains and sharing essential survival tactics.",
-      "reason": "Science & Exploration pick",
-      "start": 1797044100000,
-      "end": 1797047100000,
-      "start_time_str": "8:25 AM"
+      "start": 1797085800000,
+      "end": 1797087900000,
+      "start_time_str": "8:00 PM"
     },
     {
       "channel_id": 2000,
       "channel_name": "Epic TV",
       "language": "hin",
-      "title": "Raja Rasoi Aur Andaaz Anokha",
-      "desc": "A renowned Indian chef shares the recipes of a variety of mouthwatering dishes and demonstrates the steps involved in their preparation.",
-      "reason": "Indian royal culinary history",
-      "start": 1797047400000,
-      "end": 1797048900000,
-      "start_time_str": "9:20 AM"
+      "title": "Rajvansh: Dynasties of India",
+      "desc": "The dynasty of Satavahana came into power after the downfall of the Mauryan Empire. Later, the Satavahana dynasty advocated matrilineal soci",
+      "reason": "BBC wildlife drama",
+      "start": 1797105900000,
+      "end": 1797107100000,
+      "start_time_str": "1:35 AM"
     }
   ]
 }
