@@ -1,61 +1,61 @@
 {
-  "generated_at": 1797084329761,
+  "generated_at": 1797146720433,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
     {
-      "channel_id": 844,
-      "channel_name": "Discovery HD",
-      "language": "eng",
-      "title": "An der Steilküste Irlands",
-      "desc": "While attempting to scale the unforgiving rock cliffs of the rugged Irish coast, Bear faces a tough survival test. Yet, the real ordeal begi",
-      "reason": "Science & Exploration pick",
-      "start": 1797085380000,
-      "end": 1797089880000,
-      "start_time_str": "7:53 PM"
-    },
-    {
-      "channel_id": 1050,
-      "channel_name": "WB TV Movies (Warner Bros)",
-      "language": "eng",
-      "title": "Bad Girls All Star Battle",
-      "desc": "The girls get up close and personal with male partners; a game of flag football.",
-      "reason": "Movies pick",
-      "start": 1797085500000,
-      "end": 1797088500000,
-      "start_time_str": "7:55 PM"
+      "channel_id": 480,
+      "channel_name": "Sony BBC Earth HD",
+      "language": "hin",
+      "title": "Ben Fogle: Return To The Wild",
+      "desc": "Ben travels to Zambia to stay with a British family, who have built a safari lodge.",
+      "reason": "Live wilderness wildlife",
+      "start": 1797158460000,
+      "end": 1797161220000,
+      "start_time_str": "4:11 PM"
     },
     {
       "channel_id": 1503,
       "channel_name": "Animal Planet HD",
       "language": "eng",
-      "title": "Secret Ways",
-      "desc": "Wild life experts offer detailed insights into the unique features of Hyenas, which enable them to thrive amidst the challenges of their hab",
+      "title": "White Wolves: Ghosts of the Arctic",
+      "desc": "The filmmaker traces the journey of a pack of white wolves in the arctic, as they strive to overcome challenges of survival.",
       "reason": "Wildlife & Nature pick",
-      "start": 1797085800000,
-      "end": 1797089400000,
-      "start_time_str": "8:00 PM"
+      "start": 1797165000000,
+      "end": 1797168600000,
+      "start_time_str": "6:00 PM"
+    },
+    {
+      "channel_id": 844,
+      "channel_name": "Discovery HD",
+      "language": "eng",
+      "title": "نورذرن أستراليا",
+      "desc": "Bear skydives into Australia's Northern Territory. He will rely on the survival skills honed by the aboriginal people to survive in this swe",
+      "reason": "Science & Exploration pick",
+      "start": 1797165000000,
+      "end": 1797168660000,
+      "start_time_str": "6:00 PM"
     },
     {
       "channel_id": 121,
       "channel_name": "History TV18 HD",
       "language": "hin",
-      "title": "India: Marvels & Mysteries With William Dalrymple",
-      "desc": "The host, William Dalrymple, travels across India to uncover previously unknown information about its ancient civilisation.",
+      "title": "The Mega-Brands That Built America",
+      "desc": "",
       "reason": "History & Society pick",
-      "start": 1797085800000,
-      "end": 1797087900000,
-      "start_time_str": "8:00 PM"
+      "start": 1797165000000,
+      "end": 1797168600000,
+      "start_time_str": "6:00 PM"
     },
     {
       "channel_id": 2000,
       "channel_name": "Epic TV",
       "language": "hin",
-      "title": "Rajvansh: Dynasties of India",
-      "desc": "The dynasty of Satavahana came into power after the downfall of the Mauryan Empire. Later, the Satavahana dynasty advocated matrilineal soci",
-      "reason": "BBC wildlife drama",
-      "start": 1797105900000,
-      "end": 1797107100000,
-      "start_time_str": "1:35 AM"
+      "title": "Raja Rasoi Aur Andaaz Anokha",
+      "desc": "A renowned Indian chef shares the recipes of a variety of mouthwatering dishes and demonstrates the steps involved in their preparation.",
+      "reason": "Indian royal culinary history",
+      "start": 1797167100000,
+      "end": 1797168600000,
+      "start_time_str": "6:35 PM"
     }
   ]
 }
