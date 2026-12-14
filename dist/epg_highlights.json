@@ -1,61 +1,61 @@
 {
-  "generated_at": 1797146720433,
+  "generated_at": 1797219022050,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
     {
       "channel_id": 480,
       "channel_name": "Sony BBC Earth HD",
       "language": "hin",
-      "title": "Ben Fogle: Return To The Wild",
-      "desc": "Ben travels to Zambia to stay with a British family, who have built a safari lodge.",
-      "reason": "Live wilderness wildlife",
-      "start": 1797158460000,
-      "end": 1797161220000,
-      "start_time_str": "4:11 PM"
+      "title": "Planet Earth III",
+      "desc": "In the baked Namib Desert, a pair of ostriches raise their family in the searing heat to protect them from predators, but time runs short as",
+      "reason": "Iconic BBC wildlife cinematography",
+      "start": 1797224580000,
+      "end": 1797227460000,
+      "start_time_str": "10:33 AM"
     },
     {
-      "channel_id": 1503,
-      "channel_name": "Animal Planet HD",
+      "channel_id": 2000,
+      "channel_name": "Epic TV",
+      "language": "hin",
+      "title": "Raja Rasoi Aur Anya Kahaniyaan",
+      "desc": "Exploring the culinary legacy of the Nizams that gave the locals many delicious recipes to enjoy for generations.",
+      "reason": "Indian royal culinary history",
+      "start": 1797224700000,
+      "end": 1797226200000,
+      "start_time_str": "10:35 AM"
+    },
+    {
+      "channel_id": 8002,
+      "channel_name": "Star Movies Select HD",
       "language": "eng",
-      "title": "White Wolves: Ghosts of the Arctic",
-      "desc": "The filmmaker traces the journey of a pack of white wolves in the arctic, as they strive to overcome challenges of survival.",
-      "reason": "Wildlife & Nature pick",
-      "start": 1797165000000,
-      "end": 1797168600000,
+      "title": "Movie To Be Announced",
+      "desc": "Bringing the best in cinema.",
+      "reason": "Movies pick",
+      "start": 1797251400000,
+      "end": 1797262200000,
       "start_time_str": "6:00 PM"
     },
     {
       "channel_id": 844,
       "channel_name": "Discovery HD",
       "language": "eng",
-      "title": "نورذرن أستراليا",
-      "desc": "Bear skydives into Australia's Northern Territory. He will rely on the survival skills honed by the aboriginal people to survive in this swe",
+      "title": "Extrem öken",
+      "desc": "Bear Grylls embarks on an adventure to the Mojave Desert and conquers the sandstorm in scorching heat. Later, the brave survival specialist ",
       "reason": "Science & Exploration pick",
-      "start": 1797165000000,
-      "end": 1797168660000,
-      "start_time_str": "6:00 PM"
+      "start": 1797251580000,
+      "end": 1797255240000,
+      "start_time_str": "6:03 PM"
     },
     {
-      "channel_id": 121,
-      "channel_name": "History TV18 HD",
-      "language": "hin",
-      "title": "The Mega-Brands That Built America",
-      "desc": "",
-      "reason": "History & Society pick",
-      "start": 1797165000000,
-      "end": 1797168600000,
-      "start_time_str": "6:00 PM"
-    },
-    {
-      "channel_id": 2000,
-      "channel_name": "Epic TV",
-      "language": "hin",
-      "title": "Raja Rasoi Aur Andaaz Anokha",
-      "desc": "A renowned Indian chef shares the recipes of a variety of mouthwatering dishes and demonstrates the steps involved in their preparation.",
-      "reason": "Indian royal culinary history",
-      "start": 1797167100000,
-      "end": 1797168600000,
-      "start_time_str": "6:35 PM"
+      "channel_id": 1050,
+      "channel_name": "WB TV Movies (Warner Bros)",
+      "language": "eng",
+      "title": "Bad Girls Club",
+      "desc": "The remaining girls ditch Annie for a cross-country road trip; the girls plan a bikini parade.",
+      "reason": "Movies pick",
+      "start": 1797252060000,
+      "end": 1797255000000,
+      "start_time_str": "6:11 PM"
     }
   ]
 }
