@@ -1,7 +1,29 @@
 {
-  "generated_at": 1797219022050,
+  "generated_at": 1797296297247,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
+    {
+      "channel_id": 1503,
+      "channel_name": "Animal Planet HD",
+      "language": "eng",
+      "title": "Monkeys: An Amazing Animal Family",
+      "desc": "Patrick reveals the many diverse species of monkey and learns more about their place in primate evolution.",
+      "reason": "Wildlife & Nature pick",
+      "start": 1797301800000,
+      "end": 1797305400000,
+      "start_time_str": "8:00 AM"
+    },
+    {
+      "channel_id": 1050,
+      "channel_name": "WB TV Movies (Warner Bros)",
+      "language": "eng",
+      "title": "Bad Girls Club: Miami",
+      "desc": "Perez Hilton hosts as the Bad Girls Miami cast reunites to discuss unfinished business, and the sparks continue to fly.",
+      "reason": "Movies pick",
+      "start": 1797302460000,
+      "end": 1797305400000,
+      "start_time_str": "8:11 AM"
+    },
     {
       "channel_id": 480,
       "channel_name": "Sony BBC Earth HD",
@@ -9,8 +31,8 @@
       "title": "Planet Earth III",
       "desc": "In the baked Namib Desert, a pair of ostriches raise their family in the searing heat to protect them from predators, but time runs short as",
       "reason": "Iconic BBC wildlife cinematography",
-      "start": 1797224580000,
-      "end": 1797227460000,
+      "start": 1797310980000,
+      "end": 1797313860000,
       "start_time_str": "10:33 AM"
     },
     {
@@ -18,10 +40,10 @@
       "channel_name": "Epic TV",
       "language": "hin",
       "title": "Raja Rasoi Aur Anya Kahaniyaan",
-      "desc": "Exploring the culinary legacy of the Nizams that gave the locals many delicious recipes to enjoy for generations.",
+      "desc": "A brief look at the Gharo and Khasi communities and their cuisine, which is somewhat influenced by the British and culinary legacy of the Ho",
       "reason": "Indian royal culinary history",
-      "start": 1797224700000,
-      "end": 1797226200000,
+      "start": 1797311100000,
+      "end": 1797312600000,
       "start_time_str": "10:35 AM"
     },
     {
@@ -31,31 +53,9 @@
       "title": "Movie To Be Announced",
       "desc": "Bringing the best in cinema.",
       "reason": "Movies pick",
-      "start": 1797251400000,
-      "end": 1797262200000,
+      "start": 1797337800000,
+      "end": 1797348600000,
       "start_time_str": "6:00 PM"
-    },
-    {
-      "channel_id": 844,
-      "channel_name": "Discovery HD",
-      "language": "eng",
-      "title": "Extrem öken",
-      "desc": "Bear Grylls embarks on an adventure to the Mojave Desert and conquers the sandstorm in scorching heat. Later, the brave survival specialist ",
-      "reason": "Science & Exploration pick",
-      "start": 1797251580000,
-      "end": 1797255240000,
-      "start_time_str": "6:03 PM"
-    },
-    {
-      "channel_id": 1050,
-      "channel_name": "WB TV Movies (Warner Bros)",
-      "language": "eng",
-      "title": "Bad Girls Club",
-      "desc": "The remaining girls ditch Annie for a cross-country road trip; the girls plan a bikini parade.",
-      "reason": "Movies pick",
-      "start": 1797252060000,
-      "end": 1797255000000,
-      "start_time_str": "6:11 PM"
     }
   ]
 }
