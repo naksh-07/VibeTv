@@ -1,50 +1,39 @@
 {
-  "generated_at": 1797296297247,
+  "generated_at": 1797386527235,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
-    {
-      "channel_id": 1503,
-      "channel_name": "Animal Planet HD",
-      "language": "eng",
-      "title": "Monkeys: An Amazing Animal Family",
-      "desc": "Patrick reveals the many diverse species of monkey and learns more about their place in primate evolution.",
-      "reason": "Wildlife & Nature pick",
-      "start": 1797301800000,
-      "end": 1797305400000,
-      "start_time_str": "8:00 AM"
-    },
-    {
-      "channel_id": 1050,
-      "channel_name": "WB TV Movies (Warner Bros)",
-      "language": "eng",
-      "title": "Bad Girls Club: Miami",
-      "desc": "Perez Hilton hosts as the Bad Girls Miami cast reunites to discuss unfinished business, and the sparks continue to fly.",
-      "reason": "Movies pick",
-      "start": 1797302460000,
-      "end": 1797305400000,
-      "start_time_str": "8:11 AM"
-    },
     {
       "channel_id": 480,
       "channel_name": "Sony BBC Earth HD",
       "language": "hin",
-      "title": "Planet Earth III",
-      "desc": "In the baked Namib Desert, a pair of ostriches raise their family in the searing heat to protect them from predators, but time runs short as",
+      "title": "Planet Earth",
+      "desc": "The filmmaker explores the open grasslands, showing how animals adapt and survive in a place where seasonal changes bring some of the toughe",
       "reason": "Iconic BBC wildlife cinematography",
-      "start": 1797310980000,
-      "end": 1797313860000,
-      "start_time_str": "10:33 AM"
+      "start": 1797397200000,
+      "end": 1797399960000,
+      "start_time_str": "10:30 AM"
     },
     {
       "channel_id": 2000,
       "channel_name": "Epic TV",
       "language": "hin",
       "title": "Raja Rasoi Aur Anya Kahaniyaan",
-      "desc": "A brief look at the Gharo and Khasi communities and their cuisine, which is somewhat influenced by the British and culinary legacy of the Ho",
+      "desc": "Mumbai, the city of dreams, has several places that have passed the test of time and are still going strong due to its food culture.",
       "reason": "Indian royal culinary history",
-      "start": 1797311100000,
-      "end": 1797312600000,
+      "start": 1797397500000,
+      "end": 1797399000000,
       "start_time_str": "10:35 AM"
+    },
+    {
+      "channel_id": 1050,
+      "channel_name": "WB TV Movies (Warner Bros)",
+      "language": "eng",
+      "title": "Bad Girls Club: Las Vegas",
+      "desc": "The plan backfires when the twins try to stir up trouble in the house; the girls head south to Cabo, Mexico.",
+      "reason": "Movies pick",
+      "start": 1797424200000,
+      "end": 1797427140000,
+      "start_time_str": "6:00 PM"
     },
     {
       "channel_id": 8002,
@@ -53,9 +42,20 @@
       "title": "Movie To Be Announced",
       "desc": "Bringing the best in cinema.",
       "reason": "Movies pick",
-      "start": 1797337800000,
-      "end": 1797348600000,
-      "start_time_str": "6:00 PM"
+      "start": 1797425880000,
+      "end": 1797431040000,
+      "start_time_str": "6:28 PM"
+    },
+    {
+      "channel_id": 127,
+      "channel_name": "National Geographic Wild HD",
+      "language": "eng",
+      "title": "Secrets Of The Zoo: Columbus",
+      "desc": "Staff throw a leaving party for polar bears Neva and Amelia Gray. Kangaroo Brie hops to the dentist and an unlikely bond grows between a tak",
+      "reason": "Wildlife & Nature pick",
+      "start": 1797426000000,
+      "end": 1797429600000,
+      "start_time_str": "6:30 PM"
     }
   ]
 }
