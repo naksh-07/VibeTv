@@ -1,61 +1,61 @@
 {
-  "generated_at": 1797439916484,
+  "generated_at": 1797465130591,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
+    {
+      "channel_id": 1503,
+      "channel_name": "Animal Planet HD",
+      "language": "eng",
+      "title": "Desert Dinosaurs",
+      "desc": "The filmmaker showcases the biological ingenuity of desert animals that helps them survive in the Namib, one of the harshest places on Earth",
+      "reason": "Wildlife & Nature pick",
+      "start": 1797474600000,
+      "end": 1797478200000,
+      "start_time_str": "8:00 AM"
+    },
+    {
+      "channel_id": 844,
+      "channel_name": "Discovery HD",
+      "language": "eng",
+      "title": "Jesse Tyler Ferguson",
+      "desc": "Modern Family star Jesse Tyler Ferguson joins survivalist Bear Grylls on a snow survival trek across Europe's jagged South Tyrol.",
+      "reason": "Science & Exploration pick",
+      "start": 1797474600000,
+      "end": 1797478200000,
+      "start_time_str": "8:00 AM"
+    },
+    {
+      "channel_id": 121,
+      "channel_name": "History TV18 HD",
+      "language": "hin",
+      "title": "Al Murray: Why Does Everyone Hate the British Empire?",
+      "desc": "Chris Daley uncovers the real story of the Pirates of the Caribbean and Al works on a sugarcane plantation in order to get a taste of the ex",
+      "reason": "History & Society pick",
+      "start": 1797475440000,
+      "end": 1797478080000,
+      "start_time_str": "8:14 AM"
+    },
     {
       "channel_id": 480,
       "channel_name": "Sony BBC Earth HD",
       "language": "hin",
-      "title": "Inside the Factory",
-      "desc": "Paddy enjoys the holidays at a Belgian sweet factory while Cherry learns how white chocolate is made for Paddy's seashells.",
-      "reason": "Nature & Science pick",
-      "start": 1797440400000,
-      "end": 1797443400000,
-      "start_time_str": "10:30 PM"
-    },
-    {
-      "channel_id": 127,
-      "channel_name": "National Geographic Wild HD",
-      "language": "eng",
-      "title": "Ultimate Airport Dubai",
-      "desc": "Customs officers catch a smuggler hiding 2,000 bottles of illegal prescription medication. A ground dispatcher races to prepare a cash shipm",
-      "reason": "Wildlife & Nature pick",
-      "start": 1797440400000,
-      "end": 1797444000000,
-      "start_time_str": "10:30 PM"
-    },
-    {
-      "channel_id": 1050,
-      "channel_name": "WB TV Movies (Warner Bros)",
-      "language": "eng",
-      "title": "Bad Girls Club: Las Vegas",
-      "desc": "The season 8 cast reunites to rehash what happened in Vegas; Tanisha Thomas hosts.",
-      "reason": "Movies pick",
-      "start": 1797440520000,
-      "end": 1797443460000,
-      "start_time_str": "10:32 PM"
-    },
-    {
-      "channel_id": 3565,
-      "channel_name": "NOVA / PBS America",
-      "language": "eng",
-      "title": "Ancient Greece - the Dark Chronicles",
-      "desc": "Athenian democracy - bought with blood and violence. (Part 3 of 5).",
-      "reason": "Science & Exploration pick",
-      "start": 1797440700000,
-      "end": 1797444900000,
-      "start_time_str": "10:35 PM"
+      "title": "Planet Earth III",
+      "desc": "Sir David Attenborough explores the dangerous frontiers created by the world's coasts, where animals fight for survival amidst constant chan",
+      "reason": "Iconic BBC wildlife cinematography",
+      "start": 1797482880000,
+      "end": 1797485820000,
+      "start_time_str": "10:18 AM"
     },
     {
       "channel_id": 2000,
       "channel_name": "Epic TV",
       "language": "hin",
-      "title": "Rajvansh: Dynasties of India",
-      "desc": "The host sheds light on several kingdoms in ancient India while also exploring the history of their dynasties.",
-      "reason": "BBC wildlife drama",
-      "start": 1797450600000,
-      "end": 1797451200000,
-      "start_time_str": "1:20 AM"
+      "title": "Raja Rasoi Aur Anya Kahaniyaan",
+      "desc": "Exploring the history behind creating the delicious food preferred by the Nawabs of Bengal while discovering some hidden recipes.",
+      "reason": "Indian royal culinary history",
+      "start": 1797483900000,
+      "end": 1797485400000,
+      "start_time_str": "10:35 AM"
     }
   ]
 }
