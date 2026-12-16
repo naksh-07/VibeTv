@@ -1,61 +1,61 @@
 {
-  "generated_at": 1797386527235,
+  "generated_at": 1797439916484,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
     {
       "channel_id": 480,
       "channel_name": "Sony BBC Earth HD",
       "language": "hin",
-      "title": "Planet Earth",
-      "desc": "The filmmaker explores the open grasslands, showing how animals adapt and survive in a place where seasonal changes bring some of the toughe",
-      "reason": "Iconic BBC wildlife cinematography",
-      "start": 1797397200000,
-      "end": 1797399960000,
-      "start_time_str": "10:30 AM"
+      "title": "Inside the Factory",
+      "desc": "Paddy enjoys the holidays at a Belgian sweet factory while Cherry learns how white chocolate is made for Paddy's seashells.",
+      "reason": "Nature & Science pick",
+      "start": 1797440400000,
+      "end": 1797443400000,
+      "start_time_str": "10:30 PM"
     },
     {
-      "channel_id": 2000,
-      "channel_name": "Epic TV",
-      "language": "hin",
-      "title": "Raja Rasoi Aur Anya Kahaniyaan",
-      "desc": "Mumbai, the city of dreams, has several places that have passed the test of time and are still going strong due to its food culture.",
-      "reason": "Indian royal culinary history",
-      "start": 1797397500000,
-      "end": 1797399000000,
-      "start_time_str": "10:35 AM"
+      "channel_id": 127,
+      "channel_name": "National Geographic Wild HD",
+      "language": "eng",
+      "title": "Ultimate Airport Dubai",
+      "desc": "Customs officers catch a smuggler hiding 2,000 bottles of illegal prescription medication. A ground dispatcher races to prepare a cash shipm",
+      "reason": "Wildlife & Nature pick",
+      "start": 1797440400000,
+      "end": 1797444000000,
+      "start_time_str": "10:30 PM"
     },
     {
       "channel_id": 1050,
       "channel_name": "WB TV Movies (Warner Bros)",
       "language": "eng",
       "title": "Bad Girls Club: Las Vegas",
-      "desc": "The plan backfires when the twins try to stir up trouble in the house; the girls head south to Cabo, Mexico.",
+      "desc": "The season 8 cast reunites to rehash what happened in Vegas; Tanisha Thomas hosts.",
       "reason": "Movies pick",
-      "start": 1797424200000,
-      "end": 1797427140000,
-      "start_time_str": "6:00 PM"
+      "start": 1797440520000,
+      "end": 1797443460000,
+      "start_time_str": "10:32 PM"
     },
     {
-      "channel_id": 8002,
-      "channel_name": "Star Movies Select HD",
+      "channel_id": 3565,
+      "channel_name": "NOVA / PBS America",
       "language": "eng",
-      "title": "Movie To Be Announced",
-      "desc": "Bringing the best in cinema.",
-      "reason": "Movies pick",
-      "start": 1797425880000,
-      "end": 1797431040000,
-      "start_time_str": "6:28 PM"
+      "title": "Ancient Greece - the Dark Chronicles",
+      "desc": "Athenian democracy - bought with blood and violence. (Part 3 of 5).",
+      "reason": "Science & Exploration pick",
+      "start": 1797440700000,
+      "end": 1797444900000,
+      "start_time_str": "10:35 PM"
     },
     {
-      "channel_id": 127,
-      "channel_name": "National Geographic Wild HD",
-      "language": "eng",
-      "title": "Secrets Of The Zoo: Columbus",
-      "desc": "Staff throw a leaving party for polar bears Neva and Amelia Gray. Kangaroo Brie hops to the dentist and an unlikely bond grows between a tak",
-      "reason": "Wildlife & Nature pick",
-      "start": 1797426000000,
-      "end": 1797429600000,
-      "start_time_str": "6:30 PM"
+      "channel_id": 2000,
+      "channel_name": "Epic TV",
+      "language": "hin",
+      "title": "Rajvansh: Dynasties of India",
+      "desc": "The host sheds light on several kingdoms in ancient India while also exploring the history of their dynasties.",
+      "reason": "BBC wildlife drama",
+      "start": 1797450600000,
+      "end": 1797451200000,
+      "start_time_str": "1:20 AM"
     }
   ]
 }
