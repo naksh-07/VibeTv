@@ -1,61 +1,61 @@
 {
-  "generated_at": 1797511105662,
+  "generated_at": 1797544426195,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
     {
-      "channel_id": 1250,
-      "channel_name": "Paramount Movie Channel",
+      "channel_id": 1503,
+      "channel_name": "Animal Planet HD",
       "language": "eng",
-      "title": "Dear God",
-      "desc": "Special delivery for comedy fans! Greg Kinnear ( Auto Focus) stars in and Garry Marshall ( Pretty Woman) directs this spirit-lifter about a ",
-      "reason": "Movies pick",
-      "start": 1797511500000,
-      "end": 1797520500000,
-      "start_time_str": "6:15 PM"
-    },
-    {
-      "channel_id": 1050,
-      "channel_name": "WB TV Movies (Warner Bros)",
-      "language": "eng",
-      "title": "Love Games: Bad Girls Need Love Too",
-      "desc": "The guys buy jewelry for the girls; Judi's insecurities get the best of her; John plays mind games with Sydney.",
-      "reason": "Movies pick",
-      "start": 1797511680000,
-      "end": 1797514620000,
-      "start_time_str": "6:18 PM"
-    },
-    {
-      "channel_id": 127,
-      "channel_name": "National Geographic Wild HD",
-      "language": "eng",
-      "title": "Secrets Of The Zoo: Columbus",
-      "desc": "The keepers need to catcha a Muntjac deer to discover why he's suffering from mysterious seizures. Meanwhile, a skunk sees a heart specialis",
+      "title": "Battle of the Alphas",
+      "desc": "In Madagascar, the animals battle in an isolated tropical forest. Female lemurs carry their offspring for protection and hold on for dear li",
       "reason": "Wildlife & Nature pick",
-      "start": 1797512400000,
-      "end": 1797516000000,
-      "start_time_str": "6:30 PM"
+      "start": 1797561000000,
+      "end": 1797562800000,
+      "start_time_str": "8:00 AM"
+    },
+    {
+      "channel_id": 844,
+      "channel_name": "Discovery HD",
+      "language": "eng",
+      "title": "Jesse Tyler Ferguson",
+      "desc": "Modern Family star Jesse Tyler Ferguson joins survivalist Bear Grylls on a snow survival trek across Europe's jagged South Tyrol.",
+      "reason": "Science & Exploration pick",
+      "start": 1797561000000,
+      "end": 1797564600000,
+      "start_time_str": "8:00 AM"
     },
     {
       "channel_id": 480,
       "channel_name": "Sony BBC Earth HD",
       "language": "hin",
-      "title": "Planet Earth",
-      "desc": "The ways in which wild animals have adapted to survive in human population centres, from cobras hunting in houses to macaques stealing mobil",
+      "title": "Planet Earth: Dynasties II",
+      "desc": "The filmmaker explores a change in leadership in Morocco's Atlas Mountains, where Mac wins a tough fight and now must guide and protect his ",
       "reason": "Iconic BBC wildlife cinematography",
-      "start": 1797521640000,
-      "end": 1797524700000,
-      "start_time_str": "9:04 PM"
+      "start": 1797565080000,
+      "end": 1797568140000,
+      "start_time_str": "9:08 AM"
     },
     {
       "channel_id": 2000,
       "channel_name": "Epic TV",
       "language": "hin",
-      "title": "Rajvansh: Dynasties of India",
-      "desc": "The host sheds light on several kingdoms in ancient India while also exploring the history of their dynasties.",
-      "reason": "BBC wildlife drama",
-      "start": 1797537000000,
-      "end": 1797537600000,
-      "start_time_str": "1:20 AM"
+      "title": "Raja Rasoi Aur Anya Kahaniyaan",
+      "desc": "Exploring the culinary legacy of the Nizams that gave the locals many delicious recipes to enjoy for generations.",
+      "reason": "Indian royal culinary history",
+      "start": 1797570300000,
+      "end": 1797571800000,
+      "start_time_str": "10:35 AM"
+    },
+    {
+      "channel_id": 1050,
+      "channel_name": "WB TV Movies (Warner Bros)",
+      "language": "eng",
+      "title": "Bad Girls All Star Battle",
+      "desc": "Ray J welcomes 14 All Star Bad Girls to square off in a battle for the title of the Baddest Bad Girl and $100,000; the girls face off agains",
+      "reason": "Epic historical drama",
+      "start": 1797571080000,
+      "end": 1797575580000,
+      "start_time_str": "10:48 AM"
     }
   ]
 }
