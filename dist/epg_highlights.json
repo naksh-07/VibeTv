@@ -1,51 +1,7 @@
 {
-  "generated_at": 1797483947319,
+  "generated_at": 1797511105662,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
-    {
-      "channel_id": 480,
-      "channel_name": "Sony BBC Earth HD",
-      "language": "hin",
-      "title": "Planet Earth III",
-      "desc": "Sir David Attenborough explores the dangerous frontiers created by the world's coasts, where animals fight for survival amidst constant chan",
-      "reason": "Iconic BBC wildlife cinematography",
-      "start": 1797482880000,
-      "end": 1797485820000,
-      "start_time_str": "10:18 AM"
-    },
-    {
-      "channel_id": 2000,
-      "channel_name": "Epic TV",
-      "language": "hin",
-      "title": "Raja Rasoi Aur Anya Kahaniyaan",
-      "desc": "The narrator provides information about the local cuisines in several regions of India and the extravagant culinary traditions of Indian roy",
-      "reason": "Indian royal culinary history",
-      "start": 1797486900000,
-      "end": 1797489600000,
-      "start_time_str": "11:25 AM"
-    },
-    {
-      "channel_id": 8002,
-      "channel_name": "Star Movies Select HD",
-      "language": "eng",
-      "title": "Movie To Be Announced",
-      "desc": "Bringing the best in cinema.",
-      "reason": "Movies pick",
-      "start": 1797510600000,
-      "end": 1797521400000,
-      "start_time_str": "6:00 PM"
-    },
-    {
-      "channel_id": 844,
-      "channel_name": "Discovery HD",
-      "language": "eng",
-      "title": "Siperia 2",
-      "desc": "Survivalist Bear Grylls treks across the Siberian tundra and into the Sayan Mountains, demonstrating a wide range of survival skills.",
-      "reason": "Science & Exploration pick",
-      "start": 1797510600000,
-      "end": 1797514200000,
-      "start_time_str": "6:00 PM"
-    },
     {
       "channel_id": 1250,
       "channel_name": "Paramount Movie Channel",
@@ -56,6 +12,50 @@
       "start": 1797511500000,
       "end": 1797520500000,
       "start_time_str": "6:15 PM"
+    },
+    {
+      "channel_id": 1050,
+      "channel_name": "WB TV Movies (Warner Bros)",
+      "language": "eng",
+      "title": "Love Games: Bad Girls Need Love Too",
+      "desc": "The guys buy jewelry for the girls; Judi's insecurities get the best of her; John plays mind games with Sydney.",
+      "reason": "Movies pick",
+      "start": 1797511680000,
+      "end": 1797514620000,
+      "start_time_str": "6:18 PM"
+    },
+    {
+      "channel_id": 127,
+      "channel_name": "National Geographic Wild HD",
+      "language": "eng",
+      "title": "Secrets Of The Zoo: Columbus",
+      "desc": "The keepers need to catcha a Muntjac deer to discover why he's suffering from mysterious seizures. Meanwhile, a skunk sees a heart specialis",
+      "reason": "Wildlife & Nature pick",
+      "start": 1797512400000,
+      "end": 1797516000000,
+      "start_time_str": "6:30 PM"
+    },
+    {
+      "channel_id": 480,
+      "channel_name": "Sony BBC Earth HD",
+      "language": "hin",
+      "title": "Planet Earth",
+      "desc": "The ways in which wild animals have adapted to survive in human population centres, from cobras hunting in houses to macaques stealing mobil",
+      "reason": "Iconic BBC wildlife cinematography",
+      "start": 1797521640000,
+      "end": 1797524700000,
+      "start_time_str": "9:04 PM"
+    },
+    {
+      "channel_id": 2000,
+      "channel_name": "Epic TV",
+      "language": "hin",
+      "title": "Rajvansh: Dynasties of India",
+      "desc": "The host sheds light on several kingdoms in ancient India while also exploring the history of their dynasties.",
+      "reason": "BBC wildlife drama",
+      "start": 1797537000000,
+      "end": 1797537600000,
+      "start_time_str": "1:20 AM"
     }
   ]
 }
