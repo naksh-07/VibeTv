@@ -1,40 +1,7 @@
 {
-  "generated_at": 1797465130591,
+  "generated_at": 1797483947319,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
-    {
-      "channel_id": 1503,
-      "channel_name": "Animal Planet HD",
-      "language": "eng",
-      "title": "Desert Dinosaurs",
-      "desc": "The filmmaker showcases the biological ingenuity of desert animals that helps them survive in the Namib, one of the harshest places on Earth",
-      "reason": "Wildlife & Nature pick",
-      "start": 1797474600000,
-      "end": 1797478200000,
-      "start_time_str": "8:00 AM"
-    },
-    {
-      "channel_id": 844,
-      "channel_name": "Discovery HD",
-      "language": "eng",
-      "title": "Jesse Tyler Ferguson",
-      "desc": "Modern Family star Jesse Tyler Ferguson joins survivalist Bear Grylls on a snow survival trek across Europe's jagged South Tyrol.",
-      "reason": "Science & Exploration pick",
-      "start": 1797474600000,
-      "end": 1797478200000,
-      "start_time_str": "8:00 AM"
-    },
-    {
-      "channel_id": 121,
-      "channel_name": "History TV18 HD",
-      "language": "hin",
-      "title": "Al Murray: Why Does Everyone Hate the British Empire?",
-      "desc": "Chris Daley uncovers the real story of the Pirates of the Caribbean and Al works on a sugarcane plantation in order to get a taste of the ex",
-      "reason": "History & Society pick",
-      "start": 1797475440000,
-      "end": 1797478080000,
-      "start_time_str": "8:14 AM"
-    },
     {
       "channel_id": 480,
       "channel_name": "Sony BBC Earth HD",
@@ -51,11 +18,44 @@
       "channel_name": "Epic TV",
       "language": "hin",
       "title": "Raja Rasoi Aur Anya Kahaniyaan",
-      "desc": "Exploring the history behind creating the delicious food preferred by the Nawabs of Bengal while discovering some hidden recipes.",
+      "desc": "The narrator provides information about the local cuisines in several regions of India and the extravagant culinary traditions of Indian roy",
       "reason": "Indian royal culinary history",
-      "start": 1797483900000,
-      "end": 1797485400000,
-      "start_time_str": "10:35 AM"
+      "start": 1797486900000,
+      "end": 1797489600000,
+      "start_time_str": "11:25 AM"
+    },
+    {
+      "channel_id": 8002,
+      "channel_name": "Star Movies Select HD",
+      "language": "eng",
+      "title": "Movie To Be Announced",
+      "desc": "Bringing the best in cinema.",
+      "reason": "Movies pick",
+      "start": 1797510600000,
+      "end": 1797521400000,
+      "start_time_str": "6:00 PM"
+    },
+    {
+      "channel_id": 844,
+      "channel_name": "Discovery HD",
+      "language": "eng",
+      "title": "Siperia 2",
+      "desc": "Survivalist Bear Grylls treks across the Siberian tundra and into the Sayan Mountains, demonstrating a wide range of survival skills.",
+      "reason": "Science & Exploration pick",
+      "start": 1797510600000,
+      "end": 1797514200000,
+      "start_time_str": "6:00 PM"
+    },
+    {
+      "channel_id": 1250,
+      "channel_name": "Paramount Movie Channel",
+      "language": "eng",
+      "title": "Dear God",
+      "desc": "Special delivery for comedy fans! Greg Kinnear ( Auto Focus) stars in and Garry Marshall ( Pretty Woman) directs this spirit-lifter about a ",
+      "reason": "Movies pick",
+      "start": 1797511500000,
+      "end": 1797520500000,
+      "start_time_str": "6:15 PM"
     }
   ]
 }
