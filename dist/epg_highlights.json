@@ -1,40 +1,7 @@
 {
-  "generated_at": 1797544426195,
+  "generated_at": 1797568404014,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
-    {
-      "channel_id": 1503,
-      "channel_name": "Animal Planet HD",
-      "language": "eng",
-      "title": "Battle of the Alphas",
-      "desc": "In Madagascar, the animals battle in an isolated tropical forest. Female lemurs carry their offspring for protection and hold on for dear li",
-      "reason": "Wildlife & Nature pick",
-      "start": 1797561000000,
-      "end": 1797562800000,
-      "start_time_str": "8:00 AM"
-    },
-    {
-      "channel_id": 844,
-      "channel_name": "Discovery HD",
-      "language": "eng",
-      "title": "Jesse Tyler Ferguson",
-      "desc": "Modern Family star Jesse Tyler Ferguson joins survivalist Bear Grylls on a snow survival trek across Europe's jagged South Tyrol.",
-      "reason": "Science & Exploration pick",
-      "start": 1797561000000,
-      "end": 1797564600000,
-      "start_time_str": "8:00 AM"
-    },
-    {
-      "channel_id": 480,
-      "channel_name": "Sony BBC Earth HD",
-      "language": "hin",
-      "title": "Planet Earth: Dynasties II",
-      "desc": "The filmmaker explores a change in leadership in Morocco's Atlas Mountains, where Mac wins a tough fight and now must guide and protect his ",
-      "reason": "Iconic BBC wildlife cinematography",
-      "start": 1797565080000,
-      "end": 1797568140000,
-      "start_time_str": "9:08 AM"
-    },
     {
       "channel_id": 2000,
       "channel_name": "Epic TV",
@@ -56,6 +23,39 @@
       "start": 1797571080000,
       "end": 1797575580000,
       "start_time_str": "10:48 AM"
+    },
+    {
+      "channel_id": 1250,
+      "channel_name": "Paramount Movie Channel",
+      "language": "eng",
+      "title": "Blue Chips",
+      "desc": "Pete Bell, a college basketball coach is under a lot of pressure. His team isn't winning. The stars of the future are being paid by other te",
+      "reason": "Movies pick",
+      "start": 1797597000000,
+      "end": 1797604200000,
+      "start_time_str": "6:00 PM"
+    },
+    {
+      "channel_id": 8002,
+      "channel_name": "Star Movies Select HD",
+      "language": "eng",
+      "title": "Movie To Be Announced",
+      "desc": "Bringing the best in cinema.",
+      "reason": "Movies pick",
+      "start": 1797597000000,
+      "end": 1797607800000,
+      "start_time_str": "6:00 PM"
+    },
+    {
+      "channel_id": 844,
+      "channel_name": "Discovery HD",
+      "language": "eng",
+      "title": "Norge: överlevandets gräns",
+      "desc": "Bear Grylls attempts to survive the extreme conditions of Norway with his team while equipped with the latest technology.",
+      "reason": "Science & Exploration pick",
+      "start": 1797597000000,
+      "end": 1797600600000,
+      "start_time_str": "6:00 PM"
     }
   ]
 }
