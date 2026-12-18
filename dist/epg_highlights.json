@@ -1,40 +1,7 @@
 {
-  "generated_at": 1797596032847,
+  "generated_at": 1797630180463,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
-    {
-      "channel_id": 1250,
-      "channel_name": "Paramount Movie Channel",
-      "language": "eng",
-      "title": "Blue Chips",
-      "desc": "Pete Bell, a college basketball coach is under a lot of pressure. His team isn't winning. The stars of the future are being paid by other te",
-      "reason": "Movies pick",
-      "start": 1797597000000,
-      "end": 1797604200000,
-      "start_time_str": "6:00 PM"
-    },
-    {
-      "channel_id": 1503,
-      "channel_name": "Animal Planet HD",
-      "language": "eng",
-      "title": "How to Train a Great White",
-      "desc": "",
-      "reason": "Wildlife & Nature pick",
-      "start": 1797597000000,
-      "end": 1797600600000,
-      "start_time_str": "6:00 PM"
-    },
-    {
-      "channel_id": 844,
-      "channel_name": "Discovery HD",
-      "language": "eng",
-      "title": "Norge: överlevandets gräns",
-      "desc": "Bear Grylls attempts to survive the extreme conditions of Norway with his team while equipped with the latest technology.",
-      "reason": "Science & Exploration pick",
-      "start": 1797597000000,
-      "end": 1797600600000,
-      "start_time_str": "6:00 PM"
-    },
     {
       "channel_id": 480,
       "channel_name": "Sony BBC Earth HD",
@@ -42,20 +9,53 @@
       "title": "Planet Earth",
       "desc": "Sir David Attenborough introduces heroes on the front line of conservation who risk everything to save wildlife, exploring remote jungles an",
       "reason": "Iconic BBC wildlife cinematography",
-      "start": 1797607920000,
-      "end": 1797611400000,
-      "start_time_str": "9:02 PM"
+      "start": 1797636540000,
+      "end": 1797637380000,
+      "start_time_str": "4:59 AM"
+    },
+    {
+      "channel_id": 1503,
+      "channel_name": "Animal Planet HD",
+      "language": "eng",
+      "title": "Wild Dynasties",
+      "desc": "In the formidable African wilderness, diverse animal species demonstrate remarkable teamwork to overcome the challenges of their harsh envir",
+      "reason": "BBC wildlife drama",
+      "start": 1797646260000,
+      "end": 1797649200000,
+      "start_time_str": "7:41 AM"
+    },
+    {
+      "channel_id": 121,
+      "channel_name": "History TV18 HD",
+      "language": "hin",
+      "title": "Al Murray: Why Does Everyone Hate the British Empire?",
+      "desc": "Al Murray visits neighbouring countries and joins comedians to learn about the history of Britain's origins and how its legacy has influence",
+      "reason": "History & Society pick",
+      "start": 1797648240000,
+      "end": 1797650880000,
+      "start_time_str": "8:14 AM"
+    },
+    {
+      "channel_id": 1050,
+      "channel_name": "WB TV Movies (Warner Bros)",
+      "language": "eng",
+      "title": "Bad Girls Club",
+      "desc": "The girls start to put aside their differences as Lyric goes after her dreams in the music industry.",
+      "reason": "Movies pick",
+      "start": 1797648540000,
+      "end": 1797649980000,
+      "start_time_str": "8:19 AM"
     },
     {
       "channel_id": 2000,
       "channel_name": "Epic TV",
       "language": "hin",
-      "title": "Rajvansh: Dynasties of India",
-      "desc": "The narrator narrates the history of the Pushyabhuti dynasty, which involves betrayal, suffering and tragic deaths.",
-      "reason": "BBC wildlife drama",
-      "start": 1797625200000,
-      "end": 1797626100000,
-      "start_time_str": "1:50 AM"
+      "title": "Raja Rasoi Aur Andaaz Anokha",
+      "desc": "A renowned Indian chef shares the recipes of a variety of mouthwatering dishes and demonstrates the steps involved in their preparation.",
+      "reason": "Indian royal culinary history",
+      "start": 1797654600000,
+      "end": 1797656100000,
+      "start_time_str": "10:00 AM"
     }
   ]
 }
