@@ -1,29 +1,7 @@
 {
-  "generated_at": 1797568404014,
+  "generated_at": 1797596032847,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
-    {
-      "channel_id": 2000,
-      "channel_name": "Epic TV",
-      "language": "hin",
-      "title": "Raja Rasoi Aur Anya Kahaniyaan",
-      "desc": "Exploring the culinary legacy of the Nizams that gave the locals many delicious recipes to enjoy for generations.",
-      "reason": "Indian royal culinary history",
-      "start": 1797570300000,
-      "end": 1797571800000,
-      "start_time_str": "10:35 AM"
-    },
-    {
-      "channel_id": 1050,
-      "channel_name": "WB TV Movies (Warner Bros)",
-      "language": "eng",
-      "title": "Bad Girls All Star Battle",
-      "desc": "Ray J welcomes 14 All Star Bad Girls to square off in a battle for the title of the Baddest Bad Girl and $100,000; the girls face off agains",
-      "reason": "Epic historical drama",
-      "start": 1797571080000,
-      "end": 1797575580000,
-      "start_time_str": "10:48 AM"
-    },
     {
       "channel_id": 1250,
       "channel_name": "Paramount Movie Channel",
@@ -36,14 +14,14 @@
       "start_time_str": "6:00 PM"
     },
     {
-      "channel_id": 8002,
-      "channel_name": "Star Movies Select HD",
+      "channel_id": 1503,
+      "channel_name": "Animal Planet HD",
       "language": "eng",
-      "title": "Movie To Be Announced",
-      "desc": "Bringing the best in cinema.",
-      "reason": "Movies pick",
+      "title": "How to Train a Great White",
+      "desc": "",
+      "reason": "Wildlife & Nature pick",
       "start": 1797597000000,
-      "end": 1797607800000,
+      "end": 1797600600000,
       "start_time_str": "6:00 PM"
     },
     {
@@ -56,6 +34,28 @@
       "start": 1797597000000,
       "end": 1797600600000,
       "start_time_str": "6:00 PM"
+    },
+    {
+      "channel_id": 480,
+      "channel_name": "Sony BBC Earth HD",
+      "language": "hin",
+      "title": "Planet Earth",
+      "desc": "Sir David Attenborough introduces heroes on the front line of conservation who risk everything to save wildlife, exploring remote jungles an",
+      "reason": "Iconic BBC wildlife cinematography",
+      "start": 1797607920000,
+      "end": 1797611400000,
+      "start_time_str": "9:02 PM"
+    },
+    {
+      "channel_id": 2000,
+      "channel_name": "Epic TV",
+      "language": "hin",
+      "title": "Rajvansh: Dynasties of India",
+      "desc": "The narrator narrates the history of the Pushyabhuti dynasty, which involves betrayal, suffering and tragic deaths.",
+      "reason": "BBC wildlife drama",
+      "start": 1797625200000,
+      "end": 1797626100000,
+      "start_time_str": "1:50 AM"
     }
   ]
 }
