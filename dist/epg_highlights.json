@@ -1,61 +1,61 @@
 {
-  "generated_at": 1797654399177,
+  "generated_at": 1797680434980,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
+    {
+      "channel_id": 121,
+      "channel_name": "History TV18 HD",
+      "language": "hin",
+      "title": "Durga Puja- Maa Asche",
+      "desc": "",
+      "reason": "History & Society pick",
+      "start": 1797683400000,
+      "end": 1797684900000,
+      "start_time_str": "6:00 PM"
+    },
+    {
+      "channel_id": 480,
+      "channel_name": "Sony BBC Earth HD",
+      "language": "hin",
+      "title": "Asia",
+      "desc": "",
+      "reason": "Nature & Science pick",
+      "start": 1797683520000,
+      "end": 1797687120000,
+      "start_time_str": "6:02 PM"
+    },
+    {
+      "channel_id": 1503,
+      "channel_name": "Animal Planet HD",
+      "language": "eng",
+      "title": "River Monsters",
+      "desc": "Jeremy Wade is in pursuit of notorious killer fish swimming around the rivers of the world.",
+      "reason": "Freshwater expedition",
+      "start": 1797708000000,
+      "end": 1797711000000,
+      "start_time_str": "12:50 AM"
+    },
     {
       "channel_id": 2000,
       "channel_name": "Epic TV",
       "language": "hin",
-      "title": "Raja Rasoi Aur Andaaz Anokha",
-      "desc": "A renowned Indian chef shares the recipes of a variety of mouthwatering dishes and demonstrates the steps involved in their preparation.",
-      "reason": "Indian royal culinary history",
-      "start": 1797654600000,
-      "end": 1797656100000,
-      "start_time_str": "10:00 AM"
-    },
-    {
-      "channel_id": 8002,
-      "channel_name": "Star Movies Select HD",
-      "language": "eng",
-      "title": "Movie To Be Announced",
-      "desc": "Bringing the best in cinema.",
-      "reason": "Movies pick",
-      "start": 1797683400000,
-      "end": 1797694200000,
-      "start_time_str": "6:00 PM"
-    },
-    {
-      "channel_id": 844,
-      "channel_name": "Discovery HD",
-      "language": "eng",
-      "title": "Ultimate Survival: Man vs Wild",
-      "desc": "The host tackles some of the most gruelling trials, while navigating remote global terrains and sharing essential survival tactics.",
-      "reason": "Science & Exploration pick",
-      "start": 1797683520000,
-      "end": 1797686160000,
-      "start_time_str": "6:02 PM"
-    },
-    {
-      "channel_id": 127,
-      "channel_name": "National Geographic Wild HD",
-      "language": "eng",
-      "title": "Heartland Docs",
-      "desc": "Dr Ben and Dr Erin take care of a range of cases: a goat in extended labour, a hypothermic horse and a cow struggling after giving birth. (S",
-      "reason": "Wildlife & Nature pick",
-      "start": 1797685200000,
-      "end": 1797688800000,
-      "start_time_str": "6:30 PM"
+      "title": "Rajvansh: Dynasties of India",
+      "desc": "The host sheds light on several kingdoms in ancient India while also exploring the history of their dynasties.",
+      "reason": "BBC wildlife drama",
+      "start": 1797711600000,
+      "end": 1797712500000,
+      "start_time_str": "1:50 AM"
     },
     {
       "channel_id": 3565,
       "channel_name": "NOVA / PBS America",
       "language": "eng",
-      "title": "Eons: Life and Death on Pangea",
-      "desc": "The Rise and Fall of An Ancient Reef: Reef complexes stretched for hundreds of kilometers in what's now the Texas desert. (Part 3 of 6) (S).",
-      "reason": "Science & Exploration pick",
-      "start": 1797685200000,
-      "end": 1797687300000,
-      "start_time_str": "6:30 PM"
+      "title": "Lost Cities of Rome",
+      "desc": "Rome created the largest empire in the ancient world. Its armies, organisation and building innovation created a vast territory linked by ro",
+      "reason": "Archaeological expedition",
+      "start": 1797756600000,
+      "end": 1797760500000,
+      "start_time_str": "2:20 PM"
     }
   ]
 }
