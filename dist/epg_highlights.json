@@ -1,51 +1,7 @@
 {
-  "generated_at": 1797630180463,
+  "generated_at": 1797654399177,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
-    {
-      "channel_id": 480,
-      "channel_name": "Sony BBC Earth HD",
-      "language": "hin",
-      "title": "Planet Earth",
-      "desc": "Sir David Attenborough introduces heroes on the front line of conservation who risk everything to save wildlife, exploring remote jungles an",
-      "reason": "Iconic BBC wildlife cinematography",
-      "start": 1797636540000,
-      "end": 1797637380000,
-      "start_time_str": "4:59 AM"
-    },
-    {
-      "channel_id": 1503,
-      "channel_name": "Animal Planet HD",
-      "language": "eng",
-      "title": "Wild Dynasties",
-      "desc": "In the formidable African wilderness, diverse animal species demonstrate remarkable teamwork to overcome the challenges of their harsh envir",
-      "reason": "BBC wildlife drama",
-      "start": 1797646260000,
-      "end": 1797649200000,
-      "start_time_str": "7:41 AM"
-    },
-    {
-      "channel_id": 121,
-      "channel_name": "History TV18 HD",
-      "language": "hin",
-      "title": "Al Murray: Why Does Everyone Hate the British Empire?",
-      "desc": "Al Murray visits neighbouring countries and joins comedians to learn about the history of Britain's origins and how its legacy has influence",
-      "reason": "History & Society pick",
-      "start": 1797648240000,
-      "end": 1797650880000,
-      "start_time_str": "8:14 AM"
-    },
-    {
-      "channel_id": 1050,
-      "channel_name": "WB TV Movies (Warner Bros)",
-      "language": "eng",
-      "title": "Bad Girls Club",
-      "desc": "The girls start to put aside their differences as Lyric goes after her dreams in the music industry.",
-      "reason": "Movies pick",
-      "start": 1797648540000,
-      "end": 1797649980000,
-      "start_time_str": "8:19 AM"
-    },
     {
       "channel_id": 2000,
       "channel_name": "Epic TV",
@@ -56,6 +12,50 @@
       "start": 1797654600000,
       "end": 1797656100000,
       "start_time_str": "10:00 AM"
+    },
+    {
+      "channel_id": 8002,
+      "channel_name": "Star Movies Select HD",
+      "language": "eng",
+      "title": "Movie To Be Announced",
+      "desc": "Bringing the best in cinema.",
+      "reason": "Movies pick",
+      "start": 1797683400000,
+      "end": 1797694200000,
+      "start_time_str": "6:00 PM"
+    },
+    {
+      "channel_id": 844,
+      "channel_name": "Discovery HD",
+      "language": "eng",
+      "title": "Ultimate Survival: Man vs Wild",
+      "desc": "The host tackles some of the most gruelling trials, while navigating remote global terrains and sharing essential survival tactics.",
+      "reason": "Science & Exploration pick",
+      "start": 1797683520000,
+      "end": 1797686160000,
+      "start_time_str": "6:02 PM"
+    },
+    {
+      "channel_id": 127,
+      "channel_name": "National Geographic Wild HD",
+      "language": "eng",
+      "title": "Heartland Docs",
+      "desc": "Dr Ben and Dr Erin take care of a range of cases: a goat in extended labour, a hypothermic horse and a cow struggling after giving birth. (S",
+      "reason": "Wildlife & Nature pick",
+      "start": 1797685200000,
+      "end": 1797688800000,
+      "start_time_str": "6:30 PM"
+    },
+    {
+      "channel_id": 3565,
+      "channel_name": "NOVA / PBS America",
+      "language": "eng",
+      "title": "Eons: Life and Death on Pangea",
+      "desc": "The Rise and Fall of An Ancient Reef: Reef complexes stretched for hundreds of kilometers in what's now the Texas desert. (Part 3 of 6) (S).",
+      "reason": "Science & Exploration pick",
+      "start": 1797685200000,
+      "end": 1797687300000,
+      "start_time_str": "6:30 PM"
     }
   ]
 }
