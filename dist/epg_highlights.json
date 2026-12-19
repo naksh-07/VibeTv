@@ -1,50 +1,50 @@
 {
-  "generated_at": 1797698591633,
+  "generated_at": 1797713987813,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
-    {
-      "channel_id": 121,
-      "channel_name": "History TV18 HD",
-      "language": "hin",
-      "title": "Storage Wars",
-      "desc": "Out in Hesperia, California, when Mary faces transportation troubles, she decides to team up with Kenny and takes him out to pasture.",
-      "reason": "History & Society pick",
-      "start": 1797698700000,
-      "end": 1797700080000,
-      "start_time_str": "10:15 PM"
-    },
-    {
-      "channel_id": 127,
-      "channel_name": "National Geographic Wild HD",
-      "language": "eng",
-      "title": "Ice Road Rescue",
-      "desc": "The police force Thord to rescue a truck that is blocking a tunnel. Bjoern is put in danger when vehicles pass close by as he rescues a truc",
-      "reason": "Wildlife & Nature pick",
-      "start": 1797699600000,
-      "end": 1797703200000,
-      "start_time_str": "10:30 PM"
-    },
     {
       "channel_id": 1503,
       "channel_name": "Animal Planet HD",
       "language": "eng",
       "title": "River Monsters",
-      "desc": "Jeremy Wade is in pursuit of notorious killer fish swimming around the rivers of the world.",
+      "desc": "Jeremy was once pulled into a river by a goonch catfish during his very first investigation. Years later, he is worried that the monster has",
       "reason": "Freshwater expedition",
-      "start": 1797708000000,
-      "end": 1797711000000,
-      "start_time_str": "12:50 AM"
+      "start": 1797726600000,
+      "end": 1797730200000,
+      "start_time_str": "6:00 AM"
+    },
+    {
+      "channel_id": 844,
+      "channel_name": "Discovery HD",
+      "language": "eng",
+      "title": "Kate Winslet",
+      "desc": "Survivalist Bear Grylls takes popular stars on a rigorous journey where they are faced with inhospitable conditions in order to survive.",
+      "reason": "Science & Exploration pick",
+      "start": 1797733800000,
+      "end": 1797737400000,
+      "start_time_str": "8:00 AM"
+    },
+    {
+      "channel_id": 121,
+      "channel_name": "History TV18 HD",
+      "language": "hin",
+      "title": "Born to be Wild",
+      "desc": "With just a horse and limited provisions, Andrew sets off on a perilous 600-kilometer journey through Australia's harsh terrains.",
+      "reason": "History & Society pick",
+      "start": 1797734640000,
+      "end": 1797737280000,
+      "start_time_str": "8:14 AM"
     },
     {
       "channel_id": 2000,
       "channel_name": "Epic TV",
       "language": "hin",
-      "title": "Rajvansh: Dynasties of India",
-      "desc": "The host sheds light on several kingdoms in ancient India while also exploring the history of their dynasties.",
-      "reason": "BBC wildlife drama",
-      "start": 1797711600000,
-      "end": 1797712500000,
-      "start_time_str": "1:50 AM"
+      "title": "Raja Rasoi Aur Andaaz Anokha",
+      "desc": "A renowned Indian chef shares the recipes of a variety of mouthwatering dishes and demonstrates the steps involved in their preparation.",
+      "reason": "Indian royal culinary history",
+      "start": 1797741000000,
+      "end": 1797742500000,
+      "start_time_str": "10:00 AM"
     },
     {
       "channel_id": 3565,
