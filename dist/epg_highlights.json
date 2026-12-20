@@ -1,40 +1,7 @@
 {
-  "generated_at": 1797713987813,
+  "generated_at": 1797739793639,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
-    {
-      "channel_id": 1503,
-      "channel_name": "Animal Planet HD",
-      "language": "eng",
-      "title": "River Monsters",
-      "desc": "Jeremy was once pulled into a river by a goonch catfish during his very first investigation. Years later, he is worried that the monster has",
-      "reason": "Freshwater expedition",
-      "start": 1797726600000,
-      "end": 1797730200000,
-      "start_time_str": "6:00 AM"
-    },
-    {
-      "channel_id": 844,
-      "channel_name": "Discovery HD",
-      "language": "eng",
-      "title": "Kate Winslet",
-      "desc": "Survivalist Bear Grylls takes popular stars on a rigorous journey where they are faced with inhospitable conditions in order to survive.",
-      "reason": "Science & Exploration pick",
-      "start": 1797733800000,
-      "end": 1797737400000,
-      "start_time_str": "8:00 AM"
-    },
-    {
-      "channel_id": 121,
-      "channel_name": "History TV18 HD",
-      "language": "hin",
-      "title": "Born to be Wild",
-      "desc": "With just a horse and limited provisions, Andrew sets off on a perilous 600-kilometer journey through Australia's harsh terrains.",
-      "reason": "History & Society pick",
-      "start": 1797734640000,
-      "end": 1797737280000,
-      "start_time_str": "8:14 AM"
-    },
     {
       "channel_id": 2000,
       "channel_name": "Epic TV",
@@ -47,15 +14,48 @@
       "start_time_str": "10:00 AM"
     },
     {
+      "channel_id": 8002,
+      "channel_name": "Star Movies Select HD",
+      "language": "eng",
+      "title": "Movie To Be Announced",
+      "desc": "Bringing the best in cinema.",
+      "reason": "Movies pick",
+      "start": 1797769800000,
+      "end": 1797780600000,
+      "start_time_str": "6:00 PM"
+    },
+    {
+      "channel_id": 844,
+      "channel_name": "Discovery HD",
+      "language": "eng",
+      "title": "Borneon viidakko",
+      "desc": "After abseiling into the forbidding Borneo jungle, Bear must descend treacherous cliffs, battle snakes and leeches and deal with torrential ",
+      "reason": "Science & Exploration pick",
+      "start": 1797770460000,
+      "end": 1797773340000,
+      "start_time_str": "6:11 PM"
+    },
+    {
+      "channel_id": 127,
+      "channel_name": "National Geographic Wild HD",
+      "language": "eng",
+      "title": "Into The Carpathian Wild",
+      "desc": "Summer brings fierce battles for survival as bears, bison, deer and wild cats compete across Europe's untamed landscapes. 7+.",
+      "reason": "Wildlife & Nature pick",
+      "start": 1797771600000,
+      "end": 1797775200000,
+      "start_time_str": "6:30 PM"
+    },
+    {
       "channel_id": 3565,
       "channel_name": "NOVA / PBS America",
       "language": "eng",
       "title": "Lost Cities of Rome",
       "desc": "Rome created the largest empire in the ancient world. Its armies, organisation and building innovation created a vast territory linked by ro",
       "reason": "Archaeological expedition",
-      "start": 1797756600000,
-      "end": 1797760500000,
-      "start_time_str": "2:20 PM"
+      "start": 1797778800000,
+      "end": 1797782400000,
+      "start_time_str": "8:30 PM"
     }
   ]
 }
