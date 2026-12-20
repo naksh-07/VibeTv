@@ -1,51 +1,7 @@
 {
-  "generated_at": 1797786045637,
+  "generated_at": 1797801363867,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
-    {
-      "channel_id": 1050,
-      "channel_name": "WB TV Movies (Warner Bros)",
-      "language": "eng",
-      "title": "Bad Girls Club: Miami",
-      "desc": "The girls go on a Jamaican getaway; Kayleigh crosses Kristen; major drama.",
-      "reason": "Movies pick",
-      "start": 1797787020000,
-      "end": 1797789960000,
-      "start_time_str": "10:47 PM"
-    },
-    {
-      "channel_id": 844,
-      "channel_name": "Discovery HD",
-      "language": "eng",
-      "title": "Survivre sous la pluie",
-      "desc": "Torrential downpours hit the survivalists as soon as they're dropped into the Georgia rainforest. The pair create a bond that leads to a lif",
-      "reason": "Science & Exploration pick",
-      "start": 1797787200000,
-      "end": 1797790080000,
-      "start_time_str": "10:50 PM"
-    },
-    {
-      "channel_id": 1503,
-      "channel_name": "Animal Planet HD",
-      "language": "eng",
-      "title": "River Monsters",
-      "desc": "Jeremy Wade sets out to investigate a sea monster that has washed up on an English beach. His journey takes him to the ice sheets of Greenla",
-      "reason": "Freshwater expedition",
-      "start": 1797787800000,
-      "end": 1797791400000,
-      "start_time_str": "11:00 PM"
-    },
-    {
-      "channel_id": 2000,
-      "channel_name": "Epic TV",
-      "language": "hin",
-      "title": "Rajvansh: Dynasties of India",
-      "desc": "The Maurya dynasty came into power when Chandragupta dethroned King Dhanananda. Later, with his bravery and spirit, he managed to protect hi",
-      "reason": "BBC wildlife drama",
-      "start": 1797796200000,
-      "end": 1797796500000,
-      "start_time_str": "1:20 AM"
-    },
     {
       "channel_id": 3565,
       "channel_name": "NOVA / PBS America",
@@ -56,6 +12,50 @@
       "start": 1797803700000,
       "end": 1797807300000,
       "start_time_str": "3:25 AM"
+    },
+    {
+      "channel_id": 125,
+      "channel_name": "National Geographic HD",
+      "language": "eng",
+      "title": "Killer Safari",
+      "desc": "Crocodiles, hippos and big predatory cats engage in a lethal and vicious battle with each other in order to determine the ruler of Africa's ",
+      "reason": "Live wilderness wildlife",
+      "start": 1797807660000,
+      "end": 1797810300000,
+      "start_time_str": "4:31 AM"
+    },
+    {
+      "channel_id": 480,
+      "channel_name": "Sony BBC Earth HD",
+      "language": "hin",
+      "title": "Planet Earth",
+      "desc": "Sir David Attenborough introduces heroes on the front line of conservation who risk everything to save wildlife, exploring remote jungles an",
+      "reason": "Iconic BBC wildlife cinematography",
+      "start": 1797825120000,
+      "end": 1797828600000,
+      "start_time_str": "9:22 AM"
+    },
+    {
+      "channel_id": 2000,
+      "channel_name": "Epic TV",
+      "language": "hin",
+      "title": "Raja Rasoi Aur Anya Kahaniyaan",
+      "desc": "The narrator provides information about the local cuisines in several regions of India and the extravagant culinary traditions of Indian roy",
+      "reason": "Indian royal culinary history",
+      "start": 1797829200000,
+      "end": 1797831900000,
+      "start_time_str": "10:30 AM"
+    },
+    {
+      "channel_id": 1503,
+      "channel_name": "Animal Planet HD",
+      "language": "eng",
+      "title": "River Monsters",
+      "desc": "Hundreds died when the Sobral Santos sank on the Amazon, many rumored to have been eaten alive. Jeremy Wade retraces the doomed boat's last ",
+      "reason": "Freshwater expedition",
+      "start": 1797856200000,
+      "end": 1797859800000,
+      "start_time_str": "6:00 PM"
     }
   ]
 }
