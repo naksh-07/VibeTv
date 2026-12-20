@@ -1,50 +1,39 @@
 {
-  "generated_at": 1797767327105,
+  "generated_at": 1797786045637,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
     {
-      "channel_id": 121,
-      "channel_name": "History TV18 HD",
-      "language": "hin",
-      "title": "The Mega-Brands That Built America",
-      "desc": "Showman Mark Goodson and former nightclub singer Merv Griffin wage a three-decade battle to reinvent the television game show, creating fran",
-      "reason": "History & Society pick",
-      "start": 1797769800000,
-      "end": 1797772800000,
-      "start_time_str": "6:00 PM"
+      "channel_id": 1050,
+      "channel_name": "WB TV Movies (Warner Bros)",
+      "language": "eng",
+      "title": "Bad Girls Club: Miami",
+      "desc": "The girls go on a Jamaican getaway; Kayleigh crosses Kristen; major drama.",
+      "reason": "Movies pick",
+      "start": 1797787020000,
+      "end": 1797789960000,
+      "start_time_str": "10:47 PM"
     },
     {
-      "channel_id": 480,
-      "channel_name": "Sony BBC Earth HD",
-      "language": "hin",
-      "title": "Rob and Rylan's Passage to India",
-      "desc": "Rob and Rylan tour Delhi, Rajasthan and Varanasi to discover local heritage, beliefs and traditions, getting a first-hand experience of the ",
-      "reason": "Nature & Science pick",
-      "start": 1797770100000,
-      "end": 1797773400000,
-      "start_time_str": "6:05 PM"
+      "channel_id": 844,
+      "channel_name": "Discovery HD",
+      "language": "eng",
+      "title": "Survivre sous la pluie",
+      "desc": "Torrential downpours hit the survivalists as soon as they're dropped into the Georgia rainforest. The pair create a bond that leads to a lif",
+      "reason": "Science & Exploration pick",
+      "start": 1797787200000,
+      "end": 1797790080000,
+      "start_time_str": "10:50 PM"
     },
     {
       "channel_id": 1503,
       "channel_name": "Animal Planet HD",
       "language": "eng",
       "title": "River Monsters",
-      "desc": "Hundreds died when the Sobral Santos sank on the Amazon, many rumored to have been eaten alive. Jeremy Wade retraces the doomed boat's last ",
+      "desc": "Jeremy Wade sets out to investigate a sea monster that has washed up on an English beach. His journey takes him to the ice sheets of Greenla",
       "reason": "Freshwater expedition",
-      "start": 1797773400000,
-      "end": 1797777000000,
-      "start_time_str": "7:00 PM"
-    },
-    {
-      "channel_id": 3565,
-      "channel_name": "NOVA / PBS America",
-      "language": "eng",
-      "title": "Lost Cities of Rome",
-      "desc": "Rome created the largest empire in the ancient world. Its armies, organisation and building innovation created a vast territory linked by ro",
-      "reason": "Archaeological expedition",
-      "start": 1797778800000,
-      "end": 1797782400000,
-      "start_time_str": "8:30 PM"
+      "start": 1797787800000,
+      "end": 1797791400000,
+      "start_time_str": "11:00 PM"
     },
     {
       "channel_id": 2000,
@@ -56,6 +45,17 @@
       "start": 1797796200000,
       "end": 1797796500000,
       "start_time_str": "1:20 AM"
+    },
+    {
+      "channel_id": 3565,
+      "channel_name": "NOVA / PBS America",
+      "language": "eng",
+      "title": "Lost Cities of Rome",
+      "desc": "Rome created the largest empire in the ancient world. Its armies, organisation and building innovation created a vast territory linked by ro",
+      "reason": "Archaeological expedition",
+      "start": 1797803700000,
+      "end": 1797807300000,
+      "start_time_str": "3:25 AM"
     }
   ]
 }
