@@ -1,29 +1,7 @@
 {
-  "generated_at": 1797801363867,
+  "generated_at": 1797828087130,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
-    {
-      "channel_id": 3565,
-      "channel_name": "NOVA / PBS America",
-      "language": "eng",
-      "title": "Lost Cities of Rome",
-      "desc": "Rome created the largest empire in the ancient world. Its armies, organisation and building innovation created a vast territory linked by ro",
-      "reason": "Archaeological expedition",
-      "start": 1797803700000,
-      "end": 1797807300000,
-      "start_time_str": "3:25 AM"
-    },
-    {
-      "channel_id": 125,
-      "channel_name": "National Geographic HD",
-      "language": "eng",
-      "title": "Killer Safari",
-      "desc": "Crocodiles, hippos and big predatory cats engage in a lethal and vicious battle with each other in order to determine the ruler of Africa's ",
-      "reason": "Live wilderness wildlife",
-      "start": 1797807660000,
-      "end": 1797810300000,
-      "start_time_str": "4:31 AM"
-    },
     {
       "channel_id": 480,
       "channel_name": "Sony BBC Earth HD",
@@ -56,6 +34,28 @@
       "start": 1797856200000,
       "end": 1797859800000,
       "start_time_str": "6:00 PM"
+    },
+    {
+      "channel_id": 844,
+      "channel_name": "Discovery HD",
+      "language": "eng",
+      "title": "Norvegia",
+      "desc": "Bear Grylls attempts to survive the extreme conditions of Norway with his team while equipped with the latest technology.",
+      "reason": "Science & Exploration pick",
+      "start": 1797856200000,
+      "end": 1797860100000,
+      "start_time_str": "6:00 PM"
+    },
+    {
+      "channel_id": 127,
+      "channel_name": "National Geographic Wild HD",
+      "language": "eng",
+      "title": "Zoo: Disney's Animal Kingdom",
+      "desc": "Two elephants go on a date, a pony makes a bride's dreams come true, tiny turtles hatch at the beach and a gorilla battles ill health. 7+.",
+      "reason": "Wildlife & Nature pick",
+      "start": 1797858000000,
+      "end": 1797861600000,
+      "start_time_str": "6:30 PM"
     }
   ]
 }
