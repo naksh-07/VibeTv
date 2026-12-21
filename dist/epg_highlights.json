@@ -1,61 +1,61 @@
 {
-  "generated_at": 1797828087130,
+  "generated_at": 1797863741333,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
-    {
-      "channel_id": 480,
-      "channel_name": "Sony BBC Earth HD",
-      "language": "hin",
-      "title": "Planet Earth",
-      "desc": "Sir David Attenborough introduces heroes on the front line of conservation who risk everything to save wildlife, exploring remote jungles an",
-      "reason": "Iconic BBC wildlife cinematography",
-      "start": 1797825120000,
-      "end": 1797828600000,
-      "start_time_str": "9:22 AM"
-    },
-    {
-      "channel_id": 2000,
-      "channel_name": "Epic TV",
-      "language": "hin",
-      "title": "Raja Rasoi Aur Anya Kahaniyaan",
-      "desc": "The narrator provides information about the local cuisines in several regions of India and the extravagant culinary traditions of Indian roy",
-      "reason": "Indian royal culinary history",
-      "start": 1797829200000,
-      "end": 1797831900000,
-      "start_time_str": "10:30 AM"
-    },
-    {
-      "channel_id": 1503,
-      "channel_name": "Animal Planet HD",
-      "language": "eng",
-      "title": "River Monsters",
-      "desc": "Hundreds died when the Sobral Santos sank on the Amazon, many rumored to have been eaten alive. Jeremy Wade retraces the doomed boat's last ",
-      "reason": "Freshwater expedition",
-      "start": 1797856200000,
-      "end": 1797859800000,
-      "start_time_str": "6:00 PM"
-    },
     {
       "channel_id": 844,
       "channel_name": "Discovery HD",
       "language": "eng",
-      "title": "Norvegia",
-      "desc": "Bear Grylls attempts to survive the extreme conditions of Norway with his team while equipped with the latest technology.",
+      "title": "ماونت كيلاويا",
+      "desc": "Bear Grylls shows how to survive the big island of Hawaii, home to Kilauea, the world's most active volcano and one of the toughest places o",
       "reason": "Science & Exploration pick",
-      "start": 1797856200000,
-      "end": 1797860100000,
-      "start_time_str": "6:00 PM"
+      "start": 1797863880000,
+      "end": 1797867000000,
+      "start_time_str": "8:08 PM"
+    },
+    {
+      "channel_id": 1050,
+      "channel_name": "WB TV Movies (Warner Bros)",
+      "language": "eng",
+      "title": "Bad Girls Club: New Orleans",
+      "desc": "The girls are living in New Orleans; friendships form among housemates.",
+      "reason": "Movies pick",
+      "start": 1797864120000,
+      "end": 1797867060000,
+      "start_time_str": "8:12 PM"
+    },
+    {
+      "channel_id": 480,
+      "channel_name": "Sony BBC Earth HD",
+      "language": "hin",
+      "title": "Deadly 60: Specials",
+      "desc": "Steve Backshall, along with his crew, travels to different parts of the world in order to find the 60 most deadly animals living on the plan",
+      "reason": "Nature & Science pick",
+      "start": 1797865020000,
+      "end": 1797866940000,
+      "start_time_str": "8:27 PM"
     },
     {
       "channel_id": 127,
       "channel_name": "National Geographic Wild HD",
       "language": "eng",
-      "title": "Zoo: Disney's Animal Kingdom",
-      "desc": "Two elephants go on a date, a pony makes a bride's dreams come true, tiny turtles hatch at the beach and a gorilla battles ill health. 7+.",
+      "title": "Snow School",
+      "desc": "Catch up with baby walruses, otter pups and others learning how to thrive in the coldest climates with the help of home-schooling, dedicated",
       "reason": "Wildlife & Nature pick",
-      "start": 1797858000000,
-      "end": 1797861600000,
-      "start_time_str": "6:30 PM"
+      "start": 1797865200000,
+      "end": 1797868800000,
+      "start_time_str": "8:30 PM"
+    },
+    {
+      "channel_id": 2000,
+      "channel_name": "Epic TV",
+      "language": "hin",
+      "title": "Rajvansh: Dynasties of India",
+      "desc": "The never-ending internal conflicts of the Haryanka dynasty caused the people to revolt against their rule and demand an end to their reign.",
+      "reason": "BBC wildlife drama",
+      "start": 1797866400000,
+      "end": 1797866700000,
+      "start_time_str": "8:50 PM"
     }
   ]
 }
