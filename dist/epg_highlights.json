@@ -1,61 +1,61 @@
 {
-  "generated_at": 1797946935066,
+  "generated_at": 1797979844172,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
     {
-      "channel_id": 121,
-      "channel_name": "History TV18 HD",
-      "language": "hin",
-      "title": "Storage Wars",
-      "desc": "Ivy and Pops drop by on their way home from holiday and end up schooling the other buyers. Meanwhile, Brandi and Cameron almost take their p",
-      "reason": "History & Society pick",
-      "start": 1797947100000,
-      "end": 1797949800000,
-      "start_time_str": "7:15 PM"
+      "channel_id": 125,
+      "channel_name": "National Geographic HD",
+      "language": "eng",
+      "title": "Killer Safari",
+      "desc": "As the dry winter looms ahead of their days, lethal lions & wild buffaloes battle it out around the last remaining water.",
+      "reason": "Live wilderness wildlife",
+      "start": 1797980040000,
+      "end": 1797983160000,
+      "start_time_str": "4:24 AM"
+    },
+    {
+      "channel_id": 1503,
+      "channel_name": "Animal Planet HD",
+      "language": "eng",
+      "title": "Communities For Conservation",
+      "desc": "Sean Duggan travels to Thailand to investigate the giant snakehead fish in its native habitat. Sean's expedition takes him to snakehead-infe",
+      "reason": "Wildlife & Nature pick",
+      "start": 1797993000000,
+      "end": 1797996600000,
+      "start_time_str": "8:00 AM"
     },
     {
       "channel_id": 1050,
       "channel_name": "WB TV Movies (Warner Bros)",
       "language": "eng",
-      "title": "Bad Girls Club",
-      "desc": "Girls with attitude live together in Hollywood.",
+      "title": "Love Games: Bad Girls Need Love Too",
+      "desc": "Jealousy sparks when surprise visitors come to the house.",
       "reason": "Movies pick",
-      "start": 1797947400000,
-      "end": 1797948840000,
-      "start_time_str": "7:20 PM"
-    },
-    {
-      "channel_id": 8002,
-      "channel_name": "Star Movies Select HD",
-      "language": "eng",
-      "title": "The Shallows",
-      "desc": "A woman journeys to a secluded beach following her mother's death and while surfing, she gets attacked by a great white shark, which leaves ",
-      "reason": "Movies pick",
-      "start": 1797947760000,
-      "end": 1797953400000,
-      "start_time_str": "7:26 PM"
+      "start": 1797993300000,
+      "end": 1797996240000,
+      "start_time_str": "8:05 AM"
     },
     {
       "channel_id": 480,
       "channel_name": "Sony BBC Earth HD",
       "language": "hin",
-      "title": "Inside the Factory",
-      "desc": "Gregg Wallace, Cherry Healey and Ruth Goodman look at Britain's history with ice cream, and see it produced on an epic scale.",
-      "reason": "Nature & Science pick",
-      "start": 1797947820000,
-      "end": 1797950820000,
-      "start_time_str": "7:27 PM"
+      "title": "Life",
+      "desc": "Using specially developed underwater tracking time-lapse techniques, life takes a journey to the uncharted corners of the ocean.",
+      "reason": "Culinary & culture expedition",
+      "start": 1798000140000,
+      "end": 1798003020000,
+      "start_time_str": "9:59 AM"
     },
     {
       "channel_id": 2000,
       "channel_name": "Epic TV",
       "language": "hin",
-      "title": "Rajvansh: Dynasties of India",
-      "desc": "Kujula became the first Yuezhi chief of the Kushan Empire in India. Later, his grandson began to capture major regions of India.",
-      "reason": "BBC wildlife drama",
-      "start": 1797952800000,
-      "end": 1797953100000,
-      "start_time_str": "8:50 PM"
+      "title": "Raja Rasoi Aur Anya Kahaniyaan",
+      "desc": "Explore Gujarat's dry, arid Kutch district where, despite scanty vegetation and harsh land, travelers can find many surprising culinary deli",
+      "reason": "Indian royal culinary history",
+      "start": 1798002000000,
+      "end": 1798004700000,
+      "start_time_str": "10:30 AM"
     }
   ]
 }
