@@ -1,61 +1,61 @@
 {
-  "generated_at": 1797898393312,
+  "generated_at": 1797946935066,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
-    {
-      "channel_id": 1503,
-      "channel_name": "Animal Planet HD",
-      "language": "eng",
-      "title": "Gladiators",
-      "desc": "A lion-elephant territory brawl, an ant raid on a termite mound and a honey badger confrontation.",
-      "reason": "Epic historical drama",
-      "start": 1797906600000,
-      "end": 1797910200000,
-      "start_time_str": "8:00 AM"
-    },
     {
       "channel_id": 121,
       "channel_name": "History TV18 HD",
       "language": "hin",
-      "title": "Ancient Aliens",
-      "desc": "Historians and experts probe Antarctica's icy depths, uncovering clues of ancient civilisations and potential extraterrestrial activity.",
+      "title": "Storage Wars",
+      "desc": "Ivy and Pops drop by on their way home from holiday and end up schooling the other buyers. Meanwhile, Brandi and Cameron almost take their p",
       "reason": "History & Society pick",
-      "start": 1797907440000,
-      "end": 1797910080000,
-      "start_time_str": "8:14 AM"
+      "start": 1797947100000,
+      "end": 1797949800000,
+      "start_time_str": "7:15 PM"
+    },
+    {
+      "channel_id": 1050,
+      "channel_name": "WB TV Movies (Warner Bros)",
+      "language": "eng",
+      "title": "Bad Girls Club",
+      "desc": "Girls with attitude live together in Hollywood.",
+      "reason": "Movies pick",
+      "start": 1797947400000,
+      "end": 1797948840000,
+      "start_time_str": "7:20 PM"
+    },
+    {
+      "channel_id": 8002,
+      "channel_name": "Star Movies Select HD",
+      "language": "eng",
+      "title": "The Shallows",
+      "desc": "A woman journeys to a secluded beach following her mother's death and while surfing, she gets attacked by a great white shark, which leaves ",
+      "reason": "Movies pick",
+      "start": 1797947760000,
+      "end": 1797953400000,
+      "start_time_str": "7:26 PM"
     },
     {
       "channel_id": 480,
       "channel_name": "Sony BBC Earth HD",
       "language": "hin",
-      "title": "Stanley Tucci: Searching for Italy",
-      "desc": "Stanley explores the city's fascinating food culture due to its aquatic environment, as well as the countless influences from around the wor",
+      "title": "Inside the Factory",
+      "desc": "Gregg Wallace, Cherry Healey and Ruth Goodman look at Britain's history with ice cream, and see it produced on an epic scale.",
       "reason": "Nature & Science pick",
-      "start": 1797907560000,
-      "end": 1797910020000,
-      "start_time_str": "8:16 AM"
-    },
-    {
-      "channel_id": 844,
-      "channel_name": "Discovery HD",
-      "language": "eng",
-      "title": "Ultimate Survival: Man vs Wild",
-      "desc": "The host tackles some of the most gruelling trials, while navigating remote global terrains and sharing essential survival tactics.",
-      "reason": "Science & Exploration pick",
-      "start": 1797907920000,
-      "end": 1797910680000,
-      "start_time_str": "8:22 AM"
+      "start": 1797947820000,
+      "end": 1797950820000,
+      "start_time_str": "7:27 PM"
     },
     {
       "channel_id": 2000,
       "channel_name": "Epic TV",
       "language": "hin",
-      "title": "Raja Rasoi Aur Anya Kahaniyaan",
-      "desc": "The narrator provides information about the local cuisines in several regions of India and the extravagant culinary traditions of Indian roy",
-      "reason": "Indian royal culinary history",
-      "start": 1797915600000,
-      "end": 1797918300000,
-      "start_time_str": "10:30 AM"
+      "title": "Rajvansh: Dynasties of India",
+      "desc": "Kujula became the first Yuezhi chief of the Kushan Empire in India. Later, his grandson began to capture major regions of India.",
+      "reason": "BBC wildlife drama",
+      "start": 1797952800000,
+      "end": 1797953100000,
+      "start_time_str": "8:50 PM"
     }
   ]
 }
