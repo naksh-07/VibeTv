@@ -1,61 +1,61 @@
 {
-  "generated_at": 1798003133439,
+  "generated_at": 1798032050366,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
-    {
-      "channel_id": 2000,
-      "channel_name": "Epic TV",
-      "language": "hin",
-      "title": "Raja Rasoi Aur Anya Kahaniyaan",
-      "desc": "The narrator provides information about the local cuisines in several regions of India and the extravagant culinary traditions of Indian roy",
-      "reason": "Indian royal culinary history",
-      "start": 1798007400000,
-      "end": 1798008900000,
-      "start_time_str": "12:00 PM"
-    },
     {
       "channel_id": 844,
       "channel_name": "Discovery HD",
       "language": "eng",
-      "title": "Itihasa: Ramayana Beyond Borders With Shashi Tharoor",
-      "desc": "Host Shashi Tharoor traces how the Ramayana travels beyond India across Sri Lanka and Southeast Asia. Furthermore, he explores how the epic ",
+      "title": "Storage Wars",
+      "desc": "Professional buyers go to auctions and explore storage units in search of lucrative as well as interesting items that could fetch them a big",
       "reason": "Science & Exploration pick",
-      "start": 1798029360000,
-      "end": 1798032600000,
-      "start_time_str": "6:06 PM"
+      "start": 1798032600000,
+      "end": 1798034520000,
+      "start_time_str": "7:00 PM"
     },
     {
-      "channel_id": 8002,
-      "channel_name": "Star Movies Select HD",
-      "language": "eng",
-      "title": "Movie To Be Announced",
-      "desc": "Bringing the best in cinema.",
-      "reason": "Movies pick",
-      "start": 1798030680000,
-      "end": 1798035840000,
-      "start_time_str": "6:28 PM"
+      "channel_id": 121,
+      "channel_name": "History TV18 HD",
+      "language": "hin",
+      "title": "Storage Wars",
+      "desc": "The buyers have their worlds rocked in Garden Grove, where Ivy learns surprising uses for office equipment and Lisa finds the shiniest bowl ",
+      "reason": "History & Society pick",
+      "start": 1798033500000,
+      "end": 1798036200000,
+      "start_time_str": "7:15 PM"
     },
     {
-      "channel_id": 127,
-      "channel_name": "National Geographic Wild HD",
-      "language": "eng",
-      "title": "Zoo: Disney's Animal Kingdom",
-      "desc": "The park's flock of lesser flamingos gets a visit from the stork, the painted dog pack gets a health check-up, and Lily the giraffe needs an",
-      "reason": "Wildlife & Nature pick",
-      "start": 1798030800000,
-      "end": 1798034400000,
-      "start_time_str": "6:30 PM"
+      "channel_id": 480,
+      "channel_name": "Sony BBC Earth HD",
+      "language": "hin",
+      "title": "Life Below Zero: Character Stories",
+      "desc": "Agnes and Doug set out in a conventional seal hunt. Afterwards, Jessie searches by the river for food and medicine while Sue refreshes her s",
+      "reason": "Nature & Science pick",
+      "start": 1798033920000,
+      "end": 1798036560000,
+      "start_time_str": "7:22 PM"
     },
     {
-      "channel_id": 3565,
-      "channel_name": "NOVA / PBS America",
+      "channel_id": 2000,
+      "channel_name": "Epic TV",
+      "language": "hin",
+      "title": "Rajvansh: Dynasties of India",
+      "desc": "The Nanda dynasty saw tremendous growth in commerce and agriculture. However, the people suffered from the King's greedy and prideful nature",
+      "reason": "BBC wildlife drama",
+      "start": 1798039200000,
+      "end": 1798039500000,
+      "start_time_str": "8:50 PM"
+    },
+    {
+      "channel_id": 1503,
+      "channel_name": "Animal Planet HD",
       "language": "eng",
-      "title": "Conquistadors: the Rise and Fall",
-      "desc": "The discovery of the New World by Christopher Columbus sparks an age of exploration for the Spanish empire and a dark new chapter in the his",
-      "reason": "Science & Exploration pick",
-      "start": 1798030800000,
-      "end": 1798034400000,
-      "start_time_str": "6:30 PM"
+      "title": "River Monsters",
+      "desc": "Jeremy was once pulled into a river by a goonch catfish during his very first investigation. Years later, he is worried that the monster has",
+      "reason": "Freshwater expedition",
+      "start": 1798043400000,
+      "end": 1798047000000,
+      "start_time_str": "10:00 PM"
     }
   ]
 }
