@@ -1,61 +1,61 @@
 {
-  "generated_at": 1797979844172,
+  "generated_at": 1798003133439,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
-    {
-      "channel_id": 125,
-      "channel_name": "National Geographic HD",
-      "language": "eng",
-      "title": "Killer Safari",
-      "desc": "As the dry winter looms ahead of their days, lethal lions & wild buffaloes battle it out around the last remaining water.",
-      "reason": "Live wilderness wildlife",
-      "start": 1797980040000,
-      "end": 1797983160000,
-      "start_time_str": "4:24 AM"
-    },
-    {
-      "channel_id": 1503,
-      "channel_name": "Animal Planet HD",
-      "language": "eng",
-      "title": "Communities For Conservation",
-      "desc": "Sean Duggan travels to Thailand to investigate the giant snakehead fish in its native habitat. Sean's expedition takes him to snakehead-infe",
-      "reason": "Wildlife & Nature pick",
-      "start": 1797993000000,
-      "end": 1797996600000,
-      "start_time_str": "8:00 AM"
-    },
-    {
-      "channel_id": 1050,
-      "channel_name": "WB TV Movies (Warner Bros)",
-      "language": "eng",
-      "title": "Love Games: Bad Girls Need Love Too",
-      "desc": "Jealousy sparks when surprise visitors come to the house.",
-      "reason": "Movies pick",
-      "start": 1797993300000,
-      "end": 1797996240000,
-      "start_time_str": "8:05 AM"
-    },
-    {
-      "channel_id": 480,
-      "channel_name": "Sony BBC Earth HD",
-      "language": "hin",
-      "title": "Life",
-      "desc": "Using specially developed underwater tracking time-lapse techniques, life takes a journey to the uncharted corners of the ocean.",
-      "reason": "Culinary & culture expedition",
-      "start": 1798000140000,
-      "end": 1798003020000,
-      "start_time_str": "9:59 AM"
-    },
     {
       "channel_id": 2000,
       "channel_name": "Epic TV",
       "language": "hin",
       "title": "Raja Rasoi Aur Anya Kahaniyaan",
-      "desc": "Explore Gujarat's dry, arid Kutch district where, despite scanty vegetation and harsh land, travelers can find many surprising culinary deli",
+      "desc": "The narrator provides information about the local cuisines in several regions of India and the extravagant culinary traditions of Indian roy",
       "reason": "Indian royal culinary history",
-      "start": 1798002000000,
-      "end": 1798004700000,
-      "start_time_str": "10:30 AM"
+      "start": 1798007400000,
+      "end": 1798008900000,
+      "start_time_str": "12:00 PM"
+    },
+    {
+      "channel_id": 844,
+      "channel_name": "Discovery HD",
+      "language": "eng",
+      "title": "Itihasa: Ramayana Beyond Borders With Shashi Tharoor",
+      "desc": "Host Shashi Tharoor traces how the Ramayana travels beyond India across Sri Lanka and Southeast Asia. Furthermore, he explores how the epic ",
+      "reason": "Science & Exploration pick",
+      "start": 1798029360000,
+      "end": 1798032600000,
+      "start_time_str": "6:06 PM"
+    },
+    {
+      "channel_id": 8002,
+      "channel_name": "Star Movies Select HD",
+      "language": "eng",
+      "title": "Movie To Be Announced",
+      "desc": "Bringing the best in cinema.",
+      "reason": "Movies pick",
+      "start": 1798030680000,
+      "end": 1798035840000,
+      "start_time_str": "6:28 PM"
+    },
+    {
+      "channel_id": 127,
+      "channel_name": "National Geographic Wild HD",
+      "language": "eng",
+      "title": "Zoo: Disney's Animal Kingdom",
+      "desc": "The park's flock of lesser flamingos gets a visit from the stork, the painted dog pack gets a health check-up, and Lily the giraffe needs an",
+      "reason": "Wildlife & Nature pick",
+      "start": 1798030800000,
+      "end": 1798034400000,
+      "start_time_str": "6:30 PM"
+    },
+    {
+      "channel_id": 3565,
+      "channel_name": "NOVA / PBS America",
+      "language": "eng",
+      "title": "Conquistadors: the Rise and Fall",
+      "desc": "The discovery of the New World by Christopher Columbus sparks an age of exploration for the Spanish empire and a dark new chapter in the his",
+      "reason": "Science & Exploration pick",
+      "start": 1798030800000,
+      "end": 1798034400000,
+      "start_time_str": "6:30 PM"
     }
   ]
 }
