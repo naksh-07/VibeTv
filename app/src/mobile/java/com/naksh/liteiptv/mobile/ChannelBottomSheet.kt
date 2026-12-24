@@ -44,13 +44,14 @@ class ChannelBottomSheet(
         rvChannels = view.findViewById(R.id.rvBottomSheetChannels)
         tvCount = view.findViewById(R.id.tvSheetChannelCount)
 
-        // Setup Categories
+        // Setup Categories (include quick Favorites chip)
+        val favoritesManager = com.naksh.liteiptv.data.FavoritesManager(context)
         val rawCategories = allChannels.map { it.category }.distinct()
-        val categories = listOf("All") + rawCategories
+        val categories = listOf("All", "Favorites") + rawCategories
 
         categoryAdapter = CategoryChipAdapter(categories) { category ->
             activeCategory = category
-            filterChannels()
+            filterChannels(favoritesManager)
         }
         rvCategories.layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
         rvCategories.adapter = categoryAdapter
@@ -77,7 +78,7 @@ class ChannelBottomSheet(
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 searchQuery = s?.toString()?.trim() ?: ""
-                filterChannels()
+                filterChannels(favoritesManager)
             }
             override fun afterTextChanged(s: Editable?) {}
         })
@@ -85,9 +86,13 @@ class ChannelBottomSheet(
         updateCount(allChannels.size)
     }
 
-    private fun filterChannels() {
+    private fun filterChannels(favoritesManager: com.naksh.liteiptv.data.FavoritesManager) {
         val filtered = allChannels.filter { channel ->
-            val matchesCategory = (activeCategory == "All" || channel.category.equals(activeCategory, ignoreCase = true))
+            val matchesCategory = when (activeCategory) {
+                "All" -> true
+                "Favorites" -> favoritesManager.isFavorite(channel.id)
+                else -> channel.category.equals(activeCategory, ignoreCase = true)
+            }
             val matchesQuery = (searchQuery.isEmpty() ||
                     channel.name.contains(searchQuery, ignoreCase = true) ||
                     channel.category.contains(searchQuery, ignoreCase = true) ||

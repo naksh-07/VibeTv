@@ -38,9 +38,10 @@ class MobileChannelAdapter(
         holder.tvCategory.text = "${channel.category} • $country"
 
         val monogram = HomeChannelAdapter.createMonogram(holder.itemView.context.resources, channel.name, channel.id)
-        if (!channel.logo.isNullOrBlank()) {
+        val logoModel = HomeChannelAdapter.resolveLogoModel(holder.itemView.context, channel)
+        if (logoModel != null) {
             holder.ivLogo.visibility = View.VISIBLE
-            holder.ivLogo.load(channel.logo) {
+            holder.ivLogo.load(logoModel) {
                 crossfade(true)
                 addHeader("User-Agent", com.naksh.liteiptv.data.NetworkConfig.USER_AGENT)
                 placeholder(monogram)

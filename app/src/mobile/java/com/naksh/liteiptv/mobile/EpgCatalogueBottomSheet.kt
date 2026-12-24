@@ -218,9 +218,10 @@ class EpgCatalogueBottomSheet(
 
             holder.tvName.text = cleanTabName(channel.name)
 
-            if (!channel.logo.isNullOrBlank()) {
+            val logoModel = HomeChannelAdapter.resolveLogoModel(holder.itemView.context, channel)
+            if (logoModel != null) {
                 holder.ivLogo.visibility = View.VISIBLE
-                holder.ivLogo.load(channel.logo) {
+                holder.ivLogo.load(logoModel) {
                     crossfade(true)
                 }
             } else {
@@ -230,9 +231,15 @@ class EpgCatalogueBottomSheet(
             if (isSelected) {
                 holder.root.setBackgroundResource(R.drawable.bg_chip_selected_light)
                 holder.tvName.setTextColor(0xFF000000.toInt())
+                // Keep white-ink logos visible on the white selected chip via subtle dark pill backing
+                holder.ivLogo.setBackgroundResource(R.drawable.bg_chip_unselected_light)
+                val pad = (2 * holder.itemView.resources.displayMetrics.density).toInt()
+                holder.ivLogo.setPadding(pad, pad, pad, pad)
             } else {
                 holder.root.setBackgroundResource(R.drawable.bg_chip_unselected_light)
                 holder.tvName.setTextColor(0xFFA1A1AA.toInt())
+                holder.ivLogo.background = null
+                holder.ivLogo.setPadding(0, 0, 0, 0)
             }
 
             holder.root.setOnClickListener {

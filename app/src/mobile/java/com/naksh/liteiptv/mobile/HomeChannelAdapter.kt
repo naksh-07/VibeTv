@@ -72,9 +72,10 @@ class HomeChannelAdapter(
         }
 
         val monogram = createMonogram(holder.itemView.context.resources, channel.name, channel.id)
-        if (!channel.logo.isNullOrBlank()) {
+        val logoModel = resolveLogoModel(holder.itemView.context, channel)
+        if (logoModel != null) {
             holder.ivLogo.visibility = View.VISIBLE
-            holder.ivLogo.load(channel.logo) {
+            holder.ivLogo.load(logoModel) {
                 crossfade(true)
                 addHeader("User-Agent", NetworkConfig.USER_AGENT)
                 placeholder(monogram)
@@ -150,22 +151,32 @@ class HomeChannelAdapter(
     private fun bindSchedule(holder: ViewHolder, channel: Channel) {
         val schedule = schedulesMap[channel.id]
         val currentShow = schedule?.current
-        if (currentShow != null) {
-            holder.tvLiveShowTitle.text = currentShow.title.ifBlank { "Live Broadcast" }
+        val currentTitle = currentShow?.title?.trim().orEmpty()
+        val isGeneric = currentTitle.isBlank() ||
+            currentTitle.equals("Live Broadcast", ignoreCase = true) ||
+            currentTitle.equals("Upcoming Programme", ignoreCase = true) ||
+            currentTitle.equals("Upcoming Program", ignoreCase = true)
+        if (currentShow != null && !isGeneric) {
+            holder.tvLiveShowTitle.text = currentTitle
             holder.tvLiveShowTitle.visibility = View.VISIBLE
             holder.pbLiveProgress.progress = currentShow.progress.coerceIn(0, 100)
             holder.pbLiveProgress.visibility = View.VISIBLE
             val nextShow = schedule.next
-            if (nextShow != null && nextShow.title.isNotBlank()) {
+            val nextTitle = nextShow?.title?.trim().orEmpty()
+            val hasRealNext = nextTitle.isNotBlank() &&
+                !nextTitle.startsWith("Upcoming Program", ignoreCase = true) &&
+                !nextTitle.equals("Live Broadcast", ignoreCase = true)
+            if (hasRealNext) {
                 val minsLeft = currentShow.endsInMinutes
                 val prefix = if (minsLeft > 0) "${minsLeft}m left · " else ""
-                holder.tvCategory.text = "${prefix}Next: ${nextShow.title}"
+                holder.tvCategory.text = "${prefix}Next: $nextTitle"
             } else {
-                holder.tvCategory.text = channel.category
+                val minsLeft = currentShow.endsInMinutes
+                holder.tvCategory.text = if (minsLeft > 0) "${minsLeft}m left · ${channel.category}" else channel.category
             }
         } else {
             val fallbackLabel = channel.jioId?.let { liveShowMap[it] }
-            holder.tvLiveShowTitle.text = if (!fallbackLabel.isNullOrBlank()) fallbackLabel else "Live Broadcast"
+            holder.tvLiveShowTitle.text = if (!fallbackLabel.isNullOrBlank()) fallbackLabel else "Live Now · ${channel.quality ?: "HD"}"
             holder.tvLiveShowTitle.visibility = View.VISIBLE
             holder.pbLiveProgress.visibility = View.INVISIBLE
             holder.tvCategory.text = channel.category
@@ -192,6 +203,19 @@ class HomeChannelAdapter(
         private const val PAYLOAD_SCHEDULE = "payload_schedule"
         // Cache raw Bitmaps only (never Drawables) to avoid retaining Activity Resources
         private val monogramBitmapCache = android.util.LruCache<String, Bitmap>(64)
+        @Volatile private var bundledLogoFiles: Set<String>? = null
+
+        fun resolveLogoModel(context: android.content.Context, channel: Channel): String? {
+            val files = bundledLogoFiles ?: runCatching {
+                context.assets.list("logos")?.toSet() ?: emptySet()
+            }.getOrDefault(emptySet()).also { bundledLogoFiles = it }
+            val filename = "ch_${channel.id}.png"
+            return when {
+                files.contains(filename) -> "file:///android_asset/logos/$filename"
+                !channel.logo.isNullOrBlank() -> channel.logo
+                else -> null
+            }
+        }
 
         fun createMonogram(
             resources: android.content.res.Resources,

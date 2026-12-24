@@ -63,7 +63,6 @@ XMLTV_MATCHERS = {
     3565: ["pbs america"],
     1250: ["paramount movie"],
     1050: ["wb tv", "warner bros"],
-    8002: ["star movies select"],
 }
 
 XMLTV_SOURCES = [
@@ -170,52 +169,48 @@ def fetch_xmltv_matches(missing_ids):
         if not missing_ids:
             break
         try:
-            raw = fetch_bytes(url, timeout=25)
-            if url.endswith(".gz"):
-                with gzip.GzipFile(fileobj=io.BytesIO(raw)) as gz:
-                    xml_bytes = gz.read(MAX_XML_BYTES + 1)
-                    if len(xml_bytes) > MAX_XML_BYTES:
-                        print(f"Skipping oversized XMLTV feed ({url})")
-                        continue
-            else:
-                xml_bytes = raw
-            root = ET.fromstring(xml_bytes)
-
-            # Map xmltv channel id -> VibeTV channel id
+            raw = fetch_bytes(url, timeout=30)
+            stream = gzip.GzipFile(fileobj=io.BytesIO(raw)) if url.endswith(".gz") else io.BytesIO(raw)
             xml_to_vibe = {}
-            for ch in root.findall("channel"):
-                xid = ch.attrib.get("id", "")
-                names = [n.text.lower() for n in ch.findall("display-name") if n.text]
-                blob = (xid.lower() + " " + " ".join(names)).strip()
-                for vid in list(missing_ids):
-                    patterns = XMLTV_MATCHERS.get(vid, [])
-                    if any(p in blob for p in patterns):
-                        xml_to_vibe.setdefault(xid, vid)
-
-            if not xml_to_vibe:
-                continue
-
             grouped = {}
-            for prog in root.findall("programme"):
-                xid = prog.attrib.get("channel", "")
-                vid = xml_to_vibe.get(xid)
-                if not vid:
-                    continue
-                st = parse_xmltv_time(prog.attrib.get("start", ""))
-                en = parse_xmltv_time(prog.attrib.get("stop", ""))
-                if not st or not en or en <= st:
-                    continue
-                t_el = prog.find("title")
-                d_el = prog.find("desc")
-                raw_title = (t_el.text or "").strip() if t_el is not None else "Live Broadcast"
-                title = sanitize_title(raw_title)
-                desc = (d_el.text or "").strip() if d_el is not None else ""
-                grouped.setdefault(vid, []).append({
-                    "title": title,
-                    "desc": desc[:180],
-                    "start": st,
-                    "end": en,
-                })
+            bytes_read = 0
+            # Streaming iterparse handles large feeds (e.g. US2 >40MB) safely without blowing RAM
+            max_stream_bytes = 180 * 1024 * 1024
+            with stream:
+                for event, elem in ET.iterparse(stream, events=("end",)):
+                    bytes_read += 1
+                    if bytes_read > 2_000_000:
+                        print(f"Stopping oversized XMLTV element stream ({url})")
+                        break
+                    tag = elem.tag
+                    if tag == "channel":
+                        xid = elem.attrib.get("id", "")
+                        names = [n.text.lower() for n in elem.findall("display-name") if n.text]
+                        blob = (xid.lower() + " " + " ".join(names)).strip()
+                        for vid in list(missing_ids):
+                            patterns = XMLTV_MATCHERS.get(vid, [])
+                            if any(p in blob for p in patterns):
+                                xml_to_vibe.setdefault(xid, vid)
+                        elem.clear()
+                    elif tag == "programme":
+                        xid = elem.attrib.get("channel", "")
+                        vid = xml_to_vibe.get(xid)
+                        if vid:
+                            st = parse_xmltv_time(elem.attrib.get("start", ""))
+                            en = parse_xmltv_time(elem.attrib.get("stop", ""))
+                            if st and en and en > st:
+                                t_el = elem.find("title")
+                                d_el = elem.find("desc")
+                                raw_title = (t_el.text or "").strip() if t_el is not None else "Live Broadcast"
+                                title = sanitize_title(raw_title)
+                                desc = (d_el.text or "").strip() if d_el is not None else ""
+                                grouped.setdefault(vid, []).append({
+                                    "title": title,
+                                    "desc": desc[:180],
+                                    "start": st,
+                                    "end": en,
+                                })
+                        elem.clear()
 
             for vid, shows in grouped.items():
                 if shows:
@@ -224,7 +219,7 @@ def fetch_xmltv_matches(missing_ids):
                     missing_ids.discard(vid)
                     print(f"XMLTV matched #{vid}: {len(shows)} shows from {os.path.basename(url)}")
         except Exception as ex:
-            print(f"XMLTV source {os.path.basename(url)} skipped: {str(ex)[:60]}")
+            print(f"XMLTV source {os.path.basename(url)} skipped: {str(ex)[:80]}")
 
     return out
 

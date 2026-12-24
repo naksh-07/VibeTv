@@ -2,14 +2,17 @@ package com.naksh.liteiptv.mobile
 
 import android.content.Context
 import android.os.Bundle
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.widget.SwitchCompat
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -33,6 +36,8 @@ class NotificationChannelsBottomSheet(
     private lateinit var prefs: NotificationPrefsManager
     private lateinit var favoritesManager: FavoritesManager
     private lateinit var llFollowed: LinearLayout
+    private lateinit var hsvFollowed: HorizontalScrollView
+    private lateinit var tvEmptyHint: TextView
     private lateinit var adapter: ChannelAlertAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -44,6 +49,8 @@ class NotificationChannelsBottomSheet(
         favoritesManager = FavoritesManager(context)
 
         llFollowed = view.findViewById(R.id.llFollowedShowsContainer)
+        hsvFollowed = view.findViewById(R.id.hsvFollowedShows)
+        tvEmptyHint = view.findViewById(R.id.tvFollowedEmptyHint)
         val btnFavOnly = view.findViewById<TextView>(R.id.btnNotifyFavoritesOnly)
         val btnClearAll = view.findViewById<TextView>(R.id.btnNotifyClearAll)
         val rvChannels = view.findViewById<RecyclerView>(R.id.rvNotifyChannels)
@@ -80,34 +87,45 @@ class NotificationChannelsBottomSheet(
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        val bottomSheet = findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+        bottomSheet?.let { sheet ->
+            val behavior = com.google.android.material.bottomsheet.BottomSheetBehavior.from(sheet)
+            val targetHeight = (context.resources.displayMetrics.heightPixels * 0.84).toInt()
+            sheet.layoutParams.height = targetHeight
+            behavior.peekHeight = targetHeight
+            behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
+            behavior.skipCollapsed = true
+            sheet.requestLayout()
+        }
+    }
+
     private fun renderFollowedChips() {
         llFollowed.removeAllViews()
         val dp = context.resources.displayMetrics.density
         val followed = prefs.getFollowedShows().sorted()
         if (followed.isEmpty()) {
-            val emptyTv = TextView(context).apply {
-                text = "None followed yet — tap ☆ Follow on any show in Today's Picks or 24h Guide"
-                setTextColor(context.getColor(R.color.text_tertiary))
-                textSize = 11f
-            }
-            llFollowed.addView(emptyTv)
+            tvEmptyHint.visibility = View.VISIBLE
+            hsvFollowed.visibility = View.GONE
             return
         }
+        tvEmptyHint.visibility = View.GONE
+        hsvFollowed.visibility = View.VISIBLE
 
         for (showKey in followed) {
             val chip = TextView(context).apply {
-                text = "🔔 $showKey  ✕"
+                text = "$showKey  ×"
                 setTextColor(context.getColor(R.color.text_primary))
-                textSize = 11f
+                textSize = 11.5f
                 setBackgroundResource(R.drawable.bg_pill_light)
-                val hPad = (10 * dp).toInt()
-                val vPad = (6 * dp).toInt()
+                val hPad = (12 * dp).toInt()
+                val vPad = (7 * dp).toInt()
                 setPadding(hPad, vPad, hPad, vPad)
-                val lp = LinearLayout.LayoutParams(
+                layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
                 ).apply { marginEnd = (6 * dp).toInt() }
-                layoutParams = lp
                 setOnClickListener {
                     prefs.removeFollowedShow(showKey)
                     renderFollowedChips()
@@ -123,32 +141,68 @@ class NotificationChannelsBottomSheet(
         private val favoritesManager: FavoritesManager
     ) : RecyclerView.Adapter<ChannelAlertAdapter.VH>() {
 
-        class VH(val switchView: SwitchCompat) : RecyclerView.ViewHolder(switchView)
+        class VH(
+            val row: LinearLayout,
+            val tvName: TextView,
+            val tvCat: TextView,
+            val sw: SwitchCompat
+        ) : RecyclerView.ViewHolder(row)
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
-            val dp = parent.context.resources.displayMetrics.density
-            val sw = SwitchCompat(parent.context).apply {
+            val ctx = parent.context
+            val dp = ctx.resources.displayMetrics.density
+            val row = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = (52 * dp).toInt()
+                setPadding((4 * dp).toInt(), (8 * dp).toInt(), (2 * dp).toInt(), (8 * dp).toInt())
                 layoutParams = ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT
                 )
-                setTextColor(parent.context.getColor(R.color.text_primary))
-                textSize = 13f
-                setPadding((4 * dp).toInt(), (8 * dp).toInt(), (4 * dp).toInt(), (8 * dp).toInt())
             }
-            return VH(sw)
+            val textCol = LinearLayout(ctx).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            val tvName = TextView(ctx).apply {
+                setTextColor(ctx.getColor(R.color.text_primary))
+                textSize = 14f
+                setTypeface(null, android.graphics.Typeface.BOLD)
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
+            }
+            val tvCat = TextView(ctx).apply {
+                setTextColor(ctx.getColor(R.color.text_secondary))
+                textSize = 11.5f
+                maxLines = 1
+            }
+            textCol.addView(tvName)
+            textCol.addView(tvCat)
+
+            val sw = SwitchCompat(ctx).apply {
+                thumbTintList = ContextCompat.getColorStateList(ctx, R.color.switch_thumb_obsidian)
+                trackTintList = ContextCompat.getColorStateList(ctx, R.color.switch_track_obsidian)
+            }
+            row.addView(textCol)
+            row.addView(sw)
+            return VH(row, tvName, tvCat, sw)
         }
 
         override fun onBindViewHolder(holder: VH, position: Int) {
             val ch = channels[position]
-            val starPrefix = if (favoritesManager.isFavorite(ch.id)) "⭐ " else ""
-            holder.switchView.setOnCheckedChangeListener(null)
-            holder.switchView.text = "$starPrefix${ch.name} (${ch.category})"
-            holder.switchView.isChecked = prefs.isChannelNotifyEnabled(ch.id)
-            holder.switchView.setOnCheckedChangeListener { _, isChecked ->
+            val starPrefix = if (favoritesManager.isFavorite(ch.id)) "★ " else ""
+            holder.tvName.text = "$starPrefix${ch.name}"
+            holder.tvCat.text = ch.category
+            holder.sw.setOnCheckedChangeListener(null)
+            holder.sw.isChecked = prefs.isChannelNotifyEnabled(ch.id)
+            holder.sw.setOnCheckedChangeListener { _, isChecked ->
                 val current = prefs.getNotifyChannelIds().toMutableSet()
                 if (isChecked) current.add(ch.id) else current.remove(ch.id)
                 prefs.setNotifyChannelIds(current)
+            }
+            holder.row.setOnClickListener {
+                holder.sw.isChecked = !holder.sw.isChecked
             }
         }
 

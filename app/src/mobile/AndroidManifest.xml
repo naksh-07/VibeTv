@@ -26,10 +26,11 @@
             </intent-filter>
         </activity>
 
-        <!-- Video Player Activity -->
+        <!-- Video Player Activity (Opens directly in fullscreen sensorLandscape) -->
         <activity
             android:name=".mobile.MobilePlayerActivity"
             android:exported="false"
+            android:screenOrientation="sensorLandscape"
             android:theme="@style/Theme.VibeTv.Mobile.Player"
             android:launchMode="singleTask"
             android:supportsPictureInPicture="true"

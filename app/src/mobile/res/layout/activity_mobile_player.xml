@@ -1,38 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/rootContainer"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/black"
     android:keepScreenOn="true">
 
-    <!-- 1. Video Surface & Gesture PlayerView -->
+    <!-- 1. Full Edge-to-Edge Video Surface -->
     <com.naksh.liteiptv.mobile.CustomPlayerView
         android:id="@+id/mobilePlayerView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         app:surface_type="texture_view"
         app:resize_mode="fit"
-        app:use_controller="false" />
+        app:use_controller="false"
+        xmlns:app="http://schemas.android.com/apk/res-auto" />
 
     <!-- 2. Centered Buffering Progress -->
     <ProgressBar
         android:id="@+id/bufferingProgress"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
         android:layout_gravity="center"
         android:indeterminate="true"
-        android:indeterminateTint="@color/apple_blue"
+        android:indeterminateTint="@color/white"
         android:visibility="gone" />
 
-    <!-- 3. Floating Gesture Feedback Overlay (Brightness/Volume/Channel Zap) -->
+    <!-- 3. Floating Gesture Feedback Overlay -->
     <com.naksh.liteiptv.mobile.GestureOverlayView
         android:id="@+id/gestureOverlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <!-- 4. Top Floating Glass Controls HUD (2-Tier Vertical Container for Mobile Ergonomics) -->
+    <!-- 4. Top Slim Gradient Scrim HUD (Single-Row in Landscape, Readable in Portrait) -->
     <LinearLayout
         android:id="@+id/topControlsHud"
         android:layout_width="match_parent"
@@ -41,18 +41,16 @@
         android:orientation="vertical"
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
-        android:paddingTop="16dp"
-        android:paddingBottom="10dp"
-        android:background="@color/glass_dark_hud">
+        android:paddingTop="14dp"
+        android:paddingBottom="40dp"
+        android:background="@drawable/bg_hud_gradient_top">
 
-        <!-- Tier 1: Channel Branding & Primary Navigation -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical">
 
-            <!-- Back to Home Button (P0-UX-03: 48x48dp touch target) -->
             <ImageButton
                 android:id="@+id/btnMobileBack"
                 android:layout_width="48dp"
@@ -62,225 +60,182 @@
                 android:src="@drawable/ic_arrow_back"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="Back to Home"
-                android:tint="@color/white"
-                android:layout_marginEnd="6dp" />
+                android:tint="@color/white" />
 
-            <!-- Channel Logo in Player HUD -->
             <ImageView
                 android:id="@+id/ivPlayerChannelLogo"
-                android:layout_width="38dp"
-                android:layout_height="38dp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
                 android:scaleType="fitCenter"
-                android:background="@drawable/bg_glass_pill"
-                android:padding="4dp"
+                android:padding="2dp"
+                android:layout_marginStart="4dp"
                 android:layout_marginEnd="10dp"
                 android:contentDescription="Channel Logo"
                 android:visibility="gone" />
 
-            <!-- Channel Info Pill -->
             <LinearLayout
                 android:id="@+id/llChannelInfoContainer"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:orientation="vertical"
+                android:paddingEnd="8dp"
                 android:clickable="true"
                 android:focusable="true">
 
-                <TextView
-                    android:id="@+id/tvMobileChannelName"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Channel Name"
-                    android:textColor="@color/white"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:ellipsize="end"
-                    android:maxLines="1" />
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
 
-                <TextView
-                    android:id="@+id/tvMobileChannelCategory"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Movies • LIVE"
-                    android:textColor="#B3FFFFFF"
-                    android:textSize="11sp"
-                    android:maxLines="1"
-                    android:ellipsize="end"
-                    android:layout_marginTop="2dp" />
+                    <TextView
+                        android:id="@+id/tvMobileChannelName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Channel"
+                        android:textColor="@color/white"
+                        android:textSize="17sp"
+                        android:textStyle="bold"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:shadowColor="#CC000000"
+                        android:shadowRadius="4"
+                        android:shadowDy="1" />
 
-                <!-- Current Live Show Title -->
+                    <TextView
+                        android:id="@+id/tvMobileChannelCategory"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="8dp"
+                        android:text="LIVE"
+                        android:textColor="#E6F5F5F7"
+                        android:textSize="11sp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:shadowColor="#CC000000"
+                        android:shadowRadius="3"
+                        android:shadowDy="1" />
+                </LinearLayout>
+
                 <TextView
                     android:id="@+id/tvPlayerCurrentShow"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Live Show"
-                    android:textColor="@color/white"
+                    android:textColor="#F2FFFFFF"
                     android:textSize="12sp"
-                    android:textStyle="bold"
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:visibility="gone"
-                    android:layout_marginTop="3dp" />
+                    android:shadowColor="#CC000000"
+                    android:shadowRadius="3"
+                    android:shadowDy="1"
+                    android:layout_marginTop="1dp" />
 
-                <!-- Horizontal Mini Progress Bar -->
                 <ProgressBar
                     android:id="@+id/pbPlayerShowProgress"
                     style="@android:style/Widget.ProgressBar.Horizontal"
                     android:layout_width="match_parent"
-                    android:layout_height="3dp"
+                    android:layout_height="2.5dp"
                     android:max="100"
-                    android:progress="50"
+                    android:progress="0"
                     android:progressTint="@color/accent_live"
-                    android:progressBackgroundTint="#44FFFFFF"
+                    android:progressBackgroundTint="#59FFFFFF"
                     android:visibility="gone"
                     android:layout_marginTop="3dp" />
 
-                <!-- Up Next Preview -->
                 <TextView
                     android:id="@+id/tvPlayerNextShow"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="UP NEXT: Next Show @ 00:00"
-                    android:textColor="#B3FFFFFF"
-                    android:textSize="10sp"
+                    android:textColor="#CCF5F5F7"
+                    android:textSize="10.5sp"
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:visibility="gone"
+                    android:shadowColor="#CC000000"
+                    android:shadowRadius="3"
+                    android:shadowDy="1"
                     android:layout_marginTop="2dp" />
             </LinearLayout>
 
-            <!-- Quick Action Buttons: Favorite, Sleep Timer, PiP -->
+            <!-- Primary Top Actions (Always crisp 48dp borderless targets) -->
             <ImageButton
                 android:id="@+id/btnFavorite"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:padding="10dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:padding="12dp"
                 android:scaleType="fitCenter"
-                android:background="@drawable/bg_glass_pill"
+                android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/ic_star_outline"
-                android:contentDescription="Favorite Channel"
-                android:layout_marginStart="8dp" />
+                android:contentDescription="Favorite Channel" />
+
+            <ImageButton
+                android:id="@+id/btnToggleOrientation"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:padding="12dp"
+                android:scaleType="fitCenter"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_rotate_screen"
+                android:contentDescription="Rotate Screen" />
 
             <ImageButton
                 android:id="@+id/btnSleepTimer"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:padding="10dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:padding="12dp"
                 android:scaleType="fitCenter"
-                android:background="@drawable/bg_glass_pill"
+                android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/ic_sleep_timer"
-                android:contentDescription="Bedtime Sleep Timer"
-                android:layout_marginStart="6dp" />
+                android:contentDescription="Sleep Timer" />
 
-            <!-- Picture in Picture (PiP) Button (Tier 1 quick access) -->
             <ImageButton
                 android:id="@+id/btnPip"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:padding="10dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:padding="12dp"
                 android:scaleType="fitCenter"
-                android:background="@drawable/bg_glass_pill"
+                android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/ic_pip"
-                android:contentDescription="Picture in Picture"
-                android:layout_marginStart="6dp" />
-        </LinearLayout>
+                android:contentDescription="Picture in Picture" />
 
-        <!-- Tier 2: Stream Tools & Drawer Controls -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="end|center_vertical"
-            android:layout_marginTop="8dp">
-
-            <!-- Screen Lock Button -->
-            <ImageButton
-                android:id="@+id/btnScreenLock"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:padding="10dp"
-                android:scaleType="fitCenter"
-                android:background="@drawable/bg_glass_pill"
-                android:src="@drawable/ic_lock"
-                android:contentDescription="Lock Screen Touch"
-                android:layout_marginEnd="8dp" />
-
-            <!-- Aspect Ratio Button -->
-            <ImageButton
-                android:id="@+id/btnAspectRatio"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:padding="10dp"
-                android:scaleType="fitCenter"
-                android:background="@drawable/bg_glass_pill"
-                android:src="@drawable/ic_aspect_ratio"
-                android:contentDescription="Aspect Ratio"
-                android:layout_marginEnd="8dp" />
-
-            <!-- Subtitles CC Button -->
-            <ImageButton
-                android:id="@+id/btnSubtitles"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:padding="10dp"
-                android:scaleType="fitCenter"
-                android:background="@drawable/bg_glass_pill"
-                android:src="@drawable/ic_subtitles"
-                android:contentDescription="Subtitles and Captions"
-                android:layout_marginEnd="8dp" />
-
-            <!-- Audio Tracks Button -->
-            <ImageButton
-                android:id="@+id/btnAudioTracks"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:padding="10dp"
-                android:scaleType="fitCenter"
-                android:background="@drawable/bg_glass_pill"
-                android:src="@drawable/ic_audio_track"
-                android:contentDescription="Audio Tracks"
-                android:layout_marginEnd="8dp" />
-
-            <!-- TV Guide Button -->
             <ImageButton
                 android:id="@+id/btnTvGuide"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:padding="10dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:padding="12dp"
                 android:scaleType="fitCenter"
-                android:background="@drawable/bg_glass_pill"
+                android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/ic_calendar_guide"
-                android:contentDescription="24h TV Guide and Programme Catalogue"
-                android:layout_marginEnd="8dp" />
+                android:contentDescription="24h TV Guide" />
 
-            <!-- Channel Drawer Trigger Button -->
             <ImageButton
                 android:id="@+id/btnChannelsDrawer"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:padding="10dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:padding="12dp"
                 android:scaleType="fitCenter"
-                android:background="@drawable/bg_glass_pill"
+                android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/ic_channels"
                 android:contentDescription="Channel List" />
         </LinearLayout>
-
     </LinearLayout>
 
-    <!-- 4.1 Floating DVR Recording Active Status Pill (Persistent across HUD auto-hides) -->
+    <!-- 4.1 Floating DVR Recording Active Status Pill -->
     <LinearLayout
         android:id="@+id/dvrStatusPill"
         android:layout_width="wrap_content"
-        android:layout_height="32dp"
+        android:layout_height="36dp"
         android:layout_gravity="top|end"
-        android:layout_marginTop="140dp"
-        android:layout_marginEnd="16dp"
+        android:layout_marginTop="76dp"
+        android:layout_marginEnd="20dp"
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:background="@drawable/bg_glass_pill"
-        android:paddingStart="10dp"
-        android:paddingEnd="12dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="14dp"
         android:clickable="true"
         android:focusable="true"
         android:visibility="gone">
@@ -295,24 +250,24 @@
             android:id="@+id/tvDvrStatusText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="REC 00:00 (Expires in 2h)"
+            android:text="REC 00:00"
             android:textColor="@color/white"
             android:textSize="11sp"
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- 4.2 Floating Screen Unlock Pill (Shown briefly on tap while locked) -->
+    <!-- 4.2 Floating Screen Unlock Pill -->
     <LinearLayout
         android:id="@+id/btnUnlockScreen"
         android:layout_width="wrap_content"
-        android:layout_height="44dp"
+        android:layout_height="48dp"
         android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="40dp"
+        android:layout_marginBottom="36dp"
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:background="@drawable/bg_glass_pill"
-        android:paddingStart="16dp"
-        android:paddingEnd="18dp"
+        android:paddingStart="18dp"
+        android:paddingEnd="20dp"
         android:elevation="8dp"
         android:clickable="true"
         android:focusable="true"
@@ -334,13 +289,13 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- 4.5 Subtitle Overlay (positioned above DVR banner to avoid overlap) -->
+    <!-- 4.5 Subtitle Overlay -->
     <TextView
         android:id="@+id/tvSubtitleOverlay"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="168dp"
+        android:layout_marginBottom="96dp"
         android:layout_marginStart="24dp"
         android:layout_marginEnd="24dp"
         android:background="@drawable/bg_subtitle_pill"
@@ -364,12 +319,12 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="112dp"
+        android:layout_marginBottom="96dp"
         android:background="@drawable/bg_glass_pill"
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:paddingStart="16dp"
-        android:paddingEnd="12dp"
+        android:paddingEnd="10dp"
         android:paddingTop="8dp"
         android:paddingBottom="8dp"
         android:elevation="8dp"
@@ -381,7 +336,7 @@
             android:id="@+id/tvDvrSavedText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="✅ Saved to Vault (0m 15s)"
+            android:text="Saved to Vault"
             android:textColor="@color/white"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -390,33 +345,34 @@
         <Button
             android:id="@+id/btnDvrWatchNow"
             android:layout_width="wrap_content"
-            android:layout_height="32dp"
+            android:layout_height="36dp"
             android:minHeight="0dp"
-            android:background="@drawable/bg_btn_go_live"
-            android:text="▶ Watch"
-            android:textColor="@color/white"
-            android:textSize="11sp"
+            android:background="@drawable/bg_btn_primary"
+            android:text="Watch"
+            android:textAllCaps="false"
+            android:textColor="@color/black"
+            android:textSize="12sp"
             android:textStyle="bold"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
             android:layout_marginEnd="6dp" />
 
         <Button
             android:id="@+id/btnDvrOpenVault"
             android:layout_width="wrap_content"
-            android:layout_height="32dp"
+            android:layout_height="36dp"
             android:minHeight="0dp"
-            android:background="@drawable/bg_glass_pill"
-            android:text="📁 Vault"
+            android:background="@drawable/bg_chip_unselected"
+            android:text="Vault"
+            android:textAllCaps="false"
             android:textColor="@color/white"
-            android:textSize="11sp"
+            android:textSize="12sp"
             android:textStyle="bold"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp" />
-
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp" />
     </LinearLayout>
 
-    <!-- 5. Bottom Floating Glass Controls HUD -->
+    <!-- 5. Bottom Slim Gradient Scrim HUD -->
     <LinearLayout
         android:id="@+id/bottomControlsHud"
         android:layout_width="match_parent"
@@ -424,11 +380,11 @@
         android:layout_gravity="bottom"
         android:orientation="vertical"
         android:gravity="center"
-        android:paddingStart="24dp"
-        android:paddingEnd="24dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="24dp"
-        android:background="#99000000">
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="40dp"
+        android:paddingBottom="16dp"
+        android:background="@drawable/bg_hud_gradient_bottom">
 
         <!-- Timeshift Behind-Live Status & GO LIVE Row -->
         <LinearLayout
@@ -438,7 +394,7 @@
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:visibility="gone"
-            android:layout_marginBottom="12dp">
+            android:layout_marginBottom="8dp">
 
             <TextView
                 android:id="@+id/tvTimeshiftOffset"
@@ -448,7 +404,7 @@
                 android:gravity="center"
                 android:paddingStart="12dp"
                 android:paddingEnd="12dp"
-                android:text="⏸ -00:00 Behind Live"
+                android:text="PAUSED 00:00"
                 android:textColor="@color/white"
                 android:textSize="12sp"
                 android:textStyle="bold"
@@ -458,76 +414,157 @@
                 android:id="@+id/btnGoLive"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:minHeight="48dp"
+                android:minHeight="40dp"
                 android:background="@drawable/bg_btn_go_live"
-                android:text="🔴 GO LIVE"
+                android:text="GO LIVE"
+                android:textAllCaps="false"
                 android:textColor="@color/white"
-                android:textSize="11sp"
+                android:textSize="12sp"
                 android:textStyle="bold"
-                android:paddingStart="12dp"
-                android:paddingEnd="12dp"
-                android:paddingTop="8dp"
-                android:paddingBottom="8dp" />
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp" />
         </LinearLayout>
 
-        <!-- Main Navigation & Playback Buttons Row -->
+        <!-- Single-Row Cinema Bottom Bar (Utilities left/right, Transport centered) -->
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:id="@+id/llBottomPrimaryRow"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:gravity="center">
+            android:gravity="center_vertical">
 
-            <!-- Previous Channel -->
-            <ImageButton
-                android:id="@+id/btnPrevChannel"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="@drawable/bg_glass_pill"
-                android:src="@drawable/ic_channels"
-                android:rotation="180"
-                android:contentDescription="Previous Channel"
-                android:layout_marginEnd="16dp" />
+            <!-- Left Utility Group -->
+            <LinearLayout
+                android:id="@+id/llBottomLeftTools"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="horizontal"
+                android:gravity="start|center_vertical">
 
-            <!-- Play / Pause Button -->
-            <ImageButton
-                android:id="@+id/btnPlayPause"
-                android:layout_width="56dp"
-                android:layout_height="56dp"
-                android:background="@drawable/bg_glass_pill"
-                android:src="@drawable/ic_pause"
-                android:contentDescription="Play or Pause" />
+                <ImageButton
+                    android:id="@+id/btnScreenLock"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:padding="12dp"
+                    android:scaleType="fitCenter"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_lock"
+                    android:contentDescription="Lock Screen" />
 
-            <!-- Next Channel -->
-            <ImageButton
-                android:id="@+id/btnNextChannel"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="@drawable/bg_glass_pill"
-                android:src="@drawable/ic_channels"
-                android:contentDescription="Next Channel"
-                android:layout_marginStart="16dp" />
+                <ImageButton
+                    android:id="@+id/btnAspectRatio"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:padding="12dp"
+                    android:scaleType="fitCenter"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_aspect_ratio"
+                    android:contentDescription="Aspect Ratio"
+                    android:layout_marginStart="4dp" />
+            </LinearLayout>
 
-            <!-- Record (DVR) Button -->
-            <ImageButton
-                android:id="@+id/btnRecord"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="@drawable/bg_glass_pill"
-                android:src="@drawable/ic_record"
-                android:contentDescription="Record Live TV (Tap to Record, Long-press for Saved Vault)"
-                android:layout_marginStart="16dp" />
+            <!-- Center Transport Controls -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
 
+                <ImageButton
+                    android:id="@+id/btnPrevChannel"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:padding="10dp"
+                    android:scaleType="fitCenter"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_skip_previous"
+                    android:contentDescription="Previous Channel" />
+
+                <ImageButton
+                    android:id="@+id/btnPlayPause"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:padding="12dp"
+                    android:scaleType="fitCenter"
+                    android:background="@drawable/bg_glass_pill"
+                    android:src="@drawable/ic_pause"
+                    android:contentDescription="Play or Pause"
+                    android:layout_marginStart="10dp"
+                    android:layout_marginEnd="10dp" />
+
+                <ImageButton
+                    android:id="@+id/btnNextChannel"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:padding="10dp"
+                    android:scaleType="fitCenter"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_skip_next"
+                    android:contentDescription="Next Channel" />
+            </LinearLayout>
+
+            <!-- Right Utility Group -->
+            <LinearLayout
+                android:id="@+id/llBottomRightTools"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="horizontal"
+                android:gravity="end|center_vertical">
+
+                <ImageButton
+                    android:id="@+id/btnSubtitles"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:padding="12dp"
+                    android:scaleType="fitCenter"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_subtitles"
+                    android:contentDescription="Subtitles" />
+
+                <ImageButton
+                    android:id="@+id/btnAudioTracks"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:padding="12dp"
+                    android:scaleType="fitCenter"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_audio_language"
+                    android:contentDescription="Audio Language"
+                    android:layout_marginStart="4dp" />
+
+                <ImageButton
+                    android:id="@+id/btnRecord"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:padding="12dp"
+                    android:scaleType="fitCenter"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_record"
+                    android:contentDescription="Record Live TV"
+                    android:layout_marginStart="4dp" />
+            </LinearLayout>
         </LinearLayout>
 
+        <!-- Portrait Overflow Tools Row (Shown only when screen is narrow portrait) -->
+        <LinearLayout
+            android:id="@+id/llPortraitToolsRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:layout_marginTop="4dp"
+            android:visibility="gone" />
     </LinearLayout>
 
-    <!-- 6. Floating Healing HUD Pill (Self-Healing Multi-Mirror Progress) -->
+    <!-- 6. Floating Healing HUD Pill -->
     <LinearLayout
         android:id="@+id/healingHudPill"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="top|center_horizontal"
-        android:layout_marginTop="84dp"
+        android:layout_marginTop="76dp"
         android:background="@drawable/bg_glass_pill"
         android:orientation="horizontal"
         android:gravity="center_vertical"
@@ -542,14 +579,14 @@
             android:layout_width="16dp"
             android:layout_height="16dp"
             android:indeterminate="true"
-            android:indeterminateTint="@color/apple_blue"
+            android:indeterminateTint="@color/white"
             android:layout_marginEnd="10dp" />
 
         <TextView
             android:id="@+id/tvHealingStatus"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Switching to Backup Mirror 1..."
+            android:text="Switching mirror..."
             android:textColor="@color/white"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -563,19 +600,13 @@
         android:layout_gravity="center"
         android:orientation="vertical"
         android:gravity="center_horizontal"
-        android:background="@drawable/bg_glass_pill"
-        android:paddingStart="24dp"
-        android:paddingEnd="24dp"
-        android:paddingTop="20dp"
-        android:paddingBottom="20dp"
+        android:background="@drawable/bg_card_light"
+        android:paddingStart="28dp"
+        android:paddingEnd="28dp"
+        android:paddingTop="22dp"
+        android:paddingBottom="22dp"
         android:layout_margin="32dp"
         android:visibility="gone">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="⚠️"
-            android:textSize="32sp" />
 
         <TextView
             android:id="@+id/tvUnrecoverableTitle"
@@ -584,18 +615,17 @@
             android:text="Broadcast Currently Offline"
             android:textColor="@color/white"
             android:textSize="16sp"
-            android:textStyle="bold"
-            android:layout_marginTop="8dp" />
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tvUnrecoverableSub"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="All CDN mirrors and edge proxies are unreachable."
-            android:textColor="@color/apple_text_secondary"
+            android:textColor="@color/text_secondary"
             android:textSize="12sp"
             android:gravity="center"
-            android:layout_marginTop="4dp" />
+            android:layout_marginTop="6dp" />
 
         <LinearLayout
             android:layout_width="wrap_content"
@@ -606,31 +636,28 @@
             <Button
                 android:id="@+id/btnRetryStream"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
+                android:layout_height="48dp"
                 android:text="Retry"
-                android:textSize="12sp"
+                android:textAllCaps="false"
+                android:textSize="13sp"
                 android:textColor="@color/white"
                 android:background="@drawable/bg_chip_unselected"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
-                android:paddingTop="8dp"
-                android:paddingBottom="8dp"
-                android:layout_marginEnd="8dp" />
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:layout_marginEnd="10dp" />
 
             <Button
                 android:id="@+id/btnZapNextGenre"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
+                android:layout_height="48dp"
                 android:text="Next Channel"
-                android:textSize="12sp"
+                android:textAllCaps="false"
+                android:textSize="13sp"
+                android:textStyle="bold"
                 android:textColor="@color/black"
-                android:background="@drawable/bg_chip_selected"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
-                android:paddingTop="8dp"
-                android:paddingBottom="8dp" />
+                android:background="@drawable/bg_btn_primary"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp" />
         </LinearLayout>
     </LinearLayout>
 

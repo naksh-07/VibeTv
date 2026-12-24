@@ -66,7 +66,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_pill_light"
-            android:text="22 Channels"
+            android:text="21 Channels"
             android:textColor="@color/text_secondary"
             android:textSize="10sp"
             android:textStyle="bold"
@@ -161,10 +161,10 @@
             android:background="?attr/selectableItemBackgroundBorderless" />
     </LinearLayout>
 
-    <!-- Clean 2-Tab Segmented Switcher: Live | Today's Top 5 -->
+    <!-- Clean 2-Tab Segmented Switcher: Live | Today's Picks -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="40dp"
+        android:layout_height="44dp"
         android:orientation="horizontal"
         android:background="@drawable/bg_search_light"
         android:layout_marginStart="16dp"
@@ -215,7 +215,7 @@
         <TextView
             android:id="@+id/chipFilterFavorites"
             android:layout_width="wrap_content"
-            android:layout_height="32dp"
+            android:layout_height="36dp"
             android:gravity="center"
             android:text="⭐ Favorites (0)"
             android:textColor="@color/text_primary"
@@ -231,9 +231,9 @@
         <TextView
             android:id="@+id/chipFilterAll"
             android:layout_width="wrap_content"
-            android:layout_height="32dp"
+            android:layout_height="36dp"
             android:gravity="center"
-            android:text="All (22)"
+            android:text="All (21)"
             android:textColor="@color/black"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -467,7 +467,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent">
 
-            <!-- Empty State Message -->
+            <!-- Empty State Message (Dynamic for Search vs Favorites) -->
             <LinearLayout
                 android:id="@+id/llHomeEmptyState"
                 android:layout_width="match_parent"
@@ -478,14 +478,16 @@
                 android:padding="24dp">
 
                 <ImageView
+                    android:id="@+id/ivEmptyStateIcon"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:src="@drawable/ic_search"
                     android:contentDescription="Empty"
                     android:tint="@color/text_tertiary"
-                    android:alpha="0.6" />
+                    android:alpha="0.7" />
 
                 <TextView
+                    android:id="@+id/tvEmptyStateTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="No channels found"
@@ -495,13 +497,29 @@
                     android:layout_marginTop="12dp" />
 
                 <TextView
+                    android:id="@+id/tvEmptyStateSub"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Try searching for another name or change the genre/language filter."
+                    android:text="Try searching for another name or category."
                     android:textColor="@color/text_secondary"
                     android:textSize="13sp"
                     android:gravity="center"
                     android:layout_marginTop="4dp" />
+
+                <Button
+                    android:id="@+id/btnEmptyBrowseAll"
+                    android:layout_width="wrap_content"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="16dp"
+                    android:background="@drawable/bg_btn_primary"
+                    android:text="Browse All Channels"
+                    android:textAllCaps="false"
+                    android:textColor="@color/black"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:paddingStart="20dp"
+                    android:paddingEnd="20dp"
+                    android:visibility="gone" />
             </LinearLayout>
 
             <!-- Channel Grid (Smooth Vertical Scrolling) -->
@@ -581,7 +599,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Best 5 picks across all 22 channels today"
+                        android:text="Best 5 picks across all channels today"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp"
                         android:layout_marginTop="2dp"
@@ -627,7 +645,7 @@
                         <TextView
                             android:id="@+id/chipPicksFavOnly"
                             android:layout_width="wrap_content"
-                            android:layout_height="28dp"
+                            android:layout_height="34dp"
                             android:gravity="center"
                             android:text="⭐ Favs"
                             android:textColor="@color/text_secondary"
@@ -643,9 +661,9 @@
                         <TextView
                             android:id="@+id/chipPicksAllChannels"
                             android:layout_width="wrap_content"
-                            android:layout_height="28dp"
+                            android:layout_height="34dp"
                             android:gravity="center"
-                            android:text="All 22"
+                            android:text="All 21"
                             android:textColor="@color/black"
                             android:textSize="11sp"
                             android:textStyle="bold"
@@ -665,9 +683,9 @@
                     <TextView
                         android:id="@+id/btnOpenFullGuideFromTop5"
                         android:layout_width="match_parent"
-                        android:layout_height="44dp"
+                        android:layout_height="48dp"
                         android:gravity="center"
-                        android:text="View Full 24h Schedule →"
+                        android:text="View Full 24h Schedule"
                         android:textColor="@color/text_primary"
                         android:textSize="13sp"
                         android:textStyle="bold"

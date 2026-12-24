@@ -256,7 +256,7 @@ https://live.akamaized.net/segment3.ts`;
   }
 });
 
-test("GET /v1/epg/now-next returns 200 with proper JSON structure and covers 22 curated elite channels", async () => {
+test("GET /v1/epg/now-next returns 200 with proper JSON structure and covers 21 curated elite channels", async () => {
   const req = new Request("https://worker.local/v1/epg/now-next", { method: "GET" });
   const res = await worker.fetch(req, {}, {});
 
@@ -268,14 +268,14 @@ test("GET /v1/epg/now-next returns 200 with proper JSON structure and covers 22 
   const data = await res.json();
   assert.ok(typeof data.updated_at === "number");
   assert.ok(data.updated_at > 0);
-  assert.equal(data.total_channels, 22);
+  assert.equal(data.total_channels, 21);
   assert.ok(data.channels && typeof data.channels === "object");
 
   // Verify priority channel exists: Nat Geo Wild HD (127)
   const natGeoWild = data.channels["127"];
   assert.ok(natGeoWild, "Nat Geo Wild HD (127) must exist in channels");
   assert.equal(natGeoWild.channel_id, 127);
-  assert.ok(natGeoWild.name.includes("National Geographic Wild"));
+  assert.ok(natGeoWild.name.includes("Nat Geo Wild") || natGeoWild.name.includes("National Geographic Wild"));
   assert.ok(natGeoWild.current && natGeoWild.current.title);
   assert.ok(typeof natGeoWild.current.start === "number");
   assert.ok(typeof natGeoWild.current.end === "number");
@@ -289,7 +289,7 @@ test("GET /v1/epg/now-next returns 200 with proper JSON structure and covers 22 
   const ch1 = data.channels["1"];
   assert.ok(ch1, "Channel 1 alias must exist");
   assert.equal(ch1.channel_id, 1);
-  assert.ok(ch1.name.includes("National Geographic Wild"));
+  assert.ok(ch1.name.includes("Nat Geo Wild") || ch1.name.includes("National Geographic Wild"));
   assert.ok(ch1.current && ch1.current.title);
   assert.ok(ch1.next && ch1.next.title);
 
@@ -406,7 +406,7 @@ test("GET /v1/epg/now-next merges live JioTV CDN EPG when available and falls ba
     assert.equal(earth.current.progress, 25); // 15 mins into 60 mins = 25%
 
     // 2. All 13 channels must still have valid rolling schedules (100% coverage)
-    assert.equal(data.total_channels, 22);
+    assert.equal(data.total_channels, 21);
     const natgeo = data.channels["125"];
     assert.ok(natgeo && natgeo.current && natgeo.current.title);
 
@@ -417,14 +417,14 @@ test("GET /v1/epg/now-next merges live JioTV CDN EPG when available and falls ba
   }
 });
 
-test("GET /v1/epg/now-next provides rolling schedules with 100% coverage across all 22 channels", async () => {
+test("GET /v1/epg/now-next provides rolling schedules with 100% coverage across all 21 channels", async () => {
   const req = new Request("https://worker.local/v1/epg/now-next", { method: "GET" });
   const res = await worker.fetch(req, {}, {});
 
   assert.equal(res.status, 200);
   const data = await res.json();
 
-  assert.equal(data.total_channels, 22);
+  assert.equal(data.total_channels, 21);
   const expectedIds = ["127", "125", "2282", "1506", "480", "506", "1503", "844", "121"];
   for (const id of expectedIds) {
     const ch = data.channels[id];
@@ -494,7 +494,7 @@ test("GET /v1/proxy permits newly added broadcast domains (jmp2.uk, klowdtv.com,
   }
 });
 
-test("Curated catalog integrity: 22 channels verified for categories, languages, presets, and 100% EPG coverage", async () => {
+test("Curated catalog integrity: 21 channels verified for categories, languages, presets, and 100% EPG coverage", async () => {
   const fs = await import("node:fs");
   const path = await import("node:path");
   const { fileURLToPath } = await import("node:url");
@@ -504,12 +504,10 @@ test("Curated catalog integrity: 22 channels verified for categories, languages,
   const channelsPath = path.resolve(testDir, "../src/fallback_channels.json");
   const channels = JSON.parse(fs.readFileSync(channelsPath, "utf8"));
 
-  assert.equal(channels.length, 22, "Catalog must contain exactly 22 curated elite channels");
+  assert.equal(channels.length, 21, "Catalog must contain exactly 21 curated elite live channels");
 
   const allowedPresets = new Set(["dth_satellite", "elite_fast", "relay_managed", "cable_jugaad"]);
   const allowedLanguages = new Set(["hin", "eng", "jpn", "spa"]);
-  const tataPlayChannels = channels.filter(c => c.id >= 8000 && c.id < 9000);
-  assert.equal(tataPlayChannels.length, 1, "Must contain exactly 1 Tata Play / DTH channel");
 
   for (const ch of channels) {
     // 1. Essential fields

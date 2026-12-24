@@ -1,17 +1,17 @@
 {
-  "generated_at": 1798095833787,
+  "generated_at": 1798098595211,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
     {
       "channel_id": 2000,
       "channel_name": "Epic TV",
       "language": "hin",
-      "title": "Raja Rasoi Aur Andaaz Anokha",
-      "desc": "A renowned Indian chef shares the recipes of a variety of mouthwatering dishes and demonstrates the steps involved in their preparation.",
+      "title": "Raja Rasoi Aur Anya Kahaniyaan",
+      "desc": "The narrator provides information about the local cuisines in several regions of India and the extravagant culinary traditions of Indian roy",
       "reason": "Indian royal culinary history",
-      "start": 1798097100000,
-      "end": 1798098600000,
-      "start_time_str": "12:55 PM"
+      "start": 1798100100000,
+      "end": 1798102800000,
+      "start_time_str": "1:45 PM"
     },
     {
       "channel_id": 121,
@@ -26,7 +26,7 @@
     },
     {
       "channel_id": 125,
-      "channel_name": "National Geographic HD",
+      "channel_name": "Nat Geo HD",
       "language": "eng",
       "title": "Primal Survivor: Extreme African Safari",
       "desc": "A survival expert takes on the challenge of trekking through the treacherous terrain of the Great Rift Valley to witness Africa's majestic w",
@@ -37,7 +37,7 @@
     },
     {
       "channel_id": 127,
-      "channel_name": "National Geographic Wild HD",
+      "channel_name": "Nat Geo Wild",
       "language": "eng",
       "title": "Killer Safari",
       "desc": "Wild animals engage in some of the fiercest battles and encounters, providing an unforgettable sight and experience for safari visitors.",

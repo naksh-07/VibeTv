@@ -97,6 +97,7 @@ class HomeActivity : AppCompatActivity() {
     private lateinit var chipPicksFavOnly: TextView
     private lateinit var chipPicksAllChannels: TextView
     private lateinit var llChannelPicksList: LinearLayout
+    private var cachedFallbackHighlights: List<org.json.JSONObject>? = null
     private lateinit var btnOpenFullGuideFromTop5: TextView
 
     private lateinit var notifyPrefs: NotificationPrefsManager
@@ -514,58 +515,14 @@ class HomeActivity : AppCompatActivity() {
     }
 
     private fun updateResumeCard() {
-        val prefs = getSharedPreferences("vibetv_mobile_prefs", Context.MODE_PRIVATE)
-        val lastChannelId = prefs.getInt("last_channel_id", -1)
-        val isLastWatched = (lastChannelId != -1)
-        lastWatchedChannel = if (isLastWatched) {
-            allChannels.find { it.id == lastChannelId }
-        } else {
-            allChannels.firstOrNull()
-        }
         cardResumeLastWatched.visibility = View.GONE
-        return
-
-        if (lastWatchedChannel != null && searchQuery.isEmpty() && activeCategory == "All") {
-            val ch = lastWatchedChannel!!
-            tvResumeBadge?.text = if (isLastWatched) "LAST WATCHED" else "FEATURED LIVE"
-            tvResumeChannelName.text = "#${ch.id}  ${ch.name}"
-
-            if (!ch.logo.isNullOrBlank()) {
-                ivResumeLogo?.load(ch.logo) {
-                    crossfade(true)
-                    placeholder(R.drawable.bg_glass_pill)
-                    error(R.drawable.bg_glass_pill)
-                }
-            } else {
-                ivResumeLogo?.setImageResource(R.drawable.ic_play_arrow)
-            }
-
-            val schedule = channelAdapter.getSchedule(ch.id)
-            val currentShow = schedule?.current
-            if (currentShow != null && currentShow.title.isNotBlank()) {
-                tvResumeShowTitle?.text = currentShow.title
-                tvResumeShowTitle?.visibility = View.VISIBLE
-                if (currentShow.progress > 0) {
-                    pbResumeProgress?.progress = currentShow.progress.coerceIn(0, 100)
-                    pbResumeProgress?.visibility = View.VISIBLE
-                } else {
-                    pbResumeProgress?.visibility = View.GONE
-                }
-            } else {
-                tvResumeShowTitle?.text = "Live Broadcast: ${ch.category} Feed"
-                tvResumeShowTitle?.visibility = View.VISIBLE
-                pbResumeProgress?.visibility = View.GONE
-            }
-            tvResumeShowMeta?.text = "${ch.category} • #${ch.id} • Live Edge"
-
-            cardResumeLastWatched.visibility = View.VISIBLE
-        } else {
-            cardResumeLastWatched.visibility = View.GONE
-        }
     }
 
     private fun filterChannels() {
-        if (showingTop5Tab) return
+        if (showingTop5Tab) {
+            renderTodayPicksTab()
+            return
+        }
         val pillarChannels = getChannelsForActivePillar()
 
         val filtered = pillarChannels.filter { channel ->
@@ -583,17 +540,33 @@ class HomeActivity : AppCompatActivity() {
         if (filtered.isEmpty()) {
             llHomeEmptyState.visibility = View.VISIBLE
             rvHomeChannels.visibility = View.GONE
+            val ivEmpty = findViewById<ImageView>(R.id.ivEmptyStateIcon)
+            val tvTitle = findViewById<TextView>(R.id.tvEmptyStateTitle)
+            val tvSub = findViewById<TextView>(R.id.tvEmptyStateSub)
+            val btnBrowse = findViewById<android.widget.Button>(R.id.btnEmptyBrowseAll)
+            if (activePillar == "favorites" && searchQuery.isEmpty()) {
+                ivEmpty?.setImageResource(R.drawable.ic_star_outline)
+                tvTitle?.text = "No favorites pinned yet"
+                tvSub?.text = "Tap ☆ on any channel card to pin your go-to lineup here."
+                btnBrowse?.visibility = View.VISIBLE
+                btnBrowse?.text = "Browse All (${allChannels.size})"
+                btnBrowse?.setOnClickListener {
+                    activePillar = "all"
+                    updateLiveFilterChips()
+                    filterChannels()
+                }
+            } else {
+                ivEmpty?.setImageResource(R.drawable.ic_search)
+                tvTitle?.text = "No channels found"
+                tvSub?.text = "Try searching for another name or category."
+                btnBrowse?.visibility = View.GONE
+            }
         } else {
             llHomeEmptyState.visibility = View.GONE
             rvHomeChannels.visibility = View.VISIBLE
         }
 
-        // Hide resume card when actively filtering or searching
-        if (searchQuery.isNotEmpty() || activeCategory != "All" || activePillar != "hindi") {
-            cardResumeLastWatched.visibility = View.GONE
-        } else {
-            updateResumeCard()
-        }
+        cardResumeLastWatched.visibility = View.GONE
     }
 
     private fun updateCount(count: Int) {
@@ -750,7 +723,7 @@ class HomeActivity : AppCompatActivity() {
     }
 
     private fun triggerManualAiCurationFromTab() {
-        tvAiPicksBannerText.text = "Refreshing 22-channel EPG & Gemini curation..."
+        tvAiPicksBannerText.text = "Refreshing ${allChannels.size}-channel EPG & Gemini curation..."
         btnAiPicksRefresh.isEnabled = false
         lifecycleScope.launch {
             val res = DailyCurationOrchestrator.runOnce(this@HomeActivity, forceAiRequest = true)
@@ -786,7 +759,7 @@ class HomeActivity : AppCompatActivity() {
             tvAiPicksBannerText.text = if (!apiKeyConfigured || !aiEnabled) {
                 "Add Google AI Studio key in Settings for 5 AM IST Top 5 + Per-Channel Picks"
             } else {
-                "No AI picks cached yet — tap Sync to curate today's 22 channels"
+                "No AI picks cached yet — tap Sync to curate today's ${allChannels.size} channels"
             }
             btnAiPicksRefresh.text = if (!apiKeyConfigured) "Setup" else "Sync Now"
             loadFallbackHighlightsAndChannels()
@@ -795,7 +768,23 @@ class HomeActivity : AppCompatActivity() {
 
     private fun renderAiTop5Cards(picks: List<AiTopPick>) {
         llTop5List.removeAllViews()
-        for (pick in picks) {
+        val q = searchQuery.lowercase()
+        val visible = if (q.isEmpty()) picks else picks.filter {
+            it.title.lowercase().contains(q) ||
+                it.channelName.lowercase().contains(q) ||
+                it.reason.lowercase().contains(q)
+        }
+        if (visible.isEmpty() && q.isNotEmpty()) {
+            val empty = TextView(this).apply {
+                text = "No Top 5 picks match \"$searchQuery\""
+                setTextColor(getColor(R.color.text_secondary))
+                textSize = 12.5f
+                setPadding(4, 16, 4, 16)
+            }
+            llTop5List.addView(empty)
+            return
+        }
+        for (pick in visible) {
             llTop5List.addView(
                 buildPickCardView(
                     channelId = pick.channelId,
@@ -817,7 +806,7 @@ class HomeActivity : AppCompatActivity() {
             val favs = allChannels.filter { favoritesManager.isFavorite(it.id) }
             if (favs.isEmpty()) {
                 val hint = TextView(this).apply {
-                    text = "No Favorite channels starred yet — tap ☆ on 4–6 channels in Live tab or switch to All 22."
+                    text = "No Favorite channels starred yet — tap ☆ on 4–6 channels in Live tab or switch to All ${allChannels.size}."
                     setTextColor(getColor(R.color.text_secondary))
                     textSize = 12f
                     setPadding(4, 12, 4, 12)
@@ -831,9 +820,17 @@ class HomeActivity : AppCompatActivity() {
         }
 
         var renderedAny = false
+        val q = searchQuery.lowercase()
         for (ch in targetChannels) {
-            val picks = picksMap[ch.id]
-            if (picks.isNullOrEmpty()) continue
+            val rawPicks = picksMap[ch.id]
+            if (rawPicks.isNullOrEmpty()) continue
+            val picks = if (q.isEmpty()) rawPicks else {
+                val chMatch = ch.name.lowercase().contains(q) || ch.category.lowercase().contains(q)
+                if (chMatch) rawPicks else rawPicks.filter {
+                    it.title.lowercase().contains(q) || it.reason.lowercase().contains(q)
+                }
+            }
+            if (picks.isEmpty()) continue
             renderedAny = true
 
             val container = LinearLayout(this).apply {
@@ -861,9 +858,9 @@ class HomeActivity : AppCompatActivity() {
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             }
             val bellBtn = ImageView(this).apply {
-                val bellSize = (28 * dp).toInt()
-                layoutParams = LinearLayout.LayoutParams(bellSize, bellSize).apply { marginEnd = (6 * dp).toInt() }
-                val pad = (4 * dp).toInt()
+                val bellSize = (40 * dp).toInt()
+                layoutParams = LinearLayout.LayoutParams(bellSize, bellSize).apply { marginEnd = (4 * dp).toInt() }
+                val pad = (10 * dp).toInt()
                 setPadding(pad, pad, pad, pad)
                 val isNotifOn = notifyPrefs.isChannelNotifyEnabled(ch.id)
                 setImageResource(if (isNotifOn) R.drawable.ic_notifications else R.drawable.ic_notifications_off)
@@ -880,11 +877,11 @@ class HomeActivity : AppCompatActivity() {
                 }
             }
             val guideLink = TextView(this).apply {
-                text = "24h →"
+                text = "24h Guide"
                 setTextColor(getColor(R.color.accent_amber))
-                textSize = 11f
+                textSize = 11.5f
                 setTypeface(null, android.graphics.Typeface.BOLD)
-                setPadding((6 * dp).toInt(), (4 * dp).toInt(), (2 * dp).toInt(), (4 * dp).toInt())
+                setPadding((8 * dp).toInt(), (8 * dp).toInt(), (4 * dp).toInt(), (8 * dp).toInt())
                 setOnClickListener { showEpgCatalogue(ch.id) }
             }
             headerRow.addView(chTitle)
@@ -1038,6 +1035,11 @@ class HomeActivity : AppCompatActivity() {
     }
 
     private fun loadFallbackHighlightsAndChannels() {
+        val cached = cachedFallbackHighlights
+        if (cached != null) {
+            renderFallbackHighlights(cached)
+            return
+        }
         llTop5List.removeAllViews()
         llChannelPicksList.removeAllViews()
 
@@ -1072,43 +1074,61 @@ class HomeActivity : AppCompatActivity() {
             } catch (_: Exception) {}
 
             withContext(Dispatchers.Main) {
-                llTop5List.removeAllViews()
-                if (picks.isEmpty()) {
-                    val empty = TextView(this@HomeActivity).apply {
-                        text = "Unable to load Top 5 right now. Add your Google AI Studio key in Settings or open 24h Schedule below."
-                        setTextColor(getColor(R.color.text_secondary))
-                        textSize = 13f
-                        setPadding(4, 16, 4, 16)
-                    }
-                    llTop5List.addView(empty)
-                } else {
-                    picks.forEachIndexed { idx, item ->
-                        val chId = item.optInt("channel_id", 0)
-                        val chName = item.optString("channel_name", "VibeTV")
-                        val title = DailyEpgCollector.sanitizeTitle(item.optString("title", ""))
-                        val timeStr = item.optString("start_time_str", "")
-                        val reason = item.optString("reason", "")
-                        llTop5List.addView(
-                            buildPickCardView(
-                                channelId = chId,
-                                channelName = chName,
-                                title = title,
-                                timeStr = timeStr,
-                                reason = reason,
-                                badgeText = "#${idx + 1}"
-                            )
-                        )
-                    }
+                if (picks.isNotEmpty()) {
+                    cachedFallbackHighlights = picks
                 }
-
-                val hint = TextView(this@HomeActivity).apply {
-                    text = "Enable Google AI Studio in Settings to unlock 1–2 signature picks per channel across all 22 channels."
-                    setTextColor(getColor(R.color.text_tertiary))
-                    textSize = 12f
-                    setPadding(4, 8, 4, 12)
-                }
-                llChannelPicksList.addView(hint)
+                renderFallbackHighlights(picks)
             }
         }
+    }
+
+    private fun renderFallbackHighlights(picks: List<org.json.JSONObject>) {
+        llTop5List.removeAllViews()
+        llChannelPicksList.removeAllViews()
+        val q = searchQuery.lowercase()
+        val filteredPicks = if (q.isEmpty()) picks else picks.filter { item ->
+            item.optString("title", "").lowercase().contains(q) ||
+                item.optString("channel_name", "").lowercase().contains(q) ||
+                item.optString("reason", "").lowercase().contains(q)
+        }
+        if (filteredPicks.isEmpty()) {
+            val empty = TextView(this@HomeActivity).apply {
+                text = if (q.isNotEmpty()) {
+                    "No Top 5 picks match \"$searchQuery\"."
+                } else {
+                    "Unable to load Top 5 right now. Add your Google AI Studio key in Settings or open 24h Schedule below."
+                }
+                setTextColor(getColor(R.color.text_secondary))
+                textSize = 13f
+                setPadding(4, 16, 4, 16)
+            }
+            llTop5List.addView(empty)
+        } else {
+            filteredPicks.forEachIndexed { idx, item ->
+                val chId = item.optInt("channel_id", 0)
+                val chName = item.optString("channel_name", "VibeTV")
+                val title = DailyEpgCollector.sanitizeTitle(item.optString("title", ""))
+                val timeStr = item.optString("start_time_str", "")
+                val reason = item.optString("reason", "")
+                llTop5List.addView(
+                    buildPickCardView(
+                        channelId = chId,
+                        channelName = chName,
+                        title = title,
+                        timeStr = timeStr,
+                        reason = reason,
+                        badgeText = "#${idx + 1}"
+                    )
+                )
+            }
+        }
+
+        val hint = TextView(this@HomeActivity).apply {
+            text = "Enable Google AI Studio in Settings to unlock 1–2 signature picks per channel across all ${allChannels.size} channels."
+            setTextColor(getColor(R.color.text_tertiary))
+            textSize = 12f
+            setPadding(4, 8, 4, 12)
+        }
+        llChannelPicksList.addView(hint)
     }
 }

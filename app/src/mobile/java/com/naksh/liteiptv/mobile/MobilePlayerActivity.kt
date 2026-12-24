@@ -134,7 +134,17 @@ class MobilePlayerActivity : AppCompatActivity() {
 
     private lateinit var btnMobileBack: ImageButton
 
+    private lateinit var btnToggleOrientation: ImageButton
+
+    private var isPortraitLocked: Boolean = false
+
     private lateinit var btnScreenLock: ImageButton
+
+    private lateinit var llBottomLeftTools: LinearLayout
+
+    private lateinit var llBottomRightTools: LinearLayout
+
+    private lateinit var llPortraitToolsRow: LinearLayout
 
     private lateinit var btnUnlockScreen: LinearLayout
 
@@ -342,14 +352,11 @@ class MobilePlayerActivity : AppCompatActivity() {
 
 
 
-        // P1-16 & P0-UX-01: Enable short edges cutout mode for seamless edge-to-edge playback
-
+        // Seamless edge-to-edge video across full display including camera cutout
+        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-
             window.attributes.layoutInDisplayCutoutMode =
-
                 WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
-
         }
 
 
@@ -432,7 +439,15 @@ class MobilePlayerActivity : AppCompatActivity() {
 
         btnMobileBack = findViewById(R.id.btnMobileBack)
 
+        btnToggleOrientation = findViewById(R.id.btnToggleOrientation)
+
         btnScreenLock = findViewById(R.id.btnScreenLock)
+
+        llBottomLeftTools = findViewById(R.id.llBottomLeftTools)
+
+        llBottomRightTools = findViewById(R.id.llBottomRightTools)
+
+        llPortraitToolsRow = findViewById(R.id.llPortraitToolsRow)
 
         btnUnlockScreen = findViewById(R.id.btnUnlockScreen)
 
@@ -536,24 +551,12 @@ class MobilePlayerActivity : AppCompatActivity() {
 
                 tvChannelCategory.text = "${ch.category} • $country • LIVE"
 
-                if (!ch.logo.isNullOrBlank()) {
-
+                val chLogo = HomeChannelAdapter.resolveLogoModel(this, ch)
+                if (chLogo != null) {
                     ivPlayerChannelLogo.visibility = View.VISIBLE
-
-                    ivPlayerChannelLogo.load(ch.logo) {
-
-                        crossfade(true)
-
-                        placeholder(R.drawable.bg_glass_pill)
-
-                        error(R.drawable.bg_glass_pill)
-
-                    }
-
+                    ivPlayerChannelLogo.load(chLogo) { crossfade(true) }
                 } else {
-
                     ivPlayerChannelLogo.visibility = View.GONE
-
                 }
 
                 timeshiftHudRow.visibility = View.GONE
@@ -661,9 +664,18 @@ class MobilePlayerActivity : AppCompatActivity() {
 
 
         btnMobileBack.setOnClickListener {
-
             finish()
+        }
 
+        btnToggleOrientation.setOnClickListener {
+            it.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+            isPortraitLocked = !isPortraitLocked
+            requestedOrientation = if (isPortraitLocked) {
+                android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+            } else {
+                android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            }
+            scheduleHudHide()
         }
 
 
@@ -1119,7 +1131,9 @@ class MobilePlayerActivity : AppCompatActivity() {
 
 
 
-        // 7. Tune to Initial Channel
+        // 7. Apply orientation-responsive HUD layout & tune initial channel
+
+        applyHudLayoutForOrientation(resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE)
 
         tuneToChannel(currentIndex)
 
@@ -1173,24 +1187,14 @@ class MobilePlayerActivity : AppCompatActivity() {
 
 
 
-        if (!channel.logo.isNullOrBlank()) {
-
+        val logoModel = HomeChannelAdapter.resolveLogoModel(this, channel)
+        if (logoModel != null) {
             ivPlayerChannelLogo.visibility = View.VISIBLE
-
-            ivPlayerChannelLogo.load(channel.logo) {
-
+            ivPlayerChannelLogo.load(logoModel) {
                 crossfade(true)
-
-                placeholder(R.drawable.bg_glass_pill)
-
-                error(R.drawable.bg_glass_pill)
-
             }
-
         } else {
-
             ivPlayerChannelLogo.visibility = View.GONE
-
         }
 
 
@@ -1836,142 +1840,97 @@ class MobilePlayerActivity : AppCompatActivity() {
 
 
 
-    private fun showTrackSelectorDialog() {
-
-        val audioTracks = playerEngine.getAudioTracks()
-
-
-
-        if (audioTracks.isEmpty()) {
-
-            Toast.makeText(this, "No alternate audio tracks available", Toast.LENGTH_SHORT).show()
-
-            return
-
+    private fun showObsidianSelectorSheet(
+        title: String,
+        subtitle: String? = null,
+        options: List<Pair<String, Boolean>>,
+        onSelect: (Int) -> Unit
+    ) {
+        val sheet = com.google.android.material.bottomsheet.BottomSheetDialog(this, R.style.Theme_VibeTv)
+        val view = layoutInflater.inflate(R.layout.dialog_selector_sheet, null)
+        sheet.setContentView(view)
+        view.findViewById<TextView>(R.id.tvSelectorTitle).text = title
+        val subTv = view.findViewById<TextView>(R.id.tvSelectorSubtitle)
+        if (!subtitle.isNullOrBlank()) {
+            subTv.text = subtitle
+            subTv.visibility = View.VISIBLE
         }
-
-
-
-        val items = mutableListOf<String>()
-
-        val actions = mutableListOf<() -> Unit>()
-
-
-
-        audioTracks.forEach { track ->
-
-            val prefix = if (track.isSelected) "✓ " else "  "
-
-            items.add(prefix + track.title)
-
-            actions.add {
-
-                playerEngine.selectAudioTrack(track)
-
-                Toast.makeText(this, "🔊 Audio: ${track.title}", Toast.LENGTH_SHORT).show()
-
+        val container = view.findViewById<LinearLayout>(R.id.llSelectorOptions)
+        val dp = resources.displayMetrics.density
+        options.forEachIndexed { idx, (label, isSelected) ->
+            val row = TextView(this).apply {
+                text = if (isSelected) "✓   $label" else label
+                textSize = 14f
+                setTypeface(null, if (isSelected) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+                setTextColor(getColor(if (isSelected) R.color.black else R.color.text_primary))
+                setBackgroundResource(if (isSelected) R.drawable.bg_btn_primary else R.drawable.bg_card_light)
+                setPadding((16 * dp).toInt(), (13 * dp).toInt(), (16 * dp).toInt(), (13 * dp).toInt())
+                minHeight = (48 * dp).toInt()
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = (8 * dp).toInt() }
+                setOnClickListener {
+                    sheet.dismiss()
+                    onSelect(idx)
+                }
             }
-
+            container.addView(row)
         }
-
-
-
-        AlertDialog.Builder(this, R.style.Theme_VibeTv)
-
-            .setTitle("Audio Tracks")
-
-            .setItems(items.toTypedArray()) { _, which ->
-
-                actions[which].invoke()
-
-            }
-
-            .setNegativeButton("Cancel", null)
-
-            .show()
-
+        sheet.show()
     }
 
-
+    private fun showTrackSelectorDialog() {
+        val audioTracks = playerEngine.getAudioTracks()
+        if (audioTracks.isEmpty()) {
+            Toast.makeText(this, "No alternate audio tracks available", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val options = audioTracks.map { it.title to it.isSelected }
+        showObsidianSelectorSheet(
+            title = "Audio Language",
+            subtitle = channelList.getOrNull(currentIndex)?.name,
+            options = options
+        ) { idx ->
+            val track = audioTracks[idx]
+            playerEngine.selectAudioTrack(track)
+            Toast.makeText(this, "Audio: ${track.title}", Toast.LENGTH_SHORT).show()
+        }
+    }
 
     private fun showSubtitleSelectorDialog() {
-
         val subtitleTracks = playerEngine.getSubtitleTracks()
-
-        val currentChannel = channelList.getOrNull(currentIndex)
-
-
-
-        val items = mutableListOf<String>()
-
+        val actualTracks = subtitleTracks.filter { it.trackIndex != -1 }
+        val options = mutableListOf<Pair<String, Boolean>>()
         val actions = mutableListOf<() -> Unit>()
 
-
-
-        // Option 1: In-Stream Subtitles / Closed Captions
-
-        val actualTracks = subtitleTracks.filter { it.trackIndex != -1 }
-
         if (actualTracks.isNotEmpty()) {
-
             subtitleTracks.forEach { track ->
-
-                val prefix = if (track.isSelected) "✓ " else ""
-
                 val title = if (track.trackIndex == -1) "Off (Disable Subtitles)" else "CC: ${track.title}"
-
-                items.add("$prefix$title")
-
+                options.add(title to track.isSelected)
                 actions.add {
-
                     playerEngine.selectSubtitleTrack(track)
-
                     Toast.makeText(this, "Subtitles: ${track.title}", Toast.LENGTH_SHORT).show()
-
                 }
-
             }
-
         } else {
-
-            items.add("ℹ️ No In-Stream CC in this stream")
-
+            options.add("No embedded CC in this stream" to false)
             actions.add {
-
-                Toast.makeText(this, "This live stream has no embedded CEA-608/WebVTT. Use Android Live Caption below.", Toast.LENGTH_LONG).show()
-
+                Toast.makeText(this, "Use Android Live Caption below for instant captions.", Toast.LENGTH_LONG).show()
             }
-
         }
 
+        options.add("How to use Android Live Caption" to false)
+        actions.add { launchLiveCaptionSettings() }
 
-
-        // Option 2: Android System Live Caption Guide (In-App Only, Zero Ejection)
-
-        items.add("💬 How to use Android Live Caption")
-
-        actions.add {
-
-            launchLiveCaptionSettings()
-
+        showObsidianSelectorSheet(
+            title = "Subtitles & Captions",
+            subtitle = channelList.getOrNull(currentIndex)?.name,
+            options = options
+        ) { idx ->
+            actions[idx].invoke()
         }
-
-
-
-        AlertDialog.Builder(this, R.style.Theme_VibeTv)
-
-            .setTitle("Subtitles & Captions")
-
-            .setItems(items.toTypedArray()) { _, which ->
-
-                actions[which].invoke()
-
-            }
-
-            .setNegativeButton("Close", null)
-
-            .show()
-
     }
 
 
@@ -2214,8 +2173,37 @@ class MobilePlayerActivity : AppCompatActivity() {
 
         super.onConfigurationChanged(newConfig)
 
+        applyHudLayoutForOrientation(newConfig.orientation == Configuration.ORIENTATION_LANDSCAPE)
+
         hideSystemUi()
 
+    }
+
+    private fun applyHudLayoutForOrientation(isLandscape: Boolean) {
+        val toolButtons = listOf(btnScreenLock, btnAspectRatio, btnSubtitles, btnAudioTracks, btnRecord)
+        // Detach from current parent before placing into target row
+        toolButtons.forEach { btn -> (btn.parent as? android.view.ViewGroup)?.removeView(btn) }
+        if (isLandscape) {
+            llPortraitToolsRow.visibility = View.GONE
+            llBottomLeftTools.visibility = View.VISIBLE
+            llBottomRightTools.visibility = View.VISIBLE
+            llBottomLeftTools.addView(btnScreenLock)
+            llBottomLeftTools.addView(btnAspectRatio)
+            llBottomRightTools.addView(btnSubtitles)
+            llBottomRightTools.addView(btnAudioTracks)
+            llBottomRightTools.addView(btnRecord)
+            btnSleepTimer.visibility = View.VISIBLE
+            btnPip.visibility = View.VISIBLE
+            btnTvGuide.visibility = View.VISIBLE
+        } else {
+            llBottomLeftTools.visibility = View.GONE
+            llBottomRightTools.visibility = View.GONE
+            llPortraitToolsRow.visibility = View.VISIBLE
+            toolButtons.forEach { llPortraitToolsRow.addView(it) }
+            btnSleepTimer.visibility = View.GONE
+            btnPip.visibility = View.GONE
+            btnTvGuide.visibility = View.GONE
+        }
     }
 
 

@@ -38,7 +38,7 @@
             android:id="@+id/tvSheetChannelCount"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="114 Channels"
+            android:text="21 Channels"
             android:textColor="@color/text_secondary"
             android:textSize="13sp" />
     </LinearLayout>
