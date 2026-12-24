@@ -14,7 +14,7 @@ export const JIO_CHANNEL_MAP = {
 export const PLUTO_CHANNEL_MAP = {
   2515: "60d356a534f63f000850cdd7", // Top Gear (Pluto ES)
   1250: "5cb0cae7a461406ffe3f5213", // Paramount Movie Channel (Pluto US)
-  1050: "654932fa4d6d8f00084c4723"  // Pluto US (actually Bad Girls Club)
+  1050: "561d7d484dc7c8770484914a"  // Pluto TV Action (Pluto US)
 };
 
 export const GENRE_LINEUPS = {

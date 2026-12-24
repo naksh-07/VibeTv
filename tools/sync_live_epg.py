@@ -72,7 +72,7 @@ EXACT_XMLTV_FEEDS = [
         "https://i.mjh.nz/PlutoTV/us.xml.gz",
         {
             "5cb0cae7a461406ffe3f5213": 1250, # Paramount Movie Channel (plu-5cb0cae7a461406ffe3f5213)
-            "654932fa4d6d8f00084c4723": 1050, # Pluto US stream (NOTE: actually Bad Girls Club, not WB TV Movies!)
+            "561d7d484dc7c8770484914a": 1050, # Pluto TV Action (plu-561d7d484dc7c8770484914a)
         },
     ),
     (
@@ -235,7 +235,7 @@ def build_daily_top_5(channels, epg_channels):
     for cid_str, shows in epg_channels.items():
         cid = int(cid_str)
         ch = ch_map.get(cid)
-        if not ch or cid == 1050:  # exclude mislabeled Pluto slot from Daily Top 5
+        if not ch:
             continue
         for sh in shows:
             st, en = sh.get("start", 0), sh.get("end", 0)

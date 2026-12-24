@@ -1,4 +1,4 @@
-name: Sync Real Live EPG (22 Channels)
+name: Sync Real Live EPG (21 Channels)
 
 on:
   schedule:

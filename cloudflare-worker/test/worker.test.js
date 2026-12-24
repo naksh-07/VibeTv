@@ -454,14 +454,14 @@ test("GET /v1/proxy blocks unapproved domains and internal metadata IPs (SSRF de
 });
 
 test("GET /v1/epg/catalogue returns 24-hour programme guide with live indicators", async () => {
-  const req = new Request("https://worker.local/v1/epg/catalogue?channel_id=127", { method: "GET" });
+  const req = new Request("https://worker.local/v1/epg/catalogue?channel_id=506", { method: "GET" });
   const res = await worker.fetch(req, {}, {});
   assert.equal(res.status, 200);
 
   const data = await res.json();
-  assert.ok(data.catalogues["127"], "Catalogue for channel 127 must exist");
+  assert.ok(data.catalogues["506"], "Catalogue for channel 506 (Travelxp HD) must exist");
 
-  const cat = data.catalogues["127"];
+  const cat = data.catalogues["506"];
   assert.ok(cat.total_shows >= 20, "Should have at least 20 shows for 24h guide");
   assert.ok(cat.shows.length >= 20);
 
