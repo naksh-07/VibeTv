@@ -1578,6 +1578,11 @@ class PlayerEngine(
                     .setMediaId("$currentSessionId:timeshift_${currentChannel?.id ?: 0}")
                     .setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8)
                     .build()
+                (player.trackSelector as? DefaultTrackSelector)?.let { ts ->
+                    ts.parameters = ts.buildUponParameters()
+                        .setExceedVideoConstraintsIfNecessary(true)
+                        .build()
+                }
                 player.setMediaItem(mediaItem)
                 player.prepare()
                 player.seekTo(0L)
@@ -1633,9 +1638,18 @@ class PlayerEngine(
             throw java.io.FileNotFoundException("Recording playlist not found: ${playlistFile.absolutePath}")
         }
 
-        // Guarantee that VOD playlist terminates with #EXT-X-ENDLIST to prevent ExoPlayer live tracking & PlaylistStuckException
+        // Guarantee VOD media playlist(s) terminate with #EXT-X-ENDLIST without corrupting local master playlists
+        val dir = java.io.File(recording.directoryPath)
         val playlistContent = playlistFile.readText(Charsets.UTF_8).trim()
-        if (!playlistContent.contains("#EXT-X-ENDLIST")) {
+        if (playlistContent.contains("#EXT-X-STREAM-INF")) {
+            listOf("video.m3u8", "audio.m3u8").forEach { name ->
+                val f = java.io.File(dir, name)
+                if (f.exists()) {
+                    val txt = f.readText(Charsets.UTF_8).trim()
+                    if (!txt.contains("#EXT-X-ENDLIST")) f.writeText("$txt\n#EXT-X-ENDLIST\n", Charsets.UTF_8)
+                }
+            }
+        } else if (!playlistContent.contains("#EXT-X-ENDLIST")) {
             playlistFile.writeText("$playlistContent\n#EXT-X-ENDLIST\n", Charsets.UTF_8)
         }
 
@@ -1673,6 +1687,11 @@ class PlayerEngine(
 
 
 
+        (player.trackSelector as? DefaultTrackSelector)?.let { ts ->
+            ts.parameters = ts.buildUponParameters()
+                .setExceedVideoConstraintsIfNecessary(true)
+                .build()
+        }
         player.setMediaItem(mediaItem)
 
         player.prepare()

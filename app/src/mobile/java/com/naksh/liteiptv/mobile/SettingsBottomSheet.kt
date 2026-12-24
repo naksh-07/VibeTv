@@ -39,6 +39,7 @@ class SettingsBottomSheet(
     private val allChannels: List<Channel> = emptyList(),
     private val onRequestNotificationPermission: (() -> Unit)? = null,
     private val onAiCuratedUpdated: (() -> Unit)? = null,
+    private val onSettingsDismissed: (() -> Unit)? = null,
     private val onSaveAndSync: () -> Unit,
     private val onClearCache: () -> Unit
 ) : BottomSheetDialog(context, R.style.Theme_VibeTv_Mobile_BottomSheet) {
@@ -51,6 +52,7 @@ class SettingsBottomSheet(
         setContentView(view)
         AppleUi.applySheetInsets(view.findViewById(R.id.llSettingsRoot), 24)
 
+        setOnDismissListener { onSettingsDismissed?.invoke() }
         uiScope = CoroutineScope(Dispatchers.Main + Job())
         val notifyPrefs = NotificationPrefsManager(context)
 

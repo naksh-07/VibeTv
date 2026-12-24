@@ -127,6 +127,7 @@ class HomeActivity : AppCompatActivity() {
     private var searchDebounceJob: Job? = null
     private var epgTickerJob: Job? = null
     private var cachedFallbackHighlights: List<org.json.JSONObject>? = null
+    private var latestSchedules: Map<Int, ChannelSchedule> = emptyMap()
     private var pickOneChannelId: Int = 0
     private var pendingDeleteIds = mutableSetOf<String>()
 
@@ -235,8 +236,9 @@ class HomeActivity : AppCompatActivity() {
         val rootLayout = findViewById<View>(R.id.llHomeRoot)
         ViewCompat.setOnApplyWindowInsetsListener(rootLayout) { _, insets ->
             val sys = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-            rootLayout.setPadding(sys.left, sys.top, sys.right, 0)
-            val bottomPad = sys.bottom + AppleUi.dp(this, 24)
+            // Keep OLED black behind 3-button / gesture nav bar so scrolling content never bleeds beneath system buttons.
+            rootLayout.setPadding(sys.left, sys.top, sys.right, sys.bottom)
+            val bottomPad = AppleUi.dp(this, 20)
             rvHomeChannels.setPadding(rvHomeChannels.paddingLeft, rvHomeChannels.paddingTop, rvHomeChannels.paddingRight, bottomPad)
             svHomeTop5.setPadding(svHomeTop5.paddingLeft, svHomeTop5.paddingTop, svHomeTop5.paddingRight, bottomPad)
             svHomeLibrary.setPadding(svHomeLibrary.paddingLeft, svHomeLibrary.paddingTop, svHomeLibrary.paddingRight, bottomPad)
@@ -463,6 +465,7 @@ class HomeActivity : AppCompatActivity() {
             epgRepository.getScheduleForChannel(ch.id)?.let { map[ch.id] = it }
         }
         withContext(Dispatchers.Main) {
+            latestSchedules = map
             channelAdapter.setSchedules(map)
             updatePickOneLiveCard(map)
         }
@@ -534,6 +537,10 @@ class HomeActivity : AppCompatActivity() {
         }
         channelAdapter.updateList(filtered)
 
+        if (!isWindDownTime()) {
+            val n = filtered.size
+            tvTodaySubtitle.text = if (n > 0) "$n intentional show${if (n == 1) "" else "s"} · zero endless scroll" else "No highlights right now"
+        }
         if (filtered.isEmpty()) {
             llHomeEmptyState.visibility = View.VISIBLE
             rvHomeChannels.visibility = View.GONE
@@ -658,6 +665,10 @@ class HomeActivity : AppCompatActivity() {
                 p.endEpoch > nowMs &&
                     NotificationPrefsManager.normalizeSeriesKey(p.title) !in dismissed &&
                     (q.isEmpty() || p.title.lowercase().contains(q) || p.channelName.lowercase().contains(q))
+            }
+            if (!windDown) {
+                val n = activePicks.size
+                tvTodaySubtitle.text = if (n > 0) "$n intentional show${if (n == 1) "" else "s"} · zero endless scroll" else "Today's curated picks have finished"
             }
             if (activePicks.isEmpty()) {
                 llTop5List.addView(buildQuietNote("All of today's curated picks have finished — check back tomorrow or browse Live."))
@@ -1006,8 +1017,15 @@ class HomeActivity : AppCompatActivity() {
 
         val durM = rec.durationSeconds / 60; val durS = rec.durationSeconds % 60
         val sizeMb = String.format(Locale.US, "%.1f MB", rec.fileSizeBytes / (1024.0 * 1024.0))
+        val hasTitle = !rec.showTitle.isNullOrBlank()
+        val metaParts = buildList {
+            if (hasTitle) add(rec.channelName)
+            add(formatIst(rec.startTimestampMs))
+            add("${durM}m ${durS}s")
+            add(sizeMb)
+        }
         val metaTv = TextView(this).apply {
-            text = "${rec.channelName} · ${formatIst(rec.startTimestampMs)} · ${durM}m ${durS}s · $sizeMb"
+            text = metaParts.joinToString(" · ")
             textSize = 12f
             fontFeatureSettings = "tnum"
             setTextColor(getColor(R.color.text_secondary))
@@ -1106,7 +1124,7 @@ class HomeActivity : AppCompatActivity() {
             ).apply { bottomMargin = AppleUi.dp(this@HomeActivity, 8) }
         }
         val titleTv = TextView(this).apply {
-            text = showKey.replaceFirstChar { it.uppercase() }
+            text = showKey.split(" ").joinToString(" ") { w -> w.replaceFirstChar { it.uppercase() } }
             textSize = 14.5f
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             setTextColor(getColor(R.color.text_primary))
@@ -1180,6 +1198,10 @@ class HomeActivity : AppCompatActivity() {
         val q = searchQuery.lowercase()
         val filtered = if (q.isEmpty()) picks else picks.filter {
             it.optString("title").lowercase().contains(q) || it.optString("channel_name").lowercase().contains(q)
+        }
+        if (!isWindDownTime()) {
+            val n = filtered.size
+            tvTodaySubtitle.text = if (n > 0) "$n intentional show${if (n == 1) "" else "s"} · zero endless scroll" else "No highlights right now"
         }
         if (filtered.isEmpty()) {
             llTop5List.addView(buildQuietNote("Unable to load picks right now. Add your Gemini key in Settings or open Live."))
@@ -1262,6 +1284,10 @@ class HomeActivity : AppCompatActivity() {
             allChannels = allChannels,
             onRequestNotificationPermission = { requestNotificationPermissionIfNeeded() },
             onAiCuratedUpdated = { if (activeTab == TAB_TODAY) renderTodayPicksTab() },
+            onSettingsDismissed = {
+                if (activeTab == TAB_LIBRARY) renderLibraryTab()
+                if (activeTab == TAB_TODAY) renderTodayPicksTab()
+            },
             onSaveAndSync = {
                 swipeHomeRefresh.isRefreshing = true
                 syncChannelsFromCloud(showBanner = true)
@@ -1287,7 +1313,13 @@ class HomeActivity : AppCompatActivity() {
 
     private fun showEpgCatalogue(channelId: Int? = null) {
         if (allChannels.isEmpty()) return
-        val targetId = channelId ?: allChannels.first().id
+        val targetId = channelId ?: run {
+            // Default to first channel that has real EPG metadata so the Guide opens rich & useful.
+            allChannels.firstOrNull { ch ->
+                val title = latestSchedules[ch.id]?.current?.title
+                !title.isNullOrBlank() && !title.equals("Live Broadcast", true)
+            }?.id ?: allChannels.first().id
+        }
         EpgCatalogueBottomSheet(
             context = this,
             allChannels = allChannels,

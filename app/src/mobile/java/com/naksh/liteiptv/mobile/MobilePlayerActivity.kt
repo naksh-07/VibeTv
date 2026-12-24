@@ -279,11 +279,11 @@ class MobilePlayerActivity : AppCompatActivity() {
 
                     val sec = offset % 60
 
-                    tvTimeshiftOffset.text = String.format("⏸ -%02d:%02d Behind Live", min, sec)
+                    tvTimeshiftOffset.text = String.format("-%02d:%02d", min, sec)
 
                     btnGoLive.visibility = View.VISIBLE
 
-                    btnGoLive.text = "🔴 GO LIVE"
+                    btnGoLive.text = "LIVE"
 
                 } else {
 
@@ -575,7 +575,11 @@ class MobilePlayerActivity : AppCompatActivity() {
 
                 timeshiftHudRow.visibility = View.GONE
 
-                btnGoLive.text = "🔴 GO LIVE"
+                btnGoLive.text = "LIVE"
+                btnRecord.visibility = View.VISIBLE
+                btnFavorite.visibility = View.VISIBLE
+                btnPrevChannel.visibility = View.VISIBLE
+                btnNextChannel.visibility = View.VISIBLE
 
                 btnPlayPause.setImageResource(R.drawable.ic_pause)
 
@@ -1092,7 +1096,7 @@ class MobilePlayerActivity : AppCompatActivity() {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 healingHudPill.visibility = View.GONE
                 unrecoverableOverlay.visibility = View.GONE
-                val shieldBadge = if (isProxied) " • 🛡️ EDGE SHIELD" else ""
+                val shieldBadge = if (isProxied) " · Edge" else ""
                 val country = channel.country?.uppercase() ?: if (channel.language == "hin" || channel.target_lang == "Hindi") "IN" else "GL"
                 tvChannelCategory.text = "${channel.category} • $country • LIVE$shieldBadge"
             }
@@ -1102,7 +1106,7 @@ class MobilePlayerActivity : AppCompatActivity() {
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 val country = channel.country?.uppercase() ?: if (channel.language == "hin" || channel.target_lang == "Hindi") "IN" else "GL"
-                tvChannelCategory.text = "${channel.category} • $country • 🛡️ PROXY SHIELD"
+                tvChannelCategory.text = "${channel.category} · $country · Edge"
             }
         }
 
@@ -1140,7 +1144,7 @@ class MobilePlayerActivity : AppCompatActivity() {
                     timeshiftHudRow.visibility = View.VISIBLE
                     val min = offsetSec / 60
                     val sec = offsetSec % 60
-                    tvTimeshiftOffset.text = String.format("⏸ -%02d:%02d Behind Live", min, sec)
+                    tvTimeshiftOffset.text = String.format("-%02d:%02d", min, sec)
                 } else {
                     timeshiftHudRow.visibility = View.GONE
                 }
@@ -1172,7 +1176,8 @@ class MobilePlayerActivity : AppCompatActivity() {
 
                     val ttlMin = (ttlSec % 3600) / 60
 
-                    tvDvrStatusText.text = String.format("● REC %02d:%02d (Purges in %dh %02dm)", elapsedMin, elapsedS, ttlHours, ttlMin)
+                    val ttlLabel = if (ttlHours >= 24) "${ttlHours / 24}d" else "${ttlHours}h ${ttlMin}m"
+                    tvDvrStatusText.text = String.format("REC %02d:%02d · %s", elapsedMin, elapsedS, ttlLabel)
 
                 } else {
 
@@ -1560,14 +1565,14 @@ class MobilePlayerActivity : AppCompatActivity() {
                 player.pause()
                 btnPlayPause.setImageResource(R.drawable.ic_play_arrow)
                 btnPlayPause.contentDescription = "Play"
-                tvTimeshiftOffset.text = "⏸ PAUSED"
+                tvTimeshiftOffset.text = "PAUSED"
             } else {
                 player.play()
                 btnPlayPause.setImageResource(R.drawable.ic_pause)
                 btnPlayPause.contentDescription = "Pause"
                 val rec = playerEngine.activeRecording
                 val dur = rec?.durationSeconds ?: 0L
-                tvTimeshiftOffset.text = "📁 DVR Recording (${dur}s)"
+                tvTimeshiftOffset.text = "${formatShortTime(player.currentPosition / 1000L)} / ${formatShortTime(dur)}"
             }
             updatePlayPauseIcon()
             showHud()
@@ -1585,7 +1590,7 @@ class MobilePlayerActivity : AppCompatActivity() {
             timeshiftHudRow.visibility = View.VISIBLE
             tvTimeshiftOffset.text = "PAUSED 00:00"
             btnGoLive.visibility = View.VISIBLE
-            btnGoLive.text = "GO LIVE"
+            btnGoLive.text = "LIVE"
             showHud()
         } else {
             isPausedByUser = false
@@ -1595,9 +1600,9 @@ class MobilePlayerActivity : AppCompatActivity() {
                 val min = offset / 60
                 val sec = offset % 60
                 timeshiftHudRow.visibility = View.VISIBLE
-                tvTimeshiftOffset.text = String.format("-%02d:%02d Behind Live", min, sec)
+                tvTimeshiftOffset.text = String.format("-%02d:%02d", min, sec)
                 btnGoLive.visibility = View.VISIBLE
-                btnGoLive.text = "GO LIVE"
+                btnGoLive.text = "LIVE"
                 AppleUi.showBanner(this, "Resumed from pause (15m auto-buffer)")
             } else {
                 timeshiftHudRow.visibility = View.GONE
@@ -1654,7 +1659,7 @@ class MobilePlayerActivity : AppCompatActivity() {
 
         val durationSec = rec.durationSeconds % 60
 
-        tvDvrSavedText.text = "✅ Saved to Vault (${durationMin}m ${durationSec}s)"
+        tvDvrSavedText.text = "Saved to Library (${durationMin}m ${durationSec}s)"
 
 
 
@@ -1738,17 +1743,29 @@ class MobilePlayerActivity : AppCompatActivity() {
 
             ivPlayerChannelLogo.visibility = View.GONE
 
-            tvChannelName.text = "▶ [REC] ${rec.channelName}"
+            tvChannelName.text = rec.showTitle?.takeIf { it.isNotBlank() } ?: rec.channelName
 
-            val ttlMin = rec.getRemainingTtlSeconds() / 60
+            val ttlSec = rec.getRemainingTtlSeconds()
+            val retentionText = when {
+                rec.retentionMode == com.naksh.liteiptv.player.timeshift.DvrRecording.RETENTION_PINNED -> "Saved · Pinned"
+                ttlSec >= 86_400L -> "Saved · ${(ttlSec / 86_400L)}d left"
+                ttlSec >= 3_600L -> "Saved · ${(ttlSec / 3_600L)}h left"
+                else -> "Saved · ${(ttlSec / 60L).coerceAtLeast(1L)}m left"
+            }
 
-            tvChannelCategory.text = "DVR Vault • Expires in ${ttlMin}m"
+            tvChannelCategory.text = "${rec.channelName} · $retentionText"
 
             timeshiftHudRow.visibility = View.VISIBLE
 
-            tvTimeshiftOffset.text = "📁 DVR Recording (${rec.durationSeconds}s)"
+            tvTimeshiftOffset.text = "00:00 / ${formatShortTime(rec.durationSeconds)}"
 
-            btnGoLive.text = "🔴 RETURN TO LIVE"
+            btnGoLive.text = "LIVE"
+
+            // Keep DVR playback controls focused & calm
+            btnRecord.visibility = View.GONE
+            btnFavorite.visibility = View.GONE
+            btnPrevChannel.visibility = View.GONE
+            btnNextChannel.visibility = View.GONE
 
             // Hide live EPG progress since this is a recorded show
 

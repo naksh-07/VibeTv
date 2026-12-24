@@ -574,6 +574,18 @@ class DvrManager(
 
      */
 
+    private fun appendEndListAtomic(file: File) {
+        if (!file.exists()) return
+        val content = file.readText(Charsets.UTF_8).trim()
+        if (content.contains("#EXT-X-ENDLIST") || content.contains("#EXT-X-STREAM-INF")) return
+        val tmp = File(file.parentFile, "${file.name}.tmp")
+        tmp.writeText("$content\n#EXT-X-ENDLIST\n", Charsets.UTF_8)
+        if (!tmp.renameTo(file)) {
+            file.writeText("$content\n#EXT-X-ENDLIST\n", Charsets.UTF_8)
+            tmp.delete()
+        }
+    }
+
     fun stopRecording(): DvrRecording? {
 
         val rec = currentActiveRecording ?: return null
@@ -581,18 +593,17 @@ class DvrManager(
         activeRecordingJob?.cancel()
         activeRecordingJob = null
 
-        // Finalize playlist with #EXT-X-ENDLIST atomically
-        val playlistFile = File(rec.directoryPath, "playlist.m3u8")
-        if (playlistFile.exists()) {
-            synchronized(recordingsList) {
-                val content = playlistFile.readText(Charsets.UTF_8).trim()
-                if (!content.contains("#EXT-X-ENDLIST")) {
-                    val tmp = File(rec.directoryPath, "playlist.m3u8.tmp")
-                    tmp.writeText("$content\n#EXT-X-ENDLIST\n", Charsets.UTF_8)
-                    if (!tmp.renameTo(playlistFile)) {
-                        playlistFile.writeText("$content\n#EXT-X-ENDLIST\n", Charsets.UTF_8)
-                        tmp.delete()
-                    }
+        // Finalize playlist(s) with #EXT-X-ENDLIST atomically (handles master + demuxed video/audio playlists)
+        val dir = File(rec.directoryPath)
+        val playlistFile = File(dir, "playlist.m3u8")
+        synchronized(recordingsList) {
+            if (playlistFile.exists()) {
+                val head = playlistFile.readText(Charsets.UTF_8)
+                if (head.contains("#EXT-X-STREAM-INF")) {
+                    appendEndListAtomic(File(dir, "video.m3u8"))
+                    appendEndListAtomic(File(dir, "audio.m3u8"))
+                } else {
+                    appendEndListAtomic(playlistFile)
                 }
             }
         }
@@ -741,12 +752,20 @@ class DvrManager(
     ) {
         val downloadedSegments = mutableSetOf<String>()
         val segments = mutableListOf<Pair<Double, File>>()
+        val audioSegments = mutableListOf<Pair<Double, File>>()
+        val downloadedAudioSegments = mutableSetOf<String>()
         val playlistFile = File(recDir, "playlist.m3u8")
+        val videoPlaylistFile = File(recDir, "video.m3u8")
+        val audioPlaylistFile = File(recDir, "audio.m3u8")
 
         var resolvedUrl = streamUrl
+        var resolvedAudioUrl: String? = null
+        var audioLang = "eng"
+        var audioName = "Audio"
         var isResolved = false
         var targetDuration = 6
         var seqNumber = 1000L
+        var audioSeqNumber = 1000L
         var consecutiveNullManifests = 0
 
         while (scope.isActive && currentActiveRecording?.id == recording.id) {
@@ -765,9 +784,13 @@ class DvrManager(
                 consecutiveNullManifests = 0
 
                 if (!isResolved && manifestText.contains("#EXT-X-STREAM-INF")) {
-                    val variant = extractVariantUrl(manifestText, resolvedUrl)
-                    if (variant != null) {
-                        resolvedUrl = variant
+                    val sel = extractVariantSelection(manifestText, resolvedUrl)
+                    if (sel != null) {
+                        resolvedUrl = sel.videoUrl
+                        resolvedAudioUrl = sel.audioUrl
+                        audioLang = sel.audioLang ?: "eng"
+                        audioName = sel.audioName ?: "Audio"
+                        Log.i(TAG, "DVR variant selected: bw=${sel.bandwidth} ${sel.width}x${sel.height} sepAudio=${sel.audioUrl != null}")
                         isResolved = true
                         continue
                     }
@@ -808,6 +831,10 @@ class DvrManager(
                                 } else {
                                     sequenceToIv(segSeq)
                                 }
+                                if (cdnKeyBytes == null || cdnIvBytes == null) {
+                                    Log.w(TAG, "Skipping encrypted DVR segment because key fetch failed")
+                                    continue
+                                }
                             }
 
                             if (downloadAndEncrypt(segUrl, segFile, cdnKeyBytes, cdnIvBytes)) {
@@ -815,15 +842,62 @@ class DvrManager(
                                 segments.add(Pair(currentExtinf, segFile))
                                 recording.durationSeconds = segments.sumOf { it.first }.toLong()
                                 recording.fileSizeBytes += segFile.length()
+                            }
+                        }
+                    }
+                }
 
-                                // Update playlist
-                                if (currentActiveRecording?.id == recording.id) {
-                                    writeDvrPlaylist(playlistFile, targetDuration, segments)
-                                    onRecordingProgress?.invoke(recording, recording.durationSeconds)
+                // Capture matching demuxed audio rendition when present (e.g. Travelxp HD)
+                val aUrl = resolvedAudioUrl
+                if (aUrl != null && currentActiveRecording?.id == recording.id) {
+                    val audioManifest = fetchHttp(aUrl)
+                    if (audioManifest != null && audioManifest.contains("#EXTM3U")) {
+                        var aExtinf = 4.0
+                        var aMediaSeq = 0L
+                        var aKeyInfo: HlsKeyInfo? = null
+                        var aIdx = 0L
+                        for (line in audioManifest.lines()) {
+                            if (currentActiveRecording?.id != recording.id) break
+                            val t = line.trim()
+                            when {
+                                t.startsWith("#EXT-X-MEDIA-SEQUENCE:") -> aMediaSeq = t.substringAfter(":").trim().toLongOrNull() ?: 0L
+                                t.startsWith("#EXT-X-KEY:") -> aKeyInfo = parseKeyTag(t, aUrl)
+                                t.startsWith("#EXTINF:") -> aExtinf = t.substringAfter("#EXTINF:").substringBefore(",").toDoubleOrNull() ?: 4.0
+                                t.isNotEmpty() && !t.startsWith("#") -> {
+                                    val segUrl = resolveUrl(aUrl, t)
+                                    val segSeq = aMediaSeq + aIdx++
+                                    if (!downloadedAudioSegments.contains(segUrl)) {
+                                        val segFile = File(recDir, "advr_${audioSeqNumber++}.enc")
+                                        var kBytes: ByteArray? = null
+                                        var ivBytes: ByteArray? = null
+                                        val ki = aKeyInfo
+                                        if (ki != null && ki.method.equals("AES-128", true) && ki.keyUrl != null) {
+                                            kBytes = fetchKeyBytes(ki.keyUrl)
+                                            ivBytes = if (ki.ivHex != null) hexToBytes(ki.ivHex) else sequenceToIv(segSeq)
+                                            if (kBytes == null || ivBytes == null) continue
+                                        }
+                                        if (downloadAndEncrypt(segUrl, segFile, kBytes, ivBytes)) {
+                                            downloadedAudioSegments.add(segUrl)
+                                            audioSegments.add(Pair(aExtinf, segFile))
+                                            recording.fileSizeBytes += segFile.length()
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
+                }
+
+                // Update playlist(s)
+                if (segments.isNotEmpty() && currentActiveRecording?.id == recording.id) {
+                    if (audioSegments.isNotEmpty()) {
+                        writeDvrPlaylist(videoPlaylistFile, targetDuration, segments)
+                        writeDvrPlaylist(audioPlaylistFile, targetDuration, audioSegments)
+                        writeDvrMasterPlaylist(playlistFile, videoPlaylistFile.name, audioPlaylistFile.name, audioLang, audioName)
+                    } else {
+                        writeDvrPlaylist(playlistFile, targetDuration, segments)
+                    }
+                    onRecordingProgress?.invoke(recording, recording.durationSeconds)
                 }
 
                 saveRegistry()
@@ -868,6 +942,26 @@ class DvrManager(
         } catch (_: Exception) {}
     }
 
+    private fun writeDvrMasterPlaylist(file: File, videoName: String, audioName: String, lang: String, name: String) {
+        val sb = StringBuilder()
+        sb.append("#EXTM3U\n#EXT-X-VERSION:3\n")
+        sb.append("#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"aud\",NAME=\"").append(name)
+        sb.append("\",LANGUAGE=\"").append(lang)
+        sb.append("\",DEFAULT=YES,AUTOSELECT=YES,URI=\"").append(audioName).append("\"\n")
+        sb.append("#EXT-X-STREAM-INF:BANDWIDTH=4500000,AUDIO=\"aud\"\n")
+        sb.append(videoName).append("\n")
+        try {
+            synchronized(recordingsList) {
+                val tmp = File(file.parentFile, "${file.name}.tmp")
+                tmp.writeText(sb.toString(), Charsets.UTF_8)
+                if (!tmp.renameTo(file)) {
+                    file.writeText(sb.toString(), Charsets.UTF_8)
+                    tmp.delete()
+                }
+            }
+        } catch (_: Exception) {}
+    }
+
     private fun downloadAndEncrypt(
         urlStr: String,
         destFile: File,
@@ -881,8 +975,8 @@ class DvrManager(
             while (redirects < 5) {
                 val url = URL(currentUrl)
                 conn = url.openConnection() as HttpURLConnection
-                conn.connectTimeout = 5000
-                conn.readTimeout = 7000
+                conn.connectTimeout = 6000
+                conn.readTimeout = 12000
                 conn.setRequestProperty("User-Agent", userAgent)
                 val workerBase = NetworkConfig.getWorkerBaseUrl(context).trimEnd('/')
                 val apiKey = NetworkConfig.getWorkerApiKey(context)
@@ -995,11 +1089,34 @@ class DvrManager(
         }
     }
 
-    private fun extractVariantUrl(masterText: String, masterUrl: String): String? {
-        val lines = masterText.lines()
-        var bestUrl: String? = null
-        var bestBandwidth = -1L
+    private data class VariantSelection(
+        val videoUrl: String,
+        val bandwidth: Long,
+        val width: Int,
+        val height: Int,
+        val audioUrl: String?,
+        val audioLang: String?,
+        val audioName: String?
+    )
 
+    private fun extractVariantSelection(masterText: String, masterUrl: String): VariantSelection? {
+        val lines = masterText.lines()
+        val audioGroups = mutableMapOf<String, MutableList<Triple<String, String, Pair<Boolean, String>>>>()
+        for (raw in lines) {
+            val line = raw.trim()
+            if (line.startsWith("#EXT-X-MEDIA:") && line.contains("TYPE=AUDIO")) {
+                val group = Regex("""GROUP-ID="([^"]+)"""").find(line)?.groupValues?.get(1) ?: continue
+                val uri = Regex("""URI="([^"]+)"""").find(line)?.groupValues?.get(1) ?: continue
+                val lang = Regex("""LANGUAGE="([^"]+)"""").find(line)?.groupValues?.get(1) ?: ""
+                val name = Regex("""NAME="([^"]+)"""").find(line)?.groupValues?.get(1) ?: "Audio"
+                val auto = line.contains("AUTOSELECT=YES", true) || line.contains("DEFAULT=YES", true)
+                audioGroups.getOrPut(group) { mutableListOf() }
+                    .add(Triple(resolveUrl(masterUrl, uri), lang, auto to name))
+            }
+        }
+
+        data class Cand(val url: String, val bw: Long, val w: Int, val h: Int, val audioGroup: String?)
+        val candidates = mutableListOf<Cand>()
         for (i in lines.indices) {
             val line = lines[i].trim()
             if (line.startsWith("#EXT-X-STREAM-INF")) {
@@ -1012,18 +1129,40 @@ class DvrManager(
                     }
                 }
                 if (nextUrl != null) {
-                    val bwMatch = Regex("""BANDWIDTH=(\d+)""").find(line)
-                    val bw = bwMatch?.groupValues?.get(1)?.toLongOrNull() ?: 0L
-                    if (bw in 1..4_500_000L && bw > bestBandwidth) {
-                        bestBandwidth = bw
-                        bestUrl = resolveUrl(masterUrl, nextUrl)
-                    } else if (bestUrl == null) {
-                        bestUrl = resolveUrl(masterUrl, nextUrl)
-                    }
+                    val bw = Regex("""BANDWIDTH=(\d+)""").find(line)?.groupValues?.get(1)?.toLongOrNull() ?: 0L
+                    val res = Regex("""RESOLUTION=(\d+)x(\d+)""").find(line)
+                    val w = res?.groupValues?.get(1)?.toIntOrNull() ?: 0
+                    val h = res?.groupValues?.get(2)?.toIntOrNull() ?: 0
+                    val aGroup = Regex("""AUDIO="([^"]+)"""").find(line)?.groupValues?.get(1)
+                    candidates.add(Cand(resolveUrl(masterUrl, nextUrl), bw, w, h, aGroup))
                 }
             }
         }
-        return bestUrl
+        if (candidates.isEmpty()) return null
+
+        val fits1080 = candidates.filter { (it.w == 0 || it.w <= 1920) && (it.h == 0 || it.h <= 1080) }
+        val pool = if (fits1080.isNotEmpty()) fits1080 else candidates
+        val underCap = pool.filter { it.bw in 1..4_500_000L }
+        val chosen = if (underCap.isNotEmpty()) {
+            underCap.maxByOrNull { it.bw }!!
+        } else {
+            pool.minByOrNull { if (it.bw > 0L) it.bw else Long.MAX_VALUE }!!
+        }
+
+        val audioOptions = chosen.audioGroup?.let { audioGroups[it] }.orEmpty()
+        val pickedAudio = audioOptions.firstOrNull { it.third.first }
+            ?: audioOptions.firstOrNull { it.second.startsWith("en", true) || it.second.startsWith("hi", true) }
+            ?: audioOptions.firstOrNull()
+
+        return VariantSelection(
+            videoUrl = chosen.url,
+            bandwidth = chosen.bw,
+            width = chosen.w,
+            height = chosen.h,
+            audioUrl = pickedAudio?.first,
+            audioLang = pickedAudio?.second?.ifBlank { "eng" },
+            audioName = pickedAudio?.third?.second
+        )
     }
 
     private fun resolveUrl(baseUrl: String, segmentUrl: String): String {

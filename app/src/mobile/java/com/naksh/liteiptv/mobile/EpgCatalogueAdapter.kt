@@ -89,7 +89,9 @@ class EpgCatalogueAdapter(
             )
         }
 
-        if (!isEnded && onToggleFollowClick != null) {
+        val isPlaceholder = show.title.equals("Live Broadcast", ignoreCase = true) ||
+            show.title.equals("Upcoming Broadcast", ignoreCase = true)
+        if (!isEnded && !isPlaceholder && onToggleFollowClick != null) {
             val followed = isShowFollowed?.invoke(show) ?: false
             holder.tvFollowBtn.visibility = View.VISIBLE
             holder.tvFollowBtn.text = if (followed) "Following" else "Follow"
@@ -105,7 +107,7 @@ class EpgCatalogueAdapter(
             holder.tvFollowBtn.setOnClickListener(null)
         }
 
-        if (isUpcoming && onToggleScheduleClick != null && holder.tvScheduleBtn != null) {
+        if (isUpcoming && !isPlaceholder && onToggleScheduleClick != null && holder.tvScheduleBtn != null) {
             val scheduled = isShowScheduled?.invoke(show) ?: false
             holder.tvScheduleBtn.visibility = View.VISIBLE
             holder.tvScheduleBtn.text = if (scheduled) "Scheduled" else "Auto-Rec"

@@ -61,9 +61,20 @@ class TimeshiftRecorder(
     val playlistFile: File = File(timeshiftDir, "timeshift.m3u8")
 
     private val downloadedUrls = Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
+    private val downloadedAudioUrls = Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
     private val recordedSegments = Collections.synchronizedList(mutableListOf<TimeshiftSegment>())
+    private val recordedAudioSegments = Collections.synchronizedList(mutableListOf<TimeshiftSegment>())
     private val keyCache = ConcurrentHashMap<String, ByteArray>()
     private val sessionToken = AtomicLong(0L)
+    private val videoPlaylistFile: File get() = File(timeshiftDir, "video.m3u8")
+    private val audioPlaylistFile: File get() = File(timeshiftDir, "audio.m3u8")
+
+    @Volatile
+    private var hasSeparateAudio: Boolean = false
+    @Volatile
+    private var audioLang: String = "eng"
+    @Volatile
+    private var audioName: String = "Audio"
 
     @Volatile
     var isPlaybackActive: Boolean = false
@@ -96,10 +107,13 @@ class TimeshiftRecorder(
             clearStorageSync()
             Log.d(TAG, "Starting timeshift capture (session=$myToken) for $streamUrl")
             var resolvedMediaUrl = streamUrl
+            var resolvedAudioUrl: String? = null
             var isResolved = false
             var targetDuration = 6
             var monotonicSeq = 1000L
+            var audioMonotonicSeq = 1000L
             var hasSeenMediaSeq = false
+            hasSeparateAudio = false
 
             while (isActive && isCapturing.get() && sessionToken.get() == myToken) {
                 try {
@@ -110,9 +124,14 @@ class TimeshiftRecorder(
                     }
 
                     if (!isResolved && manifestText.contains("#EXT-X-STREAM-INF")) {
-                        val variantUrl = extractBestVariantUrl(manifestText, resolvedMediaUrl)
-                        if (variantUrl != null) {
-                            resolvedMediaUrl = variantUrl
+                        val selection = extractBestVariantSelection(manifestText, resolvedMediaUrl)
+                        if (selection != null) {
+                            resolvedMediaUrl = selection.videoUrl
+                            resolvedAudioUrl = selection.audioUrl
+                            hasSeparateAudio = selection.audioUrl != null
+                            audioLang = selection.audioLang ?: "eng"
+                            audioName = selection.audioName ?: "Audio"
+                            Log.i(TAG, "Timeshift variant selected: bw=${selection.bandwidth} ${selection.width}x${selection.height} sepAudio=${hasSeparateAudio}")
                             isResolved = true
                             continue
                         }
@@ -164,6 +183,10 @@ class TimeshiftRecorder(
                                     if (ki != null && ki.method.equals("AES-128", ignoreCase = true) && ki.keyUrl != null) {
                                         cdnKeyBytes = fetchKeyBytes(ki.keyUrl)
                                         cdnIvBytes = if (ki.ivHex != null) hexToBytes(ki.ivHex) else sequenceToIv(remoteSeqForIv)
+                                        if (cdnKeyBytes == null || cdnIvBytes == null) {
+                                            Log.w(TAG, "Skipping encrypted segment because key fetch failed")
+                                            continue
+                                        }
                                     }
 
                                     val success = downloadAndEncryptSegment(segmentRemoteUrl, segFile, cdnKeyBytes, cdnIvBytes)
@@ -185,6 +208,16 @@ class TimeshiftRecorder(
                                 }
                             }
                         }
+                    }
+
+                    // Capture matching demuxed audio rendition when present (e.g. Travelxp HD)
+                    val audioUrl = resolvedAudioUrl
+                    if (audioUrl != null && sessionToken.get() == myToken && isCapturing.get()) {
+                        audioMonotonicSeq = captureDemuxedAudio(
+                            audioUrl = audioUrl,
+                            myToken = myToken,
+                            startLocalSeq = audioMonotonicSeq
+                        )
                     }
 
                     if (sessionToken.get() != myToken) break
@@ -213,6 +246,59 @@ class TimeshiftRecorder(
         }
     }
 
+    private fun captureDemuxedAudio(audioUrl: String, myToken: Long, startLocalSeq: Long): Long {
+        var nextSeq = startLocalSeq
+        val manifestText = fetchHttpText(audioUrl) ?: return nextSeq
+        if (!manifestText.contains("#EXTM3U")) return nextSeq
+        var remoteSeq = 0L
+        var hasSeq = false
+        val lines = manifestText.lines()
+        for (line in lines) {
+            val t = line.trim()
+            if (t.startsWith("#EXT-X-MEDIA-SEQUENCE:")) {
+                remoteSeq = t.substringAfter(":").trim().toLongOrNull() ?: 0L
+                hasSeq = true
+            }
+        }
+        var extinf = 4.0
+        var keyInfo: HlsKeyInfo? = null
+        var idx = 0L
+        for (line in lines) {
+            if (sessionToken.get() != myToken || !isCapturing.get()) break
+            val t = line.trim()
+            when {
+                t.startsWith("#EXT-X-KEY:") -> keyInfo = parseKeyTag(t, audioUrl)
+                t.startsWith("#EXTINF:") -> extinf = t.substringAfter("#EXTINF:").substringBefore(",").toDoubleOrNull() ?: 4.0
+                t.isNotEmpty() && !t.startsWith("#") -> {
+                    val segUrl = resolveRelativeUrl(audioUrl, t)
+                    val ivSeq = (if (hasSeq) remoteSeq else 0L) + idx
+                    idx++
+                    if (!downloadedAudioUrls.contains(segUrl)) {
+                        val localSeq = nextSeq++
+                        val segFile = File(timeshiftDir, "aseg_${localSeq}.enc")
+                        var kBytes: ByteArray? = null
+                        var ivBytes: ByteArray? = null
+                        val ki = keyInfo
+                        if (ki != null && ki.method.equals("AES-128", ignoreCase = true) && ki.keyUrl != null) {
+                            kBytes = fetchKeyBytes(ki.keyUrl)
+                            ivBytes = if (ki.ivHex != null) hexToBytes(ki.ivHex) else sequenceToIv(ivSeq)
+                            if (kBytes == null || ivBytes == null) continue
+                        }
+                        if (downloadAndEncryptSegment(segUrl, segFile, kBytes, ivBytes) && sessionToken.get() == myToken) {
+                            downloadedAudioUrls.add(segUrl)
+                            synchronized(recordedAudioSegments) {
+                                recordedAudioSegments.add(TimeshiftSegment(localSeq, extinf, segFile, segUrl))
+                            }
+                        } else {
+                            segFile.delete()
+                        }
+                    }
+                }
+            }
+        }
+        return nextSeq
+    }
+
     internal fun pruneRollingBuffer() {
         synchronized(recordedSegments) {
             var totalDuration = recordedSegments.sumOf { it.durationSeconds }
@@ -225,36 +311,81 @@ class TimeshiftRecorder(
                 totalDuration -= oldest.durationSeconds
             }
         }
+        synchronized(recordedAudioSegments) {
+            var totalDuration = recordedAudioSegments.sumOf { it.durationSeconds }
+            while (totalDuration > maxBufferDurationSec && recordedAudioSegments.isNotEmpty()) {
+                val oldest = recordedAudioSegments.removeAt(0)
+                downloadedAudioUrls.remove(oldest.remoteUrl)
+                try {
+                    if (oldest.file.exists()) oldest.file.delete()
+                } catch (_: Exception) {}
+                totalDuration -= oldest.durationSeconds
+            }
+        }
     }
 
     fun generateTimeshiftPlaylist(targetDuration: Int) {
-        synchronized(recordedSegments) {
+        val videoText = synchronized(recordedSegments) {
             if (recordedSegments.isEmpty()) return
-
             val firstSeq = recordedSegments.first().sequenceNumber
-            val sb = StringBuilder()
-            sb.append("#EXTM3U\n")
-            sb.append("#EXT-X-VERSION:3\n")
-            sb.append("#EXT-X-PLAYLIST-TYPE:EVENT\n")
-            sb.append("#EXT-X-TARGETDURATION:").append(targetDuration).append("\n")
-            sb.append("#EXT-X-MEDIA-SEQUENCE:").append(firstSeq).append("\n")
-
-            for (seg in recordedSegments) {
-                sb.append("#EXTINF:").append(seg.durationSeconds).append(",\n")
-                sb.append(seg.file.name).append("\n")
-            }
-
-            try {
-                val tmp = File(timeshiftDir, "${playlistFile.name}.tmp")
-                tmp.writeText(sb.toString(), Charsets.UTF_8)
-                if (!tmp.renameTo(playlistFile)) {
-                    playlistFile.writeText(sb.toString(), Charsets.UTF_8)
-                    tmp.delete()
+            buildString {
+                append("#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-PLAYLIST-TYPE:EVENT\n")
+                append("#EXT-X-TARGETDURATION:").append(targetDuration).append("\n")
+                append("#EXT-X-MEDIA-SEQUENCE:").append(firstSeq).append("\n")
+                for (seg in recordedSegments) {
+                    append("#EXTINF:").append(seg.durationSeconds).append(",\n")
+                    append(seg.file.name).append("\n")
                 }
-                Unit
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed writing timeshift.m3u8: ${e.message}")
             }
+        }
+
+        val audioReady = if (hasSeparateAudio) {
+            val audioText = synchronized(recordedAudioSegments) {
+                if (recordedAudioSegments.isEmpty()) null else {
+                    val firstSeq = recordedAudioSegments.first().sequenceNumber
+                    buildString {
+                        append("#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-PLAYLIST-TYPE:EVENT\n")
+                        append("#EXT-X-TARGETDURATION:").append(targetDuration).append("\n")
+                        append("#EXT-X-MEDIA-SEQUENCE:").append(firstSeq).append("\n")
+                        for (seg in recordedAudioSegments) {
+                            append("#EXTINF:").append(seg.durationSeconds).append(",\n")
+                            append(seg.file.name).append("\n")
+                        }
+                    }
+                }
+            }
+            if (audioText != null) {
+                writeAtomic(audioPlaylistFile, audioText)
+                true
+            } else false
+        } else false
+
+        if (audioReady) {
+            writeAtomic(videoPlaylistFile, videoText)
+            val master = buildString {
+                append("#EXTM3U\n#EXT-X-VERSION:3\n")
+                append("#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"aud\",NAME=\"").append(audioName)
+                append("\",LANGUAGE=\"").append(audioLang)
+                append("\",DEFAULT=YES,AUTOSELECT=YES,URI=\"").append(audioPlaylistFile.name).append("\"\n")
+                append("#EXT-X-STREAM-INF:BANDWIDTH=4500000,AUDIO=\"aud\"\n")
+                append(videoPlaylistFile.name).append("\n")
+            }
+            writeAtomic(playlistFile, master)
+        } else {
+            writeAtomic(playlistFile, videoText)
+        }
+    }
+
+    private fun writeAtomic(dest: File, content: String) {
+        try {
+            val tmp = File(timeshiftDir, "${dest.name}.tmp")
+            tmp.writeText(content, Charsets.UTF_8)
+            if (!tmp.renameTo(dest)) {
+                dest.writeText(content, Charsets.UTF_8)
+                tmp.delete()
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed writing ${dest.name}: ${e.message}")
         }
     }
 
@@ -297,7 +428,7 @@ class TimeshiftRecorder(
     ): Boolean {
         var conn: HttpURLConnection? = null
         return try {
-            conn = openConnectionFollowingRedirects(urlStr, 5000, 7000) ?: return false
+            conn = openConnectionFollowingRedirects(urlStr, 6000, 12000) ?: return false
             val code = conn.responseCode
             if (code in 200..299) {
                 val rawIn = conn.inputStream
@@ -410,10 +541,34 @@ class TimeshiftRecorder(
         return iv
     }
 
-    private fun extractBestVariantUrl(masterText: String, masterUrl: String): String? {
+    private data class VariantSelection(
+        val videoUrl: String,
+        val bandwidth: Long,
+        val width: Int,
+        val height: Int,
+        val audioUrl: String?,
+        val audioLang: String?,
+        val audioName: String?
+    )
+
+    private fun extractBestVariantSelection(masterText: String, masterUrl: String): VariantSelection? {
         val lines = masterText.lines()
-        var bestUrl: String? = null
-        var bestBw = -1L
+        val audioGroups = mutableMapOf<String, MutableList<Triple<String, String, Pair<Boolean, String>>>>()
+        for (raw in lines) {
+            val line = raw.trim()
+            if (line.startsWith("#EXT-X-MEDIA:") && line.contains("TYPE=AUDIO")) {
+                val group = Regex("""GROUP-ID="([^"]+)"""").find(line)?.groupValues?.get(1) ?: continue
+                val uri = Regex("""URI="([^"]+)"""").find(line)?.groupValues?.get(1) ?: continue
+                val lang = Regex("""LANGUAGE="([^"]+)"""").find(line)?.groupValues?.get(1) ?: ""
+                val name = Regex("""NAME="([^"]+)"""").find(line)?.groupValues?.get(1) ?: "Audio"
+                val auto = line.contains("AUTOSELECT=YES", true) || line.contains("DEFAULT=YES", true)
+                audioGroups.getOrPut(group) { mutableListOf() }
+                    .add(Triple(resolveRelativeUrl(masterUrl, uri), lang, auto to name))
+            }
+        }
+
+        data class Cand(val url: String, val bw: Long, val w: Int, val h: Int, val audioGroup: String?)
+        val candidates = mutableListOf<Cand>()
         for (i in lines.indices) {
             val line = lines[i].trim()
             if (line.startsWith("#EXT-X-STREAM-INF")) {
@@ -427,16 +582,40 @@ class TimeshiftRecorder(
                 }
                 if (nextUrl != null) {
                     val bw = Regex("""BANDWIDTH=(\d+)""").find(line)?.groupValues?.get(1)?.toLongOrNull() ?: 0L
-                    if (bw in 1..4_500_000L && bw > bestBw) {
-                        bestBw = bw
-                        bestUrl = resolveRelativeUrl(masterUrl, nextUrl)
-                    } else if (bestUrl == null) {
-                        bestUrl = resolveRelativeUrl(masterUrl, nextUrl)
-                    }
+                    val res = Regex("""RESOLUTION=(\d+)x(\d+)""").find(line)
+                    val w = res?.groupValues?.get(1)?.toIntOrNull() ?: 0
+                    val h = res?.groupValues?.get(2)?.toIntOrNull() ?: 0
+                    val aGroup = Regex("""AUDIO="([^"]+)"""").find(line)?.groupValues?.get(1)
+                    candidates.add(Cand(resolveRelativeUrl(masterUrl, nextUrl), bw, w, h, aGroup))
                 }
             }
         }
-        return bestUrl
+        if (candidates.isEmpty()) return null
+
+        val fits1080 = candidates.filter { (it.w == 0 || it.w <= 1920) && (it.h == 0 || it.h <= 1080) }
+        val pool = if (fits1080.isNotEmpty()) fits1080 else candidates
+        // Prefer highest usable <= 4.5 Mbps; if every 1080p variant exceeds 4.5 Mbps (e.g. Travelxp HEVC), pick lowest so player never drops 4K!
+        val underCap = pool.filter { it.bw in 1..4_500_000L }
+        val chosen = if (underCap.isNotEmpty()) {
+            underCap.maxByOrNull { it.bw }!!
+        } else {
+            pool.minByOrNull { if (it.bw > 0L) it.bw else Long.MAX_VALUE }!!
+        }
+
+        val audioOptions = chosen.audioGroup?.let { audioGroups[it] }.orEmpty()
+        val pickedAudio = audioOptions.firstOrNull { it.third.first }
+            ?: audioOptions.firstOrNull { it.second.startsWith("en", true) || it.second.startsWith("hi", true) }
+            ?: audioOptions.firstOrNull()
+
+        return VariantSelection(
+            videoUrl = chosen.url,
+            bandwidth = chosen.bw,
+            width = chosen.w,
+            height = chosen.h,
+            audioUrl = pickedAudio?.first,
+            audioLang = pickedAudio?.second?.ifBlank { "eng" },
+            audioName = pickedAudio?.third?.second
+        )
     }
 
     private fun resolveRelativeUrl(baseUrl: String, segmentUrl: String): String {
@@ -463,7 +642,12 @@ class TimeshiftRecorder(
         synchronized(recordedSegments) {
             recordedSegments.clear()
         }
+        synchronized(recordedAudioSegments) {
+            recordedAudioSegments.clear()
+        }
         downloadedUrls.clear()
+        downloadedAudioUrls.clear()
+        hasSeparateAudio = false
         keyCache.clear()
     }
 
