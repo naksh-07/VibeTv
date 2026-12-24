@@ -108,13 +108,50 @@ class SettingsBottomSheet(
             }.show()
         }
 
+        val btnSaveGeminiKey = view.findViewById<Button>(R.id.btnSaveGeminiKey)
+        val btnToggleGeminiKey = view.findViewById<TextView>(R.id.btnToggleGeminiKey)
+        var isKeyVisible = false
+        btnToggleGeminiKey.setOnClickListener {
+            isKeyVisible = !isKeyVisible
+            val sel = etGeminiKey.selectionStart.coerceAtLeast(0)
+            etGeminiKey.inputType = if (isKeyVisible) {
+                android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+            } else {
+                android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+            }
+            etGeminiKey.setSelection(sel.coerceAtMost(etGeminiKey.text.length))
+            btnToggleGeminiKey.text = if (isKeyVisible) "Hide" else "Show"
+        }
+
+        btnSaveGeminiKey.setOnClickListener {
+            val cleaned = GeminiRecommendationEngine.sanitizeApiKey(etGeminiKey.text.toString())
+            val rawModel = etGeminiModel.text.toString().trim().ifBlank { NetworkConfig.DEFAULT_GEMINI_MODEL }
+            if (cleaned.isBlank()) {
+                NetworkConfig.setGeminiApiKey(context, "")
+                NetworkConfig.setAiRecommendationsEnabled(context, false)
+                swAiEnabled.isChecked = false
+                tvAiSyncStatus.text = "Key cleared."
+                Toast.makeText(context, "API key cleared", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            etGeminiKey.setText(cleaned)
+            NetworkConfig.setGeminiApiKey(context, cleaned)
+            NetworkConfig.setGeminiModel(context, rawModel)
+            tvAiSyncStatus.text = "Key saved (${cleaned.length} chars) — tap Test & Curate Today to verify."
+            Toast.makeText(context, "Gemini key saved (${cleaned.length} chars)", Toast.LENGTH_SHORT).show()
+        }
+
         btnTestCurate.setOnClickListener {
-            val rawKey = etGeminiKey.text.toString().trim()
+            val rawKey = GeminiRecommendationEngine.sanitizeApiKey(etGeminiKey.text.toString())
             val rawModel = etGeminiModel.text.toString().trim().ifBlank { NetworkConfig.DEFAULT_GEMINI_MODEL }
             if (rawKey.isBlank()) {
                 Toast.makeText(context, "Paste your Google AI Studio API key first", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
+            // Always persist sanitized key immediately as requested so it's never lost on retry
+            etGeminiKey.setText(rawKey)
+            NetworkConfig.setGeminiApiKey(context, rawKey)
+            NetworkConfig.setGeminiModel(context, rawModel)
 
             btnTestCurate.isEnabled = false
             btnTestCurate.text = "Validating key..."
@@ -176,7 +213,7 @@ class SettingsBottomSheet(
         }
 
         btnSave.setOnClickListener {
-            val geminiKey = etGeminiKey.text.toString().trim()
+            val geminiKey = GeminiRecommendationEngine.sanitizeApiKey(etGeminiKey.text.toString())
             val geminiModel = etGeminiModel.text.toString().trim().ifBlank { NetworkConfig.DEFAULT_GEMINI_MODEL }
             val aiEnabled = swAiEnabled.isChecked && geminiKey.isNotBlank()
             if (swAiEnabled.isChecked && geminiKey.isBlank()) {

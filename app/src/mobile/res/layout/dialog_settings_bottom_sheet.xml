@@ -60,20 +60,43 @@
             app:trackTint="@color/switch_track_obsidian"
             android:layout_marginBottom="8dp" />
 
-        <EditText
-            android:id="@+id/etSettingsGeminiKey"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="44dp"
+            android:layout_height="48dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
             android:background="@drawable/bg_search_light"
-            android:hint="Paste Google AI Studio API Key (AIza...)"
-            android:inputType="textPassword"
-            android:maxLines="1"
             android:paddingStart="12dp"
-            android:paddingEnd="12dp"
-            android:textColor="@color/text_primary"
-            android:textColorHint="@color/text_tertiary"
-            android:textSize="13sp"
-            android:layout_marginBottom="8dp" />
+            android:paddingEnd="4dp"
+            android:layout_marginBottom="8dp">
+
+            <EditText
+                android:id="@+id/etSettingsGeminiKey"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@null"
+                android:hint="Paste Gemini API Key (AIza... or AQ...)"
+                android:inputType="textPassword"
+                android:maxLines="1"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_tertiary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/btnToggleGeminiKey"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:gravity="center"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:text="Show"
+                android:textColor="@color/text_secondary"
+                android:textSize="11.5sp"
+                android:textStyle="bold"
+                android:clickable="true"
+                android:focusable="true" />
+        </LinearLayout>
 
         <EditText
             android:id="@+id/etSettingsGeminiModel"
@@ -98,30 +121,42 @@
             android:layout_marginBottom="6dp">
 
             <Button
-                android:id="@+id/btnTestCurateNow"
+                android:id="@+id/btnSaveGeminiKey"
                 android:layout_width="wrap_content"
                 android:layout_height="48dp"
+                android:background="@drawable/bg_chip_unselected"
+                android:text="Save Key"
+                android:textAllCaps="false"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:layout_marginEnd="8dp" />
+
+            <Button
+                android:id="@+id/btnTestCurateNow"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
                 android:background="@drawable/bg_btn_primary"
                 android:text="Test &amp; Curate Today"
                 android:textAllCaps="false"
                 android:textColor="@color/black"
                 android:textSize="13sp"
                 android:textStyle="bold"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp" />
-
-            <TextView
-                android:id="@+id/tvAiSyncStatus"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginStart="10dp"
-                android:text="Not synced yet"
-                android:textColor="@color/text_secondary"
-                android:textSize="11sp"
-                android:maxLines="2"
-                android:ellipsize="end" />
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp" />
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvAiSyncStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Not synced yet — paste key &amp; tap Save Key or Test"
+            android:textColor="@color/text_secondary"
+            android:textSize="11.5sp"
+            android:layout_marginBottom="6dp" />
 
         <!-- Pre-Show Notifications -->
         <TextView

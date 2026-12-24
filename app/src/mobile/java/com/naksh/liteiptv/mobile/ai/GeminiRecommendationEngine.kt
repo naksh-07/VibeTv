@@ -278,6 +278,26 @@ class GeminiRecommendationEngine {
             )
         }
 
+        /**
+         * Cleans user-pasted Google AI Studio keys (strips whitespace/quotes, extracts single AIza... or AQ... token,
+         * and deduplicates accidentally double-pasted identical keys).
+         */
+        fun sanitizeApiKey(raw: String): String {
+            var cleaned = raw.trim().trim('"', '\'', '`', ' ', '\n', '\r', '\t')
+            if (cleaned.isBlank()) return ""
+            // Deduplicate accidental double-paste (e.g. key + key)
+            if (cleaned.length >= 40 && cleaned.length % 2 == 0) {
+                val half = cleaned.length / 2
+                if (cleaned.substring(0, half) == cleaned.substring(half)) {
+                    cleaned = cleaned.substring(0, half)
+                }
+            }
+            // Extract valid Google AI Studio key token if pasted inside a sentence or env line
+            Regex("""AIza[A-Za-z0-9_\-]{30,}""").find(cleaned)?.value?.let { return it }
+            Regex("""AQ\.[A-Za-z0-9_\-\.]{20,}""").find(cleaned)?.value?.let { return it }
+            return cleaned.replace(Regex("""\s+"""), "")
+        }
+
         private fun stripMarkdownCodeFence(raw: String): String {
             val trimmed = raw.trim()
             if (!trimmed.startsWith("```")) return trimmed
@@ -293,35 +313,45 @@ class GeminiRecommendationEngine {
 
     suspend fun validateApiKey(apiKey: String, preferredModel: String): KeyValidationResult =
         withContext(Dispatchers.IO) {
-            val cleanedKey = apiKey.trim()
+            val cleanedKey = sanitizeApiKey(apiKey)
             if (cleanedKey.isBlank()) {
                 return@withContext KeyValidationResult.Invalid("API key is empty")
             }
 
-            var conn: HttpURLConnection? = null
-            try {
-                val url = URL("$BASE_URL/models")
-                conn = (url.openConnection() as HttpURLConnection).apply {
-                    requestMethod = "GET"
-                    connectTimeout = CONNECT_TIMEOUT_MS
-                    readTimeout = CONNECT_TIMEOUT_MS
-                    setRequestProperty("x-goog-api-key", cleanedKey)
-                    setRequestProperty("Accept", "application/json")
+            // Try header auth first (standard AIza & newer AQ. keys), then ?key= fallback on 400/401
+            val attempts = listOf(
+                URL("$BASE_URL/models") to true,
+                URL("$BASE_URL/models?key=${java.net.URLEncoder.encode(cleanedKey, "UTF-8")}") to false
+            )
+            var lastErr = "Network error"
+            for ((url, useHeader) in attempts) {
+                var conn: HttpURLConnection? = null
+                try {
+                    conn = (url.openConnection() as HttpURLConnection).apply {
+                        requestMethod = "GET"
+                        connectTimeout = CONNECT_TIMEOUT_MS
+                        readTimeout = CONNECT_TIMEOUT_MS
+                        if (useHeader) {
+                            setRequestProperty("x-goog-api-key", cleanedKey)
+                        }
+                        setRequestProperty("Accept", "application/json")
+                    }
+                    val code = conn.responseCode
+                    if (code == 200) {
+                        val body = conn.inputStream.bufferedReader().use { it.readText() }
+                        val availableFlash = extractAvailableFlashModel(body, preferredModel)
+                        return@withContext KeyValidationResult.Valid(availableFlash)
+                    }
+                    val errBody = conn.errorStream?.bufferedReader()?.use { it.readText() }.orEmpty()
+                    lastErr = parseGeminiErrorMessage(errBody).ifBlank { "HTTP $code" }
+                    if (code != 400 && code != 401) break
+                } catch (e: Exception) {
+                    lastErr = e.message ?: "Network error"
+                } finally {
+                    conn?.disconnect()
                 }
-                val code = conn.responseCode
-                if (code == 200) {
-                    val body = conn.inputStream.bufferedReader().use { it.readText() }
-                    val availableFlash = extractAvailableFlashModel(body, preferredModel)
-                    return@withContext KeyValidationResult.Valid(availableFlash)
-                }
-                val errBody = conn.errorStream?.bufferedReader()?.use { it.readText() }.orEmpty()
-                val errMsg = parseGeminiErrorMessage(errBody).ifBlank { "HTTP $code" }
-                return@withContext KeyValidationResult.Invalid(errMsg)
-            } catch (e: Exception) {
-                return@withContext KeyValidationResult.Invalid(e.message ?: "Network error")
-            } finally {
-                conn?.disconnect()
             }
+            return@withContext KeyValidationResult.Invalid("$lastErr (len=${cleanedKey.length})")
         }
 
     suspend fun curateDailyShows(
@@ -330,7 +360,7 @@ class GeminiRecommendationEngine {
         channels: List<ChannelEpgBundle>,
         istDate: String = IstScheduleCalculator.currentIstDateString()
     ): CurationResult = withContext(Dispatchers.IO) {
-        val cleanedKey = apiKey.trim()
+        val cleanedKey = sanitizeApiKey(apiKey)
         if (cleanedKey.isBlank()) {
             return@withContext CurationResult.Failure("Google AI Studio API key is not configured.")
         }
@@ -374,8 +404,8 @@ class GeminiRecommendationEngine {
                 }
                 is HttpCallResult.Error -> {
                     lastError = response.message
-                    // Retry next candidate only when model name is not found/unsupported (404/400)
-                    if (response.httpCode != 404 && response.httpCode != 400) {
+                    // Retry next candidate on model not found/unsupported (404/400) or temporary overload (503/429)
+                    if (response.httpCode != 404 && response.httpCode != 400 && response.httpCode != 503 && response.httpCode != 429) {
                         break
                     }
                 }
