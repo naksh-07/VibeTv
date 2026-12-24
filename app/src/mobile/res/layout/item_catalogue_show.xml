@@ -3,59 +3,60 @@
     android:id="@+id/cardShowRoot"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:background="@drawable/bg_catalogue_card"
     android:layout_marginStart="16dp"
-    android:layout_marginEnd="16dp"
     android:layout_marginTop="5dp"
+    android:layout_marginEnd="16dp"
     android:layout_marginBottom="5dp"
+    android:background="@drawable/bg_catalogue_card"
+    android:orientation="vertical"
     android:padding="14dp">
 
     <!-- Top Row: Time Range, Duration Pill & Status Badge -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical">
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
         <TextView
             android:id="@+id/tvShowTime"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="06:00 am - 07:00 am"
-            android:textColor="@color/accent_indigo"
-            android:textSize="12sp"
-            android:textStyle="bold" />
+            android:fontFamily="sans-serif-medium"
+            android:fontFeatureSettings="tnum"
+            android:text="06:00 am – 07:00 am"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp" />
 
         <TextView
             android:id="@+id/tvShowDuration"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
             android:background="@drawable/bg_pill_light"
-            android:text="60m"
-            android:textColor="@color/text_secondary"
-            android:textSize="10sp"
-            android:textStyle="bold"
-            android:paddingStart="6dp"
-            android:paddingEnd="6dp"
+            android:fontFeatureSettings="tnum"
+            android:paddingStart="7dp"
             android:paddingTop="2dp"
+            android:paddingEnd="7dp"
             android:paddingBottom="2dp"
-            android:layout_marginStart="8dp" />
+            android:text="60m"
+            android:textColor="@color/text_tertiary"
+            android:textSize="10sp" />
 
         <TextView
             android:id="@+id/tvShowAiBadge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
             android:background="@drawable/bg_pill_light"
-            android:text="★ Top Pick"
+            android:fontFamily="sans-serif-medium"
+            android:paddingStart="7dp"
+            android:paddingTop="2dp"
+            android:paddingEnd="7dp"
+            android:paddingBottom="2dp"
+            android:text="Top 5"
             android:textColor="@color/accent_amber"
             android:textSize="10sp"
-            android:textStyle="bold"
-            android:paddingStart="6dp"
-            android:paddingEnd="6dp"
-            android:paddingTop="2dp"
-            android:paddingBottom="2dp"
-            android:layout_marginStart="6dp"
             android:visibility="gone" />
 
         <View
@@ -64,52 +65,28 @@
             android:layout_weight="1" />
 
         <TextView
-            android:id="@+id/tvShowFollowBtn"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_pill_light"
-            android:text="🔔 Follow"
-            android:textColor="@color/text_secondary"
-            android:textSize="10sp"
-            android:textStyle="bold"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
-            android:paddingTop="3dp"
-            android:paddingBottom="3dp"
-            android:layout_marginEnd="6dp"
-            android:clickable="true"
-            android:focusable="true"
-            android:visibility="gone" />
-
-        <TextView
             android:id="@+id/tvShowLiveBadge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/badge_background"
-            android:backgroundTint="@color/accent_live"
-            android:text="● LIVE NOW"
+            android:background="@drawable/bg_btn_go_live"
+            android:fontFamily="sans-serif-medium"
+            android:paddingStart="8dp"
+            android:paddingTop="3dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="3dp"
+            android:text="LIVE"
             android:textColor="@color/white"
             android:textSize="10sp"
-            android:textStyle="bold"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
-            android:paddingTop="2dp"
-            android:paddingBottom="2dp"
             android:visibility="gone" />
 
         <TextView
             android:id="@+id/tvShowStatus"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_pill_light"
+            android:fontFamily="sans-serif-medium"
             android:text="UPCOMING"
             android:textColor="@color/text_tertiary"
-            android:textSize="10sp"
-            android:textStyle="bold"
-            android:paddingStart="6dp"
-            android:paddingEnd="6dp"
-            android:paddingTop="2dp"
-            android:paddingBottom="2dp" />
+            android:textSize="10sp" />
     </LinearLayout>
 
     <!-- Show Title -->
@@ -117,35 +94,78 @@
         android:id="@+id/tvShowTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:fontFamily="sans-serif-medium"
         android:text="Show Title"
         android:textColor="@color/text_primary"
-        android:textSize="15sp"
-        android:textStyle="bold"
-        android:layout_marginTop="6dp"
-        android:layout_marginBottom="2dp" />
+        android:textSize="15sp" />
 
     <!-- Progress Bar (Visible only when LIVE) -->
     <ProgressBar
         android:id="@+id/pbShowLiveProgress"
         style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
-        android:layout_height="4dp"
-        android:progressDrawable="@drawable/progress_bar_live_light"
+        android:layout_height="3dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="4dp"
         android:max="100"
         android:progress="0"
-        android:visibility="gone"
-        android:layout_marginTop="4dp"
-        android:layout_marginBottom="4dp" />
+        android:progressDrawable="@drawable/progress_bar_live_light"
+        android:visibility="gone" />
 
     <!-- Show Description / Synopsis -->
     <TextView
         android:id="@+id/tvShowDescription"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:ellipsize="end"
+        android:lineSpacingExtra="2dp"
+        android:maxLines="2"
         android:text="Description of the show"
         android:textColor="@color/text_secondary"
-        android:textSize="12sp"
-        android:lineSpacingExtra="2dp"
-        android:layout_marginTop="3dp" />
+        android:textSize="12sp" />
+
+    <!-- Action Row (>=44dp height, clean monochrome pills, zero emojis) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="end|center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/tvShowScheduleBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_btn_secondary"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:text="Auto-Rec"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tvShowFollowBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_btn_secondary"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:text="Follow"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp"
+            android:visibility="gone" />
+    </LinearLayout>
 
 </LinearLayout>

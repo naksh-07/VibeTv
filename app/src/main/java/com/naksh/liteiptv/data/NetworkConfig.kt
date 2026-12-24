@@ -17,6 +17,11 @@ object NetworkConfig {
     private const val KEY_GEMINI_MODEL = "pref_gemini_model"
     private const val KEY_LAST_AI_SYNC_DATE = "pref_last_ai_sync_ist_date"
     private const val KEY_LAST_AI_SYNC_STATUS = "pref_last_ai_sync_status"
+    private const val KEY_SESSION_BUDGET_MIN = "pref_session_budget_min"
+    private const val KEY_WIND_DOWN_HOUR = "pref_wind_down_hour"
+    private const val KEY_DVR_BUDGET_MB = "pref_dvr_budget_mb"
+    private const val KEY_DISMISSED_SHOWS_JSON = "pref_dismissed_shows_json"
+    private const val DISMISS_TTL_MS = 7L * 24L * 3600L * 1000L
 
     const val DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 
@@ -146,6 +151,93 @@ object NetworkConfig {
             .edit()
             .putString(KEY_LAST_AI_SYNC_DATE, istDate)
             .putString(KEY_LAST_AI_SYNC_STATUS, status)
+            .apply()
+    }
+
+    fun getSessionBudgetMinutes(context: Context?): Int {
+        return context?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            ?.getInt(KEY_SESSION_BUDGET_MIN, 45)
+            ?: 45
+    }
+
+    fun setSessionBudgetMinutes(context: Context, minutes: Int) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putInt(KEY_SESSION_BUDGET_MIN, minutes.coerceIn(0, 240))
+            .apply()
+    }
+
+    fun getWindDownHour(context: Context?): Int {
+        return context?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            ?.getInt(KEY_WIND_DOWN_HOUR, 23)
+            ?: 23
+    }
+
+    fun setWindDownHour(context: Context, hour: Int) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putInt(KEY_WIND_DOWN_HOUR, hour)
+            .apply()
+    }
+
+    fun getDvrStorageBudgetMb(context: Context?): Int {
+        return context?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            ?.getInt(KEY_DVR_BUDGET_MB, 2048)
+            ?: 2048
+    }
+
+    fun setDvrStorageBudgetMb(context: Context, budgetMb: Int) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putInt(KEY_DVR_BUDGET_MB, budgetMb.coerceIn(512, 8192))
+            .apply()
+    }
+
+    fun getDismissedShowKeys(context: Context?, nowMs: Long = System.currentTimeMillis()): Set<String> {
+        val prefs = context?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) ?: return emptySet()
+        val raw = prefs.getString(KEY_DISMISSED_SHOWS_JSON, null) ?: return emptySet()
+        return try {
+            val obj = org.json.JSONObject(raw)
+            val kept = mutableSetOf<String>()
+            val cleaned = org.json.JSONObject()
+            val keys = obj.keys()
+            var changed = false
+            while (keys.hasNext()) {
+                val k = keys.next()
+                val exp = obj.optLong(k, 0L)
+                if (exp > nowMs) {
+                    kept.add(k)
+                    cleaned.put(k, exp)
+                } else {
+                    changed = true
+                }
+            }
+            if (changed) {
+                prefs.edit().putString(KEY_DISMISSED_SHOWS_JSON, cleaned.toString()).apply()
+            }
+            kept
+        } catch (_: Exception) {
+            emptySet()
+        }
+    }
+
+    fun dismissShowKey(context: Context, showKey: String, nowMs: Long = System.currentTimeMillis()) {
+        val norm = showKey.trim().lowercase()
+        if (norm.isBlank()) return
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val obj = try {
+            org.json.JSONObject(prefs.getString(KEY_DISMISSED_SHOWS_JSON, "{}") ?: "{}")
+        } catch (_: Exception) {
+            org.json.JSONObject()
+        }
+        obj.put(norm, nowMs + DISMISS_TTL_MS)
+        prefs.edit().putString(KEY_DISMISSED_SHOWS_JSON, obj.toString()).apply()
+    }
+
+    fun clearDismissedShows(context: Context) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .remove(KEY_DISMISSED_SHOWS_JSON)
             .apply()
     }
 

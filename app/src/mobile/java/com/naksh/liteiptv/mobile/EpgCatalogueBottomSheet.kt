@@ -9,7 +9,6 @@ import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
-import android.widget.Toast
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -41,7 +40,7 @@ class EpgCatalogueBottomSheet(
     private var selectedChannelId: Int,
     private val epgRepository: EpgRepository,
     private val onChannelTuneRequested: ((Channel) -> Unit)? = null
-) : BottomSheetDialog(context, R.style.Theme_VibeTv) {
+) : BottomSheetDialog(context, R.style.Theme_VibeTv_Mobile_BottomSheet) {
 
     private lateinit var tvSubtitle: TextView
     private lateinit var btnClose: ImageButton
@@ -88,19 +87,25 @@ class EpgCatalogueBottomSheet(
             getAiBadge = { show ->
                 val curation = cachedCuration
                 val isTop5 = curation?.dailyTop5?.any {
-                    it.channelId == selectedChannelId && it.startEpoch == show.startEpoch
+                    it.channelId == selectedChannelId &&
+                        (kotlin.math.abs(it.startEpoch - show.startEpoch) <= 120_000L ||
+                            it.title.equals(show.title, ignoreCase = true))
                 } == true
                 if (isTop5) {
-                    "★ Top 5"
+                    "Top 5"
                 } else {
                     val isBest = curation?.channelBestPicks?.get(selectedChannelId)?.any {
-                        it.startEpoch == show.startEpoch
+                        kotlin.math.abs(it.startEpoch - show.startEpoch) <= 120_000L ||
+                            it.title.equals(show.title, ignoreCase = true)
                     } == true
-                    if (isBest) "★ Best Pick" else null
+                    if (isBest) "Best Pick" else null
                 }
             },
             isShowFollowed = { show ->
                 notifyPrefs.isShowFollowed(show.title)
+            },
+            isShowScheduled = { show ->
+                com.naksh.liteiptv.mobile.dvr.ScheduledRecordStore(context).isSlotScheduled(selectedChannelId, show.startEpoch)
             },
             onToggleFollowClick = { show ->
                 val nowFollowed = notifyPrefs.toggleFollowShow(show.title)
@@ -108,14 +113,46 @@ class EpgCatalogueBottomSheet(
                 catalogueAdapter.notifyDataSetChanged()
                 val hasPerm = ShowNotificationScheduler.hasNotificationPermission(context)
                 val msg = when {
-                    nowFollowed && hasPerm -> "Following \"${show.title}\" (5-min alerts ON)"
-                    nowFollowed -> "Following \"${show.title}\" (enable Notifications in Android Settings for alerts)"
+                    nowFollowed && hasPerm -> "Following \"${show.title}\" · 5m alert ON"
+                    nowFollowed -> "Following \"${show.title}\" · enable notifications"
                     else -> "Unfollowed \"${show.title}\""
                 }
-                Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                com.naksh.liteiptv.mobile.ui.AppleUi.showBannerInDialog(this, msg)
+            },
+            onToggleScheduleClick = { show ->
+                val ch = allChannels.find { it.id == selectedChannelId }
+                if (ch != null) {
+                    val schedStore = com.naksh.liteiptv.mobile.dvr.ScheduledRecordStore(context)
+                    if (schedStore.isSlotScheduled(selectedChannelId, show.startEpoch)) {
+                        schedStore.cancel("${selectedChannelId}_${show.startEpoch}")
+                        com.naksh.liteiptv.mobile.ui.AppleUi.showBannerInDialog(this, "Auto-record cancelled")
+                    } else {
+                        schedStore.scheduleShow(
+                            channelId = ch.id,
+                            channelName = ch.name,
+                            showTitle = show.title,
+                            startEpoch = show.startEpoch,
+                            endEpoch = show.endEpoch,
+                            source = com.naksh.liteiptv.mobile.dvr.ScheduledRecording.SOURCE_MANUAL
+                        )
+                        val exactOk = com.naksh.liteiptv.mobile.dvr.ScheduledRecordStore.canScheduleExactAlarms(context)
+                        if (!exactOk) {
+                            com.naksh.liteiptv.mobile.ui.AppleUi.showBannerInDialog(
+                                this,
+                                "Scheduled \"${show.title}\" · allow Exact Alarms for on-time start",
+                                actionLabel = "Allow",
+                                durationMs = 4500L
+                            ) {
+                                com.naksh.liteiptv.mobile.dvr.ScheduledRecordStore.openExactAlarmSettings(context)
+                            }
+                        } else {
+                            com.naksh.liteiptv.mobile.ui.AppleUi.showBannerInDialog(this, "Auto-record set for \"${show.title}\"")
+                        }
+                    }
+                    catalogueAdapter.notifyDataSetChanged()
+                }
             },
             onShowClick = { _ ->
-                // If user taps a show in catalogue, tune directly to that channel
                 val currentChannel = allChannels.find { it.id == selectedChannelId }
                 if (currentChannel != null && onChannelTuneRequested != null) {
                     onChannelTuneRequested.invoke(currentChannel)

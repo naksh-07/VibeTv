@@ -3,134 +3,105 @@
     android:id="@+id/llHomeRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="@color/bg_canvas">
+    android:background="@color/bg_canvas"
+    android:orientation="vertical">
 
-    <!-- 1. Brand Header (Editorial Nordic Light) -->
+    <!-- 1. Calm Apple TV Header -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
+        android:orientation="horizontal"
+        android:paddingStart="20dp"
         android:paddingTop="14dp"
+        android:paddingEnd="12dp"
         android:paddingBottom="10dp">
 
-        <!-- App Logo & Live Indicator -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:letterSpacing="0.06"
                 android:text="VIBE"
                 android:textColor="@color/text_primary"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.04" />
+                android:textSize="21sp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:letterSpacing="0.06"
                 android:text="TV"
-                android:textColor="@color/text_secondary"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.04" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/badge_background"
-                android:backgroundTint="@color/accent_live"
-                android:text="LIVE"
-                android:textColor="@color/white"
-                android:textSize="9sp"
-                android:textStyle="bold"
-                android:paddingStart="6dp"
-                android:paddingEnd="6dp"
-                android:paddingTop="2dp"
-                android:paddingBottom="2dp"
-                android:layout_marginStart="6dp"
-                android:visibility="gone" />
+                android:textColor="@color/text_tertiary"
+                android:textSize="21sp" />
         </LinearLayout>
 
-        <!-- Channel Count Badge (Hidden for Minimal Look) -->
         <TextView
             android:id="@+id/tvHomeTotalCount"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_pill_light"
-            android:text="21 Channels"
-            android:textColor="@color/text_secondary"
-            android:textSize="10sp"
-            android:textStyle="bold"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp"
             android:visibility="gone" />
 
-    <!-- TV Guide / Programme Catalogue Button -->
         <ImageView
             android:id="@+id/ivHomeTvGuide"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_chip_unselected_light"
+            android:contentDescription="24h TV Guide"
+            android:padding="11dp"
             android:src="@drawable/ic_calendar_guide"
-            android:tint="@color/accent_indigo"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:padding="12dp"
-            android:contentDescription="24h TV Guide and Programme Catalogue" />
+            android:tint="@color/text_primary" />
 
-    <!-- Cloud Sync / Refresh Button -->
         <ImageView
             android:id="@+id/ivHomeSync"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_chip_unselected_light"
+            android:contentDescription="Sync Channels and EPG"
+            android:padding="11dp"
             android:src="@drawable/ic_sync"
-            android:tint="@color/accent_indigo"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:padding="12dp"
-            android:contentDescription="Sync Channels from Cloud" />
+            android:tint="@color/text_primary" />
 
-    <!-- Personal Settings Button -->
         <ImageView
             android:id="@+id/ivHomeSettings"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_chip_unselected_light"
+            android:contentDescription="Settings"
+            android:padding="11dp"
             android:src="@drawable/ic_settings"
-            android:tint="@color/accent_indigo"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:padding="12dp"
-            android:contentDescription="App Settings" />
+            android:tint="@color/text_primary" />
     </LinearLayout>
 
-    <!-- 2. Search Bar (Floating White Pill) -->
+    <!-- 2. Quiet Search Bar -->
     <LinearLayout
+        android:id="@+id/llHomeSearchWrap"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:background="@drawable/bg_search_light"
+        android:layout_height="44dp"
         android:layout_marginStart="16dp"
         android:layout_marginEnd="16dp"
-        android:layout_marginTop="4dp"
         android:layout_marginBottom="10dp"
+        android:background="@drawable/bg_input_apple"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
         android:paddingStart="12dp"
-        android:paddingEnd="4dp"
-        android:elevation="1dp">
+        android:paddingEnd="4dp">
 
         <ImageView
-            android:layout_width="20dp"
-            android:layout_height="20dp"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:contentDescription="Search"
             android:src="@drawable/ic_search"
-            android:tint="@color/text_tertiary"
-            android:contentDescription="Search" />
+            android:tint="@color/text_tertiary" />
 
         <EditText
             android:id="@+id/etHomeSearch"
@@ -138,38 +109,37 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:background="@null"
-            android:hint="Search channels, genres, shows..."
-            android:textColor="@color/text_primary"
-            android:textColorHint="@color/text_tertiary"
-            android:textSize="14sp"
+            android:hint="Search channels or shows..."
+            android:imeOptions="actionSearch"
             android:maxLines="1"
-            android:singleLine="true"
-            android:imeOptions="actionDone"
             android:paddingStart="10dp"
-            android:paddingEnd="8dp" />
+            android:paddingEnd="8dp"
+            android:singleLine="true"
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_muted"
+            android:textSize="14sp" />
 
         <ImageView
             android:id="@+id/ivHomeClearSearch"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:padding="14dp"
-            android:scaleType="centerInside"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Clear search"
+            android:padding="11dp"
             android:src="@drawable/ic_close"
             android:tint="@color/text_secondary"
-            android:contentDescription="Clear search"
-            android:visibility="gone"
-            android:background="?attr/selectableItemBackgroundBorderless" />
+            android:visibility="gone" />
     </LinearLayout>
 
-    <!-- Clean 2-Tab Segmented Switcher: Live | Today's Picks -->
+    <!-- 3. Apple-Style 3-Tab Segmented Control: Live | Today | Library -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="44dp"
-        android:orientation="horizontal"
-        android:background="@drawable/bg_search_light"
+        android:layout_height="42dp"
         android:layout_marginStart="16dp"
         android:layout_marginEnd="16dp"
         android:layout_marginBottom="10dp"
+        android:background="@drawable/bg_inset_group"
+        android:orientation="horizontal"
         android:padding="3dp">
 
         <TextView
@@ -177,71 +147,84 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:gravity="center"
-            android:text="Live"
-            android:textColor="@color/black"
-            android:textSize="13sp"
-            android:textStyle="bold"
             android:background="@drawable/bg_pill_light"
             android:backgroundTint="@color/white"
             android:clickable="true"
-            android:focusable="true" />
+            android:focusable="true"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:text="Live"
+            android:textColor="@color/black"
+            android:textSize="13sp" />
 
         <TextView
             android:id="@+id/tabDailyTop5"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:gravity="center"
-            android:text="Today's Picks"
-            android:textColor="@color/text_secondary"
-            android:textSize="13sp"
-            android:textStyle="bold"
             android:clickable="true"
-            android:focusable="true" />
+            android:focusable="true"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:text="Today"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/tabLibrary"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:text="Library"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp" />
     </LinearLayout>
 
-    <!-- Favorites vs All 22 Quick Filter Bar (Live Tab) -->
+    <!-- 4. Favorites vs All Filter Bar (Live Tab Only) -->
     <LinearLayout
         android:id="@+id/llHomeLiveFilterBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
+        android:layout_marginBottom="8dp"
         android:gravity="center_vertical"
+        android:orientation="horizontal"
         android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:layout_marginBottom="10dp">
+        android:paddingEnd="16dp">
 
         <TextView
             android:id="@+id/chipFilterFavorites"
             android:layout_width="wrap_content"
-            android:layout_height="36dp"
-            android:gravity="center"
-            android:text="⭐ Favorites (0)"
-            android:textColor="@color/text_primary"
-            android:textSize="12sp"
-            android:textStyle="bold"
+            android:layout_height="40dp"
+            android:layout_marginEnd="8dp"
             android:background="@drawable/bg_chip_unselected_light"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
             android:paddingStart="14dp"
             android:paddingEnd="14dp"
-            android:layout_marginEnd="8dp"
-            android:clickable="true"
-            android:focusable="true" />
+            android:text="Favorites (0)"
+            android:textColor="@color/text_primary"
+            android:textSize="12.5sp" />
 
         <TextView
             android:id="@+id/chipFilterAll"
             android:layout_width="wrap_content"
-            android:layout_height="36dp"
-            android:gravity="center"
-            android:text="All (21)"
-            android:textColor="@color/black"
-            android:textSize="12sp"
-            android:textStyle="bold"
+            android:layout_height="40dp"
             android:background="@drawable/bg_chip_selected_light"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
             android:paddingStart="14dp"
             android:paddingEnd="14dp"
-            android:clickable="true"
-            android:focusable="true" />
+            android:text="All (21)"
+            android:textColor="@color/black"
+            android:textSize="12.5sp" />
 
         <View
             android:layout_width="0dp"
@@ -252,211 +235,12 @@
             android:id="@+id/tvFavoritesHint"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Tap ☆ to pin 4–6"
-            android:textColor="@color/text_tertiary"
+            android:text="Star 4–6 channels"
+            android:textColor="@color/text_muted"
             android:textSize="11sp" />
     </LinearLayout>
 
-    <!-- 2b. Linguistic Pillar Chips (Hidden for 22-channel Minimal UI) -->
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvHomePillars"
-        android:layout_width="match_parent"
-        android:layout_height="38dp"
-        android:orientation="horizontal"
-        android:clipToPadding="false"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:layout_marginBottom="8dp"
-        android:visibility="gone" />
-
-    <!-- 3. Category Horizontal Chips (Hidden for 22-channel Minimal UI) -->
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvHomeCategories"
-        android:layout_width="match_parent"
-        android:layout_height="34dp"
-        android:orientation="horizontal"
-        android:clipToPadding="false"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:layout_marginBottom="10dp"
-        android:visibility="gone" />
-
-    <!-- 4. Hero Spotlight (Hidden for Minimal UI) -->
-    <LinearLayout
-        android:id="@+id/cardResumeLastWatched"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="148dp"
-        android:orientation="vertical"
-        android:background="@drawable/bg_hero_spotlight"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="14dp"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:paddingTop="14dp"
-        android:paddingBottom="14dp"
-        android:elevation="4dp"
-        android:clickable="true"
-        android:focusable="true"
-        android:visibility="gone">
-
-        <!-- Top Header inside Hero Banner: Badges & Live Status -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
-
-            <TextView
-                android:id="@+id/tvResumeBadge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_pill_light"
-                android:text="LAST WATCHED"
-                android:textColor="@color/accent_amber"
-                android:textSize="10sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.08"
-                android:paddingStart="8dp"
-                android:paddingEnd="8dp"
-                android:paddingTop="3dp"
-                android:paddingBottom="3dp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/badge_background"
-                android:backgroundTint="@color/accent_live"
-                android:text="● LIVE NOW"
-                android:textColor="@color/white"
-                android:textSize="9sp"
-                android:textStyle="bold"
-                android:paddingStart="7dp"
-                android:paddingEnd="7dp"
-                android:paddingTop="3dp"
-                android:paddingBottom="3dp"
-                android:layout_marginStart="6dp" />
-
-            <View
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:layout_weight="1" />
-
-            <TextView
-                android:id="@+id/tvResumeStreamQuality"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_pill_light"
-                android:text="1080p HD"
-                android:textColor="@color/text_secondary"
-                android:textSize="10sp"
-                android:textStyle="bold"
-                android:paddingStart="7dp"
-                android:paddingEnd="7dp"
-                android:paddingTop="2dp"
-                android:paddingBottom="2dp" />
-        </LinearLayout>
-
-        <!-- Middle Row: Channel Art + Typography Showcase -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:layout_marginTop="10dp"
-            android:layout_marginBottom="8dp">
-
-            <ImageView
-                android:id="@+id/ivResumeLogo"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:src="@drawable/ic_play_arrow"
-                android:tint="@color/accent_indigo"
-                android:background="@drawable/bg_glass_pill"
-                android:padding="6dp"
-                android:scaleType="fitCenter"
-                android:contentDescription="Channel Logo" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:layout_marginStart="12dp">
-
-                <TextView
-                    android:id="@+id/tvResumeChannelName"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Channel Name"
-                    android:textColor="@color/text_primary"
-                    android:textSize="17sp"
-                    android:textStyle="bold"
-                    android:ellipsize="end"
-                    android:maxLines="1" />
-
-                <TextView
-                    android:id="@+id/tvResumeShowTitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Live Broadcast: Premium High Definition Stream"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:layout_marginTop="2dp" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- Progress Scrubber inside Hero -->
-        <ProgressBar
-            android:id="@+id/pbResumeProgress"
-            style="?android:attr/progressBarStyleHorizontal"
-            android:layout_width="match_parent"
-            android:layout_height="4dp"
-            android:progressDrawable="@drawable/progress_bar_live_light"
-            android:max="100"
-            android:progress="40"
-            android:visibility="gone"
-            android:layout_marginBottom="10dp" />
-
-        <!-- Bottom Action Strip -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
-
-            <TextView
-                android:id="@+id/tvResumeShowMeta"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Sub-400ms Zapping • Stereo AAC"
-                android:textColor="@color/text_tertiary"
-                android:textSize="11sp"
-                android:ellipsize="end"
-                android:maxLines="1" />
-
-            <TextView
-                android:id="@+id/btnResumeWatch"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_chip_selected_light"
-                android:text="▶ WATCH LIVE"
-                android:textColor="@color/white"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
-                android:paddingTop="8dp"
-                android:paddingBottom="8dp" />
-        </LinearLayout>
-
-    </LinearLayout>
-
-    <!-- 5. Pull-To-Refresh Channel Grid Container -->
+    <!-- 5. Main Content Area -->
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         android:id="@+id/swipeHomeRefresh"
         android:layout_width="match_parent"
@@ -467,158 +251,102 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent">
 
-            <!-- Empty State Message (Dynamic for Search vs Favorites) -->
+            <!-- Empty State (Live Tab) -->
             <LinearLayout
                 android:id="@+id/llHomeEmptyState"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:orientation="vertical"
                 android:gravity="center"
-                android:visibility="gone"
-                android:padding="24dp">
+                android:orientation="vertical"
+                android:padding="28dp"
+                android:visibility="gone">
 
                 <ImageView
                     android:id="@+id/ivEmptyStateIcon"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:src="@drawable/ic_search"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:alpha="0.6"
                     android:contentDescription="Empty"
-                    android:tint="@color/text_tertiary"
-                    android:alpha="0.7" />
+                    android:src="@drawable/ic_star_outline"
+                    android:tint="@color/text_secondary" />
 
                 <TextView
                     android:id="@+id/tvEmptyStateTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="No channels found"
+                    android:layout_marginTop="12dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="No favorites pinned"
                     android:textColor="@color/text_primary"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
-                    android:layout_marginTop="12dp" />
+                    android:textSize="16sp" />
 
                 <TextView
                     android:id="@+id/tvEmptyStateSub"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Try searching for another name or category."
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp"
+                    android:layout_marginTop="4dp"
                     android:gravity="center"
-                    android:layout_marginTop="4dp" />
+                    android:text="Star your go-to channels to keep choices calm and focused."
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp" />
 
-                <Button
+                <TextView
                     android:id="@+id/btnEmptyBrowseAll"
                     android:layout_width="wrap_content"
                     android:layout_height="44dp"
                     android:layout_marginTop="16dp"
                     android:background="@drawable/bg_btn_primary"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:paddingStart="22dp"
+                    android:paddingEnd="22dp"
                     android:text="Browse All Channels"
-                    android:textAllCaps="false"
                     android:textColor="@color/black"
-                    android:textSize="13sp"
-                    android:textStyle="bold"
-                    android:paddingStart="20dp"
-                    android:paddingEnd="20dp"
+                    android:textSize="13.5sp"
                     android:visibility="gone" />
             </LinearLayout>
 
-            <!-- Channel Grid (Smooth Vertical Scrolling) -->
+            <!-- TAB 1: Live Channels Grid -->
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvHomeChannels"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:paddingStart="12dp"
-                android:paddingEnd="12dp"
                 android:clipToPadding="false"
                 android:nestedScrollingEnabled="true"
-                android:scrollbars="vertical" />
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:scrollbars="none" />
 
-            <!-- Today's Picks Planner View (AI Top 5 + Per-Channel 1-2 Best Shows) -->
-            <ScrollView
+            <!-- TAB 2: Finite Mindful "Today" Edition -->
+            <androidx.core.widget.NestedScrollView
                 android:id="@+id/svHomeTop5"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:visibility="gone"
+                android:clipToPadding="false"
+                android:overScrollMode="never"
                 android:paddingStart="16dp"
-                android:paddingEnd="16dp"
                 android:paddingTop="4dp"
-                android:paddingBottom="24dp">
+                android:paddingEnd="16dp"
+                android:paddingBottom="28dp"
+                android:visibility="gone">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
 
-                    <!-- AI Status & Quick Refresh Banner -->
+                    <!-- Zero-Decision "Pick One Live" Hero Card (Anti-Doomscroll) -->
                     <LinearLayout
-                        android:id="@+id/llAiBanner"
+                        android:id="@+id/cardPickOneLive"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
+                        android:layout_marginBottom="14dp"
+                        android:background="@drawable/bg_inset_group"
+                        android:clickable="true"
+                        android:focusable="true"
                         android:gravity="center_vertical"
-                        android:background="@drawable/bg_card_light"
-                        android:paddingStart="12dp"
-                        android:paddingEnd="12dp"
-                        android:paddingTop="10dp"
-                        android:paddingBottom="10dp"
-                        android:layout_marginBottom="14dp">
-
-                        <TextView
-                            android:id="@+id/tvAiPicksBannerText"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="Add Google AI Studio key in Settings for daily on-open AI curation"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="11sp" />
-
-                        <TextView
-                            android:id="@+id/btnAiPicksRefresh"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Setup / Sync"
-                            android:textColor="@color/accent_amber"
-                            android:textSize="11sp"
-                            android:textStyle="bold"
-                            android:paddingStart="10dp"
-                            android:paddingEnd="4dp"
-                            android:paddingTop="4dp"
-                            android:paddingBottom="4dp"
-                            android:clickable="true"
-                            android:focusable="true" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Daily Top 5 Worth Watching"
-                        android:textColor="@color/text_primary"
-                        android:textSize="17sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Best 5 picks across all channels today"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="12sp"
-                        android:layout_marginTop="2dp"
-                        android:layout_marginBottom="12dp" />
-
-                    <LinearLayout
-                        android:id="@+id/llTop5List"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical" />
-
-                    <!-- Section 2: Best 1-2 Signature Shows Per Channel -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
                         android:orientation="horizontal"
-                        android:gravity="center_vertical"
-                        android:layout_marginTop="16dp"
-                        android:layout_marginBottom="8dp">
+                        android:padding="16dp">
 
                         <LinearLayout
                             android:layout_width="0dp"
@@ -627,51 +355,162 @@
                             android:orientation="vertical">
 
                             <TextView
+                                android:id="@+id/tvPickOneLabel"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Best on Each Channel"
-                                android:textColor="@color/text_primary"
-                                android:textSize="16sp"
-                                android:textStyle="bold" />
+                                android:fontFamily="sans-serif-medium"
+                                android:letterSpacing="0.06"
+                                android:text="DON'T SCROLL — JUST WATCH"
+                                android:textColor="@color/text_tertiary"
+                                android:textSize="10sp" />
 
                             <TextView
+                                android:id="@+id/tvPickOneTitle"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="1–2 standout shows per channel today"
+                                android:layout_marginTop="4dp"
+                                android:ellipsize="end"
+                                android:fontFamily="sans-serif-medium"
+                                android:maxLines="1"
+                                android:text="Play Best Live Show"
+                                android:textColor="@color/text_primary"
+                                android:textSize="16sp" />
+
+                            <TextView
+                                android:id="@+id/tvPickOneSub"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:text="One curated choice, zero decision fatigue."
                                 android:textColor="@color/text_secondary"
-                                android:textSize="11sp" />
+                                android:textSize="12sp" />
                         </LinearLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="40dp"
+                            android:layout_marginStart="12dp"
+                            android:background="@drawable/bg_btn_primary"
+                            android:fontFamily="sans-serif-medium"
+                            android:gravity="center"
+                            android:paddingStart="16dp"
+                            android:paddingEnd="16dp"
+                            android:text="Play"
+                            android:textColor="@color/black"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+
+                    <!-- Quiet AI Status Line -->
+                    <LinearLayout
+                        android:id="@+id/llAiBanner"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="16dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="4dp"
+                        android:paddingEnd="4dp">
+
+                        <TextView
+                            android:id="@+id/tvAiPicksBannerText"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFeatureSettings="tnum"
+                            android:text="Add Gemini key in Settings for daily briefing"
+                            android:textColor="@color/text_tertiary"
+                            android:textSize="11.5sp" />
+
+                        <TextView
+                            android:id="@+id/btnAiPicksRefresh"
+                            android:layout_width="wrap_content"
+                            android:layout_height="36dp"
+                            android:background="@drawable/bg_btn_secondary"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:fontFamily="sans-serif-medium"
+                            android:gravity="center"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="12dp"
+                            android:text="Setup"
+                            android:textColor="@color/text_primary"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="Today's Edition"
+                        android:textColor="@color/text_primary"
+                        android:textSize="18sp" />
+
+                    <TextView
+                        android:id="@+id/tvTodaySubtitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:layout_marginBottom="12dp"
+                        android:text="5 curated shows · intentional &amp; finite"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12.5sp" />
+
+                    <LinearLayout
+                        android:id="@+id/llTop5List"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+
+                    <!-- Collapsible Favorites Picks (calm by default!) -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:layout_marginBottom="10dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="From Your Channels"
+                            android:textColor="@color/text_primary"
+                            android:textSize="16sp" />
 
                         <TextView
                             android:id="@+id/chipPicksFavOnly"
                             android:layout_width="wrap_content"
                             android:layout_height="34dp"
-                            android:gravity="center"
-                            android:text="⭐ Favs"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="11sp"
-                            android:textStyle="bold"
-                            android:background="@drawable/bg_chip_unselected_light"
-                            android:paddingStart="10dp"
-                            android:paddingEnd="10dp"
                             android:layout_marginEnd="6dp"
+                            android:background="@drawable/bg_chip_selected_light"
                             android:clickable="true"
-                            android:focusable="true" />
+                            android:focusable="true"
+                            android:fontFamily="sans-serif-medium"
+                            android:gravity="center"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="12dp"
+                            android:text="Favs"
+                            android:textColor="@color/black"
+                            android:textSize="11.5sp" />
 
                         <TextView
                             android:id="@+id/chipPicksAllChannels"
                             android:layout_width="wrap_content"
                             android:layout_height="34dp"
-                            android:gravity="center"
-                            android:text="All 21"
-                            android:textColor="@color/black"
-                            android:textSize="11sp"
-                            android:textStyle="bold"
-                            android:background="@drawable/bg_chip_selected_light"
-                            android:paddingStart="10dp"
-                            android:paddingEnd="10dp"
+                            android:background="@drawable/bg_chip_unselected_light"
                             android:clickable="true"
-                            android:focusable="true" />
+                            android:focusable="true"
+                            android:fontFamily="sans-serif-medium"
+                            android:gravity="center"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="12dp"
+                            android:text="All"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="11.5sp" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -683,18 +522,191 @@
                     <TextView
                         android:id="@+id/btnOpenFullGuideFromTop5"
                         android:layout_width="match_parent"
-                        android:layout_height="48dp"
-                        android:gravity="center"
-                        android:text="View Full 24h Schedule"
-                        android:textColor="@color/text_primary"
-                        android:textSize="13sp"
-                        android:textStyle="bold"
-                        android:background="@drawable/bg_card_light"
-                        android:layout_marginTop="12dp"
+                        android:layout_height="46dp"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/bg_btn_secondary"
                         android:clickable="true"
-                        android:focusable="true" />
+                        android:focusable="true"
+                        android:fontFamily="sans-serif-medium"
+                        android:gravity="center"
+                        android:text="Open 24h Schedule"
+                        android:textColor="@color/text_primary"
+                        android:textSize="13.5sp" />
+
+                    <!-- Intentional Stopping Cue (Anti-Doomscroll Bottom!) -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="20dp"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:paddingTop="12dp"
+                        android:paddingBottom="8dp">
+
+                        <View
+                            android:layout_width="36dp"
+                            android:layout_height="1dp"
+                            android:layout_marginBottom="10dp"
+                            android:background="@color/border_hairline" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="That's all for today."
+                            android:textColor="@color/text_secondary"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="No endless scroll. Save something for later or close the app."
+                            android:textColor="@color/text_muted"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
                 </LinearLayout>
-            </ScrollView>
+            </androidx.core.widget.NestedScrollView>
+
+            <!-- TAB 3: Library (Watch Later, Recordings, Scheduled Auto-Records & Follows) -->
+            <androidx.core.widget.NestedScrollView
+                android:id="@+id/svHomeLibrary"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:overScrollMode="never"
+                android:paddingStart="16dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="28dp"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <!-- Storage & Auto-Manage Summary Card -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="18dp"
+                        android:background="@drawable/bg_inset_group"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="16dp">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif-medium"
+                                android:text="Encrypted Vault"
+                                android:textColor="@color/text_primary"
+                                android:textSize="15sp" />
+
+                            <TextView
+                                android:id="@+id/tvLibraryStorageSummary"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:fontFeatureSettings="tnum"
+                                android:text="0 MB used of 2 GB · auto-cleans watched"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/btnLibraryCleanNow"
+                            android:layout_width="wrap_content"
+                            android:layout_height="38dp"
+                            android:background="@drawable/bg_btn_secondary"
+                            android:fontFamily="sans-serif-medium"
+                            android:gravity="center"
+                            android:paddingStart="14dp"
+                            android:paddingEnd="14dp"
+                            android:text="Clean"
+                            android:textColor="@color/text_primary"
+                            android:textSize="12.5sp" />
+                    </LinearLayout>
+
+                    <!-- Saved Recordings -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="8dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="Saved to Watch Later"
+                        android:textColor="@color/text_primary"
+                        android:textSize="17sp" />
+
+                    <LinearLayout
+                        android:id="@+id/llLibraryRecordings"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="18dp"
+                        android:orientation="vertical" />
+
+                    <!-- Scheduled Auto-Records -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="8dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="Scheduled Auto-Records"
+                        android:textColor="@color/text_primary"
+                        android:textSize="17sp" />
+
+                    <LinearLayout
+                        android:id="@+id/llLibraryScheduled"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="18dp"
+                        android:orientation="vertical" />
+
+                    <!-- Followed Shows (Notify + Auto-Record toggle!) -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="8dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="Followed Shows"
+                            android:textColor="@color/text_primary"
+                            android:textSize="17sp" />
+
+                        <TextView
+                            android:id="@+id/btnLibraryManageChannels"
+                            android:layout_width="wrap_content"
+                            android:layout_height="34dp"
+                            android:background="@drawable/bg_btn_secondary"
+                            android:fontFamily="sans-serif-medium"
+                            android:gravity="center"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="12dp"
+                            android:text="Channels"
+                            android:textColor="@color/text_primary"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/llLibraryFollows"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </LinearLayout>
+            </androidx.core.widget.NestedScrollView>
 
         </FrameLayout>
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

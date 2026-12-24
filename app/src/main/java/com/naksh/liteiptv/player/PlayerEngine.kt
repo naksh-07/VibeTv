@@ -77,7 +77,11 @@ class PlayerEngine(
 
     userAgent: String = com.naksh.liteiptv.data.NetworkConfig.USER_AGENT,
 
-    val workerBaseUrl: String = com.naksh.liteiptv.data.NetworkConfig.getWorkerBaseUrl(context)
+    val workerBaseUrl: String = com.naksh.liteiptv.data.NetworkConfig.getWorkerBaseUrl(context),
+
+    sharedCipherEngine: com.naksh.liteiptv.player.crypto.StreamCipherEngine? = null,
+
+    sharedDvrManager: com.naksh.liteiptv.player.timeshift.DvrManager? = null
 
 ) {
 
@@ -101,15 +105,19 @@ class PlayerEngine(
 
     var onStreamUnrecoverable: ((channel: Channel, error: androidx.media3.common.PlaybackException) -> Unit)? = null
 
+    var onRecordingPlaybackEnded: ((recording: com.naksh.liteiptv.player.timeshift.DvrRecording) -> Unit)? = null
 
 
-    // Timeshift & DVR Engine
 
-    val cipherEngine = com.naksh.liteiptv.player.crypto.StreamCipherEngine(context)
+    // Timeshift & DVR Engine (mobile injects process-wide VibeDvrEngine so recordings survive exit/zap)
+
+    private val ownsDvrManager: Boolean = sharedDvrManager == null
+
+    val cipherEngine = sharedCipherEngine ?: com.naksh.liteiptv.player.crypto.StreamCipherEngine(context)
 
     val timeshiftRecorder = com.naksh.liteiptv.player.timeshift.TimeshiftRecorder(context, cipherEngine)
 
-    val dvrManager = com.naksh.liteiptv.player.timeshift.DvrManager(context, cipherEngine)
+    val dvrManager = sharedDvrManager ?: com.naksh.liteiptv.player.timeshift.DvrManager(context, cipherEngine)
     val audioDspMaster = AudioDspMaster()
 
 
@@ -394,8 +402,18 @@ class PlayerEngine(
 
                 } else if (playbackState == Player.STATE_ENDED) {
                     if (isPlayingRecording) {
-                        android.util.Log.i("PlayerEngine", "DVR recording finished. Returning to live broadcast.")
-                        returnToLiveStream()
+                        val finished = activeRecording
+                        if (finished != null) {
+                            dvrManager.markWatched(finished.id)
+                        }
+                        val cb = onRecordingPlaybackEnded
+                        if (cb != null && finished != null) {
+                            android.util.Log.i("PlayerEngine", "DVR recording finished. Showing calm stopping cue.")
+                            cb.invoke(finished)
+                        } else {
+                            android.util.Log.i("PlayerEngine", "DVR recording finished. Returning to live broadcast.")
+                            returnToLiveStream()
+                        }
                     }
                 }
 
@@ -1553,17 +1571,18 @@ class PlayerEngine(
         if (timeshiftRecorder.hasPlayableBuffer()) {
             try {
                 isTimeshiftingMode = true
+                timeshiftRecorder.isPlaybackActive = true
+                currentSessionId = System.currentTimeMillis()
                 val mediaItem = MediaItem.Builder()
                     .setUri(android.net.Uri.fromFile(timeshiftRecorder.playlistFile))
-                    .setMediaId("timeshift_${currentChannel?.id ?: 0}")
+                    .setMediaId("$currentSessionId:timeshift_${currentChannel?.id ?: 0}")
                     .setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8)
                     .build()
-                currentSessionId = System.currentTimeMillis()
                 player.setMediaItem(mediaItem)
                 player.prepare()
                 player.seekTo(0L)
                 player.play()
-                val offset = (pausedDurationMs / 1000L).coerceAtLeast(1L)
+                val offset = getBehindLiveOffsetSeconds().coerceAtLeast((pausedDurationMs / 1000L).coerceAtLeast(1L))
                 onTimeshiftOffsetChanged?.invoke(offset, true)
                 return
             } catch (e: Exception) {
@@ -1636,6 +1655,8 @@ class PlayerEngine(
 
         activeRecording = recording
 
+        dvrManager.activePlaybackRecordingId = recording.id
+
 
 
         currentSessionId = System.currentTimeMillis()
@@ -1668,6 +1689,8 @@ class PlayerEngine(
 
         activeRecording = null
 
+        dvrManager.activePlaybackRecordingId = null
+
         val channel = currentChannel ?: return
 
         playChannel(channel)
@@ -1676,11 +1699,13 @@ class PlayerEngine(
 
 
 
-    fun startDvrRecording(): com.naksh.liteiptv.player.timeshift.DvrRecording? {
+    fun startDvrRecording(showTitle: String? = null, retentionMode: String = com.naksh.liteiptv.player.timeshift.DvrRecording.RETENTION_WATCH_LATER): com.naksh.liteiptv.player.timeshift.DvrRecording? {
 
         val ch = currentChannel ?: return null
 
-        val rec = dvrManager.startRecording(ch)
+        val resolvedUrl = getCurrentStage()?.url ?: ch.streamUrl
+
+        val rec = dvrManager.startRecording(ch, overrideStreamUrl = resolvedUrl, showTitle = showTitle, retentionMode = retentionMode)
 
         onDvrStateChanged?.invoke(true, 0L, rec.getRemainingTtlSeconds())
 
@@ -1706,11 +1731,11 @@ class PlayerEngine(
 
         if (!isTimeshiftingMode) return 0L
 
-        val totalBufferedSec = timeshiftRecorder.getTotalBufferedDuration()
-
-        val currentPosSec = player.currentPosition / 1000.0
-
-        return Math.max(0.0, totalBufferedSec - currentPosSec).toLong()
+        val startMs = timeshiftRecorder.captureStartEpochMs
+        val currentPosSec = player.currentPosition.coerceAtLeast(0L) / 1000.0
+        val wallElapsedSec = if (startMs > 0L) (System.currentTimeMillis() - startMs) / 1000.0 else timeshiftRecorder.getTotalBufferedDuration()
+        val bufferedSec = maxOf(wallElapsedSec, timeshiftRecorder.getTotalBufferedDuration())
+        return Math.max(1.0, bufferedSec - currentPosSec).toLong()
 
     }
 
@@ -1721,7 +1746,10 @@ class PlayerEngine(
             watchdogHandler.removeCallbacks(watchdogRunnable)
             timeshiftRecorder.stopCapture()
             timeshiftRecorder.clearStorage()
-            dvrManager.release()
+            dvrManager.activePlaybackRecordingId = null
+            if (ownsDvrManager) {
+                dvrManager.release()
+            }
             audioDspMaster.release()
         } catch (_: Exception) {}
         onProxyFallbackActivated = null
@@ -1729,6 +1757,7 @@ class PlayerEngine(
         onStreamPlaybackReady = null
         onStreamFailed = null
         onStreamUnrecoverable = null
+        onRecordingPlaybackEnded = null
         onTimeshiftOffsetChanged = null
         onDvrStateChanged = null
         player.release()

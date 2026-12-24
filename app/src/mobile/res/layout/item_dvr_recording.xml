@@ -2,90 +2,103 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:layout_marginBottom="10dp"
+    android:background="@drawable/bg_inset_group"
     android:orientation="vertical"
-    android:background="@drawable/bg_card_light"
-    android:padding="14dp"
-    android:layout_marginBottom="8dp"
-    android:elevation="1dp">
+    android:padding="14dp">
 
-    <!-- Row 1: Channel Name & Expiry Pill -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:layout_marginBottom="6dp">
+        android:orientation="horizontal">
 
         <TextView
             android:id="@+id/tvDvrItemChannel"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Sony BBC Earth HD"
-            android:textColor="@color/text_primary"
-            android:textSize="15sp"
-            android:textStyle="bold"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
             android:maxLines="1"
-            android:ellipsize="end" />
+            android:text="Show Title"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp" />
 
         <TextView
             android:id="@+id/tvDvrItemTtl"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_pill_light"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
-            android:paddingTop="3dp"
-            android:paddingBottom="3dp"
-            android:text="Expires in 1h 45m"
-            android:textColor="@color/apple_live_red"
-            android:textSize="11sp"
-            android:textStyle="bold" />
+            android:layout_marginStart="8dp"
+            android:fontFamily="sans-serif-medium"
+            android:fontFeatureSettings="tnum"
+            android:text="Watch Later · 7d"
+            android:textColor="@color/accent_amber"
+            android:textSize="11sp" />
     </LinearLayout>
 
-    <!-- Row 2: Metadata (Recorded time, Duration, File size) -->
     <TextView
         android:id="@+id/tvDvrItemMeta"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Today, 03:45 PM • 1m 24s • 14.2 MB"
+        android:layout_marginTop="4dp"
+        android:ellipsize="end"
+        android:fontFeatureSettings="tnum"
+        android:maxLines="1"
+        android:text="Channel · 4:00 PM · 2m 15s · 12.4 MB"
         android:textColor="@color/text_secondary"
-        android:textSize="12sp"
-        android:layout_marginBottom="10dp" />
+        android:textSize="12sp" />
 
-    <!-- Row 3: Action Buttons (Play & Delete) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="end">
+        android:layout_marginTop="12dp"
+        android:gravity="center_vertical|end"
+        android:orientation="horizontal">
 
-        <Button
+        <TextView
             android:id="@+id/btnDvrItemDelete"
             android:layout_width="wrap_content"
-            android:layout_height="34dp"
-            android:minHeight="0dp"
-            android:background="@drawable/bg_pill_light"
+            android:layout_height="44dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_btn_secondary"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:minWidth="72dp"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
             android:text="Delete"
-            android:textColor="@color/apple_live_red"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp"
-            android:layout_marginEnd="8dp" />
+            android:textColor="@color/accent_live"
+            android:textSize="13sp" />
 
-        <Button
+        <TextView
+            android:id="@+id/btnDvrItemPin"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_btn_secondary"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:minWidth="68dp"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:text="Keep"
+            android:textColor="@color/text_primary"
+            android:textSize="13sp" />
+
+        <TextView
             android:id="@+id/btnDvrItemPlay"
             android:layout_width="wrap_content"
-            android:layout_height="34dp"
-            android:minHeight="0dp"
-            android:background="@drawable/bg_btn_go_live"
-            android:text="▶ Play Show"
-            android:textColor="@color/white"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:paddingStart="14dp"
-            android:paddingEnd="14dp" />
+            android:layout_height="44dp"
+            android:background="@drawable/bg_btn_primary"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:minWidth="84dp"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:text="Play"
+            android:textColor="@color/black"
+            android:textSize="13sp" />
     </LinearLayout>
 
 </LinearLayout>

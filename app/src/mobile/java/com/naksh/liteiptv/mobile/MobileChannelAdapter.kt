@@ -54,13 +54,14 @@ class MobileChannelAdapter(
 
         if (channel.id == activeChannelId) {
             holder.tvPlaying.visibility = View.VISIBLE
-            holder.itemView.setBackgroundResource(R.drawable.badge_background)
+            holder.itemView.setBackgroundResource(R.drawable.bg_mobile_channel_active)
         } else {
             holder.tvPlaying.visibility = View.GONE
-            holder.itemView.setBackgroundResource(R.drawable.item_focus_selector)
+            holder.itemView.setBackgroundResource(R.drawable.bg_mobile_channel_normal)
         }
 
         holder.itemView.setOnClickListener {
+            com.naksh.liteiptv.mobile.ui.AppleUi.hapticTap(it)
             onChannelClick(channel)
         }
     }

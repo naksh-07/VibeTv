@@ -50,12 +50,12 @@ class GestureOverlayView @JvmOverloads constructor(
         indicatorContainer.addView(ivIndicatorIcon)
 
         pbIndicator = ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal).apply {
-            layoutParams = LinearLayout.LayoutParams(dp(80), dp(8)).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(84), dp(5)).apply {
                 topMargin = dp(12)
                 bottomMargin = dp(8)
             }
             max = 100
-            progressDrawable = ContextCompat.getDrawable(context, R.drawable.progress_bar_live_light)
+            progressDrawable = ContextCompat.getDrawable(context, R.drawable.progress_bar_hud_white)
         }
         indicatorContainer.addView(pbIndicator)
 
@@ -101,6 +101,8 @@ class GestureOverlayView @JvmOverloads constructor(
         ivIndicatorIcon.setImageDrawable(ContextCompat.getDrawable(context, R.drawable.ic_brightness))
         pbIndicator.progress = percent.coerceIn(0, 100)
         tvIndicatorPercent.text = "Brightness $percent%"
+        indicatorContainer.animate().cancel()
+        indicatorContainer.alpha = 1f
         indicatorContainer.visibility = View.VISIBLE
 
         scheduleHide()
@@ -113,6 +115,8 @@ class GestureOverlayView @JvmOverloads constructor(
         ivIndicatorIcon.setImageDrawable(ContextCompat.getDrawable(context, R.drawable.ic_volume))
         pbIndicator.progress = percent.coerceIn(0, 100)
         tvIndicatorPercent.text = "Volume $percent%"
+        indicatorContainer.animate().cancel()
+        indicatorContainer.alpha = 1f
         indicatorContainer.visibility = View.VISIBLE
 
         scheduleHide()
@@ -122,7 +126,9 @@ class GestureOverlayView @JvmOverloads constructor(
         hideHandler.removeCallbacksAndMessages(null)
         indicatorContainer.visibility = View.GONE
 
-        tvChannelPill.text = "#$channelNumber • $channelName"
+        tvChannelPill.text = "#$channelNumber · $channelName"
+        channelPillContainer.animate().cancel()
+        channelPillContainer.alpha = 1f
         channelPillContainer.visibility = View.VISIBLE
 
         scheduleHide(1200L)
@@ -133,6 +139,8 @@ class GestureOverlayView @JvmOverloads constructor(
         indicatorContainer.visibility = View.GONE
 
         tvChannelPill.text = String.format(java.util.Locale.US, "Zoom %.1fx", scaleFactor)
+        channelPillContainer.animate().cancel()
+        channelPillContainer.alpha = 1f
         channelPillContainer.visibility = View.VISIBLE
 
         scheduleHide(900L)
@@ -140,8 +148,14 @@ class GestureOverlayView @JvmOverloads constructor(
 
     private fun scheduleHide(delayMs: Long = 800L) {
         hideHandler.postDelayed({
-            indicatorContainer.visibility = View.GONE
-            channelPillContainer.visibility = View.GONE
+            if (indicatorContainer.visibility == View.VISIBLE) {
+                indicatorContainer.animate().alpha(0f).setDuration(180L)
+                    .withEndAction { indicatorContainer.visibility = View.GONE; indicatorContainer.alpha = 1f }.start()
+            }
+            if (channelPillContainer.visibility == View.VISIBLE) {
+                channelPillContainer.animate().alpha(0f).setDuration(180L)
+                    .withEndAction { channelPillContainer.visibility = View.GONE; channelPillContainer.alpha = 1f }.start()
+            }
         }, delayMs)
     }
 

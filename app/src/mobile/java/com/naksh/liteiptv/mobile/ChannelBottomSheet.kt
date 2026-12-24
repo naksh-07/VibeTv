@@ -21,7 +21,7 @@ class ChannelBottomSheet(
     private val allChannels: List<Channel>,
     private val currentChannelId: Int,
     private val onChannelSelected: (Channel) -> Unit
-) : BottomSheetDialog(context, R.style.Theme_VibeTv) {
+) : BottomSheetDialog(context, R.style.Theme_VibeTv_Mobile_BottomSheet) {
 
     private lateinit var etSearch: EditText
     private lateinit var rvCategories: RecyclerView

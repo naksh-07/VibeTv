@@ -2,79 +2,96 @@ package com.naksh.liteiptv.mobile.ai
 
 import android.content.Context
 import android.util.Log
-import androidx.work.Constraints
 import androidx.work.CoroutineWorker
-import androidx.work.ExistingWorkPolicy
-import androidx.work.NetworkType
-import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.naksh.liteiptv.data.FavoritesManager
 import com.naksh.liteiptv.data.NetworkConfig
+import com.naksh.liteiptv.mobile.dvr.ScheduledRecordStore
+import com.naksh.liteiptv.mobile.notify.NotificationPrefsManager
 import com.naksh.liteiptv.mobile.notify.ShowNotificationScheduler
-import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.sync.Mutex
 
 /**
- * Shared coordinator that executes the 1x/day 22-channel EPG fetch + Gemini curation +
- * 5-minute pre-show alarm scheduling. Invoked by [DailyCurationWorker] at 5:00 AM IST,
- * HomeActivity catch-up check, and Settings "Test & Curate Now".
+ * Single-flight foreground coordinator:
+ * 1) Fetches fresh 24h region-matched EPG snapshot (independent of AI toggle!)
+ * 2) Syncs Follow Auto-Record rules & 5-min reminders
+ * 3) Runs 1x/day mindful Gemini curation with user's local Favorites/Follows/Dismissals
  */
 object DailyCurationOrchestrator {
     private const val TAG = "DailyCuration"
+    private val runMutex = Mutex()
+
+    suspend fun refreshEpgAndSchedulesOnly(context: Context): List<ChannelEpgBundle> {
+        val appCtx = context.applicationContext
+        val bundles = DailyEpgCollector(appCtx).collectAllChannels24h()
+        if (bundles.isNotEmpty()) {
+            RecommendationStore(appCtx).saveEpgSnapshot(bundles)
+            ScheduledRecordStore(appCtx).syncFollowAutoRecords(bundles)
+        }
+        ShowNotificationScheduler.rescheduleAllForToday(appCtx)
+        return bundles
+    }
 
     suspend fun runOnce(context: Context, forceAiRequest: Boolean = false): GeminiRecommendationEngine.CurationResult {
-        val appCtx = context.applicationContext
-        val collector = DailyEpgCollector(appCtx)
-        val bundles = collector.collectAllChannels24h()
-        val store = RecommendationStore(appCtx)
-        if (bundles.isNotEmpty()) {
-            store.saveEpgSnapshot(bundles)
+        if (!runMutex.tryLock()) {
+            return GeminiRecommendationEngine.CurationResult.Failure("Curation already in progress")
         }
+        try {
+            val appCtx = context.applicationContext
+            val bundles = refreshEpgAndSchedulesOnly(appCtx)
+            val store = RecommendationStore(appCtx)
 
-        val aiEnabled = NetworkConfig.isAiRecommendationsEnabled(appCtx)
-        val apiKey = NetworkConfig.getGeminiApiKey(appCtx)
-        if (!aiEnabled && !forceAiRequest) {
-            ShowNotificationScheduler.rescheduleAllForToday(appCtx)
-            return GeminiRecommendationEngine.CurationResult.Failure("AI Recommendations paused")
-        }
-        if (apiKey.isBlank()) {
-            ShowNotificationScheduler.rescheduleAllForToday(appCtx)
-            return GeminiRecommendationEngine.CurationResult.Failure("Add Google AI Studio API key in Settings")
-        }
-
-        val istDate = IstScheduleCalculator.currentIstDateString()
-        val model = NetworkConfig.getGeminiModel(appCtx)
-        val result = GeminiRecommendationEngine().curateDailyShows(
-            apiKey = apiKey,
-            preferredModel = model,
-            channels = bundles,
-            istDate = istDate
-        )
-
-        when (result) {
-            is GeminiRecommendationEngine.CurationResult.Success -> {
-                store.saveCuration(result.curation)
-                val timeStr = IstScheduleCalculator.formatTimeIst(result.curation.generatedAtMs)
-                NetworkConfig.setLastAiSyncInfo(
-                    appCtx,
-                    istDate = istDate,
-                    status = "Curated at $timeStr IST · ${result.curation.channelBestPicks.size} ch (${result.curation.modelUsed})"
-                )
-                ShowNotificationScheduler.rescheduleAllForToday(appCtx)
-                Log.i(TAG, "AI curation succeeded for $istDate (${result.curation.dailyTop5.size} top5, ${result.curation.channelBestPicks.size} channels)")
+            val aiEnabled = NetworkConfig.isAiRecommendationsEnabled(appCtx)
+            val apiKey = NetworkConfig.getGeminiApiKey(appCtx)
+            if (!aiEnabled && !forceAiRequest) {
+                return GeminiRecommendationEngine.CurationResult.Failure("AI curation is paused")
             }
-            is GeminiRecommendationEngine.CurationResult.Failure -> {
-                ShowNotificationScheduler.rescheduleAllForToday(appCtx)
-                Log.w(TAG, "AI curation failed: ${result.message}")
+            if (apiKey.isBlank()) {
+                return GeminiRecommendationEngine.CurationResult.Failure("Add Gemini API key to personalize Today")
             }
+
+            val notifyPrefs = NotificationPrefsManager(appCtx)
+            val tasteProfile = GeminiRecommendationEngine.Companion.UserTasteProfile(
+                favoriteChannelIds = FavoritesManager(appCtx).getFavoriteIds(),
+                followedShowKeys = notifyPrefs.getFollowedShows(),
+                dismissedShowKeys = NetworkConfig.getDismissedShowKeys(appCtx),
+                windDownHourIst = NetworkConfig.getWindDownHour(appCtx)
+            )
+
+            val istDate = IstScheduleCalculator.currentIstDateString()
+            val model = NetworkConfig.getGeminiModel(appCtx)
+            val result = GeminiRecommendationEngine().curateDailyShows(
+                apiKey = apiKey,
+                preferredModel = model,
+                channels = bundles,
+                istDate = istDate,
+                tasteProfile = tasteProfile
+            )
+
+            when (result) {
+                is GeminiRecommendationEngine.CurationResult.Success -> {
+                    store.saveCuration(result.curation)
+                    val timeStr = IstScheduleCalculator.formatTimeIst(result.curation.generatedAtMs)
+                    NetworkConfig.setLastAiSyncInfo(
+                        appCtx,
+                        istDate = istDate,
+                        status = "Updated $timeStr IST · ${result.curation.dailyTop5.size} picks (${result.curation.modelUsed})"
+                    )
+                    ShowNotificationScheduler.rescheduleAllForToday(appCtx)
+                    Log.i(TAG, "AI curation succeeded for $istDate (${result.curation.dailyTop5.size} top5)")
+                }
+                is GeminiRecommendationEngine.CurationResult.Failure -> {
+                    Log.w(TAG, "AI curation failed: ${result.message}")
+                }
+            }
+            return result
+        } finally {
+            runMutex.unlock()
         }
-        return result
     }
 }
 
-/**
- * Foreground-only coordinator: no background boot/5AM auto-start wakeups.
- * Any previously scheduled WorkManager job is cancelled cleanly.
- */
 class DailyCurationWorker(
     appContext: Context,
     params: WorkerParameters
@@ -89,15 +106,12 @@ class DailyCurationWorker(
             }
         }
 
-        // Kept for binary/callsite compatibility: deliberately cancels background work
-        // because daily curation now runs strictly on app open (device-only, zero auto-start).
         fun ensureScheduled(context: Context, @Suppress("UNUSED_PARAMETER") forceReplace: Boolean = false) {
             cancelScheduled(context)
         }
     }
 
     override suspend fun doWork(): Result {
-        // Never execute unattended in background; cancel future retries cleanly.
         cancelScheduled(applicationContext)
         return Result.success()
     }

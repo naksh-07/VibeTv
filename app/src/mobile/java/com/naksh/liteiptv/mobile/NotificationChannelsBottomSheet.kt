@@ -10,7 +10,6 @@ import android.widget.Button
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
 import androidx.appcompat.widget.SwitchCompat
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -31,7 +30,7 @@ class NotificationChannelsBottomSheet(
     context: Context,
     private val allChannels: List<Channel>,
     private val onAlertsUpdated: () -> Unit
-) : BottomSheetDialog(context, R.style.Theme_VibeTv) {
+) : BottomSheetDialog(context, R.style.Theme_VibeTv_Mobile_BottomSheet) {
 
     private lateinit var prefs: NotificationPrefsManager
     private lateinit var favoritesManager: FavoritesManager
@@ -44,6 +43,7 @@ class NotificationChannelsBottomSheet(
         super.onCreate(savedInstanceState)
         val view = LayoutInflater.from(context).inflate(R.layout.dialog_notification_channels, null)
         setContentView(view)
+        com.naksh.liteiptv.mobile.ui.AppleUi.applySheetInsets(view, 20)
 
         prefs = NotificationPrefsManager(context)
         favoritesManager = FavoritesManager(context)
@@ -63,26 +63,28 @@ class NotificationChannelsBottomSheet(
         rvChannels.adapter = adapter
 
         btnFavOnly.setOnClickListener {
+            com.naksh.liteiptv.mobile.ui.AppleUi.hapticTap(it)
             val favIds = favoritesManager.getFavoriteIds()
             prefs.setNotifyChannelIds(favIds)
             adapter.notifyDataSetChanged()
-            Toast.makeText(
-                context,
-                if (favIds.isEmpty()) "No favorite channels starred yet" else "Alerts set to ${favIds.size} favorite channels",
-                Toast.LENGTH_SHORT
-            ).show()
+            com.naksh.liteiptv.mobile.ui.AppleUi.showBannerInDialog(
+                this,
+                if (favIds.isEmpty()) "No favorite channels starred yet" else "Alerts set to ${favIds.size} favorites"
+            )
         }
 
         btnClearAll.setOnClickListener {
+            com.naksh.liteiptv.mobile.ui.AppleUi.hapticTap(it)
             prefs.setNotifyChannelIds(emptySet())
             adapter.notifyDataSetChanged()
-            Toast.makeText(context, "Cleared per-channel alerts", Toast.LENGTH_SHORT).show()
+            com.naksh.liteiptv.mobile.ui.AppleUi.showBannerInDialog(this, "Cleared per-channel alerts")
         }
 
         btnDone.setOnClickListener {
+            com.naksh.liteiptv.mobile.ui.AppleUi.hapticConfirm(it)
             val scheduledCount = ShowNotificationScheduler.rescheduleAllForToday(context)
             onAlertsUpdated()
-            Toast.makeText(context, "Scheduled $scheduledCount upcoming 5-min alerts", Toast.LENGTH_SHORT).show()
+            com.naksh.liteiptv.mobile.ui.AppleUi.showBannerInDialog(this, "Scheduled $scheduledCount upcoming alerts")
             dismiss()
         }
     }

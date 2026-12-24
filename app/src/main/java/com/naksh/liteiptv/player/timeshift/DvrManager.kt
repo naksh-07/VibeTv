@@ -71,17 +71,30 @@ data class DvrRecording(
 
     var fileSizeBytes: Long,
 
-    val expiryTimestampMs: Long,
+    var expiryTimestampMs: Long,
 
-    val directoryPath: String
+    val directoryPath: String,
+
+    val showTitle: String? = null,
+
+    var retentionMode: String = RETENTION_QUICK_2H,
+
+    var watched: Boolean = false
 
 ) {
 
-    fun isExpired(): Boolean = System.currentTimeMillis() >= expiryTimestampMs
+    fun isExpired(): Boolean = retentionMode != RETENTION_PINNED && System.currentTimeMillis() >= expiryTimestampMs
 
     fun getRemainingTtlSeconds(): Long =
+        if (retentionMode == RETENTION_PINNED) Long.MAX_VALUE
+        else Math.max(0L, (expiryTimestampMs - System.currentTimeMillis()) / 1000L)
 
-        Math.max(0L, (expiryTimestampMs - System.currentTimeMillis()) / 1000L)
+    companion object {
+        const val RETENTION_QUICK_2H = "QUICK_2H"
+        const val RETENTION_WATCH_LATER = "WATCH_LATER"
+        const val RETENTION_PINNED = "PINNED"
+        const val WATCH_LATER_TTL_MS = 7L * 24L * 60L * 60L * 1000L
+    }
 
 }
 
@@ -155,7 +168,15 @@ class DvrManager(
 
     private var currentActiveRecording: DvrRecording? = null
 
+    @Volatile
+    var activePlaybackRecordingId: String? = null
+
+    @Volatile
+    var storageBudgetBytes: Long = 2L * 1024L * 1024L * 1024L
+
     var onRecordingProgress: ((recording: DvrRecording, elapsedSeconds: Long) -> Unit)? = null
+    var onRecordingFinished: ((recording: DvrRecording) -> Unit)? = null
+    var onRecordingError: ((recording: DvrRecording, reason: String) -> Unit)? = null
 
 
 
@@ -207,7 +228,13 @@ class DvrManager(
 
                         expiryTimestampMs = obj.getLong("expiryTimestampMs"),
 
-                        directoryPath = obj.getString("directoryPath")
+                        directoryPath = obj.getString("directoryPath"),
+
+                        showTitle = obj.optString("showTitle", "").ifBlank { null },
+
+                        retentionMode = obj.optString("retentionMode", DvrRecording.RETENTION_QUICK_2H),
+
+                        watched = obj.optBoolean("watched", false)
 
                     )
 
@@ -287,6 +314,12 @@ class DvrManager(
 
                         put("directoryPath", rec.directoryPath)
 
+                        put("showTitle", rec.showTitle ?: "")
+
+                        put("retentionMode", rec.retentionMode)
+
+                        put("watched", rec.watched)
+
                     }
 
                     jsonArr.put(obj)
@@ -354,8 +387,9 @@ class DvrManager(
             while (iterator.hasNext()) {
 
                 val rec = iterator.next()
+                if (rec.id == activePlaybackRecordingId || rec.id == currentActiveRecording?.id) continue
 
-                if (now >= rec.expiryTimestampMs) {
+                if (rec.isExpired()) {
 
                     Log.d(TAG, "Purging expired DVR recording ${rec.id} (${rec.channelName})")
 
@@ -371,28 +405,25 @@ class DvrManager(
 
 
 
-            // Storage check (< 500MB free)
-
+            // Storage guards: respect both device free-space (< 500MB) and user vault budget
             val freeBytes = vaultDir.usableSpace
-
             val minFreeBytes = 500L * 1024L * 1024L
+            val overBudget = {
+                recordingsList.sumOf { it.fileSizeBytes } > storageBudgetBytes ||
+                    vaultDir.usableSpace < minFreeBytes
+            }
 
-            if (freeBytes < minFreeBytes && recordingsList.isNotEmpty()) {
-
-                Log.w(TAG, "Low disk space ($freeBytes bytes). Evicting oldest DVR recordings...")
-
-                recordingsList.sortBy { it.startTimestampMs }
-
-                while (vaultDir.usableSpace < minFreeBytes && recordingsList.isNotEmpty()) {
-
-                    val oldest = recordingsList.removeAt(0)
-
+            if (overBudget() && recordingsList.isNotEmpty()) {
+                Log.w(TAG, "Storage limit reached (free=$freeBytes, budget=$storageBudgetBytes). Evicting oldest non-pinned...")
+                val evictCandidates = recordingsList
+                    .filter { it.id != activePlaybackRecordingId && it.id != currentActiveRecording?.id && it.retentionMode != DvrRecording.RETENTION_PINNED }
+                    .sortedWith(compareBy<DvrRecording> { !it.watched }.thenBy { it.startTimestampMs })
+                for (oldest in evictCandidates) {
+                    if (!overBudget()) break
                     deleteRecordingFiles(oldest)
-
+                    recordingsList.remove(oldest)
                     modified = true
-
                 }
-
             }
 
 
@@ -431,72 +462,108 @@ class DvrManager(
 
 
 
-    /**
-
-     * Starts an explicit DVR recording for a channel.
-
-     */
-
     fun startRecording(channel: Channel): DvrRecording {
+        return startRecording(
+            channel = channel,
+            overrideStreamUrl = null,
+            showTitle = null,
+            retentionMode = DvrRecording.RETENTION_QUICK_2H,
+            maxDurationSeconds = defaultTtlMillis / 1000L
+        )
+    }
+
+    fun startRecording(
+        channel: Channel,
+        overrideStreamUrl: String?,
+        showTitle: String?,
+        retentionMode: String = DvrRecording.RETENTION_QUICK_2H,
+        maxDurationSeconds: Long? = null
+    ): DvrRecording {
 
         stopRecording() // Stop any ongoing recording
 
-
-
         val recId = UUID.randomUUID().toString().substring(0, 8)
-
         val now = System.currentTimeMillis()
-
         val recDir = File(vaultDir, "rec_$recId").apply { mkdirs() }
-
-
+        val targetUrl = overrideStreamUrl?.takeIf { it.startsWith("http", true) } ?: channel.streamUrl
+        val ttlMs = when (retentionMode) {
+            DvrRecording.RETENTION_WATCH_LATER -> DvrRecording.WATCH_LATER_TTL_MS
+            DvrRecording.RETENTION_PINNED -> DvrRecording.WATCH_LATER_TTL_MS * 52L
+            else -> defaultTtlMillis
+        }
 
         val recording = DvrRecording(
-
             id = recId,
-
             channelId = channel.id.toString(),
-
             channelName = channel.name,
-
             startTimestampMs = now,
-
             durationSeconds = 0L,
-
             fileSizeBytes = 0L,
-
-            expiryTimestampMs = now + defaultTtlMillis,
-
-            directoryPath = recDir.absolutePath
-
+            expiryTimestampMs = now + ttlMs,
+            directoryPath = recDir.absolutePath,
+            showTitle = showTitle?.takeIf { it.isNotBlank() },
+            retentionMode = retentionMode,
+            watched = false
         )
 
-
-
         currentActiveRecording = recording
-
         synchronized(recordingsList) {
-
             recordingsList.add(recording)
-
         }
-
         saveRegistry()
 
-
-
-        // Launch recording capture worker
-
+        val capSeconds = maxDurationSeconds ?: (defaultTtlMillis / 1000L)
         activeRecordingJob = scope.launch {
-
-            recordChannelStream(channel.streamUrl, recording, recDir)
-
+            recordChannelStream(targetUrl, recording, recDir, capSeconds)
         }
 
-
-
         return recording
+    }
 
+    fun setRetentionMode(recordingId: String, mode: String): Boolean {
+        synchronized(recordingsList) {
+            val rec = recordingsList.find { it.id == recordingId } ?: return false
+            rec.retentionMode = mode
+            rec.expiryTimestampMs = when (mode) {
+                DvrRecording.RETENTION_WATCH_LATER -> System.currentTimeMillis() + DvrRecording.WATCH_LATER_TTL_MS
+                DvrRecording.RETENTION_PINNED -> System.currentTimeMillis() + DvrRecording.WATCH_LATER_TTL_MS * 52L
+                else -> System.currentTimeMillis() + defaultTtlMillis
+            }
+            saveRegistry()
+            return true
+        }
+    }
+
+    fun markWatched(recordingId: String) {
+        synchronized(recordingsList) {
+            val rec = recordingsList.find { it.id == recordingId } ?: return
+            rec.watched = true
+            saveRegistry()
+        }
+    }
+
+    fun getTotalUsedBytes(): Long {
+        synchronized(recordingsList) {
+            return recordingsList.sumOf { it.fileSizeBytes }
+        }
+    }
+
+    fun cleanNonPinnedNow(): Int {
+        var removed = 0
+        synchronized(recordingsList) {
+            val toDelete = recordingsList.filter {
+                it.id != activePlaybackRecordingId &&
+                    it.id != currentActiveRecording?.id &&
+                    (it.watched || it.isExpired() || it.retentionMode == DvrRecording.RETENTION_QUICK_2H)
+            }
+            for (rec in toDelete) {
+                deleteRecordingFiles(rec)
+                recordingsList.remove(rec)
+                removed++
+            }
+            if (removed > 0) saveRegistry()
+        }
+        return removed
     }
 
 
@@ -531,6 +598,7 @@ class DvrManager(
         }
 
         saveRegistry()
+        onRecordingFinished?.invoke(rec)
 
         Log.d(TAG, "Finalized recording ${rec.id} (${rec.durationSeconds}s, ${rec.fileSizeBytes} bytes)")
 
@@ -632,6 +700,11 @@ class DvrManager(
                 conn.connectTimeout = 4000
                 conn.readTimeout = 4000
                 conn.setRequestProperty("User-Agent", userAgent)
+                val workerBase = NetworkConfig.getWorkerBaseUrl(context).trimEnd('/')
+                val apiKey = NetworkConfig.getWorkerApiKey(context)
+                if (apiKey.isNotBlank() && workerBase.isNotBlank() && currentUrl.startsWith(workerBase)) {
+                    conn.setRequestProperty("X-Vibe-Key", apiKey)
+                }
                 conn.instanceFollowRedirects = false
                 val code = conn.responseCode
                 if (code in 300..399) {
@@ -642,6 +715,7 @@ class DvrManager(
                 } else if (code in 200..299) {
                     val bytes = conn.inputStream.use { it.readBytes() }
                     if (bytes.size == 16) {
+                        if (keyCache.size >= 64) keyCache.clear()
                         keyCache[keyUrl] = bytes
                         return bytes
                     }
@@ -659,7 +733,12 @@ class DvrManager(
         }
     }
 
-    private suspend fun recordChannelStream(streamUrl: String, recording: DvrRecording, recDir: File) {
+    private suspend fun recordChannelStream(
+        streamUrl: String,
+        recording: DvrRecording,
+        recDir: File,
+        maxDurationSeconds: Long = defaultTtlMillis / 1000L
+    ) {
         val downloadedSegments = mutableSetOf<String>()
         val segments = mutableListOf<Pair<Double, File>>()
         val playlistFile = File(recDir, "playlist.m3u8")
@@ -668,14 +747,22 @@ class DvrManager(
         var isResolved = false
         var targetDuration = 6
         var seqNumber = 1000L
+        var consecutiveNullManifests = 0
 
         while (scope.isActive && currentActiveRecording?.id == recording.id) {
             try {
                 val manifestText = fetchHttp(resolvedUrl)
                 if (manifestText == null) {
+                    consecutiveNullManifests++
+                    if (consecutiveNullManifests >= 6 && segments.isEmpty()) {
+                        onRecordingError?.invoke(recording, "Stream format is not recordable right now")
+                        stopRecording()
+                        break
+                    }
                     delay(2500)
                     continue
                 }
+                consecutiveNullManifests = 0
 
                 if (!isResolved && manifestText.contains("#EXT-X-STREAM-INF")) {
                     val variant = extractVariantUrl(manifestText, resolvedUrl)
@@ -741,11 +828,11 @@ class DvrManager(
 
                 saveRegistry()
 
-                // P0-MED-04: Enforce max 2-hour duration cap and low-storage safety guard (500MB)
+                // Enforce recording duration cap and low-storage safety guard (500MB)
                 val freeBytes = vaultDir.usableSpace
                 val minSafetyBytes = 500L * 1024L * 1024L
-                if (recording.durationSeconds >= (defaultTtlMillis / 1000L) || freeBytes < minSafetyBytes) {
-                    Log.w(TAG, "Auto-stopping DVR recording: maximum TTL limit or storage safety ceiling reached")
+                if (recording.durationSeconds >= maxDurationSeconds || freeBytes < minSafetyBytes) {
+                    Log.w(TAG, "Auto-stopping DVR recording: duration cap (${maxDurationSeconds}s) or storage safety ceiling reached")
                     stopRecording()
                     break
                 }
@@ -797,6 +884,11 @@ class DvrManager(
                 conn.connectTimeout = 5000
                 conn.readTimeout = 7000
                 conn.setRequestProperty("User-Agent", userAgent)
+                val workerBase = NetworkConfig.getWorkerBaseUrl(context).trimEnd('/')
+                val apiKey = NetworkConfig.getWorkerApiKey(context)
+                if (apiKey.isNotBlank() && workerBase.isNotBlank() && currentUrl.startsWith(workerBase)) {
+                    conn.setRequestProperty("X-Vibe-Key", apiKey)
+                }
                 conn.instanceFollowRedirects = false
                 val code = conn.responseCode
                 if (code in 300..399) {
@@ -856,6 +948,11 @@ class DvrManager(
                 conn.connectTimeout = 4000
                 conn.readTimeout = 4000
                 conn.setRequestProperty("User-Agent", userAgent)
+                val workerBase = NetworkConfig.getWorkerBaseUrl(context).trimEnd('/')
+                val apiKey = NetworkConfig.getWorkerApiKey(context)
+                if (apiKey.isNotBlank() && workerBase.isNotBlank() && currentUrl.startsWith(workerBase)) {
+                    conn.setRequestProperty("X-Vibe-Key", apiKey)
+                }
                 conn.instanceFollowRedirects = false
                 val code = conn.responseCode
                 if (code in 300..399) {

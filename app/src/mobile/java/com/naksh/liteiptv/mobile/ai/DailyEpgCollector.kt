@@ -97,8 +97,8 @@ class DailyEpgCollector(
                 }
             }
 
-            // Fallback to JioTV CDN / Worker / bundled lineup if remote live JSON lacked upcoming slots
-            if (rawSlots.isEmpty()) {
+            // Only fall back to live JioTV CDN (#506) — never feed fake synthetic mock lineups to Gemini
+            if (rawSlots.isEmpty() && com.naksh.liteiptv.data.EpgRepository.JIO_CHANNEL_MAP.containsKey(ch.id)) {
                 val cat = epgRepository.getChannelCatalogue(ch.id, ch.name, ch.category)
                 if (cat != null) {
                     var slotIdx = 1

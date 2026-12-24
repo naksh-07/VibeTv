@@ -38,7 +38,7 @@ import android.widget.ProgressBar
 
 import android.widget.TextView
 
-import android.widget.Toast
+import com.naksh.liteiptv.mobile.ui.AppleUi
 
 import androidx.appcompat.app.AlertDialog
 
@@ -226,6 +226,10 @@ class MobilePlayerActivity : AppCompatActivity() {
 
     private var pauseStartEpoch = 0L
 
+    private var sbTimeshiftScrubber: android.widget.SeekBar? = null
+    private var isUserScrubbing = false
+    private var sessionBudgetJob: Job? = null
+
 
 
     private val timeshiftTrackerRunnable = object : Runnable {
@@ -239,23 +243,33 @@ class MobilePlayerActivity : AppCompatActivity() {
                 val bufferedSec = playerEngine.timeshiftRecorder.getTotalBufferedDuration().toInt()
                 timeshiftHudRow.visibility = View.VISIBLE
                 tvTimeshiftOffset.text = if (bufferedSec > 0) {
-                    String.format("PAUSED %02d:%02d • Saved %ds", min, sec, bufferedSec.coerceAtMost(300))
+                    String.format("PAUSED %02d:%02d · %ds", min, sec, bufferedSec.coerceAtMost(900))
                 } else {
                     String.format("PAUSED %02d:%02d", min, sec)
                 }
+                sbTimeshiftScrubber?.visibility = View.GONE
                 btnGoLive.visibility = View.VISIBLE
-                btnGoLive.text = "GO LIVE"
+                btnGoLive.text = "LIVE"
             } else if (playerEngine.isPlayingRecording) {
-
                 timeshiftHudRow.visibility = View.VISIBLE
-
                 btnGoLive.visibility = View.VISIBLE
-
-                btnGoLive.text = "🔴 RETURN TO LIVE"
-
+                btnGoLive.text = "LIVE"
+                val durMs = playerEngine.player.duration.coerceAtLeast(1L)
+                val posMs = playerEngine.player.currentPosition.coerceIn(0L, durMs)
+                tvTimeshiftOffset.text = "${formatShortTime(posMs / 1000L)} / ${formatShortTime(durMs / 1000L)}"
+                sbTimeshiftScrubber?.visibility = View.VISIBLE
+                if (!isUserScrubbing) {
+                    sbTimeshiftScrubber?.progress = ((posMs * 1000L) / durMs).toInt().coerceIn(0, 1000)
+                }
             } else if (playerEngine.isTimeshiftingMode) {
 
                 val offset = playerEngine.getBehindLiveOffsetSeconds()
+                val totalBufMs = (playerEngine.timeshiftRecorder.getTotalBufferedDuration() * 1000.0).toLong().coerceAtLeast(1L)
+                val posMs = playerEngine.player.currentPosition.coerceIn(0L, totalBufMs)
+                sbTimeshiftScrubber?.visibility = View.VISIBLE
+                if (!isUserScrubbing) {
+                    sbTimeshiftScrubber?.progress = ((posMs * 1000L) / totalBufMs).toInt().coerceIn(0, 1000)
+                }
 
                 if (offset > 0) {
 
@@ -416,28 +430,19 @@ class MobilePlayerActivity : AppCompatActivity() {
 
             )
 
+            // Preserve 40dp gradient fade buffer so HUD edges never cut sharply
             topControlsHud.setPadding(
-
                 maxOf(cutoutInsets.left, dpToPx(16)),
-
-                maxOf(cutoutInsets.top, dpToPx(16)),
-
+                maxOf(cutoutInsets.top, dpToPx(14)),
                 maxOf(cutoutInsets.right, dpToPx(16)),
-
-                dpToPx(12)
-
+                dpToPx(36)
             )
 
             bottomControlsHud.setPadding(
-
-                maxOf(cutoutInsets.left, dpToPx(24)),
-
-                dpToPx(12),
-
-                maxOf(cutoutInsets.right, dpToPx(24)),
-
-                maxOf(cutoutInsets.bottom, dpToPx(24))
-
+                maxOf(cutoutInsets.left, dpToPx(20)),
+                dpToPx(36),
+                maxOf(cutoutInsets.right, dpToPx(20)),
+                maxOf(cutoutInsets.bottom, dpToPx(16))
             )
 
             insets
@@ -486,7 +491,7 @@ class MobilePlayerActivity : AppCompatActivity() {
 
             val msg = if (isNowFav) "⭐ Added ${channel.name} to Favorites" else "Removed ${channel.name} from Favorites"
 
-            android.widget.Toast.makeText(this, msg, android.widget.Toast.LENGTH_SHORT).show()
+            AppleUi.showBanner(this, msg)
 
             scheduleHudHide()
 
@@ -576,7 +581,7 @@ class MobilePlayerActivity : AppCompatActivity() {
 
                 btnPlayPause.contentDescription = "Pause"
 
-                Toast.makeText(this, "Returned to Live Broadcast: ${ch.name}", Toast.LENGTH_SHORT).show()
+                AppleUi.showBanner(this, "Returned to Live Broadcast: ${ch.name}")
 
             } else {
 
@@ -588,7 +593,7 @@ class MobilePlayerActivity : AppCompatActivity() {
 
                 btnPlayPause.contentDescription = "Pause"
 
-                Toast.makeText(this, "🔴 Synced to Live Edge", Toast.LENGTH_SHORT).show()
+                AppleUi.showBanner(this, "Synced to Live")
 
             }
 
@@ -689,29 +694,66 @@ class MobilePlayerActivity : AppCompatActivity() {
 
 
 
-        // 2. Initialize Mobile-Tuned PlayerEngine (Zero-Buffer Perception Engine: 15s - 30s buffer, 400ms startup)
-
+        // 2. Initialize Mobile-Tuned PlayerEngine with process-wide DVR engine (survives exit/zap!)
         playerEngine = PlayerEngine(
-
             context = this,
-
             minBufferMs = 15000,
-
             maxBufferMs = 30000,
-
-            bufferForPlaybackMs = 350,
-
-            bufferForPlaybackAfterRebufferMs = 1200,
-
+            bufferForPlaybackMs = 600,
+            bufferForPlaybackAfterRebufferMs = 1500,
             maxVideoWidth = 1920,
-
             maxVideoHeight = 1080,
-
             userAgent = com.naksh.liteiptv.data.NetworkConfig.USER_AGENT,
-
-            workerBaseUrl = com.naksh.liteiptv.data.NetworkConfig.getWorkerBaseUrl(this)
-
+            workerBaseUrl = com.naksh.liteiptv.data.NetworkConfig.getWorkerBaseUrl(this),
+            sharedCipherEngine = com.naksh.liteiptv.mobile.dvr.VibeDvrEngine.getCipher(this),
+            sharedDvrManager = com.naksh.liteiptv.mobile.dvr.VibeDvrEngine.getDvrManager(this)
         )
+
+        sbTimeshiftScrubber = findViewById(R.id.sbTimeshiftScrubber)
+        sbTimeshiftScrubber?.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: android.widget.SeekBar?, progress: Int, fromUser: Boolean) {
+                if (!fromUser) return
+                val durMs = if (playerEngine.isPlayingRecording) {
+                    playerEngine.player.duration.coerceAtLeast(1L)
+                } else {
+                    (playerEngine.timeshiftRecorder.getTotalBufferedDuration() * 1000.0).toLong().coerceAtLeast(1L)
+                }
+                val targetMs = (durMs * progress) / 1000L
+                tvTimeshiftOffset.text = "${formatShortTime(targetMs / 1000L)} / ${formatShortTime(durMs / 1000L)}"
+            }
+            override fun onStartTrackingTouch(seekBar: android.widget.SeekBar?) {
+                isUserScrubbing = true
+                hudHandler.removeCallbacks(hideHudRunnable)
+            }
+            override fun onStopTrackingTouch(seekBar: android.widget.SeekBar?) {
+                isUserScrubbing = false
+                val prog = seekBar?.progress ?: return
+                val durMs = if (playerEngine.isPlayingRecording) {
+                    playerEngine.player.duration.coerceAtLeast(1L)
+                } else {
+                    (playerEngine.timeshiftRecorder.getTotalBufferedDuration() * 1000.0).toLong().coerceAtLeast(1L)
+                }
+                playerEngine.player.seekTo((durMs * prog) / 1000L)
+                scheduleHudHide()
+            }
+        })
+
+        // Calm stopping cue when a saved recording finishes (zero forced autoplay back to live TV!)
+        playerEngine.onRecordingPlaybackEnded = { rec ->
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                playerEngine.player.pause()
+                showHud()
+                com.naksh.liteiptv.mobile.ui.AppleUi.showBanner(
+                    this,
+                    "Finished \"${rec.showTitle ?: rec.channelName}\"",
+                    actionLabel = "Library",
+                    durationMs = 6000L
+                ) { finish() }
+            }
+        }
+
+        startSessionBudgetTimer()
 
 
 
@@ -739,7 +781,7 @@ class MobilePlayerActivity : AppCompatActivity() {
 
         if (channelList.isEmpty()) {
 
-            Toast.makeText(this, "No channels found in channels.json", Toast.LENGTH_LONG).show()
+            AppleUi.showBanner(this, "No channels found in catalog")
 
             finish()
 
@@ -1148,11 +1190,19 @@ class MobilePlayerActivity : AppCompatActivity() {
 
 
 
-        // 7. Apply orientation-responsive HUD layout & tune initial channel
-
+        // 7. Apply orientation-responsive HUD layout & launch recording or live channel
         applyHudLayoutForOrientation(resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE)
 
-        tuneToChannel(currentIndex)
+        val playRecId = intent.getStringExtra(EXTRA_PLAY_RECORDING_ID)
+        val recToPlay = if (!playRecId.isNullOrBlank()) {
+            playerEngine.dvrManager.getAllRecordings().find { it.id == playRecId }
+        } else null
+        if (recToPlay != null) {
+            playerTuningBackdrop.visibility = View.GONE
+            playDvrRecording(recToPlay)
+        } else {
+            tuneToChannel(currentIndex)
+        }
 
         scheduleHudHide(3500L)
 
@@ -1166,26 +1216,17 @@ class MobilePlayerActivity : AppCompatActivity() {
 
 
 
-        // Auto-save active DVR recording if switching to another channel
-
-        if (playerEngine.dvrManager.isRecordingActive() && currentIndex != index) {
-
-            val prevChannel = channelList.getOrNull(currentIndex)
-
-            playerEngine.stopDvrRecording()
-
-            dvrStatusPill.visibility = View.GONE
-
-            btnRecord.setImageResource(R.drawable.ic_record)
-
-            btnRecord.contentDescription = "Record Live TV (Tap to Record, Long-press for Saved Vault)"
-
-            if (prevChannel != null) {
-
-                Toast.makeText(this, "💾 Recording saved: ${prevChannel.name}", Toast.LENGTH_SHORT).show()
-
+        // Active DVR recording continues independently in VibeDvrEngine while zapping channels!
+        if (playerEngine.dvrManager.isRecordingActive()) {
+            val active = playerEngine.dvrManager.getActiveRecording()
+            dvrStatusPill.visibility = View.VISIBLE
+            btnRecord.setImageResource(R.drawable.ic_stop)
+            if (active != null && currentIndex != index) {
+                com.naksh.liteiptv.mobile.ui.AppleUi.showBanner(
+                    this,
+                    "Still recording ${active.showTitle ?: active.channelName} in background"
+                )
             }
-
         }
 
 
@@ -1557,7 +1598,7 @@ class MobilePlayerActivity : AppCompatActivity() {
                 tvTimeshiftOffset.text = String.format("-%02d:%02d Behind Live", min, sec)
                 btnGoLive.visibility = View.VISIBLE
                 btnGoLive.text = "GO LIVE"
-                Toast.makeText(this, "Resumed from pause (5m auto-buffer)", Toast.LENGTH_SHORT).show()
+                AppleUi.showBanner(this, "Resumed from pause (15m auto-buffer)")
             } else {
                 timeshiftHudRow.visibility = View.GONE
             }
@@ -1573,50 +1614,37 @@ class MobilePlayerActivity : AppCompatActivity() {
 
 
     private fun toggleDvrRecording() {
-
         if (playerEngine.isPlayingRecording) {
-
-            Toast.makeText(this, "Cannot record while playing a saved DVR recording.", Toast.LENGTH_SHORT).show()
-
+            AppleUi.showBanner(this, "Stop playback before recording live TV")
             return
-
         }
 
         if (playerEngine.dvrManager.isRecordingActive()) {
-
             val rec = playerEngine.stopDvrRecording()
-
+            com.naksh.liteiptv.mobile.dvr.DvrRecordingService.stop(this)
             btnRecord.setImageResource(R.drawable.ic_record)
-
             dvrStatusPill.visibility = View.GONE
-
-
-
-            if (rec != null) {
-
-                showDvrSavedBanner(rec)
-
-            }
-
+            if (rec != null) showDvrSavedBanner(rec)
         } else {
-
-            val rec = playerEngine.startDvrRecording()
-
-            if (rec != null) {
-
-                btnRecord.setImageResource(R.drawable.ic_stop)
-
-                dvrStatusPill.visibility = View.VISIBLE
-
-                tvDvrStatusText.text = "● REC 00:00"
-
-                Toast.makeText(this, "🔴 Recording started for ${rec.channelName}", Toast.LENGTH_SHORT).show()
-
-            }
-
+            val ch = channelList.getOrNull(currentIndex) ?: return
+            val showTitle = activeSchedule?.current?.title?.takeIf { !it.equals("Live Broadcast", true) }
+            val resolvedUrl = playerEngine.getCurrentStage()?.url ?: ch.streamUrl
+            com.naksh.liteiptv.mobile.dvr.DvrRecordingService.start(
+                context = this,
+                channelId = ch.id,
+                overrideStreamUrl = resolvedUrl,
+                showTitle = showTitle,
+                retentionMode = com.naksh.liteiptv.player.timeshift.DvrRecording.RETENTION_WATCH_LATER,
+                maxDurationSec = 7200L
+            )
+            AppleUi.hapticConfirm(btnRecord)
+            btnRecord.setImageResource(R.drawable.ic_stop)
+            dvrStatusPill.visibility = View.VISIBLE
+            tvDvrStatusText.text = "REC 00:00"
+            AppleUi.showBanner(this, "Recording \"${showTitle ?: ch.name}\" in background")
         }
-
     }
+
 
 
 
@@ -1734,11 +1762,11 @@ class MobilePlayerActivity : AppCompatActivity() {
 
             scheduleHudHide(4000L)
 
-            Toast.makeText(this, "Playing recorded show: ${rec.channelName}", Toast.LENGTH_SHORT).show()
+            AppleUi.showBanner(this, "Playing recorded show: ${rec.channelName}")
 
         } catch (e: Exception) {
 
-            Toast.makeText(this, "Failed to play recording: ${e.message}", Toast.LENGTH_LONG).show()
+            AppleUi.showBanner(this, "Failed to play recording: ${e.message}")
 
         }
 
@@ -1770,7 +1798,7 @@ class MobilePlayerActivity : AppCompatActivity() {
 
         }
 
-        Toast.makeText(this, "Aspect: $modeName", Toast.LENGTH_SHORT).show()
+        AppleUi.showBanner(this, "Aspect: $modeName")
 
     }
 
@@ -1850,9 +1878,10 @@ class MobilePlayerActivity : AppCompatActivity() {
         options: List<Pair<String, Boolean>>,
         onSelect: (Int) -> Unit
     ) {
-        val sheet = com.google.android.material.bottomsheet.BottomSheetDialog(this, R.style.Theme_VibeTv)
+        val sheet = com.naksh.liteiptv.mobile.ui.AppleUi.createSheet(this)
         val view = layoutInflater.inflate(R.layout.dialog_selector_sheet, null)
         sheet.setContentView(view)
+        com.naksh.liteiptv.mobile.ui.AppleUi.applySheetInsets(view, 20)
         view.findViewById<TextView>(R.id.tvSelectorTitle).text = title
         val subTv = view.findViewById<TextView>(R.id.tvSelectorSubtitle)
         if (!subtitle.isNullOrBlank()) {
@@ -1863,11 +1892,11 @@ class MobilePlayerActivity : AppCompatActivity() {
         val dp = resources.displayMetrics.density
         options.forEachIndexed { idx, (label, isSelected) ->
             val row = TextView(this).apply {
-                text = if (isSelected) "✓   $label" else label
+                text = if (isSelected) "Selected  ·  $label" else label
                 textSize = 14f
-                setTypeface(null, if (isSelected) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+                typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
                 setTextColor(getColor(if (isSelected) R.color.black else R.color.text_primary))
-                setBackgroundResource(if (isSelected) R.drawable.bg_btn_primary else R.drawable.bg_card_light)
+                setBackgroundResource(if (isSelected) R.drawable.bg_btn_primary else R.drawable.bg_inset_group)
                 setPadding((16 * dp).toInt(), (13 * dp).toInt(), (16 * dp).toInt(), (13 * dp).toInt())
                 minHeight = (48 * dp).toInt()
                 gravity = android.view.Gravity.CENTER_VERTICAL
@@ -1876,19 +1905,12 @@ class MobilePlayerActivity : AppCompatActivity() {
                     LinearLayout.LayoutParams.WRAP_CONTENT
                 ).apply { bottomMargin = (8 * dp).toInt() }
                 setOnClickListener {
+                    com.naksh.liteiptv.mobile.ui.AppleUi.hapticTap(it)
                     sheet.dismiss()
                     onSelect(idx)
                 }
             }
             container.addView(row)
-        }
-        sheet.setOnShowListener {
-            val bs = sheet.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
-            bs?.let {
-                val behavior = com.google.android.material.bottomsheet.BottomSheetBehavior.from(it)
-                behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
-                behavior.skipCollapsed = true
-            }
         }
         sheet.show()
     }
@@ -1896,7 +1918,7 @@ class MobilePlayerActivity : AppCompatActivity() {
     private fun showTrackSelectorDialog() {
         val audioTracks = playerEngine.getAudioTracks()
         if (audioTracks.isEmpty()) {
-            Toast.makeText(this, "No alternate audio tracks available", Toast.LENGTH_SHORT).show()
+            AppleUi.showBanner(this, "No alternate audio tracks available")
             return
         }
         val options = audioTracks.map { it.title to it.isSelected }
@@ -1907,7 +1929,7 @@ class MobilePlayerActivity : AppCompatActivity() {
         ) { idx ->
             val track = audioTracks[idx]
             playerEngine.selectAudioTrack(track)
-            Toast.makeText(this, "Audio: ${track.title}", Toast.LENGTH_SHORT).show()
+            AppleUi.showBanner(this, "Audio: ${track.title}")
         }
     }
 
@@ -1923,13 +1945,13 @@ class MobilePlayerActivity : AppCompatActivity() {
                 options.add(title to track.isSelected)
                 actions.add {
                     playerEngine.selectSubtitleTrack(track)
-                    Toast.makeText(this, "Subtitles: ${track.title}", Toast.LENGTH_SHORT).show()
+                    AppleUi.showBanner(this, "Subtitles: ${track.title}")
                 }
             }
         } else {
             options.add("No embedded CC in this stream" to false)
             actions.add {
-                Toast.makeText(this, "Use Android Live Caption below for instant captions.", Toast.LENGTH_LONG).show()
+                AppleUi.showBanner(this, "Use Android Live Caption below for instant captions.")
             }
         }
 
@@ -1948,17 +1970,12 @@ class MobilePlayerActivity : AppCompatActivity() {
 
 
     private fun launchLiveCaptionSettings() {
-
-        AlertDialog.Builder(this, R.style.Theme_VibeTv)
-
-            .setTitle("💬 Android Live Caption")
-
-            .setMessage("Android 10+ gives you instant automatic captions for ANY live audio:\n\n1. Press either Volume button on your phone.\n2. Tap the Live Caption [ 💬 ] icon below the volume bar.\n\nCaptions will float smoothly right over the video stream!")
-
-            .setPositiveButton("Got It", null)
-
-            .show()
-
+        showObsidianSelectorSheet(
+            title = "Android Live Caption",
+            subtitle = "Press a Volume button, then tap the Live Caption icon below the volume bar for instant captions on any live stream.",
+            options = listOf("Got It" to true),
+            onSelect = {}
+        )
     }
 
 
@@ -2124,24 +2141,30 @@ class MobilePlayerActivity : AppCompatActivity() {
 
         hudHandler.removeCallbacks(hideHudRunnable)
 
-        topControlsHud.visibility = View.VISIBLE
+        if (topControlsHud.visibility != View.VISIBLE) {
+            topControlsHud.alpha = 0f
+            topControlsHud.visibility = View.VISIBLE
+        }
+        if (bottomControlsHud.visibility != View.VISIBLE) {
+            bottomControlsHud.alpha = 0f
+            bottomControlsHud.visibility = View.VISIBLE
+        }
+        topControlsHud.animate().alpha(1f).setDuration(180L).start()
+        bottomControlsHud.animate().alpha(1f).setDuration(180L).start()
 
-        bottomControlsHud.visibility = View.VISIBLE
-
-        scheduleHudHide(4000L)
-
+        scheduleHudHide(4200L)
     }
 
-
-
     private fun hideHud() {
-
         hudHandler.removeCallbacks(hideHudRunnable)
-
-        topControlsHud.visibility = View.GONE
-
-        bottomControlsHud.visibility = View.GONE
-
+        if (topControlsHud.visibility == View.VISIBLE) {
+            topControlsHud.animate().alpha(0f).setDuration(180L)
+                .withEndAction { topControlsHud.visibility = View.GONE; topControlsHud.alpha = 1f }.start()
+        }
+        if (bottomControlsHud.visibility == View.VISIBLE) {
+            bottomControlsHud.animate().alpha(0f).setDuration(180L)
+                .withEndAction { bottomControlsHud.visibility = View.GONE; bottomControlsHud.alpha = 1f }.start()
+        }
     }
 
 
@@ -2294,17 +2317,42 @@ class MobilePlayerActivity : AppCompatActivity() {
 
 
     override fun onStop() {
-
         super.onStop()
-
-        // P0-CON-01: Pause player when screen locks or app moves to background unless in PiP
-
+        // Buffer live TV automatically when locking screen / backgrounding without PiP
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N || !isInPictureInPictureMode) {
-
-            playerEngine.player.pause()
-
+            if (!playerEngine.isPlayingRecording && !isPausedByUser) {
+                playerEngine.pausePlayback()
+            } else {
+                playerEngine.player.pause()
+            }
         }
+    }
 
+    private fun startSessionBudgetTimer() {
+        sessionBudgetJob?.cancel()
+        val budgetMin = com.naksh.liteiptv.data.NetworkConfig.getSessionBudgetMinutes(this)
+        if (budgetMin <= 0) return
+        sessionBudgetJob = lifecycleScope.launch {
+            kotlinx.coroutines.delay(budgetMin * 60_000L)
+            if (isFinishing || isDestroyed) return@launch
+            playerEngine.pausePlayback()
+            isPausedByUser = true
+            pauseStartEpoch = System.currentTimeMillis()
+            showHud()
+            com.naksh.liteiptv.mobile.ui.AppleUi.showBanner(
+                this@MobilePlayerActivity,
+                "${budgetMin}m complete — good time to step away",
+                actionLabel = "Close",
+                durationMs = 8000L
+            ) { finish() }
+        }
+    }
+
+    private fun formatShortTime(sec: Long): String {
+        val s = sec.coerceAtLeast(0L)
+        val m = s / 60L
+        val r = s % 60L
+        return String.format(java.util.Locale.US, "%02d:%02d", m, r)
     }
 
 
@@ -2341,11 +2389,11 @@ class MobilePlayerActivity : AppCompatActivity() {
 
         if (sleepTimerMinutes > 0) {
             btnSleepTimer.setColorFilter(androidx.core.content.ContextCompat.getColor(this, R.color.accent_amber))
-            android.widget.Toast.makeText(this, "Sleep Timer: ${sleepTimerMinutes}m", android.widget.Toast.LENGTH_SHORT).show()
+            AppleUi.showBanner(this, "Sleep Timer: ${sleepTimerMinutes}m")
             sleepTimerJob = lifecycleScope.launch {
                 kotlinx.coroutines.delay(sleepTimerMinutes * 60_000L)
 
-                android.widget.Toast.makeText(this@MobilePlayerActivity, "🌙 Sleep Timer Expired. Goodnight!", android.widget.Toast.LENGTH_LONG).show()
+                AppleUi.showBanner(this@MobilePlayerActivity, "Sleep timer finished · Goodnight")
 
                 playerEngine.player.pause()
 
@@ -2357,7 +2405,7 @@ class MobilePlayerActivity : AppCompatActivity() {
 
             btnSleepTimer.clearColorFilter()
 
-            android.widget.Toast.makeText(this, "🌙 Sleep Timer Disabled", android.widget.Toast.LENGTH_SHORT).show()
+            AppleUi.showBanner(this, "Sleep timer off")
 
         }
 
@@ -2367,6 +2415,7 @@ class MobilePlayerActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         sleepTimerJob?.cancel()
+        sessionBudgetJob?.cancel()
         super.onDestroy()
 
         // P0-MEM-01: Sever DecorView insets listener to prevent Activity & View hierarchy leak
@@ -2409,6 +2458,8 @@ class MobilePlayerActivity : AppCompatActivity() {
     companion object {
 
         const val EXTRA_CHANNEL_ID = "extra_channel_id"
+
+        const val EXTRA_PLAY_RECORDING_ID = "extra_play_recording_id"
 
     }
 

@@ -38,31 +38,53 @@ class GeminiRecommendationEngine {
             "gemini-2.5-flash-lite"
         )
 
+        data class UserTasteProfile(
+            val favoriteChannelIds: Set<Int> = emptySet(),
+            val followedShowKeys: Set<String> = emptySet(),
+            val dismissedShowKeys: Set<String> = emptySet(),
+            val windDownHourIst: Int = 23
+        )
+
         /**
-         * Builds the single-request daily prompt across all channels with real slot IDs.
+         * Builds the single-request daily prompt across all channels with real slot IDs
+         * and local-only anti-doomscroll taste preferences.
          */
-        fun buildPrompt(channels: List<ChannelEpgBundle>, istDate: String): String {
+        fun buildPrompt(
+            channels: List<ChannelEpgBundle>,
+            istDate: String,
+            tasteProfile: UserTasteProfile = UserTasteProfile()
+        ): String {
             val sb = StringBuilder()
-            sb.appendLine("You are VibeTV's daily TV curator for an Indian viewer (timezone IST, date $istDate).")
-            sb.appendLine("Below is today's 24-hour schedule across curated channels.")
+            sb.appendLine("You are VibeTV's calm, mindful daily TV curator for an Indian viewer (timezone IST, date $istDate).")
+            sb.appendLine("The viewer wants a FINITE, intentional alternative to endless YouTube/Instagram/Reddit scrolling — fewer, higher-quality choices that respect their time and energy.")
+            if (tasteProfile.favoriteChannelIds.isNotEmpty()) {
+                sb.appendLine("FAVORITE CHANNEL IDs (give gentle priority): ${tasteProfile.favoriteChannelIds.sorted().joinToString(",")}")
+            }
+            if (tasteProfile.followedShowKeys.isNotEmpty()) {
+                sb.appendLine("FOLLOWED SERIES (highlight if airing today): ${tasteProfile.followedShowKeys.take(12).joinToString("; ")}")
+            }
+            if (tasteProfile.dismissedShowKeys.isNotEmpty()) {
+                sb.appendLine("SKIP / DO NOT RECOMMEND: ${tasteProfile.dismissedShowKeys.take(20).joinToString("; ")}")
+            }
+            if (tasteProfile.windDownHourIst in 18..23) {
+                sb.appendLine("WIND-DOWN: After ${tasteProfile.windDownHourIst}:00 IST, favor calmer documentaries/cinema over loud filler.")
+            }
             sb.appendLine()
             sb.appendLine("TASK (return strict JSON matching schema):")
-            sb.appendLine("1) daily_top_5: Pick the 5 MOST worth-watching shows across ALL channels today.")
-            sb.appendLine("   - Maximize channel diversity (prefer 5 distinct channels).")
-            sb.appendLine("   - Prioritize iconic documentaries (Planet Earth, Blue Planet, Cosmos, NOVA), acclaimed cinema, flagship originals (Forged in Fire, Top Gear Specials, Raja Rasoi, Demon Slayer), or major live events.")
-            sb.appendLine("   - Avoid generic filler, infomercials, or repetitive 24h news loops unless truly special.")
-            sb.appendLine("   - Prefer accessible waking/evening IST hours (7:00 AM - 11:30 PM IST) when quality is tied.")
-            sb.appendLine("   - Keep badge short (2-3 words, e.g. 'Must Watch', 'Cult Classic', 'Sci-Fi Gem') and reason under 90 chars.")
-            sb.appendLine("2) channel_best_picks: For EVERY channel listed below that has shows, pick 1 or 2 SIGNATURE / STANDOUT shows airing today — the shows viewers specifically tune into that channel for.")
-            sb.appendLine("   - Avoid picking repeated filler episodes if a stronger flagship title exists.")
-            sb.appendLine("   - Mark is_signature=true for the channel's #1 flagship show today.")
+            sb.appendLine("1) daily_top_5: Pick the 5 MOST genuinely rewarding shows across ALL channels today.")
+            sb.appendLine("   - Maximize channel diversity (5 distinct channels).")
+            sb.appendLine("   - Favor standout documentaries, acclaimed cinema, flagship originals, or compelling live events over repetitive filler.")
+            sb.appendLine("   - Prefer accessible waking/evening IST hours (7:00 AM - ${if (tasteProfile.windDownHourIst in 18..23) "${tasteProfile.windDownHourIst}:00" else "23:30"} IST) when quality is tied.")
+            sb.appendLine("   - Keep badge calm & concise (2 words, e.g. 'Worth Watching', 'Deep Dive', 'Classic Film') and reason under 85 chars.")
+            sb.appendLine("2) channel_best_picks: For each channel with shows, pick 1-2 SIGNATURE standout shows airing today (mark is_signature=true on #1).")
             sb.appendLine("3) STRICT GROUNDING: Only reference exact channel_id and slot_id integers shown below.")
             sb.appendLine()
             sb.appendLine("CHANNELS & 24H SLOTS:")
 
             for (ch in channels) {
                 if (ch.slots.isEmpty()) continue
-                sb.appendLine("CHANNEL id=${ch.channelId} | name=${ch.channelName} | category=${ch.category} | lang=${ch.language}")
+                val favTag = if (ch.channelId in tasteProfile.favoriteChannelIds) " [FAV]" else ""
+                sb.appendLine("CHANNEL id=${ch.channelId} | name=${ch.channelName}$favTag | category=${ch.category} | lang=${ch.language}")
                 for (slot in ch.slots) {
                     val descPart = if (slot.description.isNotBlank()) " — ${slot.description}" else ""
                     sb.appendLine("  slot=${slot.slotId} | ${slot.startTimeStr} | ${slot.title}$descPart")
@@ -360,7 +382,8 @@ class GeminiRecommendationEngine {
         apiKey: String,
         preferredModel: String,
         channels: List<ChannelEpgBundle>,
-        istDate: String = IstScheduleCalculator.currentIstDateString()
+        istDate: String = IstScheduleCalculator.currentIstDateString(),
+        tasteProfile: UserTasteProfile = UserTasteProfile()
     ): CurationResult = withContext(Dispatchers.IO) {
         val cleanedKey = sanitizeApiKey(apiKey)
         if (cleanedKey.isBlank()) {
@@ -371,7 +394,7 @@ class GeminiRecommendationEngine {
             return@withContext CurationResult.Failure("No EPG schedule slots available to curate.")
         }
 
-        val prompt = buildPrompt(nonEmptyChannels, istDate)
+        val prompt = buildPrompt(nonEmptyChannels, istDate, tasteProfile)
         val requestBody = buildRequestBody(prompt).toString()
 
         val candidates = buildList {
@@ -391,7 +414,12 @@ class GeminiRecommendationEngine {
         while (idx < candidates.size) {
             val model = candidates[idx++]
             if (!tried.add(model)) continue
-            val response = postGenerateContent(cleanedKey, model, requestBody)
+            var response = postGenerateContent(cleanedKey, model, requestBody)
+            // Single polite backoff retry on 429 rate-limit before trying the next Flash model
+            if (response is HttpCallResult.Error && response.httpCode == 429) {
+                kotlinx.coroutines.delay(1800L)
+                response = postGenerateContent(cleanedKey, model, requestBody)
+            }
             when (response) {
                 is HttpCallResult.Success -> {
                     val parsedResult = try {

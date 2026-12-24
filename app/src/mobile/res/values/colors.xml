@@ -1,45 +1,57 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Base Colors -->
+    <!-- Base -->
     <color name="black">#000000</color>
     <color name="white">#FFFFFF</color>
+    <color name="transparent">#00000000</color>
 
-    <!-- Apple TV Monochrome Minimal Palette (Pure Black & Clean Hairlines) -->
+    <!-- Apple HIG OLED Dark Surfaces (Clarity / Deference / Depth) -->
     <color name="bg_canvas">#000000</color>
     <color name="surface_raised">#141416</color>
+    <color name="surface_grouped">#1C1C1E</color>
+    <color name="surface_elevated">#2C2C2E</color>
     <color name="surface_muted">#222226</color>
+    <color name="sheet_handle">#48484A</color>
     <color name="border_hairline">#1FFFFFFF</color>
+    <color name="border_hairline_subtle">#14FFFFFF</color>
+    <color name="ripple_light">#1FFFFFFF</color>
+    <color name="ripple_dark">#29000000</color>
 
-    <!-- High-Contrast Typography (WCAG AA compliant on #141416 and #222226) -->
+    <!-- Typography Hierarchy (WCAG AA on #000 / #141416 / #1C1C1E) -->
     <color name="text_primary">#FFFFFF</color>
-    <color name="text_secondary">#A1A1AA</color>
-    <color name="text_tertiary">#9CA3AF</color>
+    <color name="text_secondary">#AEAEB2</color>
+    <color name="text_tertiary">#8E8E93</color>
+    <color name="text_muted">#636366</color>
 
-    <!-- Monochrome Accents (Zero Crypto Indigo/Neon) -->
-    <color name="accent_live">#E11D48</color>
+    <!-- Semantic Accents (Restrained Apple Palette) -->
+    <color name="accent_live">#FF375F</color>
+    <color name="accent_rec_bg">#26FF375F</color>
     <color name="accent_indigo">#FFFFFF</color>
     <color name="accent_indigo_light">#1FFFFFFF</color>
     <color name="accent_apple_amber">#F59E0B</color>
-    <color name="accent_amber">#F59E0B</color>
+    <color name="accent_amber">#FFD60A</color>
+    <color name="accent_green">#30D158</color>
+    <color name="accent_green_bg">#2630D158</color>
 
-    <!-- Translucent Overlay / Glassmorphism -->
-    <color name="glass_white_translucent">#1AFFFFFF</color>
-    <color name="glass_dark_translucent">#CC000000</color>
-    <color name="glass_dark_hud">#E6000000</color>
-    <color name="glass_border_specular">#1FFFFFFF</color>
+    <!-- Translucent Glass Layers -->
+    <color name="glass_white_translucent">#1FFFFFFF</color>
+    <color name="glass_dark_translucent">#CC0D0D0F</color>
+    <color name="glass_dark_hud">#E6111114</color>
+    <color name="glass_banner_bg">#F21C1C1E</color>
+    <color name="glass_border_specular">#29FFFFFF</color>
 
-    <!-- Legacy Compatibility Mappings -->
+    <!-- Compatibility Aliases -->
     <color name="apple_bg_translucent">#CC000000</color>
-    <color name="apple_hud_bg">#141416</color>
+    <color name="apple_hud_bg">#1C1C1E</color>
     <color name="apple_card_normal">#141416</color>
     <color name="apple_card_playing">#26FFFFFF</color>
-    <color name="apple_card_focus">#222226</color>
+    <color name="apple_card_focus">#2C2C2E</color>
     <color name="apple_hairline">#1FFFFFFF</color>
     <color name="apple_text_primary">#FFFFFF</color>
-    <color name="apple_text_secondary">#A1A1AA</color>
-    <color name="apple_live_red">#E11D48</color>
+    <color name="apple_text_secondary">#AEAEB2</color>
+    <color name="apple_live_red">#FF375F</color>
     <color name="apple_blue">#FFFFFF</color>
-    <color name="apple_badge_bg">#222226</color>
-    <color name="apple_badge_focus_bg">#33FFFFFF</color>
-    <color name="apple_number_bg">#222226</color>
+    <color name="apple_badge_bg">#2C2C2E</color>
+    <color name="apple_badge_focus_bg">#3A3A3C</color>
+    <color name="apple_number_bg">#2C2C2E</color>
 </resources>

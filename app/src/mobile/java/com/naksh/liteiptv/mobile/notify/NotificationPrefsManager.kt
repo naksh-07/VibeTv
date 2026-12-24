@@ -21,6 +21,7 @@ class NotificationPrefsManager(private val context: Context) {
         private const val KEY_CHANNEL_IDS = "notify_channel_ids"
         private const val KEY_CHANNELS_CUSTOMIZED = "notify_channels_customized"
         private const val KEY_FOLLOWED_SHOWS = "followed_show_titles"
+        private const val KEY_AUTO_RECORD_SHOWS = "auto_record_show_titles"
         private const val KEY_MANUAL_SLOT_KEYS = "manual_slot_alarm_keys"
         private const val KEY_SCHEDULED_ALARM_IDS = "scheduled_alarm_request_codes"
 
@@ -29,6 +30,23 @@ class NotificationPrefsManager(private val context: Context) {
                 .trim()
                 .lowercase()
                 .replace(Regex("\\s+"), " ")
+        }
+
+        /**
+         * Series-level normalized key: strips episode subtitles after ':' or ' - ' and S01E02 tags
+         * so following "Planet Earth: Frozen Worlds" reliably matches all Planet Earth episodes.
+         */
+        fun normalizeSeriesKey(rawTitle: String): String {
+            val base = rawTitle
+                .trim()
+                .lowercase()
+                .substringBefore(":")
+                .substringBefore(" - ")
+                .replace(Regex("\\bs\\d+\\s*e\\d+\\b"), "")
+                .replace(Regex("\\b(ep|episode)\\.?\\s*\\d+\\b"), "")
+                .replace(Regex("\\s+"), " ")
+                .trim()
+            return if (base.length >= 4) base else normalizeShowKey(rawTitle)
         }
     }
 
@@ -77,16 +95,16 @@ class NotificationPrefsManager(private val context: Context) {
     }
 
     fun isShowFollowed(rawTitle: String): Boolean {
-        val key = normalizeShowKey(rawTitle)
-        if (key.isBlank()) return false
-        val baseSeries = key.substringBefore(":").trim()
+        val exact = normalizeShowKey(rawTitle)
+        val series = normalizeSeriesKey(rawTitle)
+        if (exact.isBlank()) return false
         return getFollowedShows().any { followed ->
-            key == followed || (baseSeries.length >= 4 && baseSeries == followed)
+            exact == followed || series == followed || (followed.length >= 4 && series.contains(followed))
         }
     }
 
     fun toggleFollowShow(rawTitle: String): Boolean {
-        val key = normalizeShowKey(rawTitle)
+        val key = normalizeSeriesKey(rawTitle)
         if (key.isBlank()) return false
         val current = prefs.getStringSet(KEY_FOLLOWED_SHOWS, emptySet())?.toMutableSet() ?: mutableSetOf()
         val isNowFollowed = if (current.contains(key)) {
@@ -104,6 +122,39 @@ class NotificationPrefsManager(private val context: Context) {
         val current = prefs.getStringSet(KEY_FOLLOWED_SHOWS, emptySet())?.toMutableSet() ?: return
         current.remove(normalizedKey)
         prefs.edit().putStringSet(KEY_FOLLOWED_SHOWS, current).apply()
+        // Also remove auto-record rule for the unfollowed series
+        val autoSet = prefs.getStringSet(KEY_AUTO_RECORD_SHOWS, emptySet())?.toMutableSet() ?: return
+        autoSet.remove(normalizedKey)
+        prefs.edit().putStringSet(KEY_AUTO_RECORD_SHOWS, autoSet).apply()
+    }
+
+    fun getAutoRecordShows(): Set<String> {
+        return prefs.getStringSet(KEY_AUTO_RECORD_SHOWS, emptySet())?.toSet() ?: emptySet()
+    }
+
+    fun isShowAutoRecordEnabled(rawTitle: String): Boolean {
+        val series = normalizeSeriesKey(rawTitle)
+        return getAutoRecordShows().contains(series)
+    }
+
+    fun toggleAutoRecordShow(rawTitle: String): Boolean {
+        val key = normalizeSeriesKey(rawTitle)
+        if (key.isBlank()) return false
+        val follows = prefs.getStringSet(KEY_FOLLOWED_SHOWS, emptySet())?.toMutableSet() ?: mutableSetOf()
+        val autoSet = prefs.getStringSet(KEY_AUTO_RECORD_SHOWS, emptySet())?.toMutableSet() ?: mutableSetOf()
+        val enabled = if (autoSet.contains(key)) {
+            autoSet.remove(key)
+            false
+        } else {
+            autoSet.add(key)
+            follows.add(key)
+            true
+        }
+        prefs.edit()
+            .putStringSet(KEY_FOLLOWED_SHOWS, follows)
+            .putStringSet(KEY_AUTO_RECORD_SHOWS, autoSet)
+            .apply()
+        return enabled
     }
 
     fun getManualSlotKeys(): Set<String> {
