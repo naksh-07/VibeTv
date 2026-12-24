@@ -9,7 +9,7 @@
  */
 
 import fallbackChannels from "./fallback_channels.json" with { type: "json" };
-import { JIO_CHANNEL_MAP, PLUTO_CHANNEL_MAP, CHANNEL_LINEUPS, GENRE_LINEUPS } from "./epg_lineups.js";
+import { JIO_CHANNEL_MAP, PLUTO_CHANNEL_MAP } from "./epg_lineups.js";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -249,75 +249,16 @@ export function formatISTTimeString(epochMs) {
  */
 export function generateRollingSchedule(channel, now) {
   const channelId = channel.id;
-  const channelLineup = CHANNEL_LINEUPS[channelId];
-  if (!channelLineup) {
-    const slotMs = 30 * 60 * 1000;
-    const slotStart = Math.floor(now / slotMs) * slotMs;
-    const slotEnd = slotStart + slotMs;
-    return {
-      channel_id: channelId,
-      name: cleanChannelName(channel.name),
-      current: { title: "Live Broadcast", start: slotStart, end: slotEnd, progress: 0 },
-      next: { title: "Upcoming Program", start: slotEnd, end: slotEnd + slotMs, start_time_str: formatISTTimeString(slotEnd) }
-    };
-  }
-  const lineup = channelLineup;
-
-  let totalMinutes = 0;
-  for (const s of lineup) {
-    totalMinutes += (s.duration || 30);
-  }
-  const totalMs = totalMinutes * 60 * 1000;
-  const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
-  const istNow = now + IST_OFFSET_MS;
-  const cycleTime = ((istNow % totalMs) + totalMs) % totalMs;
-
-  let accMs = 0;
-  let currentIdx = 0;
-  let currentStart = 0;
-  let currentEnd = 0;
-
-  for (let i = 0; i < lineup.length; i++) {
-    const durMs = (lineup[i].duration || 30) * 60 * 1000;
-    if (cycleTime >= accMs && cycleTime < accMs + durMs) {
-      currentIdx = i;
-      const offset = cycleTime - accMs;
-      currentStart = now - offset;
-      currentEnd = currentStart + durMs;
-      break;
-    }
-    accMs += durMs;
-  }
-
-  const currentShow = lineup[currentIdx];
-  const nextIdx = (currentIdx + 1) % lineup.length;
-  const nextShow = lineup[nextIdx];
-  const nextDurMs = (nextShow.duration || 30) * 60 * 1000;
-  const nextStart = currentEnd;
-  const nextEnd = nextStart + nextDurMs;
-
-  const totalDur = currentEnd - currentStart;
-  const progress = totalDur > 0
-    ? Math.min(100, Math.max(0, Math.floor(((now - currentStart) / totalDur) * 100)))
-    : 0;
-
-  const cleanName = cleanChannelName(channel.name);
-
+  // Never emit fake static show titles for live channels; return honest broadcast status
+  // until real region-matched schedules overlay from dist/epg_live.json or JioTV (#506).
+  const slotMs = 30 * 60 * 1000;
+  const slotStart = Math.floor(now / slotMs) * slotMs;
+  const slotEnd = slotStart + slotMs;
   return {
     channel_id: channelId,
-    name: cleanName,
-    current: {
-      title: currentShow.title,
-      start: currentStart,
-      end: currentEnd,
-      progress: progress
-    },
-    next: {
-      title: nextShow.title,
-      start: nextStart,
-      end: nextEnd,
-      start_time_str: formatISTTimeString(nextStart)
-    }
+    name: cleanChannelName(channel.name),
+    current: { title: "Live Broadcast", start: slotStart, end: slotEnd, progress: 0 },
+    next: { title: "Upcoming Program", start: slotEnd, end: slotEnd + slotMs, start_time_str: formatISTTimeString(slotEnd) }
   };
 }
 
@@ -584,10 +525,10 @@ export async function aggregateAllChannels(channels, now, env = {}) {
     }
   }
 
-  // 2. Identify candidate live channels (JioTV and Pluto TV)
+  // 2. Identify candidate live channels — STRICT JIO_CHANNEL_MAP only (never fall back to stale ch.jioId)
   const liveTasks = [];
   for (const ch of channels) {
-    const jioId = JIO_CHANNEL_MAP[ch.id] || ch.jioId;
+    const jioId = JIO_CHANNEL_MAP[ch.id] || null;
     if (jioId) {
       liveTasks.push({ channelId: ch.id, type: "jio", id: jioId });
       continue;
@@ -852,11 +793,49 @@ export async function handleCatalogue(request, url, env, ctx) {
     ? channels.filter(c => c.id.toString() === reqChannelId.toString())
     : channels;
 
+  // Also load synced exact-region XMLTV schedules for 24h catalogue view
+  let ghAllShows = {};
+  try {
+    const epgUrl = env?.UPSTREAM_EPG_LIVE_URL || "https://raw.githubusercontent.com/naksh-07/VibeTv/vibetv-mobile/dist/epg_live.json";
+    const ghHeaders = { "User-Agent": DEFAULT_USER_AGENT };
+    if (env?.GITHUB_TOKEN && epgUrl.includes("raw.githubusercontent.com")) {
+      ghHeaders["Authorization"] = `Bearer ${env.GITHUB_TOKEN}`;
+    }
+    const ghResp = await fetch(epgUrl, { headers: ghHeaders });
+    if (ghResp.ok) {
+      const ghData = await ghResp.json();
+      ghAllShows = ghData?.channels || {};
+    }
+  } catch (_) {}
+
   for (const ch of targetChannels) {
-    const jioId = ch.jioId || JIO_CHANNEL_MAP[ch.id] || (ch.id === 1 ? JIO_CHANNEL_MAP[127] : null);
+    const jioId = JIO_CHANNEL_MAP[ch.id] || (ch.id === 1 ? JIO_CHANNEL_MAP[127] : null);
     let shows = [];
 
-    if (jioId) {
+    const syncedShows = ghAllShows[ch.id.toString()];
+    if (Array.isArray(syncedShows) && syncedShows.length > 0) {
+      for (const item of syncedShows) {
+        if (!item?.start || !item?.end || item.end <= item.start) continue;
+        const durMs = item.end - item.start;
+        const isLive = now >= item.start && now < item.end;
+        const progress = isLive && durMs > 0
+          ? Math.min(100, Math.max(0, Math.floor(((now - item.start) / durMs) * 100)))
+          : (now >= item.end ? 100 : 0);
+        shows.push({
+          title: item.title || "Live Broadcast",
+          desc: item.desc || null,
+          duration: Math.max(1, Math.round(durMs / 60000)),
+          start: item.start,
+          end: item.end,
+          start_time_str: formatISTTimeString(item.start),
+          end_time_str: formatISTTimeString(item.end),
+          is_live: isLive,
+          progress: progress
+        });
+      }
+    }
+
+    if (shows.length === 0 && jioId) {
       try {
         let epgItems = await fetchJioEpg(jioId, 0);
         if (epgItems && epgItems.length > 0) {
@@ -899,38 +878,20 @@ export async function handleCatalogue(request, url, env, ctx) {
     }
 
     if (shows.length === 0) {
-      const lineup = CHANNEL_LINEUPS[ch.id] || GENRE_LINEUPS[ch.category] || GENRE_LINEUPS["Wildlife & Nature"];
-      let totalMinutes = 0;
-      for (const s of lineup) totalMinutes += (s.duration || 30);
-      const totalMs = totalMinutes * 60 * 1000;
-      const cycleTime = ((istNow % totalMs) + totalMs) % totalMs;
-
-      let accMs = 0;
-
-      for (let i = 0; i < lineup.length; i++) {
-        const showItem = lineup[i];
-        const durMs = (showItem.duration || 30) * 60 * 1000;
-        const startMs = now - (cycleTime - accMs);
-        const endMs = startMs + durMs;
-        const isLive = now >= startMs && now < endMs;
-        const progress = isLive && durMs > 0
-          ? Math.min(100, Math.max(0, Math.floor(((now - startMs) / durMs) * 100)))
-          : (now >= endMs ? 100 : 0);
-
-        shows.push({
-          title: showItem.title,
-          desc: showItem.desc,
-          duration: showItem.duration || 30,
-          start: startMs,
-          end: endMs,
-          start_time_str: formatISTTimeString(startMs),
-          end_time_str: formatISTTimeString(endMs),
-          is_live: isLive,
-          progress: progress
-        });
-
-        accMs += durMs;
-      }
+      // Honest placeholder when no live exact-region EPG exists (zero fake static schedules)
+      const slotMs = 60 * 60 * 1000;
+      const startMs = Math.floor(now / slotMs) * slotMs;
+      shows.push({
+        title: "Live Broadcast",
+        desc: `Live ${ch.quality || "HD"} stream (${ch.category || "Live TV"}). Real-time EPG unavailable for this regional feed.`,
+        duration: 60,
+        start: startMs,
+        end: startMs + slotMs,
+        start_time_str: formatISTTimeString(startMs),
+        end_time_str: formatISTTimeString(startMs + slotMs),
+        is_live: true,
+        progress: 0
+      });
     }
 
     result.catalogues[ch.id.toString()] = {

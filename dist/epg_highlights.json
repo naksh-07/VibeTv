@@ -1,61 +1,61 @@
 {
-  "generated_at": 1798098595211,
+  "generated_at": 1798109051806,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
+    {
+      "channel_id": 2515,
+      "channel_name": "Top Gear",
+      "language": "eng",
+      "title": "Top Gear",
+      "desc": "Desde deslizarse por las pistas de carreras en superdeportivos relucientes hasta comprar una vieja chatarra para un plácido viaje por carret",
+      "reason": "Classic automotive road trips",
+      "start": 1798116231000,
+      "end": 1798118031000,
+      "start_time_str": "6:13 PM"
+    },
     {
       "channel_id": 2000,
       "channel_name": "Epic TV",
       "language": "hin",
-      "title": "Raja Rasoi Aur Anya Kahaniyaan",
-      "desc": "The narrator provides information about the local cuisines in several regions of India and the extravagant culinary traditions of Indian roy",
+      "title": "RAJA RASOI AUR ANDAAZ ANOKHA",
+      "desc": "After the resounding success of the first two seasons, EPIC Channel presents a revamped avatar of its Raja Rasoi series. EPIC Channel's Raja",
       "reason": "Indian royal culinary history",
-      "start": 1798100100000,
-      "end": 1798102800000,
-      "start_time_str": "1:45 PM"
+      "start": 1798120805000,
+      "end": 1798122606000,
+      "start_time_str": "7:30 PM"
     },
     {
-      "channel_id": 121,
-      "channel_name": "History TV18 HD",
-      "language": "hin",
-      "title": "Forged in Fire",
-      "desc": "Top bladesmiths from different walks of life compete to create the best weapons and prove their effectiveness in a series of daunting challe",
-      "reason": "Master bladesmith competition",
-      "start": 1798107300000,
-      "end": 1798110000000,
-      "start_time_str": "3:45 PM"
-    },
-    {
-      "channel_id": 125,
-      "channel_name": "Nat Geo HD",
+      "channel_id": 844,
+      "channel_name": "Discovery HD",
       "language": "eng",
-      "title": "Primal Survivor: Extreme African Safari",
-      "desc": "A survival expert takes on the challenge of trekking through the treacherous terrain of the Great Rift Valley to witness Africa's majestic w",
-      "reason": "Live wilderness wildlife",
-      "start": 1798109280000,
-      "end": 1798112520000,
-      "start_time_str": "4:18 PM"
+      "title": "How It's Made",
+      "desc": "Find out how halogen bulbs, cellulose insulation, aluminium ladders and bamboo fly rods are made, as more items are put under the microscope",
+      "reason": "Satisfying engineering deep-dive",
+      "start": 1798124400000,
+      "end": 1798126200000,
+      "start_time_str": "8:30 PM"
     },
     {
-      "channel_id": 127,
-      "channel_name": "Nat Geo Wild",
+      "channel_id": 3565,
+      "channel_name": "NOVA / PBS",
       "language": "eng",
-      "title": "Killer Safari",
-      "desc": "Wild animals engage in some of the fiercest battles and encounters, providing an unforgettable sight and experience for safari visitors.",
-      "reason": "Live wilderness wildlife",
-      "start": 1798123080000,
-      "end": 1798126020000,
-      "start_time_str": "8:08 PM"
+      "title": "The Alps",
+      "desc": "Enjoy the Alps in spring and summertime as newborn animals grow up. From NATURE.",
+      "reason": "PBS natural history documentary",
+      "start": 1798126016000,
+      "end": 1798129684000,
+      "start_time_str": "8:56 PM"
     },
     {
-      "channel_id": 1503,
-      "channel_name": "Animal Planet HD",
+      "channel_id": 4502,
+      "channel_name": "WaterBear",
       "language": "eng",
-      "title": "History Of Life On Earth",
-      "desc": "Exploring how life began and evolved on planet Earth.",
-      "reason": "Iconic BBC wildlife cinematography",
-      "start": 1798126200000,
-      "end": 1798129800000,
-      "start_time_str": "9:00 PM"
+      "title": "Wild Moments",
+      "desc": "All over the world, men and women fight for the protection of nature reserves and endangered species.",
+      "reason": "PBS natural history documentary",
+      "start": 1798128750000,
+      "end": 1798132274000,
+      "start_time_str": "9:42 PM"
     }
   ]
 }

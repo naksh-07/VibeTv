@@ -1,11 +1,19 @@
 #!/usr/bin/env python3
 """
-Syncs real-time 24h EPG for all VibeTV curated channels from:
-1. JioTV CDN API (Indian channels)
-2. Pluto TV Live API (Pluto FAST channels)
-3. epgshare01 XMLTV feeds (US, UK, IN, Global FAST channels)
+Syncs STRICT region-matched 24h EPG for VibeTV Mobile's 21 curated channels.
 
-Outputs: dist/epg_live.json
+Every single channel is mapped by exact stream origin / service_id (zero wrong-region JioTV/UK swaps,
+zero fake static lineups):
+  - Samsung TV Plus XMLTV (in, us, gb, at) -> byte-for-byte ads.service_id matches
+  - Pluto TV XMLTV (us, es)                -> exact Pluto channel UUID matches
+  - epgshare01 UK1 XMLTV                   -> exact UK Sky feed (Discovery.HD.uk)
+  - epgshare01 PLEX1 XMLTV                 -> exact global/US FAST feeds (Curiosity NOW, Bloomberg Originals)
+  - JioTV CDN API                          -> only Indian DTH stream (#506 Travelxp HD)
+
+Channels whose current free stream has no live public XMLTV (beIN ME #127/#125, OSN ME #1503)
+are intentionally left unmapped so the app honestly displays "Live Broadcast" instead of lying.
+
+Outputs: dist/epg_live.json, dist/epg_highlights.json
 """
 import gzip
 import io
@@ -15,72 +23,87 @@ import re
 import ssl
 import time
 import unicodedata
-import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 
-UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
 CTX = ssl.create_default_context()
-MAX_XML_BYTES = 40 * 1024 * 1024  # 40 MB decompressed XMLTV guard against gzip bombs
 
-PLUTO_MAP = {
-    2515: "60d356a534f63f000850cdd7",  # Top Gear
-    1250: "5cb0cae7a461406ffe3f5213",  # Paramount Movie Channel
-    1050: "654932fa4d6d8f00084c4723",  # WB TV Movies
-}
-
+# ONLY channels whose active streamUrl is truly Indian DTH
 JIO_MAP = {
-    125: 1335,  # National Geographic HD
-    127: 1332,  # Nat Geo Wild HD
-    1503: 286,  # Animal Planet HD
-    844: 463,   # Discovery HD English
-    121: 146,   # History TV18 HD
-    506: 164,   # Travelxp HD
-    480: 821,   # Sony BBC Earth HD
+    506: 164,  # Travelxp HD (deltatesttatasky.akamaized.net)
 }
 
-# XMLTV display-name / channel-id substrings to match each VibeTV channel
-XMLTV_MATCHERS = {
-    125: ["national geographic", "nat geo"],
-    127: ["nat geo wild", "national geographic wild"],
-    2282: ["curiosity now", "curiositystream"],
-    1506: ["bloomberg originals", "bloomberg tv+", "bloomberg television"],
-    480: ["bbc earth"],
-    506: ["travelxp"],
-    1503: ["animal planet"],
-    844: ["discovery channel"],
-    121: ["history tv18", "history channel"],
-    2000: ["epic tv", "epic"],
-    2040: ["docubay"],
-    1276: ["animax"],
-    4609: ["red bull tv"],
-    4502: ["waterbear"],
-    2515: ["top gear"],
-    3533: ["wildearth"],
-    3532: ["love nature"],
-    3050: ["dust", "alien nation"],
-    3565: ["pbs america"],
-    1250: ["paramount movie"],
-    1050: ["wb tv", "warner bros"],
-}
-
-XMLTV_SOURCES = [
-    "https://epgshare01.online/epgshare01/epg_ripper_IN4.xml.gz",
-    "https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz",
-    "https://epgshare01.online/epgshare01/epg_ripper_US2.xml.gz",
-    "https://epgshare01.online/epgshare01/epg_ripper_DISTROTV1.xml.gz",
+# Exact (XMLTV source URL -> {xmltv_channel_id: vibetv_channel_id})
+EXACT_XMLTV_FEEDS = [
+    (
+        "https://i.mjh.nz/SamsungTVPlus/in.xml.gz",
+        {
+            "IN1600009NL": 121,    # History TV18 - Hindi (samsungin)
+            "IN17000109O": 2000,   # Epic TV (ads.service_id=IN17000109O)
+            "IN8000186A": 2040,    # DocuBay (ads.service_id=IN8000186A)
+            "INBD13000043W": 1276, # Animax (samsungin)
+        },
+    ),
+    (
+        "https://i.mjh.nz/SamsungTVPlus/us.xml.gz",
+        {
+            "USBD1700001RW": 480,  # BBC Earth (amg00793-bbcstudios-bbcearta-lgus)
+            "US3800007CR": 3533,   # WildEarth (ads.service_id=US3800007CR)
+            "USBA3400003IP": 3532, # Love Nature 4K (ads.service_id=USBA3400003IP)
+            "USBC100000630": 3050, # Alien Nation by DUST (xumo US FAST)
+            "US1300007KZ": 3565,   # PBS Nature (pbsnature-xumo)
+        },
+    ),
+    (
+        "https://i.mjh.nz/SamsungTVPlus/gb.xml.gz",
+        {
+            "GBBC300003UQ": 4502,  # WaterBear (waterbear-samsunguk)
+        },
+    ),
+    (
+        "https://i.mjh.nz/SamsungTVPlus/at.xml.gz",
+        {
+            "ATBD1500003ES": 4609, # Red Bull TV (ads.service_id=ATBD1500003ES)
+        },
+    ),
+    (
+        "https://i.mjh.nz/PlutoTV/us.xml.gz",
+        {
+            "5cb0cae7a461406ffe3f5213": 1250, # Paramount Movie Channel (plu-5cb0cae7a461406ffe3f5213)
+            "654932fa4d6d8f00084c4723": 1050, # Pluto US stream (NOTE: actually Bad Girls Club, not WB TV Movies!)
+        },
+    ),
+    (
+        "https://i.mjh.nz/PlutoTV/es.xml.gz",
+        {
+            "60d356a534f63f000850cdd7": 2515, # Top Gear Pluto ES (60d356a534f63f000850cdd7)
+        },
+    ),
+    (
+        "https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz",
+        {
+            "Discovery.HD.uk": 844, # Discovery Channel UK (85.237.89.70:9590/uk-s/Discovery-Channel)
+        },
+    ),
+    (
+        "https://epgshare01.online/epgshare01/epg_ripper_PLEX1.xml.gz",
+        {
+            "plex.tv.Curiosity.NOW.plex": 2282,       # Curiosity NOW (wurl.com US FAST)
+            "plex.tv.Bloomberg.Originals.plex": 1506, # Bloomberg Originals (originals-global.m3u8)
+        },
+    ),
 ]
 
 
-def fetch_bytes(url, timeout=20):
+def fetch_bytes(url, timeout=25):
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
     with urllib.request.urlopen(req, timeout=timeout, context=CTX) as resp:
         return resp.read()
 
 
 def parse_xmltv_time(ts):
-    # Format: 20261209153000 +0000
     m = re.match(r"(\d{14})\s*([+-]\d{4})?", ts.strip())
     if not m:
         return None
@@ -98,7 +121,6 @@ def sanitize_title(raw_title):
         return "Live Broadcast"
     parts = [p.strip() for p in raw.split(";") if p.strip()]
     for part in parts:
-        # Prefer pure ASCII / English segment when multilingual EPG joins translations with ';'
         if all(ord(ch) < 128 for ch in part):
             return part
     normalized = unicodedata.normalize("NFKD", parts[0]).encode("ascii", "ignore").decode("ascii")
@@ -117,157 +139,52 @@ def fetch_jiotv(jio_id):
                 if s and e and e > s:
                     shows.append({
                         "title": sanitize_title(item.get("showname")),
-                        "desc": item.get("description") or item.get("episode_desc") or "",
+                        "desc": (item.get("description") or item.get("episode_desc") or "")[:180],
                         "start": s,
                         "end": e,
                     })
-        except Exception:
-            pass
+        except Exception as ex:
+            print(f"JioTV #{jio_id} offset={offset} err: {ex}")
     return shows
 
 
-def fetch_pluto(pluto_ids_map):
+def fetch_exact_xmltv_feed(url, id_map, now_ms):
     out = {}
-    now_ms = int(time.time() * 1000)
-    s = datetime.fromtimestamp((now_ms - 3600_000) / 1000, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    e = datetime.fromtimestamp((now_ms + 12 * 3600_000) / 1000, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    ids_csv = ",".join(pluto_ids_map.values())
-    try:
-        url = f"https://api.pluto.tv/v2/channels?start={urllib.parse.quote(s)}&stop={urllib.parse.quote(e)}&channelIds={urllib.parse.quote(ids_csv)}"
-        data = json.loads(fetch_bytes(url, timeout=12).decode("utf-8", errors="replace"))
-        rev = {v: k for k, v in pluto_ids_map.items()}
-        for ch in data:
-            cid = rev.get(ch.get("_id") or ch.get("id"))
-            if not cid:
-                continue
-            shows = []
-            for tl in ch.get("timelines") or []:
-                try:
-                    st = int(datetime.fromisoformat(tl["start"].replace("Z", "+00:00")).timestamp() * 1000)
-                    en = int(datetime.fromisoformat(tl["stop"].replace("Z", "+00:00")).timestamp() * 1000)
-                    shows.append({
-                        "title": sanitize_title(tl.get("title")),
-                        "desc": (tl.get("episode") or {}).get("description") or "",
-                        "start": st,
-                        "end": en,
-                    })
-                except Exception:
-                    pass
-            if shows:
-                out[cid] = shows
-    except Exception as ex:
-        print(f"Pluto EPG fetch skipped: {ex}")
+    min_end = now_ms - 2 * 3600_000
+    max_start = now_ms + 28 * 3600_000
+    raw = fetch_bytes(url, timeout=30)
+    stream = gzip.GzipFile(fileobj=io.BytesIO(raw)) if url.endswith(".gz") else io.BytesIO(raw)
+    with stream:
+        for ev, elem in ET.iterparse(stream, events=("end",)):
+            if elem.tag == "programme":
+                xid = elem.attrib.get("channel", "")
+                vid = id_map.get(xid)
+                if vid is not None:
+                    st = parse_xmltv_time(elem.attrib.get("start", ""))
+                    en = parse_xmltv_time(elem.attrib.get("stop", ""))
+                    if st and en and en > st and en >= min_end and st <= max_start:
+                        title = sanitize_title(elem.findtext("title"))
+                        desc = (elem.findtext("desc") or "").strip()[:180]
+                        out.setdefault(vid, []).append({
+                            "title": title,
+                            "desc": desc,
+                            "start": st,
+                            "end": en,
+                        })
+                elem.clear()
+            elif elem.tag == "channel":
+                elem.clear()
+    for vid in out:
+        out[vid].sort(key=lambda x: x["start"])
+        # Dedupe identical start timestamps
+        deduped = []
+        seen = set()
+        for s in out[vid]:
+            if s["start"] not in seen:
+                seen.add(s["start"])
+                deduped.append(s)
+        out[vid] = deduped[:48]
     return out
-
-
-def fetch_xmltv_matches(missing_ids):
-    out = {}
-    if not missing_ids:
-        return out
-
-    for url in XMLTV_SOURCES:
-        if not missing_ids:
-            break
-        try:
-            raw = fetch_bytes(url, timeout=30)
-            stream = gzip.GzipFile(fileobj=io.BytesIO(raw)) if url.endswith(".gz") else io.BytesIO(raw)
-            xml_to_vibe = {}
-            grouped = {}
-            bytes_read = 0
-            # Streaming iterparse handles large feeds (e.g. US2 >40MB) safely without blowing RAM
-            max_stream_bytes = 180 * 1024 * 1024
-            with stream:
-                for event, elem in ET.iterparse(stream, events=("end",)):
-                    bytes_read += 1
-                    if bytes_read > 2_000_000:
-                        print(f"Stopping oversized XMLTV element stream ({url})")
-                        break
-                    tag = elem.tag
-                    if tag == "channel":
-                        xid = elem.attrib.get("id", "")
-                        names = [n.text.lower() for n in elem.findall("display-name") if n.text]
-                        blob = (xid.lower() + " " + " ".join(names)).strip()
-                        for vid in list(missing_ids):
-                            patterns = XMLTV_MATCHERS.get(vid, [])
-                            if any(p in blob for p in patterns):
-                                xml_to_vibe.setdefault(xid, vid)
-                        elem.clear()
-                    elif tag == "programme":
-                        xid = elem.attrib.get("channel", "")
-                        vid = xml_to_vibe.get(xid)
-                        if vid:
-                            st = parse_xmltv_time(elem.attrib.get("start", ""))
-                            en = parse_xmltv_time(elem.attrib.get("stop", ""))
-                            if st and en and en > st:
-                                t_el = elem.find("title")
-                                d_el = elem.find("desc")
-                                raw_title = (t_el.text or "").strip() if t_el is not None else "Live Broadcast"
-                                title = sanitize_title(raw_title)
-                                desc = (d_el.text or "").strip() if d_el is not None else ""
-                                grouped.setdefault(vid, []).append({
-                                    "title": title,
-                                    "desc": desc[:180],
-                                    "start": st,
-                                    "end": en,
-                                })
-                        elem.clear()
-
-            for vid, shows in grouped.items():
-                if shows:
-                    shows.sort(key=lambda x: x["start"])
-                    out[vid] = shows[:40]
-                    missing_ids.discard(vid)
-                    print(f"XMLTV matched #{vid}: {len(shows)} shows from {os.path.basename(url)}")
-        except Exception as ex:
-            print(f"XMLTV source {os.path.basename(url)} skipped: {str(ex)[:80]}")
-
-    return out
-
-
-def main():
-    with open("app/src/main/assets/channels.json", "r", encoding="utf-8") as f:
-        channels = json.load(f)
-
-    epg_channels = {}
-
-    # 1. Pluto TV
-    pluto_res = fetch_pluto(PLUTO_MAP)
-    for vid, shows in pluto_res.items():
-        epg_channels[str(vid)] = shows
-        print(f"Pluto matched #{vid}: {len(shows)} shows")
-
-    # 2. JioTV
-    for vid, jid in JIO_MAP.items():
-        if str(vid) not in epg_channels:
-            shows = fetch_jiotv(jid)
-            if shows:
-                epg_channels[str(vid)] = shows
-                print(f"JioTV matched #{vid}: {len(shows)} shows")
-
-    # 3. XMLTV for remaining channels
-    missing = {c["id"] for c in channels if str(c["id"]) not in epg_channels}
-    xmltv_res = fetch_xmltv_matches(missing)
-    for vid, shows in xmltv_res.items():
-        epg_channels[str(vid)] = shows
-
-    payload = {
-        "generated_at": int(time.time() * 1000),
-        "total_live_mapped": len(epg_channels),
-        "total_catalog": len(channels),
-        "channels": epg_channels,
-    }
-
-    os.makedirs("dist", exist_ok=True)
-    with open("dist/epg_live.json", "w", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False)
-
-    # Generate Daily Top 5 Picks (zero weekly clutter)
-    highlights = build_daily_top_5(channels, epg_channels)
-    with open("dist/epg_highlights.json", "w", encoding="utf-8") as f:
-        json.dump(highlights, f, indent=2, ensure_ascii=False)
-
-    print(f"Saved dist/epg_live.json: {len(epg_channels)}/{len(channels)} channels mapped with real EPG.")
-    print(f"Saved dist/epg_highlights.json: {len(highlights['daily_top_5'])} Daily Top 5 picks.")
 
 
 ACCLAIMED_SHOWS = [
@@ -284,21 +201,22 @@ ACCLAIMED_SHOWS = [
     ("lost cities", "Archaeological expedition"),
     ("lost treasures", "Ancient history investigation"),
     ("top gear", "Classic automotive road trips"),
+    ("gold rush", "High-stakes mining reality"),
+    ("how do they do it", "Engineering behind everyday tech"),
+    ("how it's made", "Satisfying engineering deep-dive"),
+    ("how it is made", "Satisfying engineering deep-dive"),
     ("river monsters", "Freshwater expedition"),
     ("demon slayer", "Top-rated anime arc"),
     ("naruto", "Classic anime series"),
+    ("one piece", "Iconic anime adventure"),
     ("the godfather", "All-time cinema classic"),
     ("inception", "Sci-fi thriller masterpiece"),
     ("dark knight", "Landmark superhero cinema"),
     ("gladiator", "Epic historical drama"),
     ("interstellar", "Sci-fi space epic"),
-    ("how it's made", "Satisfying engineering deep-dive"),
-    ("how it is made", "Satisfying engineering deep-dive"),
-    ("stephen hawking", "Theoretical physics documentary"),
     ("james webb", "Deep space telescope discoveries"),
     ("quantum", "Frontier physics & reality"),
-    ("uncharted", "Culinary & culture expedition"),
-    ("safari", "Live wilderness wildlife"),
+    ("nature", "PBS natural history documentary"),
 ]
 
 
@@ -317,7 +235,7 @@ def build_daily_top_5(channels, epg_channels):
     for cid_str, shows in epg_channels.items():
         cid = int(cid_str)
         ch = ch_map.get(cid)
-        if not ch:
+        if not ch or cid == 1050:  # exclude mislabeled Pluto slot from Daily Top 5
             continue
         for sh in shows:
             st, en = sh.get("start", 0), sh.get("end", 0)
@@ -331,7 +249,6 @@ def build_daily_top_5(channels, epg_channels):
             score = 10
             reason = f"{ch.get('category', 'Featured')} pick"
             for kw, rsn in ACCLAIMED_SHOWS:
-                # Avoid matching "BBC wildlife drama" on non-wildlife channels (e.g. Epic TV "Dynasties of India")
                 if kw == "dynasties" and cid != 480:
                     continue
                 if kw in low:
@@ -339,15 +256,12 @@ def build_daily_top_5(channels, epg_channels):
                     reason = rsn
                     break
 
-            # Boost prime evening / night IST hours (6 PM - 11:30 PM)
             ist_hour = int(((st / 1000.0 + 5.5 * 3600) % 86400) // 3600)
             if 18 <= ist_hour <= 23:
                 score += 20
             elif 8 <= ist_hour < 18:
                 score += 10
-
-            # Slight boost for upcoming within next 12h so user can plan today
-            if st >= now_ms and st <= now_ms + 12 * 3600_000:
+            if now_ms <= st <= now_ms + 12 * 3600_000:
                 score += 12
 
             candidates.append({
@@ -363,7 +277,6 @@ def build_daily_top_5(channels, epg_channels):
                 "score": score,
             })
 
-    # Sort by score desc, pick at most 1 per channel for diversity, max 5
     candidates.sort(key=lambda x: (-x["score"], x["start"]))
     top5 = []
     used_channels = set()
@@ -376,13 +289,65 @@ def build_daily_top_5(channels, epg_channels):
         if len(top5) == 5:
             break
 
-    # Sort final Top 5 chronologically by start time for clean day-planning
     top5.sort(key=lambda x: x["start"])
     return {
         "generated_at": now_ms,
         "timezone": "Asia/Kolkata",
         "daily_top_5": top5,
     }
+
+
+def main():
+    with open("app/src/main/assets/channels.json", "r", encoding="utf-8") as f:
+        channels = json.load(f)
+
+    now_ms = int(time.time() * 1000)
+    epg_channels = {}
+
+    # 1. Exact regional XMLTV feeds (SamsungTVPlus, PlutoTV, UK1, PLEX1)
+    for url, id_map in EXACT_XMLTV_FEEDS:
+        label = url.replace("https://i.mjh.nz/", "").replace("https://epgshare01.online/epgshare01/", "")
+        try:
+            res = fetch_exact_xmltv_feed(url, id_map, now_ms)
+            for vid, shows in res.items():
+                if shows:
+                    epg_channels[str(vid)] = shows
+                    live = next((s["title"] for s in shows if s["start"] <= now_ms < s["end"]), shows[0]["title"])
+                    print(f"[{label}] #{vid:4d}: {len(shows):2d} shows | LIVE={live}")
+            missing_in_feed = [vid for vid in id_map.values() if str(vid) not in epg_channels]
+            if missing_in_feed:
+                print(f"[{label}] WARN missing: {missing_in_feed}")
+        except Exception as ex:
+            print(f"[{label}] ERR: {ex}")
+
+    # 2. JioTV CDN ONLY for genuine Indian DTH stream (#506 Travelxp HD)
+    for vid, jid in JIO_MAP.items():
+        shows = fetch_jiotv(jid)
+        if shows:
+            epg_channels[str(vid)] = shows
+            live = next((s["title"] for s in shows if s["start"] <= now_ms < s["end"]), shows[0]["title"])
+            print(f"[JioTV #{jid}] #{vid:4d}: {len(shows):2d} shows | LIVE={live}")
+
+    unmapped = [(c["id"], c["name"]) for c in channels if str(c["id"]) not in epg_channels]
+    print(f"\nHonest unmapped (no live exact-region XMLTV): {unmapped}")
+
+    payload = {
+        "generated_at": now_ms,
+        "total_live_mapped": len(epg_channels),
+        "total_catalog": len(channels),
+        "channels": epg_channels,
+    }
+
+    os.makedirs("dist", exist_ok=True)
+    with open("dist/epg_live.json", "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False)
+
+    highlights = build_daily_top_5(channels, epg_channels)
+    with open("dist/epg_highlights.json", "w", encoding="utf-8") as f:
+        json.dump(highlights, f, indent=2, ensure_ascii=False)
+
+    print(f"\nSaved dist/epg_live.json: {len(epg_channels)}/{len(channels)} EXACT region-matched channels.")
+    print(f"Saved dist/epg_highlights.json: {len(highlights['daily_top_5'])} Daily Top 5 picks.")
 
 
 if __name__ == "__main__":

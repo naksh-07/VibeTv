@@ -5,46 +5,16 @@
  */
 
 export const JIO_CHANNEL_MAP = {
-  125: 1335, // National Geographic HD (Real Jio Infotainment ID)
-  127: 1332, // Nat Geo Wild HD (Real Jio Infotainment ID)
-  1503: 286, // Animal Planet HD English (Real Jio Infotainment ID)
-  844: 463,  // Discovery HD English (Real Jio Infotainment ID)
-  279: 568,  // Discovery Science English (Real Jio Infotainment ID)
-  121: 146,  // History TV18 HD (Real Jio Infotainment ID)
-  480: 821,  // Sony BBC Earth HD (Real Jio Infotainment ID)
-  506: 164,  // Travelxp HD (Real Jio Lifestyle ID)
-  158: 561,  // Food Food (Real Jio Lifestyle ID)
-  505: 560,  // GOOD TiMES (Real Jio Lifestyle ID)
-  8001: 144, // Sony SAB (Tata Play)
-  // 8002: Star Movies Select HD removed from Jio map (550 returned kids show "Titoo")
-  8003: 184, // Sony MAX HD (Tata Play)
-  8004: 144, // Colors HD (Tata Play)
-  8005: 188, // Star Gold 2 HD (Tata Play)
-  8006: 260, // Sony Sports TEN 3 (Tata Play)
-  8007: 561, // Star Sports Select 1 HD (Tata Play)
-  8008: 142, // Zee TV (Tata Play)
-  8009: 143, // Sony SET HD (Tata Play)
-  8010: 501, // Cartoon Network (Tata Play)
-  8011: 502, // Pogo (Tata Play)
-  8012: 494, // Nick (Tata Play)
-  8013: 496, // Disney International (Tata Play)
-  8014: 196, // Movies Now HD (Tata Play)
-  845: 481,  // Discovery Channel Hindi
-  1504: 286, // Animal Planet Hindi
-  8018: 184, // TLC Hindi
-  8019: 834, // Investigation Discovery
-  8021: 648, // Cartoon Network HD
-  8022: 125, // National Geographic India HD
-  8023: 651, // Hungama TV
-  8024: 652, // Sony YAY!
-  8025: 460, // Star Sports 1 HD
-  8026: 142  // B4U Movies
+  // STRICT REGION-MATCHED ONLY: #506 Travelxp HD is the only active Indian DTH stream (deltatesttatasky).
+  // #125/#127 (beIN ME), #1503 (OSN ME), #844 (UK Sky), #480 (LG US FAST), #121 (Samsung IN FAST)
+  // must NEVER pull wrong-region JioTV India schedules!
+  506: 164   // Travelxp HD (Real Jio Lifestyle ID)
 };
 
 export const PLUTO_CHANNEL_MAP = {
-  2515: "60d356a534f63f000850cdd7", // Top Gear
-  1250: "5cb0cae7a461406ffe3f5213", // Paramount Movie Channel
-  1050: "654932fa4d6d8f00084c4723"  // WB TV Movies
+  2515: "60d356a534f63f000850cdd7", // Top Gear (Pluto ES)
+  1250: "5cb0cae7a461406ffe3f5213", // Paramount Movie Channel (Pluto US)
+  1050: "654932fa4d6d8f00084c4723"  // Pluto US (actually Bad Girls Club)
 };
 
 export const GENRE_LINEUPS = {

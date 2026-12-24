@@ -377,7 +377,7 @@ test("GET /v1/epg/now-next merges live JioTV CDN EPG when available and falls ba
 
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url, opts) => {
-    if (typeof url === "string" && url.includes("jiotv.data.cdn.jio.com") && url.includes("channel_id=821")) {
+    if (typeof url === "string" && url.includes("jiotv.data.cdn.jio.com") && url.includes("channel_id=164")) {
       return new Response(JSON.stringify(mockJioLive), {
         status: 200,
         headers: { "Content-Type": "application/json" }
@@ -397,13 +397,13 @@ test("GET /v1/epg/now-next merges live JioTV CDN EPG when available and falls ba
     assert.equal(res.status, 200);
     const data = await res.json();
 
-    // 1. Channel 480 (Sony BBC Earth HD with Jio ID 843) should receive the live data
-    const earth = data.channels["480"];
-    assert.ok(earth);
-    assert.equal(earth.current.title, "LIVE Special: Planet Earth Wonders");
-    assert.equal(earth.next.title, "Dynasties: Wild Kingdoms");
-    assert.equal(earth.current.poster_url, "https://jiotv.data.cdn.jio.com/dare_images/shows/planet_earth_special.jpg");
-    assert.equal(earth.current.progress, 25); // 15 mins into 60 mins = 25%
+    // 1. Channel 506 (Travelxp HD - only true Indian DTH stream, Jio ID 164) should receive the live data
+    const travelxp = data.channels["506"];
+    assert.ok(travelxp);
+    assert.equal(travelxp.current.title, "LIVE Special: Planet Earth Wonders");
+    assert.equal(travelxp.next.title, "Dynasties: Wild Kingdoms");
+    assert.equal(travelxp.current.poster_url, "https://jiotv.data.cdn.jio.com/dare_images/shows/planet_earth_special.jpg");
+    assert.equal(travelxp.current.progress, 25); // 15 mins into 60 mins = 25%
 
     // 2. All 13 channels must still have valid rolling schedules (100% coverage)
     assert.equal(data.total_channels, 21);
