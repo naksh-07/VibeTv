@@ -1268,7 +1268,8 @@ class MobilePlayerActivity : AppCompatActivity() {
 
 
 
-        gestureOverlay.showChannelZap(channel.id, channel.name)
+        // playerTuningBackdrop already displays the crisp logo + channel name on channel open/zap;
+        // skipping redundant center zap pill prevents visual overlap.
 
         updateFavoriteButtonState(favoritesManager.isFavorite(channel.id))
 
