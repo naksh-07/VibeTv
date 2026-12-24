@@ -1,17 +1,28 @@
 {
-  "generated_at": 1798133680136,
+  "generated_at": 1798143436542,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
     {
-      "channel_id": 3532,
-      "channel_name": "Love Nature 4K",
+      "channel_id": 4502,
+      "channel_name": "WaterBear",
       "language": "eng",
-      "title": "HF_A01054875U",
-      "desc": "Love Nature 4K US",
+      "title": "Escape to Nature S01E31",
+      "desc": "Short Description",
       "reason": "PBS natural history documentary",
-      "start": 1798131630000,
-      "end": 1798135072000,
-      "start_time_str": "10:30 PM"
+      "start": 1798144041000,
+      "end": 1798145021000,
+      "start_time_str": "1:57 AM"
+    },
+    {
+      "channel_id": 3565,
+      "channel_name": "NOVA / PBS",
+      "language": "eng",
+      "title": "The Alps",
+      "desc": "Enjoy the Alps in spring and summertime as newborn animals grow up. From NATURE.",
+      "reason": "PBS natural history documentary",
+      "start": 1798155921000,
+      "end": 1798159708000,
+      "start_time_str": "5:15 AM"
     },
     {
       "channel_id": 2515,
@@ -20,20 +31,20 @@
       "title": "Top Gear",
       "desc": "Desde deslizarse por las pistas de carreras en superdeportivos relucientes hasta comprar una vieja chatarra para un plácido viaje por carret",
       "reason": "Classic automotive road trips",
-      "start": 1798134231000,
-      "end": 1798136031000,
-      "start_time_str": "11:13 PM"
+      "start": 1798166631000,
+      "end": 1798168431000,
+      "start_time_str": "8:13 AM"
     },
     {
-      "channel_id": 4502,
-      "channel_name": "WaterBear",
+      "channel_id": 844,
+      "channel_name": "Discovery HD",
       "language": "eng",
-      "title": "Escape to Nature S01E26",
-      "desc": "Short Description",
+      "title": "Wheeler Dealers World Tour",
+      "desc": "Citroen CX. In rural France, Mike and Elvis find an iconic Citroen CX that's lost its signature 'magic-carpet-ride' suspension and needs a t",
       "reason": "PBS natural history documentary",
-      "start": 1798139141000,
-      "end": 1798140121000,
-      "start_time_str": "12:35 AM"
+      "start": 1798178400000,
+      "end": 1798182000000,
+      "start_time_str": "11:30 AM"
     },
     {
       "channel_id": 1506,
@@ -45,17 +56,6 @@
       "start": 1798201800000,
       "end": 1798203600000,
       "start_time_str": "6:00 PM"
-    },
-    {
-      "channel_id": 844,
-      "channel_name": "Discovery HD",
-      "language": "eng",
-      "title": "How It's Made",
-      "desc": "Find out how lighters, fossils, hockey pucks and high-pressure cylinders are made, as more everyday items are put under the microscope.",
-      "reason": "Satisfying engineering deep-dive",
-      "start": 1798210800000,
-      "end": 1798212600000,
-      "start_time_str": "8:30 PM"
     }
   ]
 }
