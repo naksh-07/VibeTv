@@ -331,6 +331,7 @@ class DvrRecordingService : Service() {
         fun ensureChannel(context: Context) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val mgr = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                try { mgr.deleteNotificationChannel(CHANNEL_ID) } catch (_: Exception) {}
                 if (mgr.getNotificationChannel(CHANNEL_ID_ONGOING) == null) {
                     mgr.createNotificationChannel(
                         NotificationChannel(

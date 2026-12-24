@@ -420,7 +420,11 @@ class HomeActivity : AppCompatActivity() {
             }
         }
 
-        llHomeSearchWrap.visibility = if (tab == TAB_LIBRARY) View.GONE else View.VISIBLE
+        llHomeSearchWrap.visibility = when {
+            tab == TAB_LIBRARY && AppleUi.isLandscape(this) -> View.INVISIBLE
+            tab == TAB_LIBRARY -> View.GONE
+            else -> View.VISIBLE
+        }
         llHomeLiveFilterBar.visibility = if (tab == TAB_LIVE) View.VISIBLE else View.GONE
 
         val showView: View = when (tab) {
@@ -511,23 +515,25 @@ class HomeActivity : AppCompatActivity() {
             return
         }
 
+        val isRealTitle: (String?) -> Boolean = { t ->
+            !t.isNullOrBlank() &&
+                !t.equals("Live Broadcast", true) &&
+                !t.startsWith("Upcoming Program", true)
+        }
         val liveFav = allChannels.firstOrNull { ch ->
-            ch.id in favIds && schedules[ch.id]?.current?.title?.let {
-                it.isNotBlank() && !it.equals("Live Broadcast", true)
-            } == true
+            ch.id in favIds && isRealTitle(schedules[ch.id]?.current?.title)
         } ?: allChannels.firstOrNull { ch ->
-            schedules[ch.id]?.current?.title?.let {
-                it.isNotBlank() && !it.equals("Live Broadcast", true)
-            } == true
+            isRealTitle(schedules[ch.id]?.current?.title)
         } ?: allChannels.firstOrNull()
 
         if (liveFav != null) {
             val show = schedules[liveFav.id]?.current?.title
+            val realShow = isRealTitle(show)
             val windDown = isWindDownTime()
             pickOneChannelId = liveFav.id
             tvPickOneLabel.text = if (windDown) "CALM EVENING PICK" else "DON'T SCROLL — JUST WATCH"
-            tvPickOneTitle.text = if (!show.isNullOrBlank() && !show.equals("Live Broadcast", true)) show else liveFav.name
-            tvPickOneSub.text = if (!show.isNullOrBlank() && !show.equals("Live Broadcast", true)) {
+            tvPickOneTitle.text = if (realShow) show else liveFav.name
+            tvPickOneSub.text = if (realShow) {
                 "${liveFav.name} · live right now"
             } else {
                 "${liveFav.name} · ${liveFav.category}"
