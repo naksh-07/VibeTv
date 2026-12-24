@@ -1,7 +1,18 @@
 {
-  "generated_at": 1798110825717,
+  "generated_at": 1798133680136,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
+    {
+      "channel_id": 3532,
+      "channel_name": "Love Nature 4K",
+      "language": "eng",
+      "title": "HF_A01054875U",
+      "desc": "Love Nature 4K US",
+      "reason": "PBS natural history documentary",
+      "start": 1798131630000,
+      "end": 1798135072000,
+      "start_time_str": "10:30 PM"
+    },
     {
       "channel_id": 2515,
       "channel_name": "Top Gear",
@@ -9,53 +20,42 @@
       "title": "Top Gear",
       "desc": "Desde deslizarse por las pistas de carreras en superdeportivos relucientes hasta comprar una vieja chatarra para un plácido viaje por carret",
       "reason": "Classic automotive road trips",
-      "start": 1798116231000,
-      "end": 1798118031000,
-      "start_time_str": "6:13 PM"
+      "start": 1798134231000,
+      "end": 1798136031000,
+      "start_time_str": "11:13 PM"
     },
     {
-      "channel_id": 2000,
-      "channel_name": "Epic TV",
-      "language": "hin",
-      "title": "RAJA RASOI AUR ANDAAZ ANOKHA",
-      "desc": "After the resounding success of the first two seasons, EPIC Channel presents a revamped avatar of its Raja Rasoi series. EPIC Channel's Raja",
-      "reason": "Indian royal culinary history",
-      "start": 1798120805000,
-      "end": 1798122606000,
-      "start_time_str": "7:30 PM"
+      "channel_id": 4502,
+      "channel_name": "WaterBear",
+      "language": "eng",
+      "title": "Escape to Nature S01E26",
+      "desc": "Short Description",
+      "reason": "PBS natural history documentary",
+      "start": 1798139141000,
+      "end": 1798140121000,
+      "start_time_str": "12:35 AM"
+    },
+    {
+      "channel_id": 1506,
+      "channel_name": "Bloomberg Originals",
+      "language": "eng",
+      "title": "Quantum Marketing",
+      "desc": "Airbnb Chief Experience Officer Hiroki Asai explains how the company seeks to drive deeper brand engagement through real-world experiences.",
+      "reason": "Frontier physics & reality",
+      "start": 1798201800000,
+      "end": 1798203600000,
+      "start_time_str": "6:00 PM"
     },
     {
       "channel_id": 844,
       "channel_name": "Discovery HD",
       "language": "eng",
       "title": "How It's Made",
-      "desc": "Find out how halogen bulbs, cellulose insulation, aluminium ladders and bamboo fly rods are made, as more items are put under the microscope",
+      "desc": "Find out how lighters, fossils, hockey pucks and high-pressure cylinders are made, as more everyday items are put under the microscope.",
       "reason": "Satisfying engineering deep-dive",
-      "start": 1798124400000,
-      "end": 1798126200000,
+      "start": 1798210800000,
+      "end": 1798212600000,
       "start_time_str": "8:30 PM"
-    },
-    {
-      "channel_id": 3565,
-      "channel_name": "NOVA / PBS",
-      "language": "eng",
-      "title": "The Alps",
-      "desc": "Enjoy the Alps in spring and summertime as newborn animals grow up. From NATURE.",
-      "reason": "PBS natural history documentary",
-      "start": 1798126016000,
-      "end": 1798129684000,
-      "start_time_str": "8:56 PM"
-    },
-    {
-      "channel_id": 4502,
-      "channel_name": "WaterBear",
-      "language": "eng",
-      "title": "Wild Moments",
-      "desc": "All over the world, men and women fight for the protection of nature reserves and endangered species.",
-      "reason": "PBS natural history documentary",
-      "start": 1798128750000,
-      "end": 1798132274000,
-      "start_time_str": "9:42 PM"
     }
   ]
 }
