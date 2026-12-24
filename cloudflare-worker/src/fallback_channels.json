@@ -448,7 +448,7 @@
     "name": "NOVA / PBS",
     "category": "Science & Exploration",
     "description": "Hardcore science, technology, climate, and PBS Digital Studios documentaries",
-    "streamUrl": "https://dai.google.com/linear/hls/event/RDmbn03GRCOLNG1eetEKhg/master.m3u8",
+    "streamUrl": "https://amg01597-wnetnewyorkpubl-pbsnature-xumo-8xorq.amagi.tv/playlist.m3u8",
     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/PBS_America_2022.svg/500px-PBS_America_2022.svg.png",
     "country": "US",
     "language": "eng",
@@ -458,7 +458,6 @@
     "channel_id": "PBSAmerica.us",
     "tvgId": "PBSAmerica.us",
     "backupUrls": [
-      "https://amg01597-wnetnewyorkpubl-pbsnature-xumo-8xorq.amagi.tv/playlist.m3u8",
       "https://amg02333-pbs-amg02333c11-firetv-us-4242.playouts.now.amagi.tv/playlist.m3u8"
     ],
     "isHealthy": true,
