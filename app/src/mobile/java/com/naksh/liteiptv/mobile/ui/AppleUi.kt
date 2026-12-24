@@ -208,6 +208,7 @@ object AppleUi {
         onAction: (() -> Unit)?
     ) {
         mainHandler.post {
+            if (!root.isAttachedToWindow) return@post
             dismissRunnable?.let { mainHandler.removeCallbacks(it) }
             activeBannerRef?.get()?.let { old ->
                 (old.parent as? ViewGroup)?.removeView(old)

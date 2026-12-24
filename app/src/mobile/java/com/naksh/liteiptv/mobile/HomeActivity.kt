@@ -165,8 +165,14 @@ class HomeActivity : AppCompatActivity() {
         }
 
         val favCount = favoritesManager.getFavoriteCount(allChannels)
-        activeFilter = if (favCount > 0) "favorites" else "all"
-        picksFavoritesOnly = favCount > 0
+        activeFilter = savedInstanceState?.getString("active_filter")
+            ?: if (favCount > 0) "favorites" else "all"
+        picksFavoritesOnly = savedInstanceState?.getBoolean("picks_fav_only", favCount > 0) ?: (favCount > 0)
+        searchQuery = savedInstanceState?.getString("search_query").orEmpty()
+        if (searchQuery.isNotEmpty()) {
+            etHomeSearch.setText(searchQuery)
+            ivHomeClearSearch.visibility = View.VISIBLE
+        }
         updateLiveFilterChips()
         updatePicksFilterChips()
 
@@ -192,6 +198,9 @@ class HomeActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putInt("active_tab", activeTab)
+        outState.putString("active_filter", activeFilter)
+        outState.putBoolean("picks_fav_only", picksFavoritesOnly)
+        outState.putString("search_query", searchQuery)
     }
 
     private var cachedCuration: com.naksh.liteiptv.mobile.ai.DailyAiCuration? = null
@@ -568,10 +577,6 @@ class HomeActivity : AppCompatActivity() {
         }
         channelAdapter.updateList(filtered)
 
-        if (!isWindDownTime()) {
-            val n = filtered.size
-            tvTodaySubtitle.text = if (n > 0) "$n intentional show${if (n == 1) "" else "s"} · zero endless scroll" else "No highlights right now"
-        }
         if (filtered.isEmpty()) {
             llHomeEmptyState.visibility = View.VISIBLE
             rvHomeChannels.visibility = View.GONE
@@ -1216,7 +1221,8 @@ class HomeActivity : AppCompatActivity() {
                 }
                 try {
                     if (conn.responseCode == 200) {
-                        val arr = org.json.JSONObject(conn.inputStream.bufferedReader().readText()).optJSONArray("daily_top_5")
+                        val body = conn.inputStream.bufferedReader().use { it.readText() }
+                        val arr = org.json.JSONObject(body).optJSONArray("daily_top_5")
                         val nowMs = System.currentTimeMillis()
                         if (arr != null) for (i in 0 until arr.length()) {
                             val item = arr.getJSONObject(i)
@@ -1358,7 +1364,10 @@ class HomeActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             !ShowNotificationScheduler.hasNotificationPermission(this)
         ) {
-            if (shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
+            val prefs = getSharedPreferences("vibetv_ui_prefs", MODE_PRIVATE)
+            val alreadyAsked = prefs.getBoolean("notif_perm_asked_once", false)
+            if (!alreadyAsked || shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
+                prefs.edit().putBoolean("notif_perm_asked_once", true).apply()
                 notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             } else {
                 AppleUi.showBanner(

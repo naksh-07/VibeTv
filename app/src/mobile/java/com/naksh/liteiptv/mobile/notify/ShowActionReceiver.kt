@@ -35,16 +35,29 @@ class ShowActionReceiver : BroadcastReceiver() {
         val now = System.currentTimeMillis()
         val effectiveEnd = if (endEpoch > now + 60_000L) endEpoch else now + 3600_000L
 
+        val durSec = ((effectiveEnd - now) / 1000L).coerceIn(60L, 14400L)
         if (startEpoch <= now + 60_000L) {
-            val durSec = ((effectiveEnd - now) / 1000L).coerceIn(60L, 14400L)
-            DvrRecordingService.start(
-                context = context,
-                channelId = channelId,
-                overrideStreamUrl = null,
-                showTitle = showTitle,
-                retentionMode = DvrRecording.RETENTION_WATCH_LATER,
-                maxDurationSec = durSec
-            )
+            try {
+                DvrRecordingService.start(
+                    context = context,
+                    channelId = channelId,
+                    overrideStreamUrl = null,
+                    showTitle = showTitle,
+                    retentionMode = DvrRecording.RETENTION_WATCH_LATER,
+                    maxDurationSec = durSec
+                )
+            } catch (e: Exception) {
+                DvrRecordingService.ensureChannel(context)
+                val fail = NotificationCompat.Builder(context, DvrRecordingService.CHANNEL_ID_EVENTS)
+                    .setSmallIcon(R.drawable.ic_stat_vibetv)
+                    .setColor(ContextCompat.getColor(context, R.color.accent_live))
+                    .setContentTitle("Couldn't start recording: $showTitle")
+                    .setContentText("Open VibeTV to record manually.")
+                    .setAutoCancel(true)
+                    .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                    .build()
+                mgr.notify((notifId + 5000).coerceAtLeast(100), fail)
+            }
         } else {
             ScheduledRecordStore(context).scheduleShow(
                 channelId = channelId,

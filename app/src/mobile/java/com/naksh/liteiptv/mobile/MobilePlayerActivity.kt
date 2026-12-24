@@ -229,6 +229,8 @@ class MobilePlayerActivity : AppCompatActivity() {
     private var sbTimeshiftScrubber: android.widget.SeekBar? = null
     private var isUserScrubbing = false
     private var sessionBudgetJob: Job? = null
+    private var sessionAccumulatedMs: Long = 0L
+    private var sessionResumedAtMs: Long = 0L
 
 
 
@@ -448,7 +450,7 @@ class MobilePlayerActivity : AppCompatActivity() {
                 dvrStatusPill.layoutParams = lp
             }
             (healingHudPill.layoutParams as? android.widget.FrameLayout.LayoutParams)?.let { lp ->
-                lp.topMargin = maxOf(cutoutInsets.top, dpToPx(10)) + dpToPx(if (land) 60 else 72)
+                lp.topMargin = maxOf(cutoutInsets.top, dpToPx(10)) + dpToPx(if (land) 104 else 116)
                 lp.marginEnd = maxOf(cutoutInsets.right, dpToPx(16))
                 healingHudPill.layoutParams = lp
             }
@@ -509,7 +511,7 @@ class MobilePlayerActivity : AppCompatActivity() {
 
             updateFavoriteButtonState(isNowFav)
 
-            val msg = if (isNowFav) "⭐ Added ${channel.name} to Favorites" else "Removed ${channel.name} from Favorites"
+            val msg = if (isNowFav) "Added ${channel.name} to Favorites" else "Removed ${channel.name} from Favorites"
 
             AppleUi.showBanner(this, msg)
 
@@ -1081,10 +1083,9 @@ class MobilePlayerActivity : AppCompatActivity() {
                 val current = channelList.getOrNull(currentIndex)
                 val activeMediaId = playerEngine.player.currentMediaItem?.mediaId ?: ""
                 val matchesChannel = current != null && (
-                    activeMediaId == current.id.toString() ||
+                    activeMediaId.substringAfter(":") == current.id.toString() ||
                         activeMediaId == "ch_${current.id}" ||
-                        activeMediaId.endsWith("_${current.id}") ||
-                        Regex("""\b${current.id}\b""").containsMatchIn(activeMediaId)
+                        activeMediaId.endsWith("_${current.id}")
                     )
                 if (current != null && matchesChannel) {
                     if (current.isSubtitled) {
@@ -1645,8 +1646,8 @@ class MobilePlayerActivity : AppCompatActivity() {
         }
 
         if (playerEngine.dvrManager.isRecordingActive()) {
-            val rec = playerEngine.stopDvrRecording()
             com.naksh.liteiptv.mobile.dvr.DvrRecordingService.stop(this)
+            val rec = playerEngine.stopDvrRecording()
             btnRecord.setImageResource(R.drawable.ic_record)
             dvrStatusPill.visibility = View.GONE
             if (rec != null) showDvrSavedBanner(rec)
@@ -2350,31 +2351,37 @@ class MobilePlayerActivity : AppCompatActivity() {
 
 
     override fun onNewIntent(intent: android.content.Intent?) {
-
         super.onNewIntent(intent)
+        if (intent != null) setIntent(intent)
 
-        intent?.getIntExtra(EXTRA_CHANNEL_ID, -1)?.let { channelId ->
-
-            if (channelId != -1) {
-
-                val idx = channelList.indexOfFirst { it.id == channelId }
-
-                if (idx != -1 && idx != currentIndex) {
-
-                    tuneToChannel(idx)
-
-                }
-
+        val playRecId = intent?.getStringExtra(EXTRA_PLAY_RECORDING_ID)
+        if (!playRecId.isNullOrBlank()) {
+            val rec = playerEngine.dvrManager.getAllRecordings().find { it.id == playRecId }
+            if (rec != null) {
+                playerTuningBackdrop.visibility = View.GONE
+                playDvrRecording(rec)
+                return
             }
-
         }
 
+        intent?.getIntExtra(EXTRA_CHANNEL_ID, -1)?.let { channelId ->
+            if (channelId != -1) {
+                val idx = channelList.indexOfFirst { it.id == channelId }
+                if (idx != -1 && idx != currentIndex) {
+                    tuneToChannel(idx)
+                }
+            }
+        }
     }
 
 
 
     override fun onStop() {
         super.onStop()
+        if (sessionResumedAtMs > 0L) {
+            sessionAccumulatedMs += (android.os.SystemClock.elapsedRealtime() - sessionResumedAtMs).coerceAtLeast(0L)
+            sessionResumedAtMs = 0L
+        }
         sessionBudgetJob?.cancel()
         playerEngine.pauseWatchdog()
         // Zero-waste background: pause cleanly without launching rogue background Timeshift downloads!
@@ -2386,10 +2393,21 @@ class MobilePlayerActivity : AppCompatActivity() {
     private fun startSessionBudgetTimer() {
         sessionBudgetJob?.cancel()
         val budgetMin = com.naksh.liteiptv.data.NetworkConfig.getSessionBudgetMinutes(this)
-        if (budgetMin <= 0) return
+        if (budgetMin <= 0) {
+            sessionResumedAtMs = 0L
+            return
+        }
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (sessionResumedAtMs > 0L) {
+            sessionAccumulatedMs += (now - sessionResumedAtMs).coerceAtLeast(0L)
+        }
+        sessionResumedAtMs = now
+        val remainingMs = (budgetMin * 60_000L - sessionAccumulatedMs).coerceAtLeast(0L)
         sessionBudgetJob = lifecycleScope.launch {
-            kotlinx.coroutines.delay(budgetMin * 60_000L)
+            if (remainingMs > 0L) kotlinx.coroutines.delay(remainingMs)
             if (isFinishing || isDestroyed) return@launch
+            sessionAccumulatedMs = 0L
+            sessionResumedAtMs = 0L
             playerEngine.pausePlayback()
             isPausedByUser = true
             pauseStartEpoch = System.currentTimeMillis()

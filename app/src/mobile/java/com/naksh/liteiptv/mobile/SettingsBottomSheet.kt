@@ -343,7 +343,7 @@ class SettingsBottomSheet(
         super.onStart()
         AppleUi.configureSheet(
             this,
-            findViewById(R.id.llSettingsRoot),
+            findViewById(R.id.nsvSettingsSheetRoot),
             portraitHeightRatio = null,
             landscapeHeightRatio = 0.95f
         )

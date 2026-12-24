@@ -21,7 +21,7 @@
     <color name="text_primary">#FFFFFF</color>
     <color name="text_secondary">#AEAEB2</color>
     <color name="text_tertiary">#8E8E93</color>
-    <color name="text_muted">#636366</color>
+    <color name="text_muted">#8E8E93</color>
 
     <!-- Semantic Accents (Restrained Apple Palette) -->
     <color name="accent_live">#FF375F</color>

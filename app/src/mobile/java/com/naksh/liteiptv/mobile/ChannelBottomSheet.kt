@@ -67,12 +67,8 @@ class ChannelBottomSheet(
         rvChannels.adapter = channelAdapter
         rvChannels.isNestedScrollingEnabled = true
         rvChannels.clipToPadding = false
-        ViewCompat.setOnApplyWindowInsetsListener(rvChannels) { v, insets ->
-            val navBars = insets.getInsets(WindowInsetsCompat.Type.navigationBars())
-            val extraPadding = (8 * context.resources.displayMetrics.density).toInt()
-            v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, navBars.bottom + extraPadding)
-            insets
-        }
+        val extraPadding = (8 * context.resources.displayMetrics.density).toInt()
+        rvChannels.setPadding(rvChannels.paddingLeft, rvChannels.paddingTop, rvChannels.paddingRight, extraPadding)
 
         // Setup Search
         etSearch.addTextChangedListener(object : TextWatcher {

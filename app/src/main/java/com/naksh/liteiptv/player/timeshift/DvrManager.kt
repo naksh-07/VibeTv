@@ -330,7 +330,12 @@ class DvrManager(
 
             }
 
-            registryFile.writeText(jsonArr.toString(2), Charsets.UTF_8)
+            val tmp = File(vaultDir, "${registryFile.name}.tmp")
+            tmp.writeText(jsonArr.toString(2), Charsets.UTF_8)
+            if (!tmp.renameTo(registryFile)) {
+                registryFile.writeText(jsonArr.toString(2), Charsets.UTF_8)
+                tmp.delete()
+            }
 
         } catch (e: Exception) {
 
@@ -771,7 +776,7 @@ class DvrManager(
         while (kotlinx.coroutines.currentCoroutineContext()[Job]?.isActive != false && currentActiveRecording?.id == recording.id) {
             try {
                 val manifestText = fetchHttp(resolvedUrl)
-                if (manifestText == null) {
+                if (manifestText == null || !manifestText.contains("#EXTM3U")) {
                     consecutiveNullManifests++
                     if (consecutiveNullManifests >= 6 && segments.isEmpty()) {
                         onRecordingError?.invoke(recording, "Stream format is not recordable right now")
@@ -890,16 +895,17 @@ class DvrManager(
                     }
                 }
 
-                // Update playlist(s)
-                if (segments.isNotEmpty() && currentActiveRecording?.id == recording.id) {
-                    if (audioSegments.isNotEmpty()) {
-                        writeDvrPlaylist(videoPlaylistFile, targetDuration, segments)
-                        writeDvrPlaylist(audioPlaylistFile, targetDuration, audioSegments)
-                        writeDvrMasterPlaylist(playlistFile, videoPlaylistFile.name, audioPlaylistFile.name, audioLang, audioName)
-                    } else {
-                        writeDvrPlaylist(playlistFile, targetDuration, segments)
+                synchronized(recordingsList) {
+                    if (segments.isNotEmpty() && currentActiveRecording?.id == recording.id) {
+                        if (audioSegments.isNotEmpty()) {
+                            writeDvrPlaylist(videoPlaylistFile, targetDuration, segments)
+                            writeDvrPlaylist(audioPlaylistFile, targetDuration, audioSegments)
+                            writeDvrMasterPlaylist(playlistFile, videoPlaylistFile.name, audioPlaylistFile.name, audioLang, audioName)
+                        } else {
+                            writeDvrPlaylist(playlistFile, targetDuration, segments)
+                        }
+                        onRecordingProgress?.invoke(recording, recording.durationSeconds)
                     }
-                    onRecordingProgress?.invoke(recording, recording.durationSeconds)
                 }
 
                 if (segments.size + audioSegments.size != prevSize) {
@@ -1021,7 +1027,7 @@ class DvrManager(
                         tmpFile.copyTo(destFile, overwrite = true)
                         tmpFile.delete()
                     }
-                    return true
+                    return destFile.exists() && destFile.length() > 0L
                 } else {
                     return false
                 }
@@ -1029,6 +1035,7 @@ class DvrManager(
             false
         } catch (e: Exception) {
             Log.e(TAG, "downloadAndEncrypt failed for $urlStr: ${e.message}")
+            try { File(destFile.parentFile, "${destFile.name}.tmp").delete() } catch (_: Exception) {}
             false
         } finally {
             conn?.disconnect()

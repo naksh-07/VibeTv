@@ -130,10 +130,12 @@ class EpgCatalogueBottomSheet(
                         actionLabel = "Enable",
                         durationMs = 4000L
                     ) {
-                        val intent = android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
-                            putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
-                        }
-                        context.startActivity(intent)
+                        try {
+                            val intent = android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                                putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
+                            }
+                            context.startActivity(intent)
+                        } catch (_: Exception) {}
                     }
                 } else {
                     val msg = if (nowFollowed) "Following \"${show.title}\" · 5m alert ON" else "Unfollowed \"${show.title}\""
@@ -191,12 +193,8 @@ class EpgCatalogueBottomSheet(
 
         val root = findViewById<View>(R.id.tvCatalogueSubtitle)?.parent?.parent?.parent as? View
         com.naksh.liteiptv.mobile.ui.AppleUi.applySheetInsets(root ?: rvShows, 12)
-        ViewCompat.setOnApplyWindowInsetsListener(rvShows) { v, insets ->
-            val navBars = insets.getInsets(WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.displayCutout())
-            val extraPadding = (12 * context.resources.displayMetrics.density).toInt()
-            v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, navBars.bottom + extraPadding)
-            insets
-        }
+        val extraPadding = (12 * context.resources.displayMetrics.density).toInt()
+        rvShows.setPadding(rvShows.paddingLeft, rvShows.paddingTop, rvShows.paddingRight, extraPadding)
 
         // Find initial channel
         val initialChannel = allChannels.find { it.id == selectedChannelId } ?: allChannels.firstOrNull()

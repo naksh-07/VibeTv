@@ -1224,7 +1224,7 @@ export function isProxyTargetAllowed(targetUrl) {
       /^172\.(1[6-9]|2[0-9]|3[0-1])\./.test(hostname) ||
       /^169\.254\./.test(hostname) ||
       hostname === "0.0.0.0" ||
-      hostname === "::1"
+      hostname === "::1" || hostname === "[::1]"
     ) {
       return false;
     }
@@ -1306,13 +1306,19 @@ async function fetchViaTcpSocket(targetUrl, customHeaders, timeoutMs = 6500) {
     });
     const combined = await Promise.race([readWithTimeout(), timeoutPromise]);
 
-    const text = new TextDecoder().decode(combined);
-    const headerEnd = text.indexOf("\r\n\r\n");
+    // Search binary [13,10,13,10] directly on raw bytes (safe for non-ASCII header bytes)
+    let headerEnd = -1;
+    for (let i = 0; i <= combined.length - 4; i++) {
+      if (combined[i] === 13 && combined[i + 1] === 10 && combined[i + 2] === 13 && combined[i + 3] === 10) {
+        headerEnd = i;
+        break;
+      }
+    }
     if (headerEnd === -1) {
       throw new Error("Invalid HTTP response over TCP socket: no header separator");
     }
 
-    const headerSection = text.substring(0, headerEnd);
+    const headerSection = new TextDecoder().decode(combined.subarray(0, headerEnd));
     const bodyBytes = combined.subarray(headerEnd + 4);
 
     const headerLines = headerSection.split("\r\n");
@@ -1464,7 +1470,7 @@ async function handleProxy(request, url, env = {}) {
             headers: { ...CORS_HEADERS, "Content-Type": "application/json" }
           });
         }
-        responseHeaders.set("Location", `${url.origin}/v1/proxy?url=${encodeURIComponent(resolved)}&country=${reqCountry || "IN"}`);
+        responseHeaders.set("Location", `${url.origin}/v1/proxy?url=${encodeURIComponent(resolved)}&country=${encodeURIComponent(reqCountry || "IN")}`);
       }
       return new Response(null, { status: upstreamResp.status, headers: responseHeaders });
     }

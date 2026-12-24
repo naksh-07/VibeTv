@@ -115,7 +115,8 @@ class NotificationChannelsBottomSheet(
 
         for (showKey in followed) {
             val chip = TextView(context).apply {
-                text = "$showKey  ×"
+                val text = showKey.split(" ").joinToString(" ") { w -> w.replaceFirstChar { it.uppercase() } }
+                this.text = "$text  ×"
                 setTextColor(context.getColor(R.color.text_primary))
                 textSize = 11.5f
                 setBackgroundResource(R.drawable.bg_pill_light)
@@ -191,7 +192,7 @@ class NotificationChannelsBottomSheet(
 
         override fun onBindViewHolder(holder: VH, position: Int) {
             val ch = channels[position]
-            val starPrefix = if (favoritesManager.isFavorite(ch.id)) "★ " else ""
+            val starPrefix = ""
             holder.tvName.text = "$starPrefix${ch.name}"
             holder.tvCat.text = ch.category
             holder.sw.setOnCheckedChangeListener(null)

@@ -130,8 +130,9 @@
 
                     <TextView
                         android:id="@+id/tvMobileChannelName"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_weight="1"
                         android:text="Channel"
                         android:textColor="@color/white"
                         android:textSize="17sp"
@@ -144,9 +145,8 @@
 
                     <TextView
                         android:id="@+id/tvMobileChannelCategory"
-                        android:layout_width="0dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
                         android:layout_marginStart="8dp"
                         android:text="LIVE"
                         android:textColor="#E6F5F5F7"
@@ -382,34 +382,38 @@
             android:textStyle="bold"
             android:layout_marginEnd="12dp" />
 
-        <Button
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnDvrWatchNow"
             android:layout_width="wrap_content"
             android:layout_height="36dp"
             android:minHeight="0dp"
+            android:minWidth="0dp"
+            android:stateListAnimator="@null"
             android:background="@drawable/bg_btn_primary"
             android:text="Watch"
             android:textAllCaps="false"
             android:textColor="@color/black"
             android:textSize="12sp"
             android:textStyle="bold"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
             android:layout_marginEnd="6dp" />
 
-        <Button
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnDvrOpenVault"
             android:layout_width="wrap_content"
             android:layout_height="36dp"
             android:minHeight="0dp"
+            android:minWidth="0dp"
+            android:stateListAnimator="@null"
             android:background="@drawable/bg_chip_unselected"
             android:text="Vault"
             android:textAllCaps="false"
             android:textColor="@color/white"
             android:textSize="12sp"
             android:textStyle="bold"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp" />
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp" />
     </LinearLayout>
 
     <!-- 5. Bottom Slim Gradient Scrim HUD -->
@@ -675,7 +679,7 @@
             android:id="@+id/tvUnrecoverableSub"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="All CDN mirrors and edge proxies are unreachable."
+            android:text="Unable to connect to this channel right now. Try again or switch channels."
             android:textColor="@color/text_secondary"
             android:textSize="12sp"
             android:gravity="center"
@@ -687,10 +691,11 @@
             android:orientation="horizontal"
             android:layout_marginTop="16dp">
 
-            <Button
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnRetryStream"
                 android:layout_width="wrap_content"
                 android:layout_height="48dp"
+                android:stateListAnimator="@null"
                 android:text="Retry"
                 android:textAllCaps="false"
                 android:textSize="13sp"
@@ -700,10 +705,11 @@
                 android:paddingEnd="20dp"
                 android:layout_marginEnd="10dp" />
 
-            <Button
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnZapNextGenre"
                 android:layout_width="wrap_content"
                 android:layout_height="48dp"
+                android:stateListAnimator="@null"
                 android:text="Next Channel"
                 android:textAllCaps="false"
                 android:textSize="13sp"

@@ -156,6 +156,7 @@ object NotificationDeduplicator {
                     channelName = entry.channelName,
                     title = entry.title,
                     startEpoch = entry.startEpoch,
+                    endEpoch = entry.endEpoch,
                     triggerAtMs = entry.startEpoch - LEAD_TIME_MS,
                     startTimeStr = entry.startTimeStr,
                     badgeSummary = entry.tags.joinToString(" · "),

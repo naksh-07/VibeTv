@@ -46,7 +46,7 @@ class ScheduledRecordStore(private val context: Context) {
 
     private val file = File(context.filesDir, "scheduled_recordings.json")
 
-    fun loadAll(): List<ScheduledRecording> {
+    fun loadAll(): List<ScheduledRecording> = synchronized(FILE_LOCK) {
         if (!file.exists()) return emptyList()
         return try {
             val arr = JSONArray(file.readText(Charsets.UTF_8))
@@ -75,7 +75,7 @@ class ScheduledRecordStore(private val context: Context) {
         }
     }
 
-    private fun saveAll(list: List<ScheduledRecording>) {
+    private fun saveAll(list: List<ScheduledRecording>) = synchronized(FILE_LOCK) {
         val arr = JSONArray()
         for (item in list) {
             arr.put(JSONObject().apply {
@@ -125,7 +125,6 @@ class ScheduledRecordStore(private val context: Context) {
         source: String = ScheduledRecording.SOURCE_MANUAL
     ): ScheduledRecording {
         val id = "${channelId}_$startEpoch"
-        val current = loadAll().filterNot { it.id == id }.toMutableList()
         val entry = ScheduledRecording(
             id = id,
             channelId = channelId,
@@ -136,35 +135,52 @@ class ScheduledRecordStore(private val context: Context) {
             source = source,
             status = ScheduledRecording.STATUS_PENDING
         )
-        current.add(entry)
-        saveAll(current.takeLast(60))
+        synchronized(FILE_LOCK) {
+            val current = loadAll().filterNot { it.id == id }.toMutableList()
+            current.add(entry)
+            val trimmed = if (current.size > 60) {
+                val active = current.filter {
+                    it.status == ScheduledRecording.STATUS_PENDING || it.status == ScheduledRecording.STATUS_RECORDING
+                }
+                val history = current.filterNot {
+                    it.status == ScheduledRecording.STATUS_PENDING || it.status == ScheduledRecording.STATUS_RECORDING
+                }
+                val historyBudget = (60 - active.size).coerceAtLeast(0)
+                active + history.takeLast(historyBudget)
+            } else {
+                current
+            }
+            saveAll(trimmed)
+        }
         armAlarm(entry)
         return entry
     }
 
     fun cancel(id: String) {
-        val current = loadAll().map {
-            if (it.id == id) it.copy(status = ScheduledRecording.STATUS_CANCELLED) else it
+        synchronized(FILE_LOCK) {
+            val current = loadAll().map {
+                if (it.id == id) it.copy(status = ScheduledRecording.STATUS_CANCELLED) else it
+            }
+            saveAll(current)
         }
-        saveAll(current)
         cancelAlarm(id)
     }
 
-    fun markCompleted(id: String, recordingId: String) {
+    fun markCompleted(id: String, recordingId: String) = synchronized(FILE_LOCK) {
         val current = loadAll().map {
             if (it.id == id) it.copy(status = ScheduledRecording.STATUS_COMPLETED, recordingId = recordingId) else it
         }
         saveAll(current)
     }
 
-    fun markFailed(id: String, @Suppress("UNUSED_PARAMETER") reason: String) {
+    fun markFailed(id: String, @Suppress("UNUSED_PARAMETER") reason: String) = synchronized(FILE_LOCK) {
         val current = loadAll().map {
             if (it.id == id) it.copy(status = ScheduledRecording.STATUS_FAILED) else it
         }
         saveAll(current)
     }
 
-    fun markRecording(id: String) {
+    fun markRecording(id: String) = synchronized(FILE_LOCK) {
         val current = loadAll().map {
             if (it.id == id) it.copy(status = ScheduledRecording.STATUS_RECORDING) else it
         }
@@ -251,6 +267,7 @@ class ScheduledRecordStore(private val context: Context) {
 
     companion object {
         private const val TAG = "ScheduledRecordStore"
+        private val FILE_LOCK = Any()
         const val EXTRA_SCHEDULE_ID = "extra_sched_id"
         const val EXTRA_CHANNEL_ID = "extra_sched_channel_id"
         const val EXTRA_SHOW_TITLE = "extra_sched_title"

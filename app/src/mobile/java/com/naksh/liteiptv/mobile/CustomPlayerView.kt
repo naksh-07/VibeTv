@@ -148,6 +148,7 @@ class CustomPlayerView @JvmOverloads constructor(
 
         when (currentGestureMode) {
             GestureMode.BRIGHTNESS -> {
+                if (height <= 0) return false
                 val activity = context as? Activity ?: return false
                 val percentDelta = -totalDeltaY / height
                 val newBrightness = (initialBrightness + percentDelta).coerceIn(0.01f, 1.0f)
@@ -162,6 +163,7 @@ class CustomPlayerView @JvmOverloads constructor(
             }
 
             GestureMode.VOLUME -> {
+                if (height <= 0 || maxVolume <= 0) return false
                 val percentDelta = -totalDeltaY / height
                 val volumeDelta = (percentDelta * maxVolume).toInt()
                 val newVolume = (initialVolume + volumeDelta).coerceIn(0, maxVolume)

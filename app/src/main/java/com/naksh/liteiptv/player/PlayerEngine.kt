@@ -492,6 +492,7 @@ class PlayerEngine(
                 }
 
                 // Check if video track exists in stream but is NOT supported (e.g. MPEG-2 on devices without MPEG-2 decoder)
+                if (isPlayingRecording) return
 
                 val videoGroups = tracks.groups.filter { it.type == androidx.media3.common.C.TRACK_TYPE_VIDEO }
 
@@ -526,6 +527,7 @@ class PlayerEngine(
             override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
                 if (isPlayingRecording) {
                     android.util.Log.e("PlayerEngine", "PlayerError while playing DVR recording: ${error.message}", error)
+                    currentChannel?.let { onStreamFailed?.invoke(it, error) }
                     returnToLiveStream()
                     return
                 }
@@ -918,6 +920,12 @@ class PlayerEngine(
         userSelectedAudioTrack = false
 
         userSelectedSubtitleTrack = false
+
+        (player.trackSelector as? DefaultTrackSelector)?.let { ts ->
+            ts.parameters = ts.buildUponParameters()
+                .setExceedVideoConstraintsIfNecessary(false)
+                .build()
+        }
 
         player.trackSelectionParameters = player.trackSelectionParameters
 
