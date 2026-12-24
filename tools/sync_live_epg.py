@@ -331,6 +331,26 @@ def main():
             live = next((s["title"] for s in shows if s["start"] <= now_ms < s["end"]), shows[0]["title"])
             print(f"[JioTV #{jid}] #{vid:4d}: {len(shows):2d} shows | LIVE={live}")
 
+    # 3. Carry forward unexpired schedules from previous dist/epg_live.json when an upstream
+    #    temporarily omits a channel or geo-blocks CI runners (e.g. JioTV HTTP 450 from US GitHub IP).
+    prev_path = os.path.join("dist", "epg_live.json")
+    if os.path.exists(prev_path):
+        try:
+            with open(prev_path, "r", encoding="utf-8") as f:
+                prev_channels = (json.load(f) or {}).get("channels") or {}
+            carried = []
+            for cid_str, prev_shows in prev_channels.items():
+                if cid_str in epg_channels or not isinstance(prev_shows, list):
+                    continue
+                fresh = [s for s in prev_shows if (s.get("end") or 0) > now_ms]
+                if fresh:
+                    epg_channels[cid_str] = fresh
+                    carried.append(cid_str)
+            if carried:
+                print(f"[carry-forward] Preserved {len(carried)} unexpired channels from previous epg_live.json: {carried}")
+        except Exception as ex:
+            print(f"[carry-forward] WARN: {ex}")
+
     unmapped = [(c["id"], c["name"]) for c in channels if str(c["id"]) not in epg_channels]
     print(f"\nHonest unmapped (no live exact-region XMLTV): {unmapped}")
 
