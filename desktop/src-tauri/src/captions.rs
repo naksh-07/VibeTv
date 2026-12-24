@@ -48,8 +48,10 @@ impl CaptionManager {
 
     pub async fn start(&self, app: AppHandle, model: String) -> Result<String, String> {
         let clean_model = match model.trim() {
-            "base.en" | "tiny.en" | "small.en" | "distil-small.en" => model.trim().to_string(),
-            _ => "small.en".to_string(),
+            "base.en" | "tiny.en" | "small.en" | "distil-small.en" | "distil-medium.en" | "medium.en" | "large-v3-turbo" => {
+                model.trim().to_string()
+            }
+            _ => "distil-medium.en".to_string(),
         };
 
         let mut guard = self.active.lock().await;
@@ -98,7 +100,7 @@ impl CaptionManager {
             return Err("Caption worker stdout unavailable".to_string());
         };
 
-        let (pcm_tx, mut pcm_rx) = mpsc::channel::<Vec<u8>>(16);
+        let (pcm_tx, mut pcm_rx) = mpsc::channel::<Vec<u8>>(64);
 
         // Writer task: streams raw 16kHz mono s16le PCM to Python stdin cleanly
         tokio::spawn(async move {
@@ -119,8 +121,8 @@ impl CaptionManager {
                 };
                 match val.get("type").and_then(|v| v.as_str()) {
                     Some("caption") => {
-                        if let Some(text) = val.get("text").and_then(|v| v.as_str()) {
-                            let _ = app_c.emit("vibetv://caption", text);
+                        if val.get("text").and_then(|v| v.as_str()).is_some() {
+                            let _ = app_c.emit("vibetv://caption", &val);
                         }
                     }
                     Some("clear") => {

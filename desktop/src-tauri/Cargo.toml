@@ -1,6 +1,6 @@
 [package]
 name = "vibetv-desktop"
-version = "2.4.0"
+version = "2.4.1"
 description = "VibeTV PC — Apple Liquid Glass Live TV, DVR & Mindful Curator"
 authors = ["naksh-07"]
 edition = "2021"

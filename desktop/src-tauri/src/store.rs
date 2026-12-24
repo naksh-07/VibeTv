@@ -63,7 +63,7 @@ fn default_session_budget() -> u32 { 45 }
 fn default_wind_down() -> i32 { 23 }
 fn default_dvr_budget() -> u32 { 10 }
 fn default_volume() -> f32 { 1.0 }
-fn default_caption_model() -> String { "small.en".to_string() }
+fn default_caption_model() -> String { "distil-medium.en".to_string() }
 
 impl Default for AppSettings {
     fn default() -> Self {

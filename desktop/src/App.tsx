@@ -845,7 +845,7 @@ export default function App() {
             updateSettings((prev) => ({
               ...prev,
               aiCaptionsEnabled: enabled,
-              captionModel: model ?? prev.captionModel ?? "small.en",
+              captionModel: model ?? prev.captionModel ?? "distil-medium.en",
             }))
           }
           onBanner={showBanner}

@@ -58,7 +58,7 @@ export interface AppSettings {
   lastChannelId: number | null;
   volume: number;
   aiCaptionsEnabled?: boolean;
-  captionModel?: "small.en" | "base.en";
+  captionModel?: "distil-medium.en" | "small.en" | "base.en";
 }
 
 export interface DvrRecording {

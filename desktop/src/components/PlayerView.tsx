@@ -42,7 +42,7 @@ interface PlayerViewProps {
   onOpenChannels: () => void;
   onOpenShortcuts: () => void;
   onVolumeChange: (v: number) => void;
-  onCaptionPrefsChange: (enabled: boolean, model?: "small.en" | "base.en") => void;
+  onCaptionPrefsChange: (enabled: boolean, model?: "distil-medium.en" | "small.en" | "base.en") => void;
   onBanner: (msg: string, actionLabel?: string, onAction?: () => void) => void;
   onRecordingEnded: (rec: DvrRecording) => void;
   onWatchActiveChange: (watching: boolean) => void;
@@ -111,15 +111,22 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [activeStreamUrl, setActiveStreamUrl] = useState(channel.streamUrl);
   const [feedbackPill, setFeedbackPill] = useState<string | null>(null);
-  const [captionText, setCaptionText] = useState("");
+  const [captionConfirmed, setCaptionConfirmed] = useState("");
+  const [captionLive, setCaptionLive] = useState("");
+  const [captionDevice, setCaptionDevice] = useState<"cuda" | "cpu" | null>(null);
   const [captionStatus, setCaptionStatus] = useState<"off" | "loading" | "ready" | "error">("off");
   const [captionError, setCaptionError] = useState<string | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const mediaSourceRef = useRef<MediaElementAudioSourceNode | null>(null);
   const procNodeRef = useRef<ScriptProcessorNode | null>(null);
   const pcmAccumRef = useRef<number[]>([]);
+  const resamplePhaseRef = useRef<number>(0);
+  const prevSampleRef = useRef<number>(0);
   const aiCaptionsOn = Boolean(settings.aiCaptionsEnabled);
-  const captionModel: "small.en" | "base.en" = settings.captionModel === "base.en" ? "base.en" : "small.en";
+  const captionModel: "distil-medium.en" | "small.en" | "base.en" =
+    settings.captionModel === "base.en" || settings.captionModel === "small.en"
+      ? settings.captionModel
+      : "distil-medium.en";
 
   const supportsHevc = React.useMemo(() => {
     try {
@@ -180,17 +187,29 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
     [muted, onVolumeChange, showFeedback]
   );
 
-  // Listen to local faster-whisper caption events emitted from Rust
+  // Listen to local faster-whisper LocalAgreement-2 caption events emitted from Rust
   useEffect(() => {
-    const unCaption = listen<string>("vibetv://caption", (ev) => {
-      setCaptionText(ev.payload || "");
-      setCaptionStatus("ready");
-    });
+    const unCaption = listen<string | { confirmed?: string; live?: string; text?: string }>(
+      "vibetv://caption",
+      (ev) => {
+        const p = ev.payload;
+        if (typeof p === "string") {
+          setCaptionConfirmed(p);
+          setCaptionLive("");
+        } else if (p) {
+          setCaptionConfirmed(p.confirmed || "");
+          setCaptionLive(p.live || "");
+        }
+        setCaptionStatus("ready");
+      }
+    );
     const unClear = listen<boolean>("vibetv://caption-clear", () => {
-      setCaptionText("");
+      setCaptionConfirmed("");
+      setCaptionLive("");
     });
-    const unStatus = listen<{ state?: string; message?: string }>("vibetv://caption-status", (ev) => {
+    const unStatus = listen<{ state?: string; device?: string; message?: string }>("vibetv://caption-status", (ev) => {
       const p = ev.payload || {};
+      if (p.device === "cuda" || p.device === "cpu") setCaptionDevice(p.device);
       if (p.state === "loading") {
         setCaptionStatus("loading");
         setCaptionError(null);
@@ -209,10 +228,11 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
     };
   }, []);
 
-  // Manage local AI caption sidecar + Web Audio 16kHz PCM tap (0% CPU when off!)
+  // Manage local AI caption sidecar + anti-aliased 16kHz PCM streaming tap (200ms flush, 0% CPU when off!)
   useEffect(() => {
     if (!aiCaptionsOn) {
-      setCaptionText("");
+      setCaptionConfirmed("");
+      setCaptionLive("");
       setCaptionStatus("off");
       setCaptionError(null);
       if (procNodeRef.current) {
@@ -221,6 +241,8 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
         procNodeRef.current = null;
       }
       pcmAccumRef.current = [];
+      resamplePhaseRef.current = 0;
+      prevSampleRef.current = 0;
       api.stopCaptions().catch(() => {});
       return;
     }
@@ -228,7 +250,10 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
     let cancelled = false;
     setCaptionStatus("loading");
     setCaptionError(null);
-    setCaptionText("");
+    setCaptionConfirmed("");
+    setCaptionLive("");
+    resamplePhaseRef.current = 0;
+    prevSampleRef.current = 0;
 
     api.startCaptions(captionModel).catch((e: any) => {
       if (!cancelled) {
@@ -254,25 +279,31 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
           try { procNodeRef.current.disconnect(); } catch {}
           procNodeRef.current.onaudioprocess = null;
         }
-        const proc = ctx.createScriptProcessor(4096, 1, 1);
-        const ratio = ctx.sampleRate / 16000;
+        // 2048 buffer = ~42ms callback @ 48kHz; fractional linear resampler = zero drift & zero aliasing!
+        const proc = ctx.createScriptProcessor(2048, 1, 1);
+        const step = ctx.sampleRate / 16000;
         const sink = ctx.createGain();
         sink.gain.value = 0;
         proc.onaudioprocess = (ev) => {
           if (cancelled || video.paused) return;
           const inp = ev.inputBuffer.getChannelData(0);
-          const outLen = Math.floor(inp.length / ratio);
           const acc = pcmAccumRef.current;
-          for (let i = 0; i < outLen; i++) {
-            const start = Math.floor(i * ratio);
-            const end = Math.min(inp.length, Math.floor((i + 1) * ratio));
-            let sum = 0;
-            for (let j = start; j < end; j++) sum += inp[j];
-            const s = Math.max(-1, Math.min(1, sum / Math.max(1, end - start)));
-            acc.push(s < 0 ? s * 0x8000 : s * 0x7fff);
+          let phase = resamplePhaseRef.current;
+          const prev = prevSampleRef.current;
+          while (phase < inp.length) {
+            const idx = Math.floor(phase);
+            const frac = phase - idx;
+            const s0 = idx === 0 ? prev : inp[idx - 1];
+            const s1 = inp[idx];
+            const sample = Math.max(-1, Math.min(1, s0 + (s1 - s0) * frac));
+            acc.push(sample < 0 ? sample * 0x8000 : sample * 0x7fff);
+            phase += step;
           }
-          // Flush ~0.5s (8000 samples = 16 KB) to localhost Axum caption stdin pipe
-          if (acc.length >= 8000) {
+          resamplePhaseRef.current = phase - inp.length;
+          prevSampleRef.current = inp[inp.length - 1] ?? 0;
+
+          // Flush every ~200ms (3200 samples = 6.4 KB) for crisp real-time sync!
+          if (acc.length >= 3200) {
             const i16 = new Int16Array(acc.splice(0, acc.length));
             fetch(`http://127.0.0.1:${proxyPort}/captions/pcm`, {
               method: "POST",
@@ -306,8 +337,10 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
 
   // Clear stale caption text immediately on zap/stop and stop worker on player unmount
   useEffect(() => {
-    setCaptionText("");
+    setCaptionConfirmed("");
+    setCaptionLive("");
     pcmAccumRef.current = [];
+    resamplePhaseRef.current = 0;
   }, [channel.id, recording?.id]);
 
   useEffect(() => {
@@ -844,25 +877,27 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
         }}
       />
 
-      {/* Apple TV+ Cinema Live AI English Subtitle Overlay */}
-      {aiCaptionsOn && (captionText || captionStatus === "loading") && (
+      {/* Apple TV+ Cinema Live AI English Subtitle Overlay (Confirmed white + Live tail) */}
+      {aiCaptionsOn && (captionConfirmed || captionLive || captionStatus === "loading") && (
         <div
-          className={`pointer-events-none fixed left-1/2 -translate-x-1/2 z-40 transition-all duration-200 max-w-[82vw] ${
+          className={`pointer-events-none fixed left-1/2 -translate-x-1/2 z-40 transition-all duration-150 max-w-[82vw] ${
             isPip ? "bottom-12" : hudVisible ? "bottom-28" : "bottom-9"
           }`}
         >
-          <div className="px-4 py-2 rounded-2xl bg-black/72 backdrop-blur-md border border-white/[0.1] shadow-2xl text-center">
-            {captionText ? (
+          <div className="px-4 py-2 rounded-2xl bg-black/74 backdrop-blur-md border border-white/[0.1] shadow-2xl text-center">
+            {captionConfirmed || captionLive ? (
               <p
-                className={`font-semibold text-white leading-snug tracking-[0.01em] ${
+                className={`font-semibold leading-snug tracking-[0.01em] ${
                   isPip ? "text-[12px]" : "text-[19px]"
                 }`}
               >
-                {captionText}
+                {captionConfirmed && <span className="text-white">{captionConfirmed}</span>}
+                {captionConfirmed && captionLive && " "}
+                {captionLive && <span className="text-white/75">{captionLive}</span>}
               </p>
             ) : (
               <p className="text-[12.5px] font-medium text-white/75">
-                Loading {captionModel} captions…
+                Warming up {captionModel}{captionDevice === "cuda" ? " · RTX GPU" : ""}…
               </p>
             )}
           </div>
@@ -1314,7 +1349,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
                   <div className="absolute bottom-12 right-0 w-64 glass-panel rounded-2xl p-2.5 space-y-2 animate-sheet">
                     <div className="space-y-1.5 pb-2 border-b border-white/[0.1]">
                       <p className="px-2 pt-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-white/60">
-                        AI English Captions (Local)
+                        AI English Captions{captionDevice === "cuda" ? " · GPU" : " · Local"}
                       </p>
                       <button
                         type="button"
@@ -1332,10 +1367,11 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
                           {aiCaptionsOn ? (captionStatus === "loading" ? "Loading…" : "ON") : "OFF"}
                         </span>
                       </button>
-                      <div className="flex gap-1.5 px-0.5">
+                      <div className="grid grid-cols-3 gap-1 px-0.5">
                         {(
                           [
-                            ["small.en", "Best Accents"],
+                            ["distil-medium.en", "Accents"],
+                            ["small.en", "Balanced"],
                             ["base.en", "Fastest"],
                           ] as const
                         ).map(([m, label]) => (
@@ -1346,7 +1382,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
                               onCaptionPrefsChange(true, m);
                               showFeedback(`Caption model: ${m}`);
                             }}
-                            className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold border transition-colors ${
+                            className={`py-1.5 px-1.5 rounded-lg text-[10.5px] font-semibold border transition-colors ${
                               captionModel === m
                                 ? "bg-white/20 text-white border-white/35"
                                 : "bg-white/[0.04] text-white/65 border-white/[0.08] hover:bg-white/[0.1]"
