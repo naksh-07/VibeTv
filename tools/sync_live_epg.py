@@ -14,6 +14,7 @@ import os
 import re
 import ssl
 import time
+import unicodedata
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -21,8 +22,7 @@ from datetime import datetime, timezone
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 CTX = ssl.create_default_context()
-CTX.check_hostname = False
-CTX.verify_mode = ssl.CERT_NONE
+MAX_XML_BYTES = 40 * 1024 * 1024  # 40 MB decompressed XMLTV guard against gzip bombs
 
 PLUTO_MAP = {
     2515: "60d356a534f63f000850cdd7",  # Top Gear
@@ -31,10 +31,13 @@ PLUTO_MAP = {
 }
 
 JIO_MAP = {
+    125: 1335,  # National Geographic HD
+    127: 1332,  # Nat Geo Wild HD
+    1503: 286,  # Animal Planet HD
+    844: 463,   # Discovery HD English
     121: 146,   # History TV18 HD
     506: 164,   # Travelxp HD
     480: 821,   # Sony BBC Earth HD
-    8002: 550,  # Star Movies Select HD
 }
 
 # XMLTV display-name / channel-id substrings to match each VibeTV channel
@@ -90,6 +93,20 @@ def parse_xmltv_time(ts):
     return int(epoch * 1000)
 
 
+def sanitize_title(raw_title):
+    raw = (raw_title or "").strip()
+    if not raw:
+        return "Live Broadcast"
+    parts = [p.strip() for p in raw.split(";") if p.strip()]
+    for part in parts:
+        # Prefer pure ASCII / English segment when multilingual EPG joins translations with ';'
+        if all(ord(ch) < 128 for ch in part):
+            return part
+    normalized = unicodedata.normalize("NFKD", parts[0]).encode("ascii", "ignore").decode("ascii")
+    cleaned = re.sub(r"\s+", " ", re.sub(r"[^\x20-\x7E]+", " ", normalized)).strip(" ;:-")
+    return cleaned or "Live Broadcast"
+
+
 def fetch_jiotv(jio_id):
     shows = []
     for offset in (0, 1):
@@ -100,7 +117,7 @@ def fetch_jiotv(jio_id):
                 s, e = item.get("startEpoch"), item.get("endEpoch")
                 if s and e and e > s:
                     shows.append({
-                        "title": item.get("showname") or "Live Broadcast",
+                        "title": sanitize_title(item.get("showname")),
                         "desc": item.get("description") or item.get("episode_desc") or "",
                         "start": s,
                         "end": e,
@@ -130,7 +147,7 @@ def fetch_pluto(pluto_ids_map):
                     st = int(datetime.fromisoformat(tl["start"].replace("Z", "+00:00")).timestamp() * 1000)
                     en = int(datetime.fromisoformat(tl["stop"].replace("Z", "+00:00")).timestamp() * 1000)
                     shows.append({
-                        "title": tl.get("title") or "Live Broadcast",
+                        "title": sanitize_title(tl.get("title")),
                         "desc": (tl.get("episode") or {}).get("description") or "",
                         "start": st,
                         "end": en,
@@ -154,7 +171,14 @@ def fetch_xmltv_matches(missing_ids):
             break
         try:
             raw = fetch_bytes(url, timeout=25)
-            xml_bytes = gzip.decompress(raw) if url.endswith(".gz") else raw
+            if url.endswith(".gz"):
+                with gzip.GzipFile(fileobj=io.BytesIO(raw)) as gz:
+                    xml_bytes = gz.read(MAX_XML_BYTES + 1)
+                    if len(xml_bytes) > MAX_XML_BYTES:
+                        print(f"Skipping oversized XMLTV feed ({url})")
+                        continue
+            else:
+                xml_bytes = raw
             root = ET.fromstring(xml_bytes)
 
             # Map xmltv channel id -> VibeTV channel id
@@ -184,7 +208,7 @@ def fetch_xmltv_matches(missing_ids):
                 t_el = prog.find("title")
                 d_el = prog.find("desc")
                 raw_title = (t_el.text or "").strip() if t_el is not None else "Live Broadcast"
-                title = raw_title.split(";")[0].strip() or raw_title
+                title = sanitize_title(raw_title)
                 desc = (d_el.text or "").strip() if d_el is not None else ""
                 grouped.setdefault(vid, []).append({
                     "title": title,
@@ -304,7 +328,7 @@ def build_daily_top_5(channels, epg_channels):
             st, en = sh.get("start", 0), sh.get("end", 0)
             if en <= now_ms or st > horizon_ms:
                 continue
-            title = (sh.get("title") or "").strip()
+            title = sanitize_title(sh.get("title"))
             if not title or title.lower() in ("live broadcast", "to be announced", "tba"):
                 continue
 
@@ -312,6 +336,9 @@ def build_daily_top_5(channels, epg_channels):
             score = 10
             reason = f"{ch.get('category', 'Featured')} pick"
             for kw, rsn in ACCLAIMED_SHOWS:
+                # Avoid matching "BBC wildlife drama" on non-wildlife channels (e.g. Epic TV "Dynasties of India")
+                if kw == "dynasties" and cid != 480:
+                    continue
                 if kw in low:
                     score += 50
                     reason = rsn

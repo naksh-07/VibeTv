@@ -2,7 +2,8 @@ name: Sync Real Live EPG (22 Channels)
 
 on:
   schedule:
-    - cron: '0 */6 * * *' # Runs automatically every 6 hours
+    - cron: '15 23 * * *' # 04:45 AM IST daily pre-curation refresh (before 5:00 AM IST AI run)
+    - cron: '0 5,11,17 * * *' # Daytime and evening refreshes
   workflow_dispatch:      # Manual trigger anytime from GitHub Actions tab
 
 permissions:

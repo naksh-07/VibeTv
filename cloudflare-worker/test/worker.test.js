@@ -497,9 +497,11 @@ test("GET /v1/proxy permits newly added broadcast domains (jmp2.uk, klowdtv.com,
 test("Curated catalog integrity: 22 channels verified for categories, languages, presets, and 100% EPG coverage", async () => {
   const fs = await import("node:fs");
   const path = await import("node:path");
+  const { fileURLToPath } = await import("node:url");
   const { JIO_CHANNEL_MAP, CHANNEL_LINEUPS, GENRE_LINEUPS } = await import("../src/epg_lineups.js");
 
-  const channelsPath = path.resolve("src/fallback_channels.json");
+  const testDir = path.dirname(fileURLToPath(import.meta.url));
+  const channelsPath = path.resolve(testDir, "../src/fallback_channels.json");
   const channels = JSON.parse(fs.readFileSync(channelsPath, "utf8"));
 
   assert.equal(channels.length, 22, "Catalog must contain exactly 22 curated elite channels");

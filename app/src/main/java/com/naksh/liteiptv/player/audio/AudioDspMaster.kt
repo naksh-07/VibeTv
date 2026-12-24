@@ -55,8 +55,8 @@ class AudioDspMaster {
                 /* channelCount = */ channelCount,
                 /* preEqInUse = */ true,
                 /* preEqBandCount = */ 4,
-                /* mbcInUse = */ true,
-                /* mbcBandCount = */ 3,
+                /* mbcInUse = */ false,
+                /* mbcBandCount = */ 0,
                 /* postEqInUse = */ false,
                 /* postEqBandCount = */ 0,
                 /* limiterInUse = */ true

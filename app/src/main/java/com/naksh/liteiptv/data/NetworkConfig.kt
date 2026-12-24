@@ -12,6 +12,13 @@ object NetworkConfig {
     private const val KEY_CUSTOM_PLAYLIST_URL = "pref_custom_playlist_url"
     private const val KEY_PROXY_SHIELD_MODE = "pref_proxy_shield_mode"
     private const val KEY_WORKER_API_KEY = "pref_worker_api_key"
+    private const val KEY_AI_ENABLED = "pref_ai_recommendations_enabled"
+    private const val KEY_GEMINI_API_KEY = "pref_gemini_api_key"
+    private const val KEY_GEMINI_MODEL = "pref_gemini_model"
+    private const val KEY_LAST_AI_SYNC_DATE = "pref_last_ai_sync_ist_date"
+    private const val KEY_LAST_AI_SYNC_STATUS = "pref_last_ai_sync_status"
+
+    const val DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
 
     fun getWorkerBaseUrl(context: Context?): String {
         val raw = context?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -68,6 +75,69 @@ object NetworkConfig {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
             .putString(KEY_WORKER_API_KEY, apiKey.trim())
+            .apply()
+    }
+
+    fun isAiRecommendationsEnabled(context: Context?): Boolean {
+        return context?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            ?.getBoolean(KEY_AI_ENABLED, false)
+            ?: false
+    }
+
+    fun setAiRecommendationsEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_AI_ENABLED, enabled)
+            .apply()
+    }
+
+    fun getGeminiApiKey(context: Context?): String {
+        return context?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            ?.getString(KEY_GEMINI_API_KEY, "")
+            ?.trim()
+            ?: ""
+    }
+
+    fun setGeminiApiKey(context: Context, apiKey: String) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_GEMINI_API_KEY, apiKey.trim())
+            .apply()
+    }
+
+    fun getGeminiModel(context: Context?): String {
+        val raw = context?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            ?.getString(KEY_GEMINI_MODEL, DEFAULT_GEMINI_MODEL)
+            ?.trim()
+        return if (!raw.isNullOrBlank()) raw else DEFAULT_GEMINI_MODEL
+    }
+
+    fun setGeminiModel(context: Context, model: String) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_GEMINI_MODEL, model.trim().ifBlank { DEFAULT_GEMINI_MODEL })
+            .apply()
+    }
+
+    fun getLastAiSyncDate(context: Context?): String {
+        return context?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            ?.getString(KEY_LAST_AI_SYNC_DATE, "")
+            ?.trim()
+            ?: ""
+    }
+
+    fun getLastAiSyncStatus(context: Context?): String {
+        return context?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            ?.getString(KEY_LAST_AI_SYNC_STATUS, "")
+            ?.trim()
+            ?: ""
+    }
+
+    fun setLastAiSyncInfo(context: Context, istDate: String, status: String) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_LAST_AI_SYNC_DATE, istDate)
+            .putString(KEY_LAST_AI_SYNC_STATUS, status)
             .apply()
     }
 

@@ -95,7 +95,7 @@
             android:paddingBottom="2dp" />
 
         <ImageView
-            android:id="@+id/ivHomeFavorite"
+            android:id="@+id/ivHomeFavoriteLegacyHidden"
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:padding="8dp"
@@ -103,43 +103,60 @@
             android:layout_marginTop="-6dp"
             android:src="@drawable/ic_star_outline"
             android:contentDescription="Favorite"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:clickable="true"
-            android:focusable="true" />
+            android:visibility="gone" />
     </LinearLayout>
 
-    <!-- Channel Logo & Name Header Row -->
+    <!-- Channel Logo, Name & Favorite Toggle Header Row -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="2dp"
         android:layout_marginBottom="4dp">
 
         <ImageView
             android:id="@+id/ivHomeChannelLogo"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:scaleType="fitCenter"
             android:background="@drawable/bg_pill_light"
             android:padding="4dp"
-            android:layout_marginEnd="9dp"
+            android:layout_marginEnd="6dp"
             android:contentDescription="Channel Logo" />
 
-        <!-- Channel Name -->
-        <TextView
-            android:id="@+id/tvHomeChannelName"
+        <View
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Channel Name"
-            android:textColor="@color/text_primary"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            android:ellipsize="end"
-            android:maxLines="2" />
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <ImageView
+            android:id="@+id/ivHomeFavorite"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:padding="13dp"
+            android:layout_marginEnd="-10dp"
+            android:layout_marginTop="-8dp"
+            android:layout_marginBottom="-8dp"
+            android:src="@drawable/ic_star_outline"
+            android:contentDescription="Toggle Favorite Channel"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true" />
     </LinearLayout>
+
+    <!-- Channel Name (Full card width — prevents mid-word breaks like "Bloom berg") -->
+    <TextView
+        android:id="@+id/tvHomeChannelName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Channel Name"
+        android:textColor="@color/text_primary"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:layout_marginTop="4dp" />
 
     <!-- Live Show Name (EPG Ticker) -->
     <TextView

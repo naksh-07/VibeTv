@@ -6,6 +6,10 @@
         android:name="android.hardware.touchscreen"
         android:required="true" />
 
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <application>
 
         <!-- Home Activity (Default Launcher - Obsidian Theme, Adaptive Orientation) -->
@@ -25,13 +29,27 @@
         <!-- Video Player Activity -->
         <activity
             android:name=".mobile.MobilePlayerActivity"
-            android:exported="true"
+            android:exported="false"
             android:theme="@style/Theme.VibeTv.Mobile.Player"
             android:launchMode="singleTask"
             android:supportsPictureInPicture="true"
             android:resizeableActivity="true"
             android:windowLayoutInDisplayCutoutMode="shortEdges"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden" />
+
+        <receiver
+            android:name=".mobile.notify.ShowReminderReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".mobile.notify.BootCompletedReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
 
     </application>
 

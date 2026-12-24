@@ -27,11 +27,21 @@ class StreamCipherEngine(
 
     private val secretKeyBytes: ByteArray = injectedKey ?: getOrCreateSecretKey(context!!)
     private val baseIvBytes: ByteArray = ByteArray(16).apply {
-        // Domain-separated IV derivation prevents key material exposure
+        // Legacy fallback IV for existing tests/in-memory callers; file segments use random per-segment IV headers.
         val md = java.security.MessageDigest.getInstance("SHA-256")
         val hash = md.digest(secretKeyBytes + "vibetv_ctr_iv_salt".toByteArray())
         System.arraycopy(hash, 0, this, 0, 16)
     }
+
+    private val secureRandom = SecureRandom()
+
+    companion object {
+        const val SEGMENT_IV_HEADER_SIZE = 16
+        private val MAGIC_HEADER = byteArrayOf('V'.code.toByte(), 'T'.code.toByte(), 'C'.code.toByte(), '1'.code.toByte())
+        const val FULL_HEADER_SIZE = 20 // 4-byte magic ("VTC1") + 16-byte random IV
+    }
+
+    fun generateRandomIv(): ByteArray = ByteArray(SEGMENT_IV_HEADER_SIZE).also { secureRandom.nextBytes(it) }
 
     private fun getOrCreateSecretKey(context: Context): ByteArray {
         val prefs = context.getSharedPreferences("liteiptv_sec_vault", Context.MODE_PRIVATE)
@@ -46,23 +56,23 @@ class StreamCipherEngine(
     }
 
     /**
-     * Initializes an encrypting Cipher starting at byte 0.
+     * Initializes an encrypting Cipher starting at byte 0 using the given IV (or legacy derived IV if omitted).
      */
-    fun getEncryptingCipher(): Cipher {
+    fun getEncryptingCipher(iv: ByteArray = baseIvBytes): Cipher {
         val cipher = Cipher.getInstance("AES/CTR/NoPadding")
-        cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(secretKeyBytes, "AES"), IvParameterSpec(baseIvBytes))
+        cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(secretKeyBytes, "AES"), IvParameterSpec(iv))
         return cipher
     }
 
     /**
-     * Initializes a decrypting Cipher starting at an arbitrary byte offset.
+     * Initializes a decrypting Cipher starting at an arbitrary byte offset using the given IV (or legacy IV if omitted).
      * Uses CTR counter incrementation + intra-block offset discard for perfect byte-level seeking.
      */
-    fun getDecryptingCipher(byteOffset: Long = 0L): Cipher {
+    fun getDecryptingCipher(byteOffset: Long = 0L, iv: ByteArray = baseIvBytes): Cipher {
         val blockOffset = byteOffset / 16
         val intraBlockOffset = (byteOffset % 16).toInt()
 
-        val offsetIv = calculateCounterIv(baseIvBytes, blockOffset)
+        val offsetIv = calculateCounterIv(iv, blockOffset)
         val cipher = Cipher.getInstance("AES/CTR/NoPadding")
         cipher.init(Cipher.DECRYPT_MODE, SecretKeySpec(secretKeyBytes, "AES"), IvParameterSpec(offsetIv))
 
@@ -74,6 +84,23 @@ class StreamCipherEngine(
 
         return cipher
     }
+
+    /**
+     * Wraps an OutputStream with a unique per-segment random IV header ("VTC1" + 16B IV) + AES-128/CTR.
+     */
+    fun wrapSegmentEncryptingStream(output: OutputStream): CipherOutputStream {
+        val iv = generateRandomIv()
+        output.write(MAGIC_HEADER)
+        output.write(iv)
+        return CipherOutputStream(output, getEncryptingCipher(iv))
+    }
+
+    fun isMagicHeader(header: ByteArray): Boolean =
+        header.size >= FULL_HEADER_SIZE &&
+            header[0] == MAGIC_HEADER[0] &&
+            header[1] == MAGIC_HEADER[1] &&
+            header[2] == MAGIC_HEADER[2] &&
+            header[3] == MAGIC_HEADER[3]
 
     /**
      * Calculates IV + blockOffset as a 128-bit unsigned big integer.

@@ -69,37 +69,55 @@ class EncryptedMediaDataSource(
             }
 
             val canonicalPath = file.canonicalPath
-            val allowedVault = java.io.File(context.filesDir, "dvr_vault").canonicalPath
-            val allowedTimeshift = java.io.File(context.cacheDir, "timeshift").canonicalPath
+            val allowedVault = java.io.File(context.filesDir, "dvr_vault").canonicalPath + File.separator
+            val allowedTimeshift = java.io.File(context.cacheDir, "timeshift").canonicalPath + File.separator
             val isInsideSandbox = canonicalPath.startsWith(allowedVault) || canonicalPath.startsWith(allowedTimeshift)
             if (!isInsideSandbox) {
                 throw SecurityException("Access to local path outside DVR sandbox denied: $path")
             }
 
             if (path.endsWith(".enc")) {
-                // Encrypted segment file
+                // Encrypted segment file (supports VTC1 + 16B per-segment IV header and legacy headerless files)
                 isEncryptedLocalFile = true
                 isPlainLocalFile = false
 
                 val raf = RandomAccessFile(file, "r")
-                randomAccessFile = raf
+                try {
+                    val fileLength = raf.length()
+                    val header = ByteArray(StreamCipherEngine.FULL_HEADER_SIZE)
+                    val hasVtcHeader = if (fileLength >= StreamCipherEngine.FULL_HEADER_SIZE) {
+                        raf.seek(0L)
+                        raf.readFully(header)
+                        cipherEngine.isMagicHeader(header)
+                    } else false
 
-                val fileLength = raf.length()
-                val position = dataSpec.position
+                    val dataOffset = if (hasVtcHeader) StreamCipherEngine.FULL_HEADER_SIZE.toLong() else 0L
+                    val payloadLength = fileLength - dataOffset
+                    val position = dataSpec.position
 
-                if (position > fileLength) {
-                    throw java.io.EOFException("Position $position exceeds file length $fileLength")
+                    if (position < 0 || position > payloadLength) {
+                        throw java.io.EOFException("Invalid position $position for payload length $payloadLength")
+                    }
+
+                    raf.seek(dataOffset + position)
+                    decryptCipher = if (hasVtcHeader) {
+                        val iv = header.copyOfRange(4, StreamCipherEngine.FULL_HEADER_SIZE)
+                        cipherEngine.getDecryptingCipher(position, iv)
+                    } else {
+                        cipherEngine.getDecryptingCipher(position)
+                    }
+                    randomAccessFile = raf
+
+                    bytesRemaining = if (dataSpec.length != C.LENGTH_UNSET.toLong()) {
+                        minOf(dataSpec.length, payloadLength - position)
+                    } else {
+                        payloadLength - position
+                    }
+                    return bytesRemaining
+                } catch (e: Exception) {
+                    try { raf.close() } catch (_: Exception) {}
+                    throw e
                 }
-
-                raf.seek(position)
-                decryptCipher = cipherEngine.getDecryptingCipher(position)
-
-                bytesRemaining = if (dataSpec.length != C.LENGTH_UNSET.toLong()) {
-                    dataSpec.length
-                } else {
-                    fileLength - position
-                }
-                return bytesRemaining
             } else {
                 // Plain local file (e.g. timeshift.m3u8 playlist)
                 isEncryptedLocalFile = false
@@ -109,7 +127,12 @@ class EncryptedMediaDataSource(
                 plainFileInputStream = fis
 
                 if (dataSpec.position > 0) {
-                    fis.skip(dataSpec.position)
+                    var remainingToSkip = dataSpec.position
+                    while (remainingToSkip > 0) {
+                        val skipped = fis.skip(remainingToSkip)
+                        if (skipped <= 0) break
+                        remainingToSkip -= skipped
+                    }
                 }
 
                 val fileLength = file.length()

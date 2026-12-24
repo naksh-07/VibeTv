@@ -206,9 +206,9 @@ class PlayerEngine(
 
                     .setMinVideoSize(640, 360)
 
-                    .setMaxVideoSize(maxOf(maxVideoWidth, 3840), maxOf(maxVideoHeight, 2160))
+                    .setMaxVideoSize(maxVideoWidth, maxVideoHeight)
 
-                    .setExceedVideoConstraintsIfNecessary(true)
+                    .setExceedVideoConstraintsIfNecessary(false)
 
                     .setForceHighestSupportedBitrate(false)
 
@@ -283,7 +283,6 @@ class PlayerEngine(
             .setTsExtractorMode(TsExtractor.MODE_MULTI_PMT)
 
         val mediaSourceFactory = DefaultMediaSourceFactory(context, extractorsFactory)
-
             .setDataSourceFactory(universalDataSourceFactory)
 
 
@@ -329,7 +328,8 @@ class PlayerEngine(
             .setMediaSourceFactory(mediaSourceFactory)
 
             .setAudioAttributes(audioAttributes, /* handleAudioFocus = */ true)
-
+            .setHandleAudioBecomingNoisy(true)
+            .setWakeMode(androidx.media3.common.C.WAKE_MODE_NETWORK)
             .build()
 
             .apply {
@@ -413,21 +413,24 @@ class PlayerEngine(
 
                 }
 
-                // Layer 1.9: Auto-promote to HD audio group (audio-aacl-98) if low-quality thumbnail group (audio-aacl-33) is selected
+                // Layer 1.9: Auto-promote to HD audio group if low-quality thumbnail group (e.g. audio-aacl-33) is selected
                 if (!userSelectedAudioTrack) {
+                    val lowAudioRegex = Regex("""(^|[-_])(33|180|low)([-_]|$)|aacl-33""")
                     val audioGroups = tracks.groups.filter { it.type == androidx.media3.common.C.TRACK_TYPE_AUDIO }
                     val selectedAudio = audioGroups.firstOrNull { it.isSelected }
+                    var promoted = false
                     if (selectedAudio != null) {
                         val selectedGroupId = selectedAudio.mediaTrackGroup.id.lowercase()
-                        if (selectedGroupId.contains("33") || selectedGroupId.contains("low") || selectedGroupId.contains("180")) {
-                            val selFormat = (0 until selectedAudio.length).firstOrNull { selectedAudio.isTrackSelected(it) }?.let { selectedAudio.getTrackFormat(it) }
+                        val selFormat = (0 until selectedAudio.length).firstOrNull { selectedAudio.isTrackSelected(it) }?.let { selectedAudio.getTrackFormat(it) }
+                        val isLowGroup = lowAudioRegex.containsMatchIn(selectedGroupId) || (selFormat != null && selFormat.bitrate in 1..48_000)
+                        if (isLowGroup) {
                             val targetLang = selFormat?.language?.lowercase() ?: "hi"
-                            for (group in audioGroups) {
+                            outer@ for (group in audioGroups) {
                                 val gId = group.mediaTrackGroup.id.lowercase()
-                                if (!gId.contains("33") && !gId.contains("low") && !gId.contains("180")) {
+                                if (!lowAudioRegex.containsMatchIn(gId)) {
                                     for (i in 0 until group.length) {
                                         val f = group.getTrackFormat(i)
-                                        if (f.language?.lowercase() == targetLang) {
+                                        if (f.language?.lowercase() == targetLang && (f.bitrate <= 0 || f.bitrate > 48_000)) {
                                             android.util.Log.i("PlayerEngine", "Auto-promoting audio track to HD group: ${group.mediaTrackGroup.id} (index $i, lang $targetLang)")
                                             val override = androidx.media3.common.TrackSelectionOverride(group.mediaTrackGroup, i)
                                             player.trackSelectionParameters = player.trackSelectionParameters
@@ -435,14 +438,17 @@ class PlayerEngine(
                                                 .clearOverridesOfType(androidx.media3.common.C.TRACK_TYPE_AUDIO)
                                                 .setOverrideForType(override)
                                                 .build()
-                                            break
+                                            promoted = true
+                                            break@outer
                                         }
                                     }
                                 }
                             }
                         }
                     }
-                    autoSelectAudioTrackForChannel(channel)
+                    if (!promoted) {
+                        autoSelectAudioTrackForChannel(channel)
+                    }
                 }
 
                 // Check if video track exists in stream but is NOT supported (e.g. MPEG-2 on devices without MPEG-2 decoder)
@@ -746,21 +752,13 @@ class PlayerEngine(
 
     private fun advanceToNextFailoverStage(channel: Channel, error: androidx.media3.common.PlaybackException) {
 
+        val httpRespCode = (error.cause as? androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException)?.responseCode
         val isHardDead = error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND ||
-
-                         error.message?.contains("404") == true ||
-
-                         error.message?.contains("410") == true ||
-
-                         error.message?.contains("500") == true ||
-
-                         error.message?.contains("502") == true ||
-
-                         error.message?.contains("503") == true ||
-
-                         error.cause is java.net.ConnectException ||
-
-                         error.cause is java.net.SocketTimeoutException
+            httpRespCode == 404 ||
+            httpRespCode == 410 ||
+            httpRespCode in 500..504 ||
+            error.cause is java.net.ConnectException ||
+            error.cause is java.net.SocketTimeoutException
 
 
 
@@ -802,7 +800,7 @@ class PlayerEngine(
 
             isCurrentlyProxied = nextStage.isProxied
 
-            val stageTier = StreamTier.resolve(nextStage.url)
+            val stageTier = currentChannel?.let { StreamTier.resolveForChannel(it) } ?: StreamTier.resolve(nextStage.url)
 
             adaptiveLoadControl.currentTier = stageTier
 
@@ -919,12 +917,10 @@ class PlayerEngine(
 
 
         failoverStages = buildFailoverStages(channel, forceProxy)
-
         currentStageIndex = 0
-
         hasPlaybackStartedForCurrentChannel = false
-
         consecutiveStarvationTicks = 0
+        consecutiveServerErrorRetries = 0
 
 
 
@@ -1280,10 +1276,10 @@ class PlayerEngine(
 
 
 
-        if (!rawFormat?.language.isNullOrBlank()) {
-
+        // Do not poison global preferredAudioLanguage with inverted transponder PID tags (#480/#506)
+        val chId = currentChannel?.id
+        if (!rawFormat?.language.isNullOrBlank() && chId != 480 && chId != 506) {
             builder.setPreferredAudioLanguage(rawFormat!!.language)
-
         }
 
         player.trackSelectionParameters = builder.build()
@@ -1762,15 +1758,6 @@ class PlayerEngine(
                         url = primaryUrl,
                         isProxied = false,
                         description = "Connecting to ${channel.name} (${primaryTier.tierLabel})...",
-                        stageNumber = 0,
-                        totalStages = 0
-                    )
-                )
-                stages.add(
-                    HealingStage(
-                        url = primaryUrl,
-                        isProxied = false,
-                        description = "Re-syncing ${channel.name} (${primaryTier.tierLabel})...",
                         stageNumber = 0,
                         totalStages = 0
                     )

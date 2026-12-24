@@ -104,7 +104,9 @@
                     android:layout_height="wrap_content"
                     android:text="Movies • LIVE"
                     android:textColor="#B3FFFFFF"
-                    android:textSize="12sp"
+                    android:textSize="11sp"
+                    android:maxLines="1"
+                    android:ellipsize="end"
                     android:layout_marginTop="2dp" />
 
                 <!-- Current Live Show Title -->
@@ -332,13 +334,13 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- 4.5 Subtitle / Live Neural Translation Overlay -->
+    <!-- 4.5 Subtitle Overlay (positioned above DVR banner to avoid overlap) -->
     <TextView
         android:id="@+id/tvSubtitleOverlay"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="112dp"
+        android:layout_marginBottom="168dp"
         android:layout_marginStart="24dp"
         android:layout_marginEnd="24dp"
         android:background="@drawable/bg_subtitle_pill"

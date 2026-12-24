@@ -1,10 +1,8 @@
 package com.naksh.liteiptv
 
-import com.google.mlkit.nl.translate.TranslateLanguage
 import com.naksh.liteiptv.data.ChannelRepository
 import com.naksh.liteiptv.data.model.ChannelSchedule
 import com.naksh.liteiptv.data.model.EpgShow
-import com.naksh.liteiptv.mobile.subtitle.LiveSubtitleEngine
 import com.naksh.liteiptv.model.Channel
 import com.naksh.liteiptv.model.TrackItem
 import org.json.JSONArray
@@ -181,37 +179,7 @@ class ClientFeatureAuditTest {
         assertTrue(selected!!.title.contains("English"))
     }
 
-    @Test
-    fun testLiveSubtitleEngineFallbacksForStreamsWithoutEmbeddedCC() {
-        // When streams lack embedded CEA-608 / WebVTT, LiveSubtitleEngine provides on-device neural translation
-        val engine = LiveSubtitleEngine()
-
-        val animeChannel = Channel(
-            id = 2000,
-            name = "Animax Anime Hub",
-            category = "Animation",
-            streamUrl = "https://cdn.example/anime.m3u8",
-            country = "JP",
-            language = "jpn",
-            isSubtitled = true
-        )
-
-        val detectedLang = engine.detectSourceLanguage(animeChannel)
-        assertEquals("Must detect Japanese for anime/JP channel", TranslateLanguage.JAPANESE, detectedLang)
-
-        val frenchNewsChannel = Channel(
-            id = 2001,
-            name = "Euronews Français",
-            category = "News",
-            streamUrl = "https://cdn.example/euronews.m3u8",
-            country = "FR",
-            language = "fra",
-            isSubtitled = true
-        )
-        assertEquals("Must detect French for Euronews France", TranslateLanguage.FRENCH, engine.detectSourceLanguage(frenchNewsChannel))
-
-        engine.release()
-    }
+    // LiveSubtitleEngine/ML Kit removed in v1.11.0 (59.7 MB dead bloat eliminated).
 
     // =========================================================================
     // SECTION 3: EXPANDED CATALOG AUDIT (ALL 38 CHANNELS)

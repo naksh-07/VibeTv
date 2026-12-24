@@ -33,18 +33,22 @@ class MobileChannelAdapter(
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val channel = channels[position]
         holder.tvId.text = channel.id.toString()
+        holder.tvName.text = channel.name
         val country = channel.country?.uppercase() ?: if (channel.language == "hin" || channel.target_lang == "Hindi") "IN" else "GL"
         holder.tvCategory.text = "${channel.category} • $country"
 
+        val monogram = HomeChannelAdapter.createMonogram(holder.itemView.context.resources, channel.name, channel.id)
         if (!channel.logo.isNullOrBlank()) {
             holder.ivLogo.visibility = View.VISIBLE
             holder.ivLogo.load(channel.logo) {
                 crossfade(true)
-                placeholder(R.drawable.bg_pill_light)
-                error(R.drawable.bg_pill_light)
+                addHeader("User-Agent", com.naksh.liteiptv.data.NetworkConfig.USER_AGENT)
+                placeholder(monogram)
+                error(monogram)
             }
         } else {
-            holder.ivLogo.visibility = View.GONE
+            holder.ivLogo.visibility = View.VISIBLE
+            holder.ivLogo.setImageDrawable(monogram)
         }
 
         if (channel.id == activeChannelId) {

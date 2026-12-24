@@ -79,35 +79,34 @@
     <!-- TV Guide / Programme Catalogue Button -->
         <ImageView
             android:id="@+id/ivHomeTvGuide"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:src="@drawable/ic_calendar_guide"
             android:tint="@color/accent_indigo"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:padding="9dp"
-            android:layout_marginStart="2dp"
+            android:padding="12dp"
             android:contentDescription="24h TV Guide and Programme Catalogue" />
 
     <!-- Cloud Sync / Refresh Button -->
         <ImageView
             android:id="@+id/ivHomeSync"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:src="@drawable/ic_sync"
             android:tint="@color/accent_indigo"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:padding="9dp"
+            android:padding="12dp"
             android:contentDescription="Sync Channels from Cloud" />
 
     <!-- Personal Settings Button -->
         <ImageView
             android:id="@+id/ivHomeSettings"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:src="@drawable/ic_settings"
             android:tint="@color/accent_indigo"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:padding="9dp"
+            android:padding="12dp"
             android:contentDescription="App Settings" />
     </LinearLayout>
 
@@ -194,12 +193,68 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="Today's Top 5"
+            android:text="Today's Picks"
             android:textColor="@color/text_secondary"
             android:textSize="13sp"
             android:textStyle="bold"
             android:clickable="true"
             android:focusable="true" />
+    </LinearLayout>
+
+    <!-- Favorites vs All 22 Quick Filter Bar (Live Tab) -->
+    <LinearLayout
+        android:id="@+id/llHomeLiveFilterBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:layout_marginBottom="10dp">
+
+        <TextView
+            android:id="@+id/chipFilterFavorites"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:gravity="center"
+            android:text="⭐ Favorites (0)"
+            android:textColor="@color/text_primary"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:background="@drawable/bg_chip_unselected_light"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:layout_marginEnd="8dp"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <TextView
+            android:id="@+id/chipFilterAll"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:gravity="center"
+            android:text="All (22)"
+            android:textColor="@color/black"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:background="@drawable/bg_chip_selected_light"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/tvFavoritesHint"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Tap ☆ to pin 4–6"
+            android:textColor="@color/text_tertiary"
+            android:textSize="11sp" />
     </LinearLayout>
 
     <!-- 2b. Linguistic Pillar Chips (Hidden for 22-channel Minimal UI) -->
@@ -460,7 +515,7 @@
                 android:nestedScrollingEnabled="true"
                 android:scrollbars="vertical" />
 
-            <!-- Today's Top 5 Planner View (Zero Weekly Clutter) -->
+            <!-- Today's Picks Planner View (AI Top 5 + Per-Channel 1-2 Best Shows) -->
             <ScrollView
                 android:id="@+id/svHomeTop5"
                 android:layout_width="match_parent"
@@ -476,10 +531,49 @@
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
 
+                    <!-- AI Status & Quick Refresh Banner -->
+                    <LinearLayout
+                        android:id="@+id/llAiBanner"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:background="@drawable/bg_card_light"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
+                        android:paddingTop="10dp"
+                        android:paddingBottom="10dp"
+                        android:layout_marginBottom="14dp">
+
+                        <TextView
+                            android:id="@+id/tvAiPicksBannerText"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Add Google AI Studio key in Settings for 5 AM IST AI curation"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="11sp" />
+
+                        <TextView
+                            android:id="@+id/btnAiPicksRefresh"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Setup / Sync"
+                            android:textColor="@color/accent_amber"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="4dp"
+                            android:paddingTop="4dp"
+                            android:paddingBottom="4dp"
+                            android:clickable="true"
+                            android:focusable="true" />
+                    </LinearLayout>
+
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Worth Watching Today"
+                        android:text="Daily Top 5 Worth Watching"
                         android:textColor="@color/text_primary"
                         android:textSize="17sp"
                         android:textStyle="bold" />
@@ -487,14 +581,83 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Curated Top 5 · Plan your watch time &amp; close the app"
+                        android:text="Best 5 picks across all 22 channels today"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp"
                         android:layout_marginTop="2dp"
-                        android:layout_marginBottom="14dp" />
+                        android:layout_marginBottom="12dp" />
 
                     <LinearLayout
                         android:id="@+id/llTop5List"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+
+                    <!-- Section 2: Best 1-2 Signature Shows Per Channel -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginTop="16dp"
+                        android:layout_marginBottom="8dp">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Best on Each Channel"
+                                android:textColor="@color/text_primary"
+                                android:textSize="16sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="1–2 standout shows per channel today"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/chipPicksFavOnly"
+                            android:layout_width="wrap_content"
+                            android:layout_height="28dp"
+                            android:gravity="center"
+                            android:text="⭐ Favs"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            android:background="@drawable/bg_chip_unselected_light"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp"
+                            android:layout_marginEnd="6dp"
+                            android:clickable="true"
+                            android:focusable="true" />
+
+                        <TextView
+                            android:id="@+id/chipPicksAllChannels"
+                            android:layout_width="wrap_content"
+                            android:layout_height="28dp"
+                            android:gravity="center"
+                            android:text="All 22"
+                            android:textColor="@color/black"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            android:background="@drawable/bg_chip_selected_light"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp"
+                            android:clickable="true"
+                            android:focusable="true" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/llChannelPicksList"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical" />

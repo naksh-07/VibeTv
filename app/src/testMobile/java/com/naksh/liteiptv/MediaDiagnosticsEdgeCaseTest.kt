@@ -1,7 +1,5 @@
 package com.naksh.liteiptv
 
-import com.google.mlkit.nl.translate.TranslateLanguage
-import com.naksh.liteiptv.mobile.subtitle.LiveSubtitleEngine
 import com.naksh.liteiptv.model.Channel
 import com.naksh.liteiptv.player.crypto.StreamCipherEngine
 import com.naksh.liteiptv.player.timeshift.DvrManager
@@ -22,20 +20,7 @@ class MediaDiagnosticsEdgeCaseTest {
 
     @Test
     fun testLanguageTagResolutionAndDetection() {
-        val engine = LiveSubtitleEngine()
-
-        // 1. Tag resolution
-        assertEquals(TranslateLanguage.JAPANESE, engine.resolveLanguageTag("ja"))
-        assertEquals(TranslateLanguage.JAPANESE, engine.resolveLanguageTag("JPN"))
-        assertEquals(TranslateLanguage.JAPANESE, engine.resolveLanguageTag("Japanese"))
-        assertEquals(TranslateLanguage.ITALIAN, engine.resolveLanguageTag("it"))
-        assertEquals(TranslateLanguage.ITALIAN, engine.resolveLanguageTag("italian"))
-        assertEquals(TranslateLanguage.GERMAN, engine.resolveLanguageTag("de"))
-        assertEquals(TranslateLanguage.GERMAN, engine.resolveLanguageTag("ger"))
-        assertEquals(TranslateLanguage.FRENCH, engine.resolveLanguageTag("fr"))
-        assertEquals(TranslateLanguage.FRENCH, engine.resolveLanguageTag("french"))
-
-        // 2. Channel metadata language detection
+        // LiveSubtitleEngine/ML Kit removed in v1.11.0 to save 59.7 MB; keep channel language metadata check
         val tokyoChannel = Channel(
             id = 2427,
             name = "Tokyo MX (Anime Live)",
@@ -44,29 +29,8 @@ class MediaDiagnosticsEdgeCaseTest {
             country = "JP",
             language = "jpn"
         )
-        assertEquals(TranslateLanguage.JAPANESE, engine.detectSourceLanguage(tokyoChannel))
-
-        val raiChannel = Channel(
-            id = 3001,
-            name = "Rai 1 Italia",
-            category = "General",
-            streamUrl = "http://cdn/rai.m3u8",
-            country = "IT",
-            language = "ita"
-        )
-        assertEquals(TranslateLanguage.ITALIAN, engine.detectSourceLanguage(raiChannel))
-
-        val dwChannel = Channel(
-            id = 4001,
-            name = "DW Deutsch",
-            category = "News",
-            streamUrl = "http://cdn/dw.m3u8",
-            country = "DE",
-            language = "deu"
-        )
-        assertEquals(TranslateLanguage.GERMAN, engine.detectSourceLanguage(dwChannel))
-
-        engine.release()
+        assertEquals("jpn", tokyoChannel.language)
+        assertEquals("JP", tokyoChannel.country)
     }
 
     @Test

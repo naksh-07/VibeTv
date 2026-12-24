@@ -1,18 +1,10 @@
-# Media3 ExoPlayer
--keep class androidx.media3.exoplayer.** { *; }
--keep class androidx.media3.exoplayer.hls.** { *; }
--keep class androidx.media3.ui.** { *; }
--keep class androidx.media3.common.** { *; }
-
-# Leanback & UI
--keep class androidx.leanback.** { *; }
--keep class androidx.recyclerview.widget.** { *; }
-
-# Data Models
+# Data Models (JSON serialization safety)
 -keep class com.naksh.liteiptv.model.** { *; }
 
-# NextLib Media3 FFmpeg native decoders
--keep class io.github.anilbeesetti.nextlib.** { *; }
+# Keep only native JNI entry points referenced by NextLib; let R8 shrink unused Media3/UI classes
+-keepclasseswithmembernames class io.github.anilbeesetti.nextlib.** {
+    native <methods>;
+}
 
 # Don't warn on optional codecs/extensions
 -dontwarn androidx.media3.**

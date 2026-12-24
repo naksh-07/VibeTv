@@ -59,16 +59,13 @@ class EpgRepository(context: Context? = null) {
         private const val CACHE_TTL_MS = 15 * 60 * 1000L // 15 minutes
 
         val JIO_CHANNEL_MAP = mapOf(
-            127 to 1332, // Nat Geo Wild HD
-            125 to 1335, // National Geographic HD
-            1503 to 286, // Animal Planet HD
-            844 to 463,  // Discovery HD
-            279 to 568,  // Discovery Science
-            121 to 146,  // History TV18 HD
-            480 to 821,  // Sony BBC Earth HD
-            506 to 164,  // Travelxp HD
-            158 to 561,  // Food Food
-            505 to 560   // GOOD TiMES
+            127 to 1332,  // Nat Geo Wild HD
+            125 to 1335,  // National Geographic HD
+            1503 to 286,  // Animal Planet HD
+            844 to 463,   // Discovery HD
+            121 to 146,   // History TV18 HD
+            480 to 821,   // Sony BBC Earth HD
+            506 to 164    // Travelxp HD
         )
     }
 
@@ -940,9 +937,7 @@ class EpgRepository(context: Context? = null) {
             val jsonStr = context.assets.open("epg_lineups.json").bufferedReader().use { it.readText() }
             val root = JSONObject(jsonStr)
             val effectiveKey = if (channelId == 1) "127" else channelId.toString()
-            val lineupArr = root.optJSONArray(effectiveKey)
-                ?: root.optJSONArray("127")
-                ?: return null
+            val lineupArr = root.optJSONArray(effectiveKey) ?: return null
 
             var totalMinutes = 0
             for (i in 0 until lineupArr.length()) {

@@ -1,0 +1,479 @@
+package com.naksh.liteiptv.mobile.ai
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+
+/**
+ * Google AI Studio (Gemini API) single-request daily curator.
+ *
+ * Sends one compact structured request per day containing all 22 channels' 24h EPG
+ * and enforces strict JSON output grounded back to real EPG slot IDs (zero hallucinated showtimes).
+ */
+class GeminiRecommendationEngine {
+
+    sealed class KeyValidationResult {
+        data class Valid(val resolvedModel: String) : KeyValidationResult()
+        data class Invalid(val message: String) : KeyValidationResult()
+    }
+
+    sealed class CurationResult {
+        data class Success(val curation: DailyAiCuration) : CurationResult()
+        data class Failure(val message: String) : CurationResult()
+    }
+
+    companion object {
+        private const val BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
+        private const val CONNECT_TIMEOUT_MS = 12_000
+        private const val READ_TIMEOUT_MS = 45_000
+
+        private val FALLBACK_FLASH_MODELS = listOf(
+            "gemini-2.5-flash",
+            "gemini-flash-latest",
+            "gemini-2.0-flash"
+        )
+
+        /**
+         * Builds the single-request daily prompt across all channels with real slot IDs.
+         */
+        fun buildPrompt(channels: List<ChannelEpgBundle>, istDate: String): String {
+            val sb = StringBuilder()
+            sb.appendLine("You are VibeTV's daily TV curator for an Indian viewer (timezone IST, date $istDate).")
+            sb.appendLine("Below is today's 24-hour schedule across curated channels.")
+            sb.appendLine()
+            sb.appendLine("TASK (return strict JSON matching schema):")
+            sb.appendLine("1) daily_top_5: Pick the 5 MOST worth-watching shows across ALL channels today.")
+            sb.appendLine("   - Maximize channel diversity (prefer 5 distinct channels).")
+            sb.appendLine("   - Prioritize iconic documentaries (Planet Earth, Blue Planet, Cosmos, NOVA), acclaimed cinema, flagship originals (Forged in Fire, Top Gear Specials, Raja Rasoi, Demon Slayer), or major live events.")
+            sb.appendLine("   - Avoid generic filler, infomercials, or repetitive 24h news loops unless truly special.")
+            sb.appendLine("   - Prefer accessible waking/evening IST hours (7:00 AM - 11:30 PM IST) when quality is tied.")
+            sb.appendLine("   - Keep badge short (2-3 words, e.g. 'Must Watch', 'Cult Classic', 'Sci-Fi Gem') and reason under 90 chars.")
+            sb.appendLine("2) channel_best_picks: For EVERY channel listed below that has shows, pick 1 or 2 SIGNATURE / STANDOUT shows airing today — the shows viewers specifically tune into that channel for.")
+            sb.appendLine("   - Avoid picking repeated filler episodes if a stronger flagship title exists.")
+            sb.appendLine("   - Mark is_signature=true for the channel's #1 flagship show today.")
+            sb.appendLine("3) STRICT GROUNDING: Only reference exact channel_id and slot_id integers shown below.")
+            sb.appendLine()
+            sb.appendLine("CHANNELS & 24H SLOTS:")
+
+            for (ch in channels) {
+                if (ch.slots.isEmpty()) continue
+                sb.appendLine("CHANNEL id=${ch.channelId} | name=${ch.channelName} | category=${ch.category} | lang=${ch.language}")
+                for (slot in ch.slots) {
+                    val descPart = if (slot.description.isNotBlank()) " — ${slot.description}" else ""
+                    sb.appendLine("  slot=${slot.slotId} | ${slot.startTimeStr} | ${slot.title}$descPart")
+                }
+            }
+            return sb.toString()
+        }
+
+        /**
+         * OpenAPI-compatible responseSchema for Gemini Structured Outputs.
+         */
+        fun buildRequestBody(prompt: String): JSONObject {
+            val topPickSchema = JSONObject().apply {
+                put("type", "OBJECT")
+                put(
+                    "properties",
+                    JSONObject().apply {
+                        put("channel_id", JSONObject().put("type", "INTEGER"))
+                        put("slot_id", JSONObject().put("type", "INTEGER"))
+                        put("badge", JSONObject().put("type", "STRING"))
+                        put("reason", JSONObject().put("type", "STRING"))
+                    }
+                )
+                put("required", JSONArray(listOf("channel_id", "slot_id", "badge", "reason")))
+            }
+
+            val singleChannelPickSchema = JSONObject().apply {
+                put("type", "OBJECT")
+                put(
+                    "properties",
+                    JSONObject().apply {
+                        put("slot_id", JSONObject().put("type", "INTEGER"))
+                        put("reason", JSONObject().put("type", "STRING"))
+                        put("is_signature", JSONObject().put("type", "BOOLEAN"))
+                    }
+                )
+                put("required", JSONArray(listOf("slot_id", "reason", "is_signature")))
+            }
+
+            val channelEntrySchema = JSONObject().apply {
+                put("type", "OBJECT")
+                put(
+                    "properties",
+                    JSONObject().apply {
+                        put("channel_id", JSONObject().put("type", "INTEGER"))
+                        put(
+                            "picks",
+                            JSONObject().apply {
+                                put("type", "ARRAY")
+                                put("items", singleChannelPickSchema)
+                            }
+                        )
+                    }
+                )
+                put("required", JSONArray(listOf("channel_id", "picks")))
+            }
+
+            val rootSchema = JSONObject().apply {
+                put("type", "OBJECT")
+                put(
+                    "properties",
+                    JSONObject().apply {
+                        put(
+                            "daily_top_5",
+                            JSONObject().apply {
+                                put("type", "ARRAY")
+                                put("items", topPickSchema)
+                            }
+                        )
+                        put(
+                            "channel_best_picks",
+                            JSONObject().apply {
+                                put("type", "ARRAY")
+                                put("items", channelEntrySchema)
+                            }
+                        )
+                    }
+                )
+                put("required", JSONArray(listOf("daily_top_5", "channel_best_picks")))
+            }
+
+            val generationConfig = JSONObject().apply {
+                put("temperature", 0.3)
+                put("responseMimeType", "application/json")
+                put("responseSchema", rootSchema)
+            }
+
+            val contents = JSONArray().put(
+                JSONObject().put(
+                    "parts",
+                    JSONArray().put(JSONObject().put("text", prompt))
+                )
+            )
+
+            return JSONObject().apply {
+                put("contents", contents)
+                put("generationConfig", generationConfig)
+            }
+        }
+
+        /**
+         * Parses Gemini JSON output and grounds every pick to real [EpgSlotCandidate] timestamps.
+         * Rejects hallucinated IDs or invalid slots.
+         */
+        fun parseAndGroundResponse(
+            rawJsonText: String,
+            channels: List<ChannelEpgBundle>,
+            istDate: String,
+            modelUsed: String,
+            nowMs: Long = System.currentTimeMillis()
+        ): DailyAiCuration {
+            val cleanedJson = stripMarkdownCodeFence(rawJsonText)
+            val root = JSONObject(cleanedJson)
+
+            val slotLookup = mutableMapOf<Pair<Int, Int>, EpgSlotCandidate>()
+            val channelLookup = mutableMapOf<Int, ChannelEpgBundle>()
+            for (ch in channels) {
+                channelLookup[ch.channelId] = ch
+                for (slot in ch.slots) {
+                    slotLookup[ch.channelId to slot.slotId] = slot
+                }
+            }
+
+            // 1. Parse and ground daily_top_5 (max 5, distinct slots)
+            val top5List = mutableListOf<AiTopPick>()
+            val seenTopKeys = mutableSetOf<String>()
+            val topArr = root.optJSONArray("daily_top_5") ?: JSONArray()
+            for (i in 0 until topArr.length()) {
+                val obj = topArr.optJSONObject(i) ?: continue
+                val cid = obj.optInt("channel_id", -1)
+                val sid = obj.optInt("slot_id", -1)
+                val slot = slotLookup[cid to sid] ?: continue
+                val uniqueKey = "${cid}_${slot.startEpoch}"
+                if (!seenTopKeys.add(uniqueKey)) continue
+
+                top5List.add(
+                    AiTopPick(
+                        rank = top5List.size + 1,
+                        channelId = cid,
+                        channelName = slot.channelName,
+                        title = slot.title,
+                        startEpoch = slot.startEpoch,
+                        endEpoch = slot.endEpoch,
+                        startTimeStr = slot.startTimeStr,
+                        reason = obj.optString("reason", "Top curated pick").trim().ifBlank { "Top curated pick" },
+                        badge = obj.optString("badge", "Top Pick").trim().ifBlank { "Top Pick" }
+                    )
+                )
+                if (top5List.size >= 5) break
+            }
+            // Sort chronologically by start time and re-number 1..N for easy day-planning
+            val sortedTop5 = top5List.sortedBy { it.startEpoch }.mapIndexed { idx, item ->
+                item.copy(rank = idx + 1)
+            }
+
+            // 2. Parse and ground channel_best_picks (1-2 picks per channel)
+            val channelMap = linkedMapOf<Int, MutableList<AiChannelPick>>()
+            val chArr = root.optJSONArray("channel_best_picks") ?: JSONArray()
+            for (i in 0 until chArr.length()) {
+                val entry = chArr.optJSONObject(i) ?: continue
+                val cid = entry.optInt("channel_id", -1)
+                if (!channelLookup.containsKey(cid)) continue
+                val picksArr = entry.optJSONArray("picks") ?: continue
+                val list = channelMap.getOrPut(cid) { mutableListOf() }
+                val seenSlotIds = mutableSetOf<Int>()
+
+                for (j in 0 until picksArr.length()) {
+                    val pObj = picksArr.optJSONObject(j) ?: continue
+                    val sid = pObj.optInt("slot_id", -1)
+                    if (!seenSlotIds.add(sid)) continue
+                    val slot = slotLookup[cid to sid] ?: continue
+                    list.add(
+                        AiChannelPick(
+                            channelId = cid,
+                            channelName = slot.channelName,
+                            title = slot.title,
+                            startEpoch = slot.startEpoch,
+                            endEpoch = slot.endEpoch,
+                            startTimeStr = slot.startTimeStr,
+                            reason = pObj.optString("reason", "Channel highlight").trim().ifBlank { "Channel highlight" },
+                            isSignature = pObj.optBoolean("is_signature", list.isEmpty())
+                        )
+                    )
+                    if (list.size >= 2) break
+                }
+            }
+
+            // Guarantee every channel with EPG slots has at least 1 deterministic fallback pick if AI skipped it
+            for (ch in channels) {
+                if (ch.slots.isEmpty()) continue
+                val existing = channelMap[ch.channelId]
+                if (existing.isNullOrEmpty()) {
+                    val firstUpcoming = ch.slots.firstOrNull { it.endEpoch > nowMs } ?: ch.slots.first()
+                    channelMap[ch.channelId] = mutableListOf(
+                        AiChannelPick(
+                            channelId = ch.channelId,
+                            channelName = ch.channelName,
+                            title = firstUpcoming.title,
+                            startEpoch = firstUpcoming.startEpoch,
+                            endEpoch = firstUpcoming.endEpoch,
+                            startTimeStr = firstUpcoming.startTimeStr,
+                            reason = "Featured on ${ch.channelName}",
+                            isSignature = true
+                        )
+                    )
+                }
+            }
+
+            return DailyAiCuration(
+                istDate = istDate,
+                generatedAtMs = nowMs,
+                modelUsed = modelUsed,
+                dailyTop5 = sortedTop5,
+                channelBestPicks = channelMap
+            )
+        }
+
+        private fun stripMarkdownCodeFence(raw: String): String {
+            val trimmed = raw.trim()
+            if (!trimmed.startsWith("```")) return trimmed
+            val firstNewline = trimmed.indexOf('\n')
+            val lastFence = trimmed.lastIndexOf("```")
+            return if (firstNewline != -1 && lastFence > firstNewline) {
+                trimmed.substring(firstNewline + 1, lastFence).trim()
+            } else {
+                trimmed
+            }
+        }
+    }
+
+    suspend fun validateApiKey(apiKey: String, preferredModel: String): KeyValidationResult =
+        withContext(Dispatchers.IO) {
+            val cleanedKey = apiKey.trim()
+            if (cleanedKey.isBlank()) {
+                return@withContext KeyValidationResult.Invalid("API key is empty")
+            }
+
+            var conn: HttpURLConnection? = null
+            try {
+                val url = URL("$BASE_URL/models")
+                conn = (url.openConnection() as HttpURLConnection).apply {
+                    requestMethod = "GET"
+                    connectTimeout = CONNECT_TIMEOUT_MS
+                    readTimeout = CONNECT_TIMEOUT_MS
+                    setRequestProperty("x-goog-api-key", cleanedKey)
+                    setRequestProperty("Accept", "application/json")
+                }
+                val code = conn.responseCode
+                if (code == 200) {
+                    val body = conn.inputStream.bufferedReader().use { it.readText() }
+                    val availableFlash = extractAvailableFlashModel(body, preferredModel)
+                    return@withContext KeyValidationResult.Valid(availableFlash)
+                }
+                val errBody = conn.errorStream?.bufferedReader()?.use { it.readText() }.orEmpty()
+                val errMsg = parseGeminiErrorMessage(errBody).ifBlank { "HTTP $code" }
+                return@withContext KeyValidationResult.Invalid(errMsg)
+            } catch (e: Exception) {
+                return@withContext KeyValidationResult.Invalid(e.message ?: "Network error")
+            } finally {
+                conn?.disconnect()
+            }
+        }
+
+    suspend fun curateDailyShows(
+        apiKey: String,
+        preferredModel: String,
+        channels: List<ChannelEpgBundle>,
+        istDate: String = IstScheduleCalculator.currentIstDateString()
+    ): CurationResult = withContext(Dispatchers.IO) {
+        val cleanedKey = apiKey.trim()
+        if (cleanedKey.isBlank()) {
+            return@withContext CurationResult.Failure("Google AI Studio API key is not configured.")
+        }
+        val nonEmptyChannels = channels.filter { it.slots.isNotEmpty() }
+        if (nonEmptyChannels.isEmpty()) {
+            return@withContext CurationResult.Failure("No EPG schedule slots available to curate.")
+        }
+
+        val prompt = buildPrompt(nonEmptyChannels, istDate)
+        val requestBody = buildRequestBody(prompt).toString()
+
+        val candidates = buildList {
+            val pref = preferredModel.trim()
+            if (pref.isNotBlank()) add(pref)
+            for (fallback in FALLBACK_FLASH_MODELS) {
+                if (!contains(fallback)) add(fallback)
+            }
+        }
+
+        var lastError = "Unable to reach Gemini API"
+        for (model in candidates) {
+            val response = postGenerateContent(cleanedKey, model, requestBody)
+            when (response) {
+                is HttpCallResult.Success -> {
+                    return@withContext try {
+                        val candidateText = extractCandidateText(response.body)
+                        val curation = parseAndGroundResponse(
+                            rawJsonText = candidateText,
+                            channels = nonEmptyChannels,
+                            istDate = istDate,
+                            modelUsed = model
+                        )
+                        if (curation.dailyTop5.isEmpty() && curation.channelBestPicks.isEmpty()) {
+                            CurationResult.Failure("Gemini returned empty picks")
+                        } else {
+                            CurationResult.Success(curation)
+                        }
+                    } catch (e: Exception) {
+                        CurationResult.Failure("Parse error: ${e.message}")
+                    }
+                }
+                is HttpCallResult.Error -> {
+                    lastError = response.message
+                    // Retry next candidate only when model name is not found/unsupported (404/400)
+                    if (response.httpCode != 404 && response.httpCode != 400) {
+                        break
+                    }
+                }
+            }
+        }
+
+        CurationResult.Failure(lastError)
+    }
+
+    private sealed class HttpCallResult {
+        data class Success(val body: String) : HttpCallResult()
+        data class Error(val httpCode: Int, val message: String) : HttpCallResult()
+    }
+
+    private fun postGenerateContent(apiKey: String, model: String, jsonBody: String): HttpCallResult {
+        var conn: HttpURLConnection? = null
+        return try {
+            val normalizedModel = model.removePrefix("models/")
+            val url = URL("$BASE_URL/models/$normalizedModel:generateContent")
+            conn = (url.openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                doOutput = true
+                connectTimeout = CONNECT_TIMEOUT_MS
+                readTimeout = READ_TIMEOUT_MS
+                setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                setRequestProperty("x-goog-api-key", apiKey)
+            }
+            conn.outputStream.bufferedWriter(Charsets.UTF_8).use { it.write(jsonBody) }
+
+            val code = conn.responseCode
+            if (code in 200..299) {
+                val body = conn.inputStream.bufferedReader().use { it.readText() }
+                HttpCallResult.Success(body)
+            } else {
+                val errBody = conn.errorStream?.bufferedReader()?.use { it.readText() }.orEmpty()
+                val msg = parseGeminiErrorMessage(errBody).ifBlank { "HTTP $code ($normalizedModel)" }
+                HttpCallResult.Error(code, msg)
+            }
+        } catch (e: Exception) {
+            HttpCallResult.Error(0, e.message ?: "Connection failed")
+        } finally {
+            conn?.disconnect()
+        }
+    }
+
+    private fun extractCandidateText(responseJson: String): String {
+        val root = JSONObject(responseJson)
+        val candidates = root.optJSONArray("candidates")
+            ?: throw IllegalStateException("Missing candidates array")
+        if (candidates.length() == 0) {
+            throw IllegalStateException("Empty candidates array")
+        }
+        val content = candidates.getJSONObject(0).optJSONObject("content")
+            ?: throw IllegalStateException("Missing content")
+        val parts = content.optJSONArray("parts")
+            ?: throw IllegalStateException("Missing parts")
+        val sb = StringBuilder()
+        for (i in 0 until parts.length()) {
+            val text = parts.optJSONObject(i)?.optString("text").orEmpty()
+            if (text.isNotBlank()) sb.append(text)
+        }
+        return sb.toString()
+    }
+
+    private fun extractAvailableFlashModel(modelsJson: String, preferredModel: String): String {
+        return try {
+            val arr = JSONObject(modelsJson).optJSONArray("models") ?: return preferredModel
+            val supportedNames = mutableListOf<String>()
+            for (i in 0 until arr.length()) {
+                val m = arr.optJSONObject(i) ?: continue
+                val methods = m.optJSONArray("supportedGenerationMethods") ?: continue
+                var supportsGen = false
+                for (j in 0 until methods.length()) {
+                    if (methods.optString(j) == "generateContent") {
+                        supportsGen = true
+                        break
+                    }
+                }
+                if (supportsGen) {
+                    val name = m.optString("name", "").removePrefix("models/")
+                    if (name.isNotBlank()) supportedNames.add(name)
+                }
+            }
+            if (preferredModel in supportedNames) return preferredModel
+            for (fallback in FALLBACK_FLASH_MODELS) {
+                if (fallback in supportedNames) return fallback
+            }
+            supportedNames.firstOrNull { it.contains("flash", ignoreCase = true) } ?: preferredModel
+        } catch (_: Exception) {
+            preferredModel
+        }
+    }
+
+    private fun parseGeminiErrorMessage(raw: String): String {
+        return try {
+            JSONObject(raw).optJSONObject("error")?.optString("message").orEmpty()
+        } catch (_: Exception) {
+            ""
+        }
+    }
+}

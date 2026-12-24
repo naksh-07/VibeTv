@@ -504,7 +504,7 @@ export async function aggregateAllChannels(channels, now) {
   // 2. Identify candidate live channels (JioTV and Pluto TV)
   const liveTasks = [];
   for (const ch of channels) {
-    const jioId = ch.jioId || JIO_CHANNEL_MAP[ch.id];
+    const jioId = JIO_CHANNEL_MAP[ch.id] || ch.jioId;
     if (jioId) {
       liveTasks.push({ channelId: ch.id, type: "jio", id: jioId });
       continue;
@@ -516,7 +516,7 @@ export async function aggregateAllChannels(channels, now) {
   }
 
   // 3. Prioritize elite curated channels and clamp to max 16 live channels to stay safely below 50 subrequests
-  const priorityIds = new Set([127, 125, 2282, 1506, 478, 480, 506, 1503, 844, 158, 121, 279, 505]);
+  const priorityIds = new Set([127, 125, 2282, 1506, 480, 506, 1503, 844, 121, 2000, 3565]);
   liveTasks.sort((a, b) => {
     const aPrio = priorityIds.has(a.channelId) ? 0 : 1;
     const bPrio = priorityIds.has(b.channelId) ? 0 : 1;
@@ -624,20 +624,38 @@ export function generateInstantSchedule(channels, now) {
  * Handle GET /v1/epg/now-next with Cloudflare Edge Caching (15-30 min SWR)
  */
 export async function handleHighlights(request, url, env, ctx) {
-  const highlightsUrl = "https://raw.githubusercontent.com/naksh-07/VibeTv/vibetv-mobile/dist/epg_highlights.json";
+  const cache = (typeof caches !== "undefined" && caches.default) ? caches.default : null;
+  const cacheKey = new Request(url.toString(), request);
+  if (cache) {
+    const cached = await cache.match(cacheKey);
+    if (cached) return cached;
+  }
+
+  const highlightsUrl = env?.UPSTREAM_HIGHLIGHTS_URL || "https://raw.githubusercontent.com/naksh-07/VibeTv/vibetv-mobile/dist/epg_highlights.json";
   const nowMs = Date.now();
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 4000);
   try {
-    const resp = await fetch(highlightsUrl, { headers: { "User-Agent": DEFAULT_USER_AGENT } });
+    const headers = { "User-Agent": DEFAULT_USER_AGENT };
+    if (env?.GITHUB_TOKEN && highlightsUrl.includes("raw.githubusercontent.com")) {
+      headers["Authorization"] = `Bearer ${env.GITHUB_TOKEN}`;
+    }
+    const resp = await fetch(highlightsUrl, { headers, signal: controller.signal });
+    clearTimeout(timeoutId);
     if (resp.ok) {
       const data = await resp.json();
       if (Array.isArray(data?.daily_top_5) && data.daily_top_5.length > 0) {
-        return new Response(JSON.stringify(data), {
+        const res = new Response(JSON.stringify(data), {
           status: 200,
           headers: { ...CORS_HEADERS, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300, s-maxage=600" }
         });
+        if (cache && ctx?.waitUntil) ctx.waitUntil(cache.put(cacheKey, res.clone()));
+        return res;
       }
     }
-  } catch (_) {}
+  } catch (_) {
+    clearTimeout(timeoutId);
+  }
 
   const pickIds = [480, 125, 121, 2000, 2515];
   const top5 = pickIds
@@ -1149,70 +1167,84 @@ async function fetchViaTcpSocket(targetUrl, customHeaders, timeoutMs = 6500) {
     { secureTransport: isTls ? "on" : "off" }
   );
 
-  const writer = socket.writable.getWriter();
-  const path = parsed.pathname + (parsed.search || "");
-  const sanitizeHeader = (val) => String(val || "").replace(/[\r\n]/g, "");
-  let reqStr = `GET ${sanitizeHeader(path)} HTTP/1.1\r\nHost: ${sanitizeHeader(parsed.host)}\r\n`;
-  for (const [k, v] of Object.entries(customHeaders)) {
-    reqStr += `${sanitizeHeader(k)}: ${sanitizeHeader(v)}\r\n`;
-  }
-  reqStr += "Connection: close\r\n\r\n";
+  let timerId = null;
+  try {
+    const readWithTimeout = async () => {
+      const writer = socket.writable.getWriter();
+      const path = parsed.pathname + (parsed.search || "");
+      const sanitizeHeader = (val) => String(val || "").replace(/[\r\n]/g, "");
+      let reqStr = `GET ${sanitizeHeader(path)} HTTP/1.1\r\nHost: ${sanitizeHeader(parsed.host)}\r\n`;
+      for (const [k, v] of Object.entries(customHeaders)) {
+        reqStr += `${sanitizeHeader(k)}: ${sanitizeHeader(v)}\r\n`;
+      }
+      reqStr += "Connection: close\r\n\r\n";
 
-  await writer.write(new TextEncoder().encode(reqStr));
-  writer.releaseLock();
+      await writer.write(new TextEncoder().encode(reqStr));
+      writer.releaseLock();
 
-  const reader = socket.readable.getReader();
-  const chunks = [];
-  let totalLen = 0;
-  const maxBytes = 5 * 1024 * 1024; // 5MB cap for playlist text
+      const reader = socket.readable.getReader();
+      const chunks = [];
+      let totalLen = 0;
+      const maxBytes = 5 * 1024 * 1024; // 5MB cap for playlist text
 
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    chunks.push(value);
-    totalLen += value.length;
-    if (totalLen > maxBytes) break;
-  }
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        totalLen += value.length;
+        if (totalLen > maxBytes) break;
+      }
 
-  const combined = new Uint8Array(totalLen);
-  let offset = 0;
-  for (const c of chunks) {
-    combined.set(c, offset);
-    offset += c.length;
-  }
+      const combined = new Uint8Array(totalLen);
+      let offset = 0;
+      for (const c of chunks) {
+        combined.set(c, offset);
+        offset += c.length;
+      }
+      return combined;
+    };
 
-  const text = new TextDecoder().decode(combined);
-  const headerEnd = text.indexOf("\r\n\r\n");
-  if (headerEnd === -1) {
-    throw new Error("Invalid HTTP response over TCP socket: no header separator");
-  }
+    const timeoutPromise = new Promise((_, reject) => {
+      timerId = setTimeout(() => reject(new Error(`TCP socket timeout after ${timeoutMs}ms`)), timeoutMs);
+    });
+    const combined = await Promise.race([readWithTimeout(), timeoutPromise]);
 
-  const headerSection = text.substring(0, headerEnd);
-  const bodyBytes = combined.subarray(headerEnd + 4);
-
-  const headerLines = headerSection.split("\r\n");
-  const statusLine = headerLines[0] || "HTTP/1.1 200 OK";
-  const statusMatch = statusLine.match(/HTTP\/\S+\s+(\d+)/);
-  const status = statusMatch ? parseInt(statusMatch[1], 10) : 200;
-
-  const respHeaders = new Headers();
-  for (let i = 1; i < headerLines.length; i++) {
-    const line = headerLines[i];
-    const colonIdx = line.indexOf(":");
-    if (colonIdx > 0) {
-      const k = line.substring(0, colonIdx).trim();
-      const v = line.substring(colonIdx + 1).trim();
-      respHeaders.set(k, v);
+    const text = new TextDecoder().decode(combined);
+    const headerEnd = text.indexOf("\r\n\r\n");
+    if (headerEnd === -1) {
+      throw new Error("Invalid HTTP response over TCP socket: no header separator");
     }
-  }
 
-  return {
-    status,
-    headers: respHeaders,
-    ok: status >= 200 && status < 300,
-    text: async () => new TextDecoder().decode(bodyBytes),
-    body: bodyBytes
-  };
+    const headerSection = text.substring(0, headerEnd);
+    const bodyBytes = combined.subarray(headerEnd + 4);
+
+    const headerLines = headerSection.split("\r\n");
+    const statusLine = headerLines[0] || "HTTP/1.1 200 OK";
+    const statusMatch = statusLine.match(/HTTP\/\S+\s+(\d+)/);
+    const status = statusMatch ? parseInt(statusMatch[1], 10) : 200;
+
+    const respHeaders = new Headers();
+    for (let i = 1; i < headerLines.length; i++) {
+      const line = headerLines[i];
+      const colonIdx = line.indexOf(":");
+      if (colonIdx > 0) {
+        const k = line.substring(0, colonIdx).trim();
+        const v = line.substring(colonIdx + 1).trim();
+        respHeaders.set(k, v);
+      }
+    }
+
+    return {
+      status,
+      headers: respHeaders,
+      ok: status >= 200 && status < 300,
+      text: async () => new TextDecoder().decode(bodyBytes),
+      body: bodyBytes
+    };
+  } finally {
+    if (timerId) clearTimeout(timerId);
+    try { socket.close(); } catch (_) {}
+  }
 }
 
 /**
@@ -1316,6 +1348,7 @@ async function handleProxy(request, url, env = {}) {
     } else {
       upstreamResp = await fetch(target, {
         headers: customHeaders,
+        redirect: "manual",
         signal: controller.signal
       });
     }
@@ -1323,11 +1356,17 @@ async function handleProxy(request, url, env = {}) {
 
     const responseHeaders = new Headers(CORS_HEADERS);
 
-    // Handle 301 / 302 Redirection (e.g. Broadpeak relay on :3500)
-    if (upstreamResp.status === 301 || upstreamResp.status === 302) {
+    // Handle 301 / 302 Redirection (e.g. Broadpeak relay on :3500) with allowlist re-validation
+    if (upstreamResp.status >= 300 && upstreamResp.status < 400) {
       const location = upstreamResp.headers.get("Location") || upstreamResp.headers.get("location");
       if (location) {
         const resolved = new URL(location, target).toString();
+        if (!isProxyTargetAllowed(resolved)) {
+          return new Response(JSON.stringify({ error: "Redirect target not allowed" }), {
+            status: 403,
+            headers: { ...CORS_HEADERS, "Content-Type": "application/json" }
+          });
+        }
         responseHeaders.set("Location", `${url.origin}/v1/proxy?url=${encodeURIComponent(resolved)}&country=${reqCountry || "IN"}`);
       }
       return new Response(null, { status: upstreamResp.status, headers: responseHeaders });
@@ -1352,13 +1391,13 @@ async function handleProxy(request, url, env = {}) {
       });
     }
 
-    // Binary segment or key chunk (.ts, .m4s, .key, .mp4, etc.)
-    responseHeaders.set("Content-Type", contentType || "video/MP2T");
+    // Binary segment or key chunk (.ts, .m4s, .key, .mp4, etc.) — never cache errors as video/MP2T!
+    responseHeaders.set("Content-Type", upstreamResp.ok ? (contentType || "video/MP2T") : (contentType || "text/plain"));
     const contentRange = upstreamResp.headers.get("Content-Range");
     if (contentRange) responseHeaders.set("Content-Range", contentRange);
     const contentLength = upstreamResp.headers.get("Content-Length");
     if (contentLength) responseHeaders.set("Content-Length", contentLength);
-    responseHeaders.set("Cache-Control", "public, max-age=3600");
+    responseHeaders.set("Cache-Control", upstreamResp.ok ? "public, max-age=3600" : "no-store");
 
     return new Response(upstreamResp.body, {
       status: upstreamResp.status,
@@ -1400,9 +1439,9 @@ export function rewriteM3u8Manifest(manifestText, upstreamUrl, workerOrigin, pro
     if (trimmed.startsWith("#")) {
       // Attribute tag rewriting: #EXT-X-MAP, #EXT-X-KEY, #EXT-X-MEDIA
       if (trimmed.startsWith("#EXT-X-KEY:") ||
-          trimmed.startsWith("#EXT-X-MEDIA:TYPE=SUBTITLES") ||
+          trimmed.startsWith("#EXT-X-MAP:") ||
           trimmed.startsWith("#EXT-X-MEDIA:")) {
-        return line.replace(/URI="([^"]+)"/, (match, uri) => {
+        return line.replace(/URI="([^"]+)"/g, (match, uri) => {
           try {
             const absoluteUri = new URL(uri, baseFolderUrl).toString();
             const encoded = encodeURIComponent(absoluteUri);

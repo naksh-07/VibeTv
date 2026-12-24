@@ -4,6 +4,7 @@ import com.naksh.liteiptv.player.crypto.StreamCipherEngine
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -80,5 +81,27 @@ class StreamCipherEngineTest {
                 decryptedSlice
             )
         }
+    }
+
+    @Test
+    fun testPerSegmentRandomIvProducesUniqueCiphertextAndRoundtrips() {
+        val payload = "Identical MPEG-TS PAT/PMT header repeated twice!".toByteArray(Charsets.UTF_8)
+
+        val out1 = ByteArrayOutputStream()
+        cipherEngine.wrapSegmentEncryptingStream(out1).use { it.write(payload) }
+        val seg1 = out1.toByteArray()
+
+        val out2 = ByteArrayOutputStream()
+        cipherEngine.wrapSegmentEncryptingStream(out2).use { it.write(payload) }
+        val seg2 = out2.toByteArray()
+
+        assertTrue(cipherEngine.isMagicHeader(seg1))
+        assertTrue(cipherEngine.isMagicHeader(seg2))
+        assertFalse("Identical payloads must produce unique ciphertexts with random IVs", seg1.contentEquals(seg2))
+
+        val iv1 = seg1.copyOfRange(4, StreamCipherEngine.FULL_HEADER_SIZE)
+        val cipherBody1 = seg1.copyOfRange(StreamCipherEngine.FULL_HEADER_SIZE, seg1.size)
+        val decrypted1 = cipherEngine.getDecryptingCipher(0L, iv1).doFinal(cipherBody1)
+        assertArrayEquals(payload, decrypted1)
     }
 }

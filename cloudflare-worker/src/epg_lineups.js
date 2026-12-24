@@ -5,6 +5,7 @@
  */
 
 export const JIO_CHANNEL_MAP = {
+  125: 1335, // National Geographic HD (Real Jio Infotainment ID)
   127: 1332, // Nat Geo Wild HD (Real Jio Infotainment ID)
   1503: 286, // Animal Planet HD English (Real Jio Infotainment ID)
   844: 463,  // Discovery HD English (Real Jio Infotainment ID)
@@ -15,7 +16,7 @@ export const JIO_CHANNEL_MAP = {
   158: 561,  // Food Food (Real Jio Lifestyle ID)
   505: 560,  // GOOD TiMES (Real Jio Lifestyle ID)
   8001: 144, // Sony SAB (Tata Play)
-  8002: 550, // Star Movies Select HD (Tata Play)
+  // 8002: Star Movies Select HD removed from Jio map (550 returned kids show "Titoo")
   8003: 184, // Sony MAX HD (Tata Play)
   8004: 144, // Colors HD (Tata Play)
   8005: 188, // Star Gold 2 HD (Tata Play)

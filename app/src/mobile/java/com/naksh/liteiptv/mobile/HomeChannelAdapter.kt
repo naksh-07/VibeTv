@@ -1,5 +1,13 @@
 package com.naksh.liteiptv.mobile
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.Typeface
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.Drawable
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
@@ -11,6 +19,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
 import com.naksh.liteiptv.R
+import com.naksh.liteiptv.data.NetworkConfig
 import com.naksh.liteiptv.data.model.ChannelSchedule
 import com.naksh.liteiptv.model.Channel
 
@@ -57,50 +66,26 @@ class HomeChannelAdapter(
 
         val isFav = isFavorite?.invoke(channel.id) ?: false
         holder.ivFavorite.setImageResource(if (isFav) R.drawable.ic_star_filled else R.drawable.ic_star_outline)
+        holder.ivFavorite.contentDescription = if (isFav) "Remove ${channel.name} from favorites" else "Add ${channel.name} to favorites"
         holder.ivFavorite.setOnClickListener {
             onFavoriteClick?.invoke(channel)
         }
 
+        val monogram = createMonogram(holder.itemView.context.resources, channel.name, channel.id)
         if (!channel.logo.isNullOrBlank()) {
             holder.ivLogo.visibility = View.VISIBLE
             holder.ivLogo.load(channel.logo) {
                 crossfade(true)
-                placeholder(R.drawable.bg_glass_pill)
-                error(R.drawable.bg_glass_pill)
+                addHeader("User-Agent", NetworkConfig.USER_AGENT)
+                placeholder(monogram)
+                error(monogram)
             }
         } else {
             holder.ivLogo.visibility = View.VISIBLE
-            holder.ivLogo.setImageResource(R.drawable.ic_play_arrow)
+            holder.ivLogo.setImageDrawable(monogram)
         }
 
-        // Bind Live Show Title and Progress Bar
-        val schedule = schedulesMap[channel.id]
-        val currentShow = schedule?.current
-
-        if (currentShow != null) {
-            val titleText = currentShow.title.ifBlank { "Live Broadcast" }
-            holder.tvLiveShowTitle.text = titleText
-            holder.tvLiveShowTitle.visibility = View.VISIBLE
-            holder.pbLiveProgress.progress = currentShow.progress.coerceIn(0, 100)
-            holder.pbLiveProgress.visibility = View.VISIBLE
-            val nextShow = schedule?.next
-            if (nextShow != null && nextShow.title.isNotBlank()) {
-                val minsLeft = currentShow.endsInMinutes
-                val prefix = if (minsLeft > 0) "${minsLeft}m left · " else ""
-                holder.tvCategory.text = "${prefix}Next: ${nextShow.title}"
-            }
-        } else {
-            val fallbackLabel = channel.jioId?.let { liveShowMap[it] }
-            if (!fallbackLabel.isNullOrBlank()) {
-                holder.tvLiveShowTitle.text = fallbackLabel
-                holder.tvLiveShowTitle.visibility = View.VISIBLE
-                holder.pbLiveProgress.visibility = View.INVISIBLE
-            } else {
-                holder.tvLiveShowTitle.text = "Live Broadcast • 1080p"
-                holder.tvLiveShowTitle.visibility = View.VISIBLE
-                holder.pbLiveProgress.visibility = View.INVISIBLE
-            }
-        }
+        bindSchedule(holder, channel)
 
         // Apple TV Tactile Micro-Press Feedback
         holder.root.setOnTouchListener { v, event ->
@@ -154,9 +139,90 @@ class HomeChannelAdapter(
         }
     }
 
+    override fun onBindViewHolder(holder: ViewHolder, position: Int, payloads: MutableList<Any>) {
+        if (payloads.contains(PAYLOAD_SCHEDULE)) {
+            bindSchedule(holder, channels[position])
+            return
+        }
+        super.onBindViewHolder(holder, position, payloads)
+    }
+
+    private fun bindSchedule(holder: ViewHolder, channel: Channel) {
+        val schedule = schedulesMap[channel.id]
+        val currentShow = schedule?.current
+        if (currentShow != null) {
+            holder.tvLiveShowTitle.text = currentShow.title.ifBlank { "Live Broadcast" }
+            holder.tvLiveShowTitle.visibility = View.VISIBLE
+            holder.pbLiveProgress.progress = currentShow.progress.coerceIn(0, 100)
+            holder.pbLiveProgress.visibility = View.VISIBLE
+            val nextShow = schedule.next
+            if (nextShow != null && nextShow.title.isNotBlank()) {
+                val minsLeft = currentShow.endsInMinutes
+                val prefix = if (minsLeft > 0) "${minsLeft}m left · " else ""
+                holder.tvCategory.text = "${prefix}Next: ${nextShow.title}"
+            } else {
+                holder.tvCategory.text = channel.category
+            }
+        } else {
+            val fallbackLabel = channel.jioId?.let { liveShowMap[it] }
+            holder.tvLiveShowTitle.text = if (!fallbackLabel.isNullOrBlank()) fallbackLabel else "Live Broadcast"
+            holder.tvLiveShowTitle.visibility = View.VISIBLE
+            holder.pbLiveProgress.visibility = View.INVISIBLE
+            holder.tvCategory.text = channel.category
+        }
+    }
+
     fun setSchedules(newSchedules: Map<Int, ChannelSchedule>) {
-        schedulesMap.putAll(newSchedules)
-        notifyDataSetChanged()
+        val changedIds = mutableSetOf<Int>()
+        for ((id, sched) in newSchedules) {
+            if (schedulesMap[id] != sched) {
+                schedulesMap[id] = sched
+                changedIds.add(id)
+            }
+        }
+        if (changedIds.isEmpty()) return
+        for (i in channels.indices) {
+            if (channels[i].id in changedIds) {
+                notifyItemChanged(i, PAYLOAD_SCHEDULE)
+            }
+        }
+    }
+
+    companion object {
+        private const val PAYLOAD_SCHEDULE = "payload_schedule"
+        // Cache raw Bitmaps only (never Drawables) to avoid retaining Activity Resources
+        private val monogramBitmapCache = android.util.LruCache<String, Bitmap>(64)
+
+        fun createMonogram(
+            resources: android.content.res.Resources,
+            name: String,
+            seedId: Int
+        ): Drawable {
+            val key = "$seedId:$name"
+            monogramBitmapCache.get(key)?.let { return BitmapDrawable(resources, it) }
+            val initials = name.trim()
+                .split(Regex("\\s+"))
+                .filter { it.isNotBlank() && it.first().isLetterOrDigit() }
+                .take(2)
+                .joinToString("") { it.first().uppercaseChar().toString() }
+                .ifBlank { "TV" }
+            val size = 96
+            val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bmp)
+            val palette = intArrayOf(0xFF27272A.toInt(), 0xFF334155.toInt(), 0xFF3F3F46.toInt(), 0xFF1F2937.toInt())
+            val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = palette[kotlin.math.abs(seedId) % palette.size] }
+            canvas.drawRoundRect(RectF(0f, 0f, size.toFloat(), size.toFloat()), 20f, 20f, bgPaint)
+            val txtPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.WHITE
+                textSize = 36f
+                typeface = Typeface.DEFAULT_BOLD
+                textAlign = Paint.Align.CENTER
+            }
+            val y = (size / 2f) - ((txtPaint.descent() + txtPaint.ascent()) / 2f)
+            canvas.drawText(initials, size / 2f, y, txtPaint)
+            monogramBitmapCache.put(key, bmp)
+            return BitmapDrawable(resources, bmp)
+        }
     }
 
     fun setLiveShow(jioId: Int, showLabel: String) {

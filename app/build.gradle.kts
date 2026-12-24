@@ -10,9 +10,9 @@ android {
     defaultConfig {
         applicationId = "com.naksh.liteiptv"
         minSdk = 26
-        targetSdk = 34
-        versionCode = 17
-        versionName = "1.10.4"
+        targetSdk = 35
+        versionCode = 18
+        versionName = "1.11.0"
     }
 
     flavorDimensions += "device"
@@ -31,7 +31,7 @@ android {
             minSdk = 26
             ndk {
                 abiFilters.clear()
-                abiFilters.addAll(listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86"))
+                abiFilters.addAll(listOf("arm64-v8a", "armeabi-v7a"))
             }
         }
     }
@@ -57,9 +57,6 @@ android {
         }
         debug {
             isMinifyEnabled = false
-            ndk {
-                abiFilters.addAll(listOf("arm64-v8a", "armeabi-v7a", "x86_64"))
-            }
         }
     }
 
@@ -96,8 +93,9 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.7.0")
     implementation("io.coil-kt:coil:2.6.0")
     implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
-    implementation("com.google.mlkit:translate:17.0.3")
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20231013")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
 }

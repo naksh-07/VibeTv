@@ -10,10 +10,10 @@
     <color name="surface_muted">#222226</color>
     <color name="border_hairline">#1FFFFFFF</color>
 
-    <!-- High-Contrast Typography -->
+    <!-- High-Contrast Typography (WCAG AA compliant on #141416 and #222226) -->
     <color name="text_primary">#FFFFFF</color>
     <color name="text_secondary">#A1A1AA</color>
-    <color name="text_tertiary">#71717A</color>
+    <color name="text_tertiary">#9CA3AF</color>
 
     <!-- Monochrome Accents (Zero Crypto Indigo/Neon) -->
     <color name="accent_live">#E11D48</color>

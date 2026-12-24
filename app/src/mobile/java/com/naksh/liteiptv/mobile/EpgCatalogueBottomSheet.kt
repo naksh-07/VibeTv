@@ -9,6 +9,7 @@ import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
+import android.widget.Toast
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -17,10 +18,15 @@ import coil.load
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.naksh.liteiptv.R
 import com.naksh.liteiptv.data.EpgRepository
+import com.naksh.liteiptv.mobile.ai.DailyAiCuration
+import com.naksh.liteiptv.mobile.ai.RecommendationStore
+import com.naksh.liteiptv.mobile.notify.NotificationPrefsManager
+import com.naksh.liteiptv.mobile.notify.ShowNotificationScheduler
 import com.naksh.liteiptv.model.Channel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -48,6 +54,8 @@ class EpgCatalogueBottomSheet(
 
     private val dialogScope = CoroutineScope(Dispatchers.Main + Job())
     private var loadJob: Job? = null
+    private var cachedCuration: DailyAiCuration? = null
+    private lateinit var notifyPrefs: NotificationPrefsManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -72,14 +80,49 @@ class EpgCatalogueBottomSheet(
         rvChannels.adapter = tabAdapter
 
         // Setup Shows List
-        catalogueAdapter = EpgCatalogueAdapter(emptyList()) { show ->
-            // If user taps a show in catalogue, optionally tune if it's the current channel or notify
-            val currentChannel = allChannels.find { it.id == selectedChannelId }
-            if (currentChannel != null && onChannelTuneRequested != null) {
-                onChannelTuneRequested.invoke(currentChannel)
-                dismiss()
+        notifyPrefs = NotificationPrefsManager(context)
+        cachedCuration = RecommendationStore(context).loadCuration()
+
+        catalogueAdapter = EpgCatalogueAdapter(
+            shows = emptyList(),
+            getAiBadge = { show ->
+                val curation = cachedCuration
+                val isTop5 = curation?.dailyTop5?.any {
+                    it.channelId == selectedChannelId && it.startEpoch == show.startEpoch
+                } == true
+                if (isTop5) {
+                    "★ Top 5"
+                } else {
+                    val isBest = curation?.channelBestPicks?.get(selectedChannelId)?.any {
+                        it.startEpoch == show.startEpoch
+                    } == true
+                    if (isBest) "★ Best Pick" else null
+                }
+            },
+            isShowFollowed = { show ->
+                notifyPrefs.isShowFollowed(show.title)
+            },
+            onToggleFollowClick = { show ->
+                val nowFollowed = notifyPrefs.toggleFollowShow(show.title)
+                ShowNotificationScheduler.rescheduleAllForToday(context)
+                catalogueAdapter.notifyDataSetChanged()
+                val hasPerm = ShowNotificationScheduler.hasNotificationPermission(context)
+                val msg = when {
+                    nowFollowed && hasPerm -> "Following \"${show.title}\" (5-min alerts ON)"
+                    nowFollowed -> "Following \"${show.title}\" (enable Notifications in Android Settings for alerts)"
+                    else -> "Unfollowed \"${show.title}\""
+                }
+                Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+            },
+            onShowClick = { _ ->
+                // If user taps a show in catalogue, tune directly to that channel
+                val currentChannel = allChannels.find { it.id == selectedChannelId }
+                if (currentChannel != null && onChannelTuneRequested != null) {
+                    onChannelTuneRequested.invoke(currentChannel)
+                    dismiss()
+                }
             }
-        }
+        )
         val layoutManager = LinearLayoutManager(context)
         rvShows.layoutManager = layoutManager
         rvShows.adapter = catalogueAdapter
@@ -146,6 +189,7 @@ class EpgCatalogueBottomSheet(
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
         loadJob?.cancel()
+        dialogScope.cancel()
     }
 
     /**
@@ -185,10 +229,10 @@ class EpgCatalogueBottomSheet(
 
             if (isSelected) {
                 holder.root.setBackgroundResource(R.drawable.bg_chip_selected_light)
-                holder.tvName.setTextColor(0xFFFFFFFF.toInt())
+                holder.tvName.setTextColor(0xFF000000.toInt())
             } else {
                 holder.root.setBackgroundResource(R.drawable.bg_chip_unselected_light)
-                holder.tvName.setTextColor(0xFF111827.toInt())
+                holder.tvName.setTextColor(0xFFA1A1AA.toInt())
             }
 
             holder.root.setOnClickListener {
@@ -199,8 +243,11 @@ class EpgCatalogueBottomSheet(
         }
 
         fun setSelectedChannelId(newId: Int) {
+            val prevIndex = channels.indexOfFirst { it.id == selectedId }
+            val nextIndex = channels.indexOfFirst { it.id == newId }
             selectedId = newId
-            notifyDataSetChanged()
+            if (prevIndex != -1) notifyItemChanged(prevIndex)
+            if (nextIndex != -1 && nextIndex != prevIndex) notifyItemChanged(nextIndex)
         }
 
         override fun getItemCount(): Int = channels.size

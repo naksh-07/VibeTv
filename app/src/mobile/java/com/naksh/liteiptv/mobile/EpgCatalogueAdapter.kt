@@ -11,10 +11,14 @@ import com.naksh.liteiptv.data.model.EpgCatalogueShow
 
 /**
  * Adapter for rendering 24-hour programme guide items in VibeTV Mobile.
- * Distinguishes Live, Upcoming, and Ended shows with visual progress indicators.
+ * Distinguishes Live, Upcoming, Ended shows, AI-curated Top/Signature badges,
+ * and allows 1-tap Follow/Notify toggles on upcoming broadcasts.
  */
 class EpgCatalogueAdapter(
     private var shows: List<EpgCatalogueShow> = emptyList(),
+    private val getAiBadge: ((EpgCatalogueShow) -> String?)? = null,
+    private val isShowFollowed: ((EpgCatalogueShow) -> Boolean)? = null,
+    private val onToggleFollowClick: ((EpgCatalogueShow) -> Unit)? = null,
     private val onShowClick: ((EpgCatalogueShow) -> Unit)? = null
 ) : RecyclerView.Adapter<EpgCatalogueAdapter.ViewHolder>() {
 
@@ -22,6 +26,8 @@ class EpgCatalogueAdapter(
         val root: View = view.findViewById(R.id.cardShowRoot)
         val tvTime: TextView = view.findViewById(R.id.tvShowTime)
         val tvDuration: TextView = view.findViewById(R.id.tvShowDuration)
+        val tvAiBadge: TextView = view.findViewById(R.id.tvShowAiBadge)
+        val tvFollowBtn: TextView = view.findViewById(R.id.tvShowFollowBtn)
         val tvLiveBadge: TextView = view.findViewById(R.id.tvShowLiveBadge)
         val tvStatus: TextView = view.findViewById(R.id.tvShowStatus)
         val tvTitle: TextView = view.findViewById(R.id.tvShowTitle)
@@ -40,12 +46,23 @@ class EpgCatalogueAdapter(
         holder.tvDuration.text = "${show.durationMinutes}m"
         holder.tvTitle.text = show.title
 
-        if (!show.description.isNullOrBlank()) {
-            holder.tvDescription.text = show.description
+        val aiBadge = getAiBadge?.invoke(show)
+        if (!aiBadge.isNullOrBlank()) {
+            holder.tvAiBadge.text = aiBadge
+            holder.tvAiBadge.visibility = View.VISIBLE
+        } else {
+            holder.tvAiBadge.visibility = View.GONE
+        }
+
+        if (!show.description.isNullOrBlank() && !show.description.trim().equals(show.title.trim(), ignoreCase = true)) {
+            holder.tvDescription.text = show.description.trim()
             holder.tvDescription.visibility = View.VISIBLE
         } else {
             holder.tvDescription.visibility = View.GONE
         }
+
+        val now = System.currentTimeMillis()
+        val isEnded = !show.isLive && now >= show.endEpoch
 
         if (show.isLive) {
             holder.root.setBackgroundResource(R.drawable.bg_catalogue_live_card)
@@ -59,14 +76,30 @@ class EpgCatalogueAdapter(
             holder.pbLiveProgress.visibility = View.GONE
             holder.tvStatus.visibility = View.VISIBLE
 
-            val now = System.currentTimeMillis()
-            if (now >= show.endEpoch) {
+            if (isEnded) {
                 holder.tvStatus.text = "ENDED"
-                holder.tvStatus.setTextColor(0xFF94A3B8.toInt())
+                holder.tvStatus.setTextColor(0xFF9CA3AF.toInt())
             } else {
                 holder.tvStatus.text = "UPCOMING"
-                holder.tvStatus.setTextColor(0xFF4F46E5.toInt())
+                holder.tvStatus.setTextColor(0xFFF59E0B.toInt())
             }
+        }
+
+        if (!isEnded && onToggleFollowClick != null) {
+            val followed = isShowFollowed?.invoke(show) ?: false
+            holder.tvFollowBtn.visibility = View.VISIBLE
+            holder.tvFollowBtn.text = if (followed) "🔔 Following" else "🔔 Follow"
+            holder.tvFollowBtn.setTextColor(
+                holder.itemView.context.getColor(
+                    if (followed) R.color.accent_amber else R.color.text_secondary
+                )
+            )
+            holder.tvFollowBtn.setOnClickListener {
+                onToggleFollowClick.invoke(show)
+            }
+        } else {
+            holder.tvFollowBtn.visibility = View.GONE
+            holder.tvFollowBtn.setOnClickListener(null)
         }
 
         holder.root.setOnClickListener {

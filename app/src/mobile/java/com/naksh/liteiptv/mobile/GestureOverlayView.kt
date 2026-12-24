@@ -55,7 +55,7 @@ class GestureOverlayView @JvmOverloads constructor(
                 bottomMargin = dp(8)
             }
             max = 100
-            progressDrawable = ContextCompat.getDrawable(context, R.drawable.badge_background)
+            progressDrawable = ContextCompat.getDrawable(context, R.drawable.progress_bar_live_light)
         }
         indicatorContainer.addView(pbIndicator)
 
@@ -143,6 +143,11 @@ class GestureOverlayView @JvmOverloads constructor(
             indicatorContainer.visibility = View.GONE
             channelPillContainer.visibility = View.GONE
         }, delayMs)
+    }
+
+    override fun onDetachedFromWindow() {
+        super.onDetachedFromWindow()
+        hideHandler.removeCallbacksAndMessages(null)
     }
 
     private fun dp(dpValue: Int): Int {

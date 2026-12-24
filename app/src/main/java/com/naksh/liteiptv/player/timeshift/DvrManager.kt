@@ -514,12 +514,19 @@ class DvrManager(
         activeRecordingJob?.cancel()
         activeRecordingJob = null
 
-        // Finalize playlist with #EXT-X-ENDLIST
+        // Finalize playlist with #EXT-X-ENDLIST atomically
         val playlistFile = File(rec.directoryPath, "playlist.m3u8")
         if (playlistFile.exists()) {
-            val content = playlistFile.readText(Charsets.UTF_8).trim()
-            if (!content.contains("#EXT-X-ENDLIST")) {
-                playlistFile.writeText("$content\n#EXT-X-ENDLIST\n", Charsets.UTF_8)
+            synchronized(recordingsList) {
+                val content = playlistFile.readText(Charsets.UTF_8).trim()
+                if (!content.contains("#EXT-X-ENDLIST")) {
+                    val tmp = File(rec.directoryPath, "playlist.m3u8.tmp")
+                    tmp.writeText("$content\n#EXT-X-ENDLIST\n", Charsets.UTF_8)
+                    if (!tmp.renameTo(playlistFile)) {
+                        playlistFile.writeText("$content\n#EXT-X-ENDLIST\n", Charsets.UTF_8)
+                        tmp.delete()
+                    }
+                }
             }
         }
 
@@ -625,7 +632,7 @@ class DvrManager(
                 conn.connectTimeout = 4000
                 conn.readTimeout = 4000
                 conn.setRequestProperty("User-Agent", userAgent)
-                conn.instanceFollowRedirects = true
+                conn.instanceFollowRedirects = false
                 val code = conn.responseCode
                 if (code in 300..399) {
                     val location = conn.getHeaderField("Location") ?: break
@@ -763,7 +770,14 @@ class DvrManager(
             sb.append(seg.second.name).append("\n")
         }
         try {
-            file.writeText(sb.toString(), Charsets.UTF_8)
+            synchronized(recordingsList) {
+                val tmp = File(file.parentFile, "${file.name}.tmp")
+                tmp.writeText(sb.toString(), Charsets.UTF_8)
+                if (!tmp.renameTo(file)) {
+                    file.writeText(sb.toString(), Charsets.UTF_8)
+                    tmp.delete()
+                }
+            }
         } catch (_: Exception) {}
     }
 
@@ -783,7 +797,7 @@ class DvrManager(
                 conn.connectTimeout = 5000
                 conn.readTimeout = 7000
                 conn.setRequestProperty("User-Agent", userAgent)
-                conn.instanceFollowRedirects = true
+                conn.instanceFollowRedirects = false
                 val code = conn.responseCode
                 if (code in 300..399) {
                     val location = conn.getHeaderField("Location") ?: break
@@ -805,12 +819,17 @@ class DvrManager(
                         rawIn
                     }
 
+                    val tmpFile = File(destFile.parentFile, "${destFile.name}.tmp")
                     streamToRead.use { inStream ->
-                        FileOutputStream(destFile).use { fileOut ->
-                            cipherEngine.wrapEncryptingStream(fileOut).use { encOut ->
+                        FileOutputStream(tmpFile).use { fileOut ->
+                            cipherEngine.wrapSegmentEncryptingStream(fileOut).use { encOut ->
                                 inStream.copyTo(encOut, 16384)
                             }
                         }
+                    }
+                    if (!tmpFile.renameTo(destFile)) {
+                        tmpFile.copyTo(destFile, overwrite = true)
+                        tmpFile.delete()
                     }
                     return true
                 } else {
@@ -837,7 +856,7 @@ class DvrManager(
                 conn.connectTimeout = 4000
                 conn.readTimeout = 4000
                 conn.setRequestProperty("User-Agent", userAgent)
-                conn.instanceFollowRedirects = true
+                conn.instanceFollowRedirects = false
                 val code = conn.responseCode
                 if (code in 300..399) {
                     val location = conn.getHeaderField("Location") ?: break
@@ -845,7 +864,28 @@ class DvrManager(
                     conn.disconnect()
                     redirects++
                 } else if (code in 200..299) {
-                    return BufferedReader(InputStreamReader(conn.inputStream, Charsets.UTF_8)).use { it.readText() }
+                    val contentType = (conn.contentType ?: "").lowercase()
+                    if (contentType.contains("video/") || contentType.contains("audio/") || contentType.contains("octet-stream")) {
+                        Log.w(TAG, "Refusing to buffer non-playlist stream ($contentType) in fetchHttp: $currentUrl")
+                        return null
+                    }
+                    val maxBytes = 2 * 1024 * 1024 // 2 MB manifest cap prevents OOM on unchunked MPEG-TS
+                    val baos = java.io.ByteArrayOutputStream()
+                    val buf = ByteArray(8192)
+                    var total = 0
+                    conn.inputStream.use { ins ->
+                        while (true) {
+                            val read = ins.read(buf)
+                            if (read <= 0) break
+                            total += read
+                            if (total > maxBytes) {
+                                Log.w(TAG, "Manifest exceeded 2 MB cap, aborting: $currentUrl")
+                                return null
+                            }
+                            baos.write(buf, 0, read)
+                        }
+                    }
+                    return baos.toString(Charsets.UTF_8.name())
                 } else {
                     return null
                 }

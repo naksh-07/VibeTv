@@ -984,23 +984,20 @@ class MobilePlayerActivity : AppCompatActivity() {
 
 
             override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
-
                 val current = channelList.getOrNull(currentIndex)
-
                 val activeMediaId = playerEngine.player.currentMediaItem?.mediaId ?: ""
-
-                if (current != null && activeMediaId.contains(current.id.toString())) {
-
+                val matchesChannel = current != null && (
+                    activeMediaId == current.id.toString() ||
+                        activeMediaId == "ch_${current.id}" ||
+                        activeMediaId.endsWith("_${current.id}") ||
+                        Regex("""\b${current.id}\b""").containsMatchIn(activeMediaId)
+                    )
+                if (current != null && matchesChannel) {
                     if (current.isSubtitled) {
-
                         playerEngine.autoSelectSubtitlesIfAvailable()
-
                     }
-
                     playerEngine.autoSelectAudioTrackForChannel(current)
-
                 }
-
             }
 
         })
@@ -1010,91 +1007,55 @@ class MobilePlayerActivity : AppCompatActivity() {
         // Self-Healing Multi-Mirror & Edge Shield Callbacks
 
         playerEngine.onHealingProgress = { channel, stageDesc, attempt, total ->
-
             runOnUiThread {
-
+                if (isFinishing || isDestroyed) return@runOnUiThread
                 unrecoverableOverlay.visibility = View.GONE
-
                 if (attempt > 1) {
-
                     tvHealingStatus.text = "$stageDesc ($attempt/$total)"
-
                     healingHudPill.visibility = View.VISIBLE
-
                 }
-
             }
-
         }
-
-
 
         playerEngine.onStreamPlaybackReady = { channel, isProxied ->
-
             runOnUiThread {
-
+                if (isFinishing || isDestroyed) return@runOnUiThread
                 healingHudPill.visibility = View.GONE
-
                 unrecoverableOverlay.visibility = View.GONE
-
                 val shieldBadge = if (isProxied) " • 🛡️ EDGE SHIELD" else ""
-
                 val country = channel.country?.uppercase() ?: if (channel.language == "hin" || channel.target_lang == "Hindi") "IN" else "GL"
-
                 tvChannelCategory.text = "${channel.category} • $country • LIVE$shieldBadge"
-
             }
-
         }
 
-
-
         playerEngine.onProxyFallbackActivated = { channel, _ ->
-
             runOnUiThread {
-
+                if (isFinishing || isDestroyed) return@runOnUiThread
                 val country = channel.country?.uppercase() ?: if (channel.language == "hin" || channel.target_lang == "Hindi") "IN" else "GL"
-
                 tvChannelCategory.text = "${channel.category} • $country • 🛡️ PROXY SHIELD"
-
             }
-
         }
 
 
 
         playerEngine.onStreamUnrecoverable = { channel, error ->
-
             runOnUiThread {
-
+                if (isFinishing || isDestroyed) return@runOnUiThread
                 hudHandler.removeCallbacks(showBufferingSpinnerRunnable)
-
                 bufferingProgress.visibility = View.GONE
-
                 healingHudPill.visibility = View.GONE
-
                 unrecoverableOverlay.visibility = View.VISIBLE
-
                 tvUnrecoverableTitle.text = "${channel.name} Offline"
-
                 tvUnrecoverableSub.text = "Broadcast unreachable across direct mirrors & Cloudflare Edge."
-
             }
-
         }
 
-
-
         playerEngine.onStreamFailed = { channel, error ->
-
             runOnUiThread {
-
+                if (isFinishing || isDestroyed) return@runOnUiThread
                 hudHandler.removeCallbacks(showBufferingSpinnerRunnable)
-
                 bufferingProgress.visibility = View.GONE
-
             }
-
         }
 
 
@@ -1102,35 +1063,22 @@ class MobilePlayerActivity : AppCompatActivity() {
         // Timeshift & DVR Event Listeners
 
         playerEngine.onTimeshiftOffsetChanged = { offsetSec, isBehind ->
-
             runOnUiThread {
-
+                if (isFinishing || isDestroyed) return@runOnUiThread
                 if (isBehind && offsetSec > 0) {
-
                     timeshiftHudRow.visibility = View.VISIBLE
-
                     val min = offsetSec / 60
-
                     val sec = offsetSec % 60
-
                     tvTimeshiftOffset.text = String.format("⏸ -%02d:%02d Behind Live", min, sec)
-
                 } else {
-
                     timeshiftHudRow.visibility = View.GONE
-
                 }
-
             }
-
         }
 
-
-
         playerEngine.onDvrStateChanged = { isRecording, elapsedSec, ttlSec ->
-
             runOnUiThread {
-
+                if (isFinishing || isDestroyed) return@runOnUiThread
                 if (isRecording) {
 
                     val inPip = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInPictureInPictureMode
@@ -1429,7 +1377,7 @@ class MobilePlayerActivity : AppCompatActivity() {
 
             while (isActive) {
 
-                delay(1000L) // 1-second interval progress ticker
+                delay(15000L) // Refresh every 15s (matches HomeActivity, avoids constant SQLite polling)
 
                 val schedule = withContext(Dispatchers.IO) {
 
@@ -2251,13 +2199,12 @@ class MobilePlayerActivity : AppCompatActivity() {
 
         hudHandler.post(timeshiftTrackerRunnable)
 
-        // P0-LIFECYCLE-RESUME: Automatically resume playback if paused due to screen lock or backgrounding
-
-        if (!playerEngine.player.isPlaying && !playerEngine.isPlayingRecording) {
-
+        // Respect explicit user pause on resume and avoid restarting IDLE/failed players
+        val st = playerEngine.player.playbackState
+        if (!playerEngine.player.isPlaying && !playerEngine.isPlayingRecording && !isPausedByUser && st != androidx.media3.common.Player.STATE_IDLE) {
             playerEngine.player.play()
-
         }
+        channelList.getOrNull(currentIndex)?.let { startEpgTicker(it.id) }
 
     }
 
@@ -2274,9 +2221,8 @@ class MobilePlayerActivity : AppCompatActivity() {
 
 
     override fun onPause() {
-
         super.onPause()
-
+        epgTickerJob?.cancel()
         hudHandler.removeCallbacks(timeshiftTrackerRunnable)
 
     }
@@ -2394,24 +2340,10 @@ class MobilePlayerActivity : AppCompatActivity() {
         sleepTimerJob?.cancel()
 
         if (sleepTimerMinutes > 0) {
-
-            btnSleepTimer.setColorFilter(androidx.core.content.ContextCompat.getColor(this, R.color.accent_indigo))
-
-            android.widget.Toast.makeText(this, "🌙 Bedtime Sleep Timer: ${sleepTimerMinutes}m", android.widget.Toast.LENGTH_SHORT).show()
-
-            val totalSeconds = sleepTimerMinutes * 60
-
+            btnSleepTimer.setColorFilter(androidx.core.content.ContextCompat.getColor(this, R.color.accent_amber))
+            android.widget.Toast.makeText(this, "Sleep Timer: ${sleepTimerMinutes}m", android.widget.Toast.LENGTH_SHORT).show()
             sleepTimerJob = lifecycleScope.launch {
-
-                var remaining = totalSeconds
-
-                while (remaining > 0) {
-
-                    kotlinx.coroutines.delay(1000L)
-
-                    remaining--
-
-                }
+                kotlinx.coroutines.delay(sleepTimerMinutes * 60_000L)
 
                 android.widget.Toast.makeText(this@MobilePlayerActivity, "🌙 Sleep Timer Expired. Goodnight!", android.widget.Toast.LENGTH_LONG).show()
 

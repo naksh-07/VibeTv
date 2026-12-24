@@ -235,7 +235,7 @@ class TimeshiftRecorder(
                 val tempFile = File(destFile.parentFile, "${destFile.name}.tmp")
                 conn.inputStream.use { inStream ->
                     FileOutputStream(tempFile).use { fileOut ->
-                        cipherEngine.wrapEncryptingStream(fileOut).use { encOut ->
+                        cipherEngine.wrapSegmentEncryptingStream(fileOut).use { encOut ->
                             inStream.copyTo(encOut, 16384)
                         }
                     }
