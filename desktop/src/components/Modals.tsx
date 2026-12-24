@@ -1,43 +1,162 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
+import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import type { AppSettings, Channel, EpgShow } from "../types";
 import { api, fetchChannelCatalogue, formatIstTime, showProgress } from "../services/api";
 import { ChannelLogo } from "./ChannelLogo";
 import { Icon } from "./Icon";
 
-/* ---- Shared Frosted Modal Frame ---- */
+/* ---- Shared Accessible Frosted Modal Frame (ARIA + Focus Trap + Restore Focus) ---- */
 const ModalFrame: React.FC<{
   title: string;
   subtitle?: string;
   onClose: () => void;
   wide?: boolean;
   children: React.ReactNode;
-}> = ({ title, subtitle, onClose, wide, children }) => (
-  <div
-    className="fixed inset-0 z-[70] bg-black/55 backdrop-blur-md flex items-center justify-center p-6"
-    onClick={onClose}
-  >
+}> = ({ title, subtitle, onClose, wide, children }) => {
+  const titleId = useId();
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const prev = document.activeElement as HTMLElement | null;
+    const container = dialogRef.current;
+    const focusable = () =>
+      Array.from(
+        container?.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex="0"]'
+        ) || []
+      );
+    // Move initial focus cleanly inside the modal
+    const first = focusable()[0];
+    first?.focus();
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Tab") return;
+      const items = focusable();
+      if (items.length === 0) return;
+      const firstEl = items[0];
+      const lastEl = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === firstEl) {
+        e.preventDefault();
+        lastEl.focus();
+      } else if (!e.shiftKey && document.activeElement === lastEl) {
+        e.preventDefault();
+        firstEl.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      prev?.focus?.();
+    };
+  }, []);
+
+  return (
     <div
-      className={`glass-panel rounded-sheet w-full ${
-        wide ? "max-w-3xl" : "max-w-xl"
-      } max-h-[85vh] flex flex-col overflow-hidden animate-sheet`}
-      onClick={(e) => e.stopPropagation()}
+      className="fixed inset-0 z-[70] bg-black/50 flex items-center justify-center p-6"
+      onClick={onClose}
     >
-      <div className="px-6 py-4 flex items-center justify-between gap-4 border-b border-white/[0.08]">
-        <div>
-          <h2 className="text-[19px] font-bold text-white">{title}</h2>
-          {subtitle && <p className="text-[12.5px] text-text-muted">{subtitle}</p>}
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className={`glass-panel rounded-sheet w-full ${
+          wide ? "max-w-3xl" : "max-w-xl"
+        } max-h-[85vh] flex flex-col overflow-hidden animate-sheet`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="px-6 py-4 flex items-center justify-between gap-4 border-b border-white/[0.08] select-none">
+          <div>
+            <h2 id={titleId} className="text-[19px] font-bold text-white">
+              {title}
+            </h2>
+            {subtitle && <p className="text-[12.5px] text-white/60">{subtitle}</p>}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close dialog"
+            className="w-8 h-8 rounded-full bg-white/[0.08] hover:bg-white/[0.16] active:scale-95 flex items-center justify-center text-white/75 hover:text-white transition-all"
+          >
+            <Icon name="ic_close" size={14} className="[&>svg>path]:stroke-current" />
+          </button>
         </div>
-        <button
-          onClick={onClose}
-          className="w-8 h-8 rounded-full bg-white/[0.08] hover:bg-white/[0.16] flex items-center justify-center"
-        >
-          <Icon name="ic_close" size={14} />
-        </button>
+        <div className="flex-1 overflow-y-auto scroll-stable p-6">{children}</div>
       </div>
-      <div className="flex-1 overflow-y-auto p-6">{children}</div>
     </div>
-  </div>
-);
+  );
+};
+
+/* ---- Keyboard Shortcuts Cheat Sheet Modal (?) ---- */
+export const ShortcutsModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+  const groups = [
+    {
+      heading: "Navigation",
+      items: [
+        [["1", "2", "3"], "Switch Live / Today / Library"],
+        [["Ctrl", "K"], "Focus instant search"],
+        [["G"], "Open 24h TV Guide"],
+        [["S"], "Open Settings"],
+        [["R"], "Sync EPG & Library (on Home)"],
+        [["?"], "Toggle this shortcuts guide"],
+        [["Esc"], "Close menu / modal / exit player"],
+      ],
+    },
+    {
+      heading: "Channel Grid (Live Tab)",
+      items: [
+        [["↑", "↓", "←", "→"], "Move across channel cards"],
+        [["Enter"], "Watch focused channel"],
+        [["F"], "Toggle Favorite on focused card"],
+      ],
+    },
+    {
+      heading: "Live Player & DVR",
+      items: [
+        [["Space", "K"], "Play / Pause (30m Live Pause)"],
+        [["↑", "↓"], "Zap Previous / Next channel"],
+        [["←", "→"], "Seek −10s / +10s (Timeshift / DVR)"],
+        [["Wheel"], "Volume up / down"],
+        [["M"], "Mute / Unmute"],
+        [["R"], "Start / Stop & Save recording"],
+        [["P"], "Toggle Always-on-Top Mini PiP"],
+        [["F"], "Toggle Fullscreen (or double-click)"],
+        [["C"], "Open Channel Drawer"],
+      ],
+    },
+  ];
+
+  return (
+    <ModalFrame title="Keyboard Shortcuts" subtitle="Full PC control — zero mouse needed" onClose={onClose} wide>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {groups.map((g) => (
+          <section key={g.heading} className="space-y-2.5">
+            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-white/60">
+              {g.heading}
+            </h3>
+            <div className="space-y-1.5">
+              {g.items.map(([keys, desc]) => (
+                <div
+                  key={desc as string}
+                  className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.04] px-3 py-2 text-[12.5px]"
+                >
+                  <span className="text-white/85">{desc as string}</span>
+                  <span className="flex items-center gap-1 shrink-0">
+                    {(keys as string[]).map((k) => (
+                      <kbd key={k} className="vibe-kbd">
+                        {k}
+                      </kbd>
+                    ))}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+    </ModalFrame>
+  );
+};
 
 /* ---- 24h TV Guide Modal ---- */
 export const EpgGuideModal: React.FC<{
@@ -74,10 +193,11 @@ export const EpgGuideModal: React.FC<{
       onClose={onClose}
       wide
     >
-      <div className="flex gap-2 overflow-x-auto pb-3 border-b border-white/[0.1] mb-4">
+      <div className="flex gap-2 overflow-x-auto pb-3 border-b border-white/[0.1] mb-4 select-none">
         {channels.map((ch) => (
           <button
             key={ch.id}
+            type="button"
             onClick={() => setSelectedId(ch.id)}
             className={`px-3.5 py-1.5 rounded-full text-[12.5px] font-semibold whitespace-nowrap border transition-colors ${
               ch.id === selectedId
@@ -95,7 +215,7 @@ export const EpgGuideModal: React.FC<{
           <div className="w-7 h-7 rounded-full border-2 border-white/20 border-t-white animate-spin" />
         </div>
       ) : shows.length === 0 ? (
-        <p className="text-[13.5px] text-text-muted py-8 text-center">
+        <p className="text-[13.5px] text-white/60 py-8 text-center">
           No 24h schedule available for this feed right now.
         </p>
       ) : (
@@ -111,41 +231,44 @@ export const EpgGuideModal: React.FC<{
               >
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex items-center gap-2 text-[12px]">
-                    <span className={live ? "text-accent-live font-semibold" : "text-text-muted"}>
+                    <span className={live ? "text-accent-live font-semibold" : "text-white/60"}>
                       {live ? "LIVE" : `${formatIstTime(s.startEpoch)} – ${formatIstTime(s.endEpoch)}`}
                     </span>
                   </div>
                   <p className="text-[14.5px] font-semibold text-white truncate">{s.title}</p>
                   {s.description && (
-                    <p className="text-[12px] text-text-muted line-clamp-2">{s.description}</p>
+                    <p className="text-[12px] text-white/65 line-clamp-2">{s.description}</p>
                   )}
                   {live && (
-                    <div className="h-[3px] w-48 rounded-full bg-white/15 overflow-hidden pt-0">
+                    <div className="h-[3px] w-48 rounded-full bg-white/15 overflow-hidden">
                       <div className="h-full bg-accent-live" style={{ width: `${showProgress(s)}%` }} />
                     </div>
                   )}
                 </div>
                 {live ? (
                   <button
+                    type="button"
                     onClick={() => {
                       onTune(selectedChannel);
                       onClose();
                     }}
-                    className="h-8 px-4 rounded-full bg-white text-black text-[12.5px] font-bold shrink-0"
+                    className="h-8 px-4 rounded-full bg-white text-black text-[12.5px] font-bold hover:bg-white/90 active:scale-95 transition-all shrink-0"
                   >
                     Watch
                   </button>
                 ) : (
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="flex items-center gap-1.5 shrink-0 select-none">
                     <button
+                      type="button"
                       onClick={() => onRemind(selectedChannel, s)}
-                      className="h-8 px-3 rounded-full bg-white/[0.08] hover:bg-white/[0.16] text-[12px] font-semibold text-white"
+                      className="h-8 px-3 rounded-full bg-white/[0.08] hover:bg-white/[0.16] active:scale-95 text-[12px] font-semibold text-white transition-all"
                     >
                       Remind
                     </button>
                     <button
+                      type="button"
                       onClick={() => onSchedule(selectedChannel, s)}
-                      className="h-8 px-3 rounded-full bg-white/[0.08] hover:bg-white/[0.16] text-[12px] font-semibold text-white"
+                      className="h-8 px-3 rounded-full bg-white/[0.08] hover:bg-white/[0.16] active:scale-95 text-[12px] font-semibold text-white transition-all"
                     >
                       Auto-Rec
                     </button>
@@ -174,11 +297,12 @@ export const ChannelDrawerModal: React.FC<{
         return (
           <button
             key={ch.id}
+            type="button"
             onClick={() => {
               onSelect(ch);
               onClose();
             }}
-            className={`rounded-2xl p-3 flex items-center gap-3 text-left border transition-colors ${
+            className={`rounded-2xl p-3 flex items-center gap-3 text-left border transition-all active:scale-95 ${
               active
                 ? "bg-white text-black border-white"
                 : "bg-white/[0.04] text-white border-white/[0.07] hover:bg-white/[0.1]"
@@ -187,7 +311,7 @@ export const ChannelDrawerModal: React.FC<{
             <ChannelLogo channel={ch} size={36} />
             <div className="min-w-0">
               <p className="text-[13.5px] font-semibold truncate">{ch.name}</p>
-              <p className={`text-[11.5px] truncate ${active ? "text-black/60" : "text-text-muted"}`}>
+              <p className={`text-[11.5px] truncate ${active ? "text-black/65" : "text-white/60"}`}>
                 {ch.category}
               </p>
             </div>
@@ -220,7 +344,7 @@ export const NotifyFollowsModal: React.FC<{
   return (
     <ModalFrame
       title="Channel Alerts & Followed Shows"
-      subtitle="Windows Toast alerts fire 5m before selected channels or followed shows."
+      subtitle="Windows Toast alerts fire 5m before selected channels' next shows or followed shows."
       onClose={onClose}
     >
       <div className="space-y-5">
@@ -233,6 +357,7 @@ export const NotifyFollowsModal: React.FC<{
               {draft.followedShows.map((show) => (
                 <button
                   key={show}
+                  type="button"
                   onClick={() =>
                     setDraft({
                       ...draft,
@@ -240,7 +365,7 @@ export const NotifyFollowsModal: React.FC<{
                       autoRecordShows: draft.autoRecordShows.filter((s) => s !== show),
                     })
                   }
-                  className="px-3 py-1.5 rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-[12.5px] text-white"
+                  className="px-3 py-1.5 rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-[12.5px] text-white transition-colors"
                 >
                   {show} ×
                 </button>
@@ -250,19 +375,21 @@ export const NotifyFollowsModal: React.FC<{
         )}
 
         <div className="flex items-center justify-between">
-          <p className="text-[11px] font-semibold tracking-wider uppercase text-text-muted">
+          <p className="text-[11px] font-semibold tracking-wider uppercase text-white/60">
             Per-Channel Alerts
           </p>
           <div className="flex gap-2">
             <button
+              type="button"
               onClick={() => setDraft({ ...draft, notifiedChannelIds: [...draft.favoriteChannelIds] })}
-              className="px-3 py-1 rounded-full bg-white/[0.08] text-[11.5px] font-semibold text-white"
+              className="px-3 py-1 rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-[11.5px] font-semibold text-white transition-colors"
             >
               Favorites Only
             </button>
             <button
+              type="button"
               onClick={() => setDraft({ ...draft, notifiedChannelIds: [] })}
-              className="px-3 py-1 rounded-full bg-white/[0.08] text-[11.5px] font-semibold text-white"
+              className="px-3 py-1 rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-[11.5px] font-semibold text-white transition-colors"
             >
               Off All
             </button>
@@ -273,14 +400,17 @@ export const NotifyFollowsModal: React.FC<{
           {channels.map((ch) => {
             const on = draft.notifiedChannelIds.includes(ch.id);
             return (
-              <div
+              <button
                 key={ch.id}
+                type="button"
+                role="switch"
+                aria-checked={on}
                 onClick={() => toggleChannel(ch.id)}
-                className="cursor-pointer rounded-2xl px-4 py-3 bg-white/[0.04] hover:bg-white/[0.08] flex items-center justify-between"
+                className="w-full text-left rounded-2xl px-4 py-3 bg-white/[0.04] hover:bg-white/[0.08] flex items-center justify-between transition-colors"
               >
                 <div>
                   <p className="text-[14px] font-semibold text-white">{ch.name}</p>
-                  <p className="text-[11.5px] text-text-muted">{ch.category}</p>
+                  <p className="text-[11.5px] text-white/60">{ch.category}</p>
                 </div>
                 <span
                   className={`w-10 h-6 rounded-full p-0.5 transition-colors flex ${
@@ -289,17 +419,18 @@ export const NotifyFollowsModal: React.FC<{
                 >
                   <span className="w-5 h-5 rounded-full bg-white shadow" />
                 </span>
-              </div>
+              </button>
             );
           })}
         </div>
 
         <button
+          type="button"
           onClick={() => {
             onSave(draft);
             onClose();
           }}
-          className="w-full h-11 rounded-full bg-white text-black text-[14px] font-bold hover:bg-white/90"
+          className="w-full h-11 rounded-full bg-white text-black text-[14px] font-bold hover:bg-white/90 active:scale-[0.99] transition-all"
         >
           Done & Save Alerts
         </button>
@@ -308,7 +439,7 @@ export const NotifyFollowsModal: React.FC<{
   );
 };
 
-/* ---- Settings Modal (Mindful Viewing, DVR, AI, Autostart, JSON Export/Import) ---- */
+/* ---- Settings Modal (Mindful, DVR + Folder Picker, AI, Autostart, In-Modal JSON Import) ---- */
 export const SettingsModal: React.FC<{
   settings: AppSettings;
   onSave: (next: AppSettings) => void;
@@ -317,13 +448,26 @@ export const SettingsModal: React.FC<{
 }> = ({ settings, onSave, onClose, onBanner }) => {
   const [draft, setDraft] = useState(settings);
   const [showKey, setShowKey] = useState(false);
+  const [showImportBox, setShowImportBox] = useState(false);
+  const [importText, setImportText] = useState("");
 
   const chip = (active: boolean) =>
-    `px-3.5 py-2 rounded-full text-[12.5px] font-semibold border transition-colors ${
+    `px-3.5 py-2 rounded-full text-[12.5px] font-semibold border transition-all active:scale-95 ${
       active
         ? "bg-white text-black border-white"
-        : "bg-white/[0.06] text-white/80 border-white/[0.08] hover:bg-white/[0.12]"
+        : "bg-white/[0.06] text-white/85 border-white/[0.09] hover:bg-white/[0.13]"
     }`;
+
+  const handleBrowseFolder = async () => {
+    try {
+      const selected = await openDialog({ directory: true, multiple: false, title: "Choose DVR Recording Folder" });
+      if (typeof selected === "string" && selected.trim()) {
+        setDraft((d) => ({ ...d, dvrDir: selected }));
+      }
+    } catch (e: any) {
+      onBanner(`Folder picker unavailable: ${e?.message || e}`);
+    }
+  };
 
   const handleExport = async () => {
     try {
@@ -335,13 +479,14 @@ export const SettingsModal: React.FC<{
     }
   };
 
-  const handleImport = async () => {
-    const raw = window.prompt("Paste VibeTV settings backup JSON:");
-    if (!raw) return;
+  const handleImportSubmit = async () => {
+    if (!importText.trim()) return;
     try {
-      const updated = await api.importSettingsJson(raw);
+      const updated = await api.importSettingsJson(importText);
       setDraft(updated);
       onSave(updated);
+      setShowImportBox(false);
+      setImportText("");
       onBanner("Settings imported cleanly");
     } catch (e: any) {
       onBanner(`Import failed: ${e?.message || e}`);
@@ -353,7 +498,7 @@ export const SettingsModal: React.FC<{
       <div className="space-y-6">
         {/* Mindful Viewing */}
         <section className="space-y-3">
-          <p className="text-[11px] font-semibold tracking-wider uppercase text-text-muted">
+          <p className="text-[11px] font-semibold tracking-wider uppercase text-white/60">
             Mindful Viewing
           </p>
           <div className="rounded-2xl bg-white/[0.04] border border-white/[0.07] p-4 space-y-4">
@@ -363,6 +508,7 @@ export const SettingsModal: React.FC<{
                 {[0, 30, 45, 60, 90].map((m) => (
                   <button
                     key={m}
+                    type="button"
                     onClick={() => setDraft({ ...draft, sessionBudgetMin: m })}
                     className={chip(draft.sessionBudgetMin === m)}
                   >
@@ -381,6 +527,7 @@ export const SettingsModal: React.FC<{
                 ].map(([h, label]) => (
                   <button
                     key={label}
+                    type="button"
                     onClick={() => setDraft({ ...draft, windDownHour: Number(h) })}
                     className={chip(draft.windDownHour === Number(h))}
                   >
@@ -392,14 +539,32 @@ export const SettingsModal: React.FC<{
           </div>
         </section>
 
-        {/* DVR & Desktop */}
+        {/* DVR & Windows */}
         <section className="space-y-3">
-          <p className="text-[11px] font-semibold tracking-wider uppercase text-text-muted">
+          <p className="text-[11px] font-semibold tracking-wider uppercase text-white/60">
             DVR & Windows
           </p>
           <div className="rounded-2xl bg-white/[0.04] border border-white/[0.07] p-4 space-y-4">
             <div className="space-y-2">
-              <p className="text-[14px] font-semibold text-white">Recording storage cap (Videos\VibeTV)</p>
+              <p className="text-[14px] font-semibold text-white">Recording folder</p>
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={draft.dvrDir}
+                  onChange={(e) => setDraft({ ...draft, dvrDir: e.target.value })}
+                  className="flex-1 h-9 px-3 rounded-xl bg-black/50 border border-white/[0.1] text-[12.5px] text-white outline-none focus:border-white/30"
+                />
+                <button
+                  type="button"
+                  onClick={handleBrowseFolder}
+                  className="h-9 px-3.5 rounded-xl bg-white/[0.09] hover:bg-white/[0.16] text-[12.5px] font-semibold text-white shrink-0"
+                >
+                  Browse
+                </button>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <p className="text-[14px] font-semibold text-white">Recording storage cap</p>
               <div className="flex flex-wrap gap-2">
                 {[
                   [5, "5 GB"],
@@ -409,6 +574,7 @@ export const SettingsModal: React.FC<{
                 ].map(([gb, label]) => (
                   <button
                     key={label}
+                    type="button"
                     onClick={() => setDraft({ ...draft, dvrBudgetGb: Number(gb) })}
                     className={chip(draft.dvrBudgetGb === Number(gb))}
                   >
@@ -417,32 +583,40 @@ export const SettingsModal: React.FC<{
                 ))}
               </div>
             </div>
-            <label className="flex items-center justify-between cursor-pointer">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={draft.startWithWindows}
+              onClick={() => setDraft({ ...draft, startWithWindows: !draft.startWithWindows })}
+              className="w-full text-left flex items-center justify-between gap-4"
+            >
               <div>
                 <p className="text-[14px] font-semibold text-white">Start silently with Windows</p>
-                <p className="text-[12px] text-text-muted">Launch into System Tray for Auto-Records & 5m alerts</p>
+                <p className="text-[12px] text-white/60">Launch into System Tray for Auto-Records & 5m alerts</p>
               </div>
-              <input
-                type="checkbox"
-                checked={draft.startWithWindows}
-                onChange={(e) => setDraft({ ...draft, startWithWindows: e.target.checked })}
-                className="w-5 h-5 accent-accent-green"
-              />
-            </label>
+              <span
+                className={`w-10 h-6 rounded-full p-0.5 transition-colors flex shrink-0 ${
+                  draft.startWithWindows ? "bg-accent-green justify-end" : "bg-white/20 justify-start"
+                }`}
+              >
+                <span className="w-5 h-5 rounded-full bg-white shadow" />
+              </span>
+            </button>
           </div>
         </section>
 
         {/* AI Curator */}
         <section className="space-y-3">
-          <p className="text-[11px] font-semibold tracking-wider uppercase text-text-muted">
+          <p className="text-[11px] font-semibold tracking-wider uppercase text-white/60">
             Today's AI Curator (Local Key Only)
           </p>
           <div className="rounded-2xl bg-white/[0.04] border border-white/[0.07] p-4 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-[13.5px] font-semibold text-white">Gemini API Key</span>
               <button
+                type="button"
                 onClick={() => setShowKey((s) => !s)}
-                className="text-[12px] font-semibold text-text-secondary hover:text-white"
+                className="text-[12px] font-semibold text-white/70 hover:text-white"
               >
                 {showKey ? "Hide" : "Show"}
               </button>
@@ -454,21 +628,22 @@ export const SettingsModal: React.FC<{
               placeholder="Paste Google AI Studio key..."
               className="w-full h-10 px-3.5 rounded-xl bg-black/50 border border-white/[0.1] text-[13px] text-white outline-none focus:border-white/30"
             />
-            <p className="text-[11.5px] text-text-muted">
-              Model: {draft.geminiModel || "gemini-3.5-flash-lite"} · Stored strictly in %APPDATA%\VibeTV\settings.json
+            <p className="text-[11.5px] text-white/60">
+              {draft.geminiApiKey ? `Saved (${draft.geminiApiKey.length} chars) · ` : ""}Model: {draft.geminiModel || "gemini-3.5-flash-lite"} · %APPDATA%\VibeTV\settings.json
             </p>
           </div>
         </section>
 
         {/* Stream Proxy Mode */}
         <section className="space-y-2">
-          <p className="text-[11px] font-semibold tracking-wider uppercase text-text-muted">
+          <p className="text-[11px] font-semibold tracking-wider uppercase text-white/60">
             Stream Routing
           </p>
           <div className="flex flex-wrap gap-2">
             {(["AUTO", "FORCE_PROXY", "DIRECT_ONLY"] as const).map((m) => (
               <button
                 key={m}
+                type="button"
                 onClick={() => setDraft({ ...draft, proxyShieldMode: m })}
                 className={chip(draft.proxyShieldMode === m)}
               >
@@ -478,31 +653,63 @@ export const SettingsModal: React.FC<{
           </div>
         </section>
 
-        {/* Backup Export/Import */}
-        <section className="flex items-center gap-2 pt-1">
-          <button
-            onClick={handleExport}
-            className="h-9 px-4 rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-[12.5px] font-semibold text-white"
-          >
-            Export JSON Backup
-          </button>
-          <button
-            onClick={handleImport}
-            className="h-9 px-4 rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-[12.5px] font-semibold text-white"
-          >
-            Import JSON
-          </button>
+        {/* Backup Export / In-Modal Import (no window.prompt!) */}
+        <section className="space-y-3 pt-1">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleExport}
+              className="h-9 px-4 rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-[12.5px] font-semibold text-white transition-colors"
+            >
+              Copy Backup JSON
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowImportBox((v) => !v)}
+              className="h-9 px-4 rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-[12.5px] font-semibold text-white transition-colors"
+            >
+              {showImportBox ? "Cancel Import" : "Import JSON"}
+            </button>
+          </div>
+          {showImportBox && (
+            <div className="space-y-2">
+              <textarea
+                rows={4}
+                value={importText}
+                onChange={(e) => setImportText(e.target.value)}
+                placeholder="Paste VibeTV settings backup JSON here..."
+                className="w-full p-3 rounded-xl bg-black/50 border border-white/[0.12] text-[12px] font-mono text-white outline-none focus:border-white/30"
+              />
+              <button
+                type="button"
+                onClick={handleImportSubmit}
+                className="h-8 px-4 rounded-full bg-white text-black text-[12.5px] font-bold hover:bg-white/90"
+              >
+                Apply Backup
+              </button>
+            </div>
+          )}
         </section>
 
-        <button
-          onClick={() => {
-            onSave(draft);
-            onClose();
-          }}
-          className="w-full h-11 rounded-full bg-white text-black text-[14px] font-bold hover:bg-white/90"
-        >
-          Save Settings
-        </button>
+        <div className="flex items-center gap-2.5 pt-1">
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex-1 h-11 rounded-full bg-white/[0.08] hover:bg-white/[0.14] text-white text-[14px] font-semibold transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              onSave(draft);
+              onClose();
+            }}
+            className="flex-1 h-11 rounded-full bg-white text-black text-[14px] font-bold hover:bg-white/90 active:scale-[0.99] transition-all"
+          >
+            Save Settings
+          </button>
+        </div>
       </div>
     </ModalFrame>
   );

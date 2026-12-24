@@ -19,8 +19,8 @@ pub struct SchedulerHandle {
     pub wake: Arc<Notify>,
 }
 
-/// Zero-polling event-driven Tokio scheduler (0.0% idle CPU!).
-/// Sleeps precisely until the next scheduled 5m show alert or Auto-Record start time.
+/// Zero-polling event-driven scheduler (0.0% idle CPU!).
+/// Uses atomic AppStore::update_* closures so overlapping UI/DVR writes never clobber state.
 pub fn spawn_scheduler(
     app: AppHandle,
     store: Arc<AppStore>,
@@ -35,85 +35,114 @@ pub fn spawn_scheduler(
             let now = now_ms();
             let mut next_wake_ms: Option<i64> = None;
 
-            // 1. Fire due 5m pre-show toast alerts
-            let alerts = store.load_alerts();
-            let mut remaining_alerts = Vec::new();
-            for a in alerts {
-                if a.trigger_epoch <= now + 2_000 {
-                    // Skip stale alerts older than 10 minutes
-                    if now - a.trigger_epoch <= 10 * 60 * 1000 {
-                        let _ = app
-                            .notification()
-                            .builder()
-                            .title(format!("Starting in 5m · {}", a.channel_name))
-                            .body(a.show_title.clone())
-                            .show();
-                        let _ = app.emit("vibetv://alert-fired", &a);
+            // 1. Drain due 5m pre-show alerts atomically (only writes if changed!)
+            let mut fired_alerts = Vec::new();
+            let _ = store.update_alerts(|list| {
+                let before = list.len();
+                let mut keep = Vec::with_capacity(before);
+                for a in list.drain(..) {
+                    if a.trigger_epoch <= now + 2_000 {
+                        if now - a.trigger_epoch <= 10 * 60 * 1000 {
+                            fired_alerts.push(a);
+                        }
+                    } else {
+                        next_wake_ms = Some(next_wake_ms.map_or(a.trigger_epoch, |m| m.min(a.trigger_epoch)));
+                        keep.push(a);
                     }
-                } else {
-                    next_wake_ms = Some(next_wake_ms.map_or(a.trigger_epoch, |m| m.min(a.trigger_epoch)));
-                    remaining_alerts.push(a);
                 }
-            }
-            let _ = store.save_alerts(&remaining_alerts);
+                *list = keep;
+            });
 
-            // 2. Start due Scheduled Auto-Records
-            let mut scheduled = store.load_scheduled();
-            let mut changed = false;
-            for s in &mut scheduled {
+            for a in fired_alerts {
+                let _ = app
+                    .notification()
+                    .builder()
+                    .title(format!("Starting in 5m · {}", a.channel_name))
+                    .body(a.show_title.clone())
+                    .show();
+                let _ = app.emit("vibetv://alert-fired", &a);
+            }
+
+            // 2. Snapshot due Scheduled Auto-Records (do NOT overwrite whole list after start_recording!)
+            let snapshot = store.load_scheduled();
+            let mut to_cancel = Vec::new();
+            let mut to_start = Vec::new();
+
+            for s in snapshot {
                 if s.status != "PENDING" {
                     continue;
                 }
                 if s.end_epoch <= now {
-                    s.status = "CANCELLED".to_string();
-                    changed = true;
+                    to_cancel.push(s.id);
                     continue;
                 }
                 if s.start_epoch <= now + 3_000 {
-                    if let Some(ch) = channels_json
-                        .iter()
-                        .find(|c| c.get("id").and_then(|v| v.as_i64()) == Some(s.channel_id as i64))
-                    {
-                        if let Some(url) = ch.get("streamUrl").and_then(|v| v.as_str()) {
-                            let dur_sec = ((s.end_epoch - now).max(60_000) / 1000) as u64;
-                            match dvr
-                                .start_recording(
-                                    s.channel_id,
-                                    s.channel_name.clone(),
-                                    url.to_string(),
-                                    s.show_title.clone(),
-                                    "WATCH_LATER".to_string(),
-                                    dur_sec,
-                                    Some(s.id.clone()),
-                                )
-                                .await
-                            {
-                                Ok(_) => {
-                                    s.status = "RECORDING".to_string();
-                                    let _ = app
-                                        .notification()
-                                        .builder()
-                                        .title(format!("Auto-Recording · {}", s.channel_name))
-                                        .body(s.show_title.clone())
-                                        .show();
-                                    let _ = app.emit("vibetv://dvr-changed", true);
-                                }
-                                Err(_) => {
-                                    s.status = "FAILED".to_string();
-                                }
-                            }
-                            changed = true;
-                        }
-                    }
+                    to_start.push(s);
                 } else {
                     next_wake_ms = Some(next_wake_ms.map_or(s.start_epoch, |m| m.min(s.start_epoch)));
                 }
             }
-            if changed {
-                let _ = store.save_scheduled(&scheduled);
+
+            if !to_cancel.is_empty() {
+                let _ = store.update_scheduled(|list| {
+                    for item in list.iter_mut() {
+                        if to_cancel.contains(&item.id) {
+                            item.status = "CANCELLED".to_string();
+                        }
+                    }
+                });
             }
 
-            // Sleep until exact next trigger (or wait passively for notify() when queue is empty!)
+            for s in to_start {
+                let ch_url = channels_json
+                    .iter()
+                    .find(|c| c.get("id").and_then(|v| v.as_i64()) == Some(s.channel_id as i64))
+                    .and_then(|c| c.get("streamUrl").and_then(|v| v.as_str()))
+                    .map(|u| u.to_string());
+
+                let Some(url) = ch_url else {
+                    let sid = s.id.clone();
+                    let _ = store.update_scheduled(|list| {
+                        if let Some(x) = list.iter_mut().find(|x| x.id == sid) {
+                            x.status = "FAILED".to_string();
+                        }
+                    });
+                    continue;
+                };
+
+                let dur_sec = ((s.end_epoch - now).max(60_000) / 1000) as u64;
+                let ok = dvr
+                    .start_recording(
+                        s.channel_id,
+                        s.channel_name.clone(),
+                        url,
+                        s.show_title.clone(),
+                        "WATCH_LATER".to_string(),
+                        dur_sec,
+                        Some(s.id.clone()),
+                    )
+                    .await
+                    .is_ok();
+
+                let sid = s.id.clone();
+                let new_status = if ok { "RECORDING" } else { "FAILED" };
+                let _ = store.update_scheduled(|list| {
+                    if let Some(x) = list.iter_mut().find(|x| x.id == sid) {
+                        x.status = new_status.to_string();
+                    }
+                });
+
+                if ok {
+                    let _ = app
+                        .notification()
+                        .builder()
+                        .title(format!("Auto-Recording · {}", s.channel_name))
+                        .body(s.show_title.clone())
+                        .show();
+                    let _ = app.emit("vibetv://dvr-changed", true);
+                }
+            }
+
             if let Some(target_ms) = next_wake_ms {
                 let wait_ms = (target_ms - now_ms()).max(500) as u64;
                 tokio::select! {

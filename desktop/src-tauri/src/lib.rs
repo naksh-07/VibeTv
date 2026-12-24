@@ -8,8 +8,7 @@ use scheduler::SchedulerHandle;
 use store::{AppSettings, AppStore, DvrRecording, ScheduledAlert, ScheduledRecording};
 
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 use tauri::{
     menu::{MenuBuilder, MenuItemBuilder},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
@@ -35,6 +34,30 @@ pub struct AppState {
     pub quitting: AtomicBool,
     pip_active: AtomicBool,
     saved_bounds: Mutex<Option<SavedBounds>>,
+    stop_menu_item: Mutex<Option<tauri::menu::MenuItem<tauri::Wry>>>,
+}
+
+fn update_tray_dvr_state(app: &AppHandle, recording: bool, label: Option<&str>) {
+    let st = app.state::<AppState>();
+    if let Ok(guard) = st.stop_menu_item.lock() {
+        if let Some(item) = guard.as_ref() {
+            let _ = item.set_enabled(recording);
+            let txt = if recording {
+                format!("Stop & Save: {}", label.unwrap_or("Recording"))
+            } else {
+                "No Active Recording".to_string()
+            };
+            let _ = item.set_text(txt);
+        }
+    }
+    if let Some(tray) = app.tray_by_id("main-tray") {
+        let tip = if recording {
+            format!("VibeTV · Recording {}", label.unwrap_or(""))
+        } else {
+            "VibeTV".to_string()
+        };
+        let _ = tray.set_tooltip(Some(tip));
+    }
 }
 
 #[tauri::command]
@@ -57,10 +80,9 @@ fn save_settings(
     state.store.save_settings(&settings)?;
     if prev.start_with_windows != settings.start_with_windows {
         let al = app.autolaunch();
-        if settings.start_with_windows {
-            let _ = al.enable();
-        } else {
-            let _ = al.disable();
+        let res = if settings.start_with_windows { al.enable() } else { al.disable() };
+        if let Err(e) = res {
+            return Err(format!("Autostart update failed: {e}"));
         }
     }
     state.scheduler.wake.notify_one();
@@ -100,6 +122,7 @@ async fn start_dvr_recording(
     retention_mode: Option<String>,
     max_duration_sec: Option<u64>,
 ) -> Result<ActiveDvrStatus, String> {
+    let title_for_tray = show_title.clone();
     let res = state
         .dvr
         .start_recording(
@@ -112,6 +135,7 @@ async fn start_dvr_recording(
             None,
         )
         .await?;
+    update_tray_dvr_state(&app, true, Some(&title_for_tray));
     let _ = app.emit("vibetv://dvr-changed", true);
     Ok(res)
 }
@@ -122,12 +146,13 @@ async fn stop_dvr_recording(
     state: State<'_, AppState>,
 ) -> Result<Option<DvrRecording>, String> {
     let rec = state.dvr.stop_recording().await?;
+    update_tray_dvr_state(&app, false, None);
     if let Some(r) = &rec {
         let _ = app
             .notification()
             .builder()
             .title(format!("Saved: {}", r.show_title))
-            .body(format!("{} · Saved to Videos\\VibeTV", r.channel_name))
+            .body(format!("{} · Saved to DVR folder", r.channel_name))
             .show();
     }
     let _ = app.emit("vibetv://dvr-changed", false);
@@ -146,19 +171,19 @@ fn update_recording_meta(
     retention_mode: Option<String>,
     watched: Option<bool>,
 ) -> Result<Vec<DvrRecording>, String> {
-    let mut list = state.store.load_recordings();
-    for r in &mut list {
-        if r.id == id {
-            if let Some(m) = &retention_mode {
-                r.retention_mode = m.clone();
-            }
-            if let Some(w) = watched {
-                r.watched = w;
+    state.store.update_recordings(|list| {
+        for r in list.iter_mut() {
+            if r.id == id {
+                if let Some(m) = &retention_mode {
+                    r.retention_mode = m.clone();
+                }
+                if let Some(w) = watched {
+                    r.watched = w;
+                }
             }
         }
-    }
-    state.store.save_recordings(&list)?;
-    Ok(list)
+        list.clone()
+    })
 }
 
 #[tauri::command]
@@ -179,29 +204,26 @@ async fn stop_timeshift(state: State<'_, AppState>) -> Result<(), String> {
 
 #[tauri::command]
 fn open_dvr_folder(state: State<'_, AppState>, file_path: Option<String>) -> Result<(), String> {
-    let target = if let Some(fp) = file_path {
+    let dvr_dir = state.store.resolve_dvr_dir(&state.store.load_settings());
+    if let Some(fp) = file_path {
         let p = std::path::PathBuf::from(&fp);
-        if p.exists() {
+        if p.exists() && p.starts_with(&dvr_dir) {
             #[cfg(target_os = "windows")]
             {
-                let _ = std::process::Command::new("explorer")
+                std::process::Command::new("explorer")
                     .args(["/select,", &fp])
-                    .spawn();
+                    .spawn()
+                    .map_err(|e| e.to_string())?;
                 return Ok(());
             }
-            #[cfg(not(target_os = "windows"))]
-            p
-        } else {
-            state.store.resolve_dvr_dir(&state.store.load_settings())
         }
-    } else {
-        state.store.resolve_dvr_dir(&state.store.load_settings())
-    };
+    }
     #[cfg(target_os = "windows")]
     {
-        let _ = std::process::Command::new("explorer")
-            .arg(target.to_string_lossy().as_ref())
-            .spawn();
+        std::process::Command::new("explorer")
+            .arg(dvr_dir.to_string_lossy().as_ref())
+            .spawn()
+            .map_err(|e| e.to_string())?;
     }
     Ok(())
 }
@@ -216,34 +238,27 @@ fn schedule_recording(
     state: State<'_, AppState>,
     item: ScheduledRecording,
 ) -> Result<Vec<ScheduledRecording>, String> {
-    let mut list: Vec<_> = state
-        .store
-        .load_scheduled()
-        .into_iter()
-        .filter(|x| x.id != item.id)
-        .collect();
-    list.push(item);
-    state.store.save_scheduled(&list)?;
+    let res = state.store.update_scheduled(|list| {
+        list.retain(|x| x.id != item.id);
+        list.push(item);
+        list.clone()
+    })?;
     state.scheduler.wake.notify_one();
-    Ok(list)
+    Ok(res)
 }
 
 #[tauri::command]
 fn cancel_scheduled(state: State<'_, AppState>, id: String) -> Result<Vec<ScheduledRecording>, String> {
-    let list: Vec<_> = state
-        .store
-        .load_scheduled()
-        .into_iter()
-        .map(|mut x| {
+    let res = state.store.update_scheduled(|list| {
+        for x in list.iter_mut() {
             if x.id == id {
                 x.status = "CANCELLED".to_string();
             }
-            x
-        })
-        .collect();
-    state.store.save_scheduled(&list)?;
+        }
+        list.clone()
+    })?;
     state.scheduler.wake.notify_one();
-    Ok(list)
+    Ok(res)
 }
 
 #[tauri::command]
@@ -253,7 +268,9 @@ fn get_alerts(state: State<'_, AppState>) -> Vec<ScheduledAlert> {
 
 #[tauri::command]
 fn save_alerts(state: State<'_, AppState>, alerts: Vec<ScheduledAlert>) -> Result<(), String> {
-    state.store.save_alerts(&alerts)?;
+    state.store.update_alerts(|list| {
+        *list = alerts;
+    })?;
     state.scheduler.wake.notify_one();
     Ok(())
 }
@@ -279,64 +296,96 @@ fn toggle_pip(app: AppHandle, state: State<'_, AppState>) -> Result<bool, String
     let entering = !state.pip_active.load(Ordering::SeqCst);
 
     if entering {
+        // Exit fullscreen first so Windows accepts shrinking to Mini PiP!
+        if window.is_fullscreen().unwrap_or(false) {
+            let _ = window.set_fullscreen(false);
+        }
         let maximized = window.is_maximized().unwrap_or(false);
         let scale = window.scale_factor().unwrap_or(1.0);
         let sz = window.outer_size().map_err(|e| e.to_string())?.to_logical::<f64>(scale);
         let pos = window.outer_position().map_err(|e| e.to_string())?.to_logical::<f64>(scale);
-        *state.saved_bounds.lock().unwrap() = Some(SavedBounds {
-            width: sz.width,
-            height: sz.height,
-            x: pos.x,
-            y: pos.y,
-            maximized,
-        });
+        if let Ok(mut guard) = state.saved_bounds.lock() {
+            *guard = Some(SavedBounds {
+                width: sz.width,
+                height: sz.height,
+                x: pos.x,
+                y: pos.y,
+                maximized,
+            });
+        }
         if maximized {
             let _ = window.unmaximize();
         }
         let _ = window.set_min_size(Some(LogicalSize::new(320.0, 180.0)));
         let _ = window.set_size(LogicalSize::new(480.0, 270.0));
         let _ = window.set_always_on_top(true);
-        if let Ok(Some(mon)) = window.primary_monitor() {
+
+        // Position PiP on the CURRENT monitor's work_area (respecting taskbar & multi-monitor!)
+        if let Ok(Some(mon)) = window.current_monitor() {
             let ms = mon.scale_factor();
-            let msize = mon.size().to_logical::<f64>(ms);
-            let _ = window.set_position(LogicalPosition::new(msize.width - 504.0, msize.height - 340.0));
+            let wa = mon.work_area();
+            let wa_pos = wa.position.to_logical::<f64>(ms);
+            let wa_size = wa.size.to_logical::<f64>(ms);
+            let _ = window.set_position(LogicalPosition::new(
+                wa_pos.x + wa_size.width - 496.0,
+                wa_pos.y + wa_size.height - 286.0,
+            ));
         }
         state.pip_active.store(true, Ordering::SeqCst);
     } else {
         let _ = window.set_always_on_top(false);
         let _ = window.set_min_size(Some(LogicalSize::new(960.0, 600.0)));
-        if let Some(b) = state.saved_bounds.lock().unwrap().take() {
-            let _ = window.set_size(LogicalSize::new(b.width, b.height));
-            let _ = window.set_position(LogicalPosition::new(b.x, b.y));
+        let saved = state.saved_bounds.lock().ok().and_then(|mut g| g.take());
+        if let Some(b) = saved {
+            let _ = window.set_size(LogicalSize::new(b.width.max(960.0), b.height.max(600.0)));
+            // Only restore saved position if it still intersects a connected monitor!
+            let on_screen = window
+                .available_monitors()
+                .ok()
+                .map(|mons| {
+                    mons.iter().any(|m| {
+                        let ms = m.scale_factor();
+                        let mp = m.position().to_logical::<f64>(ms);
+                        let sz = m.size().to_logical::<f64>(ms);
+                        b.x + 120.0 > mp.x && b.x < mp.x + sz.width - 80.0
+                            && b.y + 80.0 > mp.y && b.y < mp.y + sz.height - 60.0
+                    })
+                })
+                .unwrap_or(false);
+            if on_screen {
+                let _ = window.set_position(LogicalPosition::new(b.x, b.y));
+            } else {
+                let _ = window.center();
+            }
             if b.maximized {
                 let _ = window.maximize();
             }
         } else {
             let _ = window.set_size(LogicalSize::new(1360.0, 840.0));
+            let _ = window.center();
         }
         state.pip_active.store(false, Ordering::SeqCst);
     }
     Ok(entering)
 }
 
+/// Async quit avoids deadlocking/freezing the UI thread during FFmpeg shutdown.
 #[tauri::command]
-fn quit_app(app: AppHandle, state: State<'_, AppState>) {
+async fn quit_app(app: AppHandle, state: State<'_, AppState>) -> Result<(), String> {
     state.quitting.store(true, Ordering::SeqCst);
     let dvr = state.dvr.clone();
-    tauri::async_runtime::block_on(async move {
-        dvr.stop_timeshift().await;
-        if dvr.is_recording().await {
-            let _ = dvr.stop_recording().await;
-        }
-    });
+    dvr.stop_timeshift().await;
+    if dvr.is_recording().await {
+        let _ = dvr.stop_recording().await;
+    }
     app.exit(0);
+    Ok(())
 }
 
 pub fn run() {
     let store = Arc::new(AppStore::new());
     let ffmpeg_path = resolve_ffmpeg_path();
     let dvr = Arc::new(DvrManager::new(store.clone(), ffmpeg_path.clone()));
-    // Clean expired / missing DVR entries silently on startup
     dvr.run_storage_janitor();
 
     let proxy_port = tauri::async_runtime::block_on(proxy::start_proxy_server(
@@ -345,9 +394,8 @@ pub fn run() {
     ))
     .expect("Failed to start VibeTV localhost proxy");
 
-    // Load bundled channels.json for scheduler auto-record URL lookup
-    let channels_val: Vec<serde_json::Value> = serde_json::from_str(include_str!("../../public/channels.json"))
-        .unwrap_or_default();
+    let channels_val: Vec<serde_json::Value> =
+        serde_json::from_str(include_str!("../../public/channels.json")).unwrap_or_default();
     let channels_arc = Arc::new(channels_val);
 
     tauri::Builder::default()
@@ -366,6 +414,15 @@ pub fn run() {
             Some(vec!["--minimized"]),
         ))
         .setup(move |app| {
+            let show_item = MenuItemBuilder::with_id("show", "Show VibeTV").build(app)?;
+            let stop_item = MenuItemBuilder::with_id("stop_dvr", "No Active Recording")
+                .enabled(false)
+                .build(app)?;
+            let quit_item = MenuItemBuilder::with_id("quit", "Quit VibeTV").build(app)?;
+            let menu = MenuBuilder::new(app)
+                .items(&[&show_item, &stop_item, &quit_item])
+                .build()?;
+
             let sched = scheduler::spawn_scheduler(
                 app.handle().clone(),
                 store.clone(),
@@ -381,29 +438,21 @@ pub fn run() {
                 quitting: AtomicBool::new(false),
                 pip_active: AtomicBool::new(false),
                 saved_bounds: Mutex::new(None),
+                stop_menu_item: Mutex::new(Some(stop_item)),
             });
 
-            // Apply subtle Windows 11 DWM acrylic blur (safe no-op if unavailable)
             if let Some(win) = app.get_webview_window("main") {
                 #[cfg(target_os = "windows")]
                 {
-                    let _ = window_vibrancy::apply_acrylic(&win, Some((10, 10, 14, 215)));
+                    let _ = window_vibrancy::apply_acrylic(&win, Some((10, 10, 14, 175)));
                 }
                 if std::env::args().any(|a| a == "--minimized") {
                     let _ = win.hide();
                 }
             }
 
-            // System Tray with quick Show / Stop & Save / Quit
-            let show_item = MenuItemBuilder::with_id("show", "Show VibeTV").build(app)?;
-            let stop_item = MenuItemBuilder::with_id("stop_dvr", "Stop & Save Recording").build(app)?;
-            let quit_item = MenuItemBuilder::with_id("quit", "Quit VibeTV").build(app)?;
-            let menu = MenuBuilder::new(app)
-                .items(&[&show_item, &stop_item, &quit_item])
-                .build()?;
-
             let tray_icon = tauri::image::Image::from_bytes(include_bytes!("../icons/tray.png"))?;
-            let _tray = TrayIconBuilder::new()
+            let _tray = TrayIconBuilder::with_id("main-tray")
                 .icon(tray_icon)
                 .tooltip("VibeTV")
                 .menu(&menu)
@@ -421,11 +470,12 @@ pub fn run() {
                         let app_c = app.clone();
                         tauri::async_runtime::spawn(async move {
                             if let Ok(Some(r)) = dvr.stop_recording().await {
+                                update_tray_dvr_state(&app_c, false, None);
                                 let _ = app_c
                                     .notification()
                                     .builder()
                                     .title(format!("Saved: {}", r.show_title))
-                                    .body(format!("{} · Videos\\VibeTV", r.channel_name))
+                                    .body(format!("{} · Saved to DVR folder", r.channel_name))
                                     .show();
                                 let _ = app_c.emit("vibetv://dvr-changed", false);
                             }
@@ -435,13 +485,14 @@ pub fn run() {
                         let st = app.state::<AppState>();
                         st.quitting.store(true, Ordering::SeqCst);
                         let dvr = st.dvr.clone();
-                        tauri::async_runtime::block_on(async move {
+                        let app_c = app.clone();
+                        tauri::async_runtime::spawn(async move {
                             dvr.stop_timeshift().await;
                             if dvr.is_recording().await {
                                 let _ = dvr.stop_recording().await;
                             }
+                            app_c.exit(0);
                         });
-                        app.exit(0);
                     }
                     _ => {}
                 })
@@ -464,7 +515,6 @@ pub fn run() {
             Ok(())
         })
         .on_window_event(|window, event| {
-            // Close-to-Tray: keep silent background Auto-Record & 5m alerts alive!
             if let WindowEvent::CloseRequested { api, .. } = event {
                 let st = window.app_handle().state::<AppState>();
                 if !st.quitting.load(Ordering::SeqCst) {

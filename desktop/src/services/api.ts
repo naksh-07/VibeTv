@@ -242,13 +242,14 @@ export async function fetchAllLiveCatalogues(
 
 export async function fetchNowNextEpg(
   workerBaseUrl: string,
-  proxyPort = 0
+  proxyPort = 0,
+  forceRefresh = false
 ): Promise<Record<number, ChannelSchedule>> {
   const now = Date.now();
   const out: Record<number, ChannelSchedule> = {};
 
   // 1. Primary rich source: dist/epg_live.json + JioTV #506
-  const richMap = await fetchAllLiveCatalogues(proxyPort).catch(() => ({} as Record<number, EpgShow[]>));
+  const richMap = await fetchAllLiveCatalogues(proxyPort, forceRefresh).catch(() => ({} as Record<number, EpgShow[]>));
   for (const [k, shows] of Object.entries(richMap)) {
     const chId = Number(k);
     const current = shows.find((s) => s.startEpoch <= now && now < s.endEpoch) || null;
@@ -337,21 +338,23 @@ export async function fetchChannelCatalogue(
 }
 
 /**
- * Normalizes Broadpeak inverted transponder PIDs (exact match to mobile PlayerEngine ADR 012/021):
+ * Normalizes Broadpeak inverted transponder PIDs ONLY when playing the Broadpeak/Indian feeds:
  * - #506 Travelxp HD: upstream 'en' = authentic Hindi, 'hi' = English
- * - #480 Sony BBC Earth HD: upstream 'en' = Hindi, 'te' = English, 'hi' = Tamil, 'ta' = Telugu
+ * - #480 Sony BBC Earth HD: ONLY on Balaji/Broadpeak backup (NOT US FAST CloudFront English feed!)
  */
 export function normalizeAudioTrackLabel(
   channelId: number | undefined,
   lang?: string,
-  fallbackName?: string
+  fallbackName?: string,
+  activeUrl?: string
 ): string {
   const raw = (lang || "").trim().toLowerCase();
+  const lowUrl = (activeUrl || "").toLowerCase();
   if (channelId === 506) {
     if (raw === "en" || raw === "eng") return "Hindi (Original)";
     if (raw === "hi" || raw === "hin") return "English";
   }
-  if (channelId === 480) {
+  if (channelId === 480 && (lowUrl.includes("balaji") || lowUrl.includes("broadpeak"))) {
     if (raw === "en" || raw === "eng") return "Hindi (Original)";
     if (raw === "te" || raw === "tel") return "English";
     if (raw === "hi" || raw === "hin") return "Tamil";

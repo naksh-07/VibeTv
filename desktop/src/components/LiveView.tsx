@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import type { Channel, ChannelSchedule } from "../types";
 import { isGenericShowTitle, minsLeft, showProgress } from "../services/api";
 import { ChannelLogo } from "./ChannelLogo";
@@ -26,6 +26,7 @@ export const LiveView: React.FC<LiveViewProps> = ({
   onOpenGuide,
 }) => {
   const [filter, setFilter] = useState<"all" | "fav">("all");
+  const gridRef = useRef<HTMLDivElement>(null);
 
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -55,11 +56,41 @@ export const LiveView: React.FC<LiveViewProps> = ({
   const spotHasRealTitle =
     spotShow && spotlight && !isGenericShowTitle(spotShow.title, spotlight.name);
 
+  // Full arrow-key navigation across responsive grid columns!
+  const handleCardKeyDown = (e: React.KeyboardEvent, idx: number, ch: Channel) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      onPlay(ch);
+      return;
+    }
+    if (e.key.toLowerCase() === "f") {
+      e.preventDefault();
+      onToggleFavorite(ch.id);
+      return;
+    }
+    if (!gridRef.current) return;
+    const cols = Math.max(
+      1,
+      getComputedStyle(gridRef.current).gridTemplateColumns.split(" ").filter(Boolean).length
+    );
+    let target = idx;
+    if (e.key === "ArrowRight") target = idx + 1;
+    else if (e.key === "ArrowLeft") target = idx - 1;
+    else if (e.key === "ArrowDown") target = idx + cols;
+    else if (e.key === "ArrowUp") target = idx - cols;
+    else return;
+    e.preventDefault();
+    if (target >= 0 && target < filtered.length) {
+      const el = gridRef.current.querySelector<HTMLElement>(`[data-card-idx="${target}"]`);
+      el?.focus();
+    }
+  };
+
   return (
-    <div className="h-full overflow-y-auto px-7 py-6 space-y-6">
-      {/* Apple TV+ Widescreen Spotlight Hero (hidden when searching) */}
+    <div className="h-full overflow-y-auto scroll-stable px-7 py-6 space-y-6">
+      {/* Apple TV+ Widescreen Spotlight Hero */}
       {!searchQuery.trim() && spotlight && (
-        <section className="relative overflow-hidden rounded-[26px] border border-white/[0.1] bg-gradient-to-br from-surface-elevated/80 via-surface-raised/90 to-black p-7 lg:p-8 flex items-center justify-between gap-6 shadow-2xl">
+        <section className="relative overflow-hidden rounded-[26px] border border-white/[0.11] bg-gradient-to-br from-surface-elevated/75 via-surface-raised/85 to-black/85 p-7 lg:p-8 flex items-center justify-between gap-6 shadow-2xl">
           <div
             className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full opacity-20 blur-3xl"
             style={{ background: "radial-gradient(circle, #FF375F 0%, transparent 70%)" }}
@@ -67,7 +98,7 @@ export const LiveView: React.FC<LiveViewProps> = ({
           <div className="relative flex items-center gap-6 min-w-0">
             <ChannelLogo channel={spotlight} size={84} className="rounded-[22px] shadow-xl" />
             <div className="min-w-0 space-y-1.5">
-              <div className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.08em] uppercase text-white/60">
+              <div className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.08em] uppercase text-white/65">
                 <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-accent-live/20 text-accent-live border border-accent-live/30">
                   <span className="w-1.5 h-1.5 rounded-full bg-accent-live animate-pulse" />
                   Live Now
@@ -99,15 +130,17 @@ export const LiveView: React.FC<LiveViewProps> = ({
             </div>
           </div>
 
-          <div className="relative flex items-center gap-3 shrink-0">
+          <div className="relative flex items-center gap-3 shrink-0 select-none">
             <button
+              type="button"
               onClick={() => onOpenGuide(spotlight)}
-              className="h-11 px-5 rounded-full glass-pill text-[14px] font-semibold text-white hover:bg-white/[0.14] transition-colors flex items-center gap-2"
+              className="h-11 px-5 rounded-full glass-pill text-[14px] font-semibold text-white hover:bg-white/[0.15] active:scale-95 transition-all flex items-center gap-2"
             >
               <Icon name="ic_calendar_guide" size={16} />
               24h Guide
             </button>
             <button
+              type="button"
               onClick={() => onPlay(spotlight)}
               className="h-11 px-6 rounded-full bg-white text-black text-[14px] font-bold hover:bg-white/90 active:scale-95 transition-all flex items-center gap-2 shadow-lg"
             >
@@ -119,59 +152,63 @@ export const LiveView: React.FC<LiveViewProps> = ({
       )}
 
       {/* Filter Bar */}
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex items-center justify-between gap-4 select-none">
         <div className="flex items-center gap-2">
           <button
+            type="button"
             onClick={() => setFilter("fav")}
             className={`px-4 py-1.5 rounded-full text-[13px] font-semibold transition-all border ${
               filter === "fav"
                 ? "bg-white text-black border-white"
-                : "bg-white/[0.06] text-white/75 border-white/[0.08] hover:bg-white/[0.12]"
+                : "bg-white/[0.06] text-white/80 border-white/[0.09] hover:bg-white/[0.12]"
             }`}
           >
             Favorites ({favoriteIds.length})
           </button>
           <button
+            type="button"
             onClick={() => setFilter("all")}
             className={`px-4 py-1.5 rounded-full text-[13px] font-semibold transition-all border ${
               filter === "all"
                 ? "bg-white text-black border-white"
-                : "bg-white/[0.06] text-white/75 border-white/[0.08] hover:bg-white/[0.12]"
+                : "bg-white/[0.06] text-white/80 border-white/[0.09] hover:bg-white/[0.12]"
             }`}
           >
             All ({channels.length})
           </button>
         </div>
-        <span className="text-[12px] text-text-muted">
-          {favoriteIds.length === 0
-            ? "Star 4–6 channels for calm quick picks · Right-click any card for 24h Guide"
-            : "Right-click any card for 24h Guide"}
+        <span className="text-[12px] text-white/60">
+          Arrow keys + Enter to watch · Right-click for 24h Guide
         </span>
       </div>
 
-      {/* Empty Favorites State */}
+      {/* Empty Favorites / Search State */}
       {filtered.length === 0 ? (
         <div className="rounded-card border border-white/[0.08] bg-surface-raised/60 p-12 text-center space-y-2">
           <p className="text-[16px] font-semibold text-white">
             {filter === "fav" ? "No favorite channels yet" : "No matching channels"}
           </p>
-          <p className="text-[13px] text-text-muted">
+          <p className="text-[13px] text-white/60">
             {filter === "fav"
-              ? "Click the star on channels you love to keep a small, intentional list."
+              ? "Click the star (or press F on a focused card) to curate 4–6 quick picks."
               : "Try clearing your search filter."}
           </p>
           {filter === "fav" && (
             <button
+              type="button"
               onClick={() => setFilter("all")}
-              className="mt-3 px-4 py-2 rounded-full bg-white text-black text-[13px] font-semibold"
+              className="mt-3 px-5 py-2 rounded-full bg-white text-black text-[13px] font-bold hover:bg-white/90 active:scale-95 transition-all"
             >
               Browse All {channels.length}
             </button>
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 pb-8">
-          {filtered.map((ch) => {
+        <div
+          ref={gridRef}
+          className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 pb-8"
+        >
+          {filtered.map((ch, idx) => {
             const sched = schedules[ch.id];
             const cur = sched?.current || null;
             const hasReal = cur && !isGenericShowTitle(cur.title, ch.name);
@@ -183,7 +220,12 @@ export const LiveView: React.FC<LiveViewProps> = ({
             return (
               <div
                 key={ch.id}
+                role="button"
+                tabIndex={0}
+                data-card-idx={idx}
+                aria-label={`${ch.name}${hasReal ? `, now playing ${cur!.title}` : ""}`}
                 onClick={() => onPlay(ch)}
+                onKeyDown={(e) => handleCardKeyDown(e, idx, ch)}
                 onContextMenu={(e) => {
                   e.preventDefault();
                   onOpenGuide(ch);
@@ -193,12 +235,14 @@ export const LiveView: React.FC<LiveViewProps> = ({
                 <div className="flex items-start justify-between gap-2">
                   <ChannelLogo channel={ch} size={50} />
                   <button
+                    type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       onToggleFavorite(ch.id);
                     }}
-                    title={isFav ? "Remove favorite" : "Add to favorites"}
-                    className="w-8 h-8 rounded-full hover:bg-white/[0.1] flex items-center justify-center transition-colors"
+                    title={isFav ? "Remove favorite (F)" : "Add to favorites (F)"}
+                    aria-label={isFav ? `Remove ${ch.name} from favorites` : `Add ${ch.name} to favorites`}
+                    className="w-8 h-8 rounded-full hover:bg-white/[0.12] flex items-center justify-center transition-colors"
                   >
                     <Icon name={isFav ? "ic_star_filled" : "ic_star_outline"} size={18} />
                   </button>
@@ -220,7 +264,7 @@ export const LiveView: React.FC<LiveViewProps> = ({
                       />
                     )}
                   </div>
-                  <p className="text-[11.5px] text-text-muted truncate">
+                  <p className="text-[11.5px] text-white/60 truncate">
                     {hasReal
                       ? hasRealNext
                         ? `${left > 0 ? `${left}m left · ` : ""}Next: ${nextTitle}`

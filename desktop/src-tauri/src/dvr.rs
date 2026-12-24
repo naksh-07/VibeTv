@@ -22,6 +22,7 @@ pub fn resolve_ffmpeg_path() -> String {
 pub fn sanitize_filename(name: &str) -> String {
     let cleaned: String = name
         .chars()
+        .filter(|c| !c.is_control())
         .map(|c| match c {
             '\\' | '/' | ':' | '*' | '?' | '"' | '<' | '>' | '|' => '-',
             _ => c,
@@ -30,7 +31,18 @@ pub fn sanitize_filename(name: &str) -> String {
     let trimmed = cleaned.trim().trim_matches('.').to_string();
     let capped: String = trimmed.chars().take(72).collect();
     if capped.is_empty() {
-        "VibeTV Recording".to_string()
+        return "VibeTV Recording".to_string();
+    }
+    // Prefix Windows reserved DOS device names (CON, PRN, AUX, NUL, COM1-9, LPT1-9)
+    let upper = capped.split('.').next().unwrap_or("").to_uppercase();
+    let reserved = matches!(
+        upper.as_str(),
+        "CON" | "PRN" | "AUX" | "NUL"
+            | "COM1" | "COM2" | "COM3" | "COM4" | "COM5" | "COM6" | "COM7" | "COM8" | "COM9"
+            | "LPT1" | "LPT2" | "LPT3" | "LPT4" | "LPT5" | "LPT6" | "LPT7" | "LPT8" | "LPT9"
+    );
+    if reserved {
+        format!("_{capped}")
     } else {
         capped
     }
@@ -58,6 +70,7 @@ struct RunningRecording {
 pub struct DvrManager {
     pub ffmpeg_path: String,
     pub store: Arc<AppStore>,
+    lifecycle_mu: Mutex<()>,
     active: Mutex<Option<RunningRecording>>,
     timeshift: Mutex<Option<Child>>,
 }
@@ -74,12 +87,58 @@ impl DvrManager {
         Self {
             ffmpeg_path,
             store,
+            lifecycle_mu: Mutex::new(()),
             active: Mutex::new(None),
             timeshift: Mutex::new(None),
         }
     }
 
+    fn finalize_record_meta(&self, mut meta: DvrRecording, started_at_ms: i64, schedule_id: Option<String>) -> Option<DvrRecording> {
+        let elapsed_sec = ((now_ms() - started_at_ms).max(0) / 1000) as u64;
+        let path = PathBuf::from(&meta.file_path);
+        let size_bytes = fs::metadata(&path).map(|m| m.len()).unwrap_or(0);
+
+        if size_bytes < 1024 {
+            let _ = fs::remove_file(&path);
+            if let Some(sid) = schedule_id {
+                self.mark_schedule_status(&sid, "FAILED", None);
+            }
+            return None;
+        }
+
+        meta.size_bytes = size_bytes;
+        meta.duration_sec = elapsed_sec.max(1);
+        let saved = meta.clone();
+        let _ = self.store.update_recordings(|list| {
+            list.retain(|x| x.id != saved.id);
+            list.insert(0, saved.clone());
+        });
+        if let Some(sid) = schedule_id {
+            self.mark_schedule_status(&sid, "COMPLETED", Some(saved.id.clone()));
+        }
+        self.run_storage_janitor();
+        Some(saved)
+    }
+
+    /// Reaps any finished/crashed FFmpeg child cleanly so status() never stays stuck "recording".
+    async fn reap_if_exited(&self) -> Option<DvrRecording> {
+        let exited = {
+            let mut g = self.active.lock().await;
+            let is_done = match g.as_mut() {
+                Some(r) => matches!(r.child.try_wait(), Ok(Some(_)) | Err(_)),
+                None => false,
+            };
+            if is_done {
+                g.take()
+            } else {
+                None
+            }
+        };
+        exited.and_then(|r| self.finalize_record_meta(r.meta, r.started_at_ms, r.schedule_id))
+    }
+
     pub async fn status(&self) -> ActiveDvrStatus {
+        let _ = self.reap_if_exited().await;
         let g = self.active.lock().await;
         if let Some(r) = g.as_ref() {
             let elapsed = ((now_ms() - r.started_at_ms).max(0) / 1000) as u64;
@@ -106,10 +165,11 @@ impl DvrManager {
     }
 
     pub async fn is_recording(&self) -> bool {
+        let _ = self.reap_if_exited().await;
         self.active.lock().await.is_some()
     }
 
-    /// Starts recording a live broadcast straight to plain .mp4 in Videos\VibeTV (zero CPU re-encode!).
+    /// Serialized via lifecycle_mu + kill_on_drop(true) so concurrent UI/Scheduler starts never leak zombie FFmpeg processes.
     pub async fn start_recording(
         &self,
         channel_id: i32,
@@ -120,15 +180,14 @@ impl DvrManager {
         max_duration_sec: u64,
         schedule_id: Option<String>,
     ) -> Result<ActiveDvrStatus, String> {
-        // Stop any existing recording cleanly first
-        if self.is_recording().await {
-            let _ = self.stop_recording().await;
-        }
+        let _lg = self.lifecycle_mu.lock().await;
+        let _ = self.stop_recording_inner().await;
 
         let settings = self.store.load_settings();
         let dir = self.store.resolve_dvr_dir(&settings);
         let stamp = Local::now().format("%Y-%m-%d %H-%M").to_string();
         let safe_title = sanitize_filename(&show_title);
+        // Use fragmented MP4 so even sudden power loss / crashes keep playable video up to the last keyframe!
         let mut out_path = dir.join(format!("{safe_title} - {stamp}.mp4"));
         let mut idx = 2;
         while out_path.exists() {
@@ -139,7 +198,7 @@ impl DvrManager {
         let dur = max_duration_sec.clamp(30, 14_400);
         let mut cmd = Command::new(&self.ffmpeg_path);
         #[cfg(target_os = "windows")]
-        cmd.creation_flags(0x08000000); // CREATE_NO_WINDOW
+        cmd.creation_flags(0x08000000);
         let child = cmd
             .args([
                 "-hide_banner",
@@ -160,25 +219,24 @@ impl DvrManager {
                 &dur.to_string(),
                 "-c",
                 "copy",
-                "-bsf:a",
-                "aac_adtstoasc",
                 "-movflags",
-                "+faststart",
+                "frag_keyframe+empty_moov+default_base_moof",
                 out_path.to_string_lossy().as_ref(),
             ])
             .stdin(Stdio::piped())
             .stdout(Stdio::null())
             .stderr(Stdio::null())
+            .kill_on_drop(true)
             .spawn()
             .map_err(|e| format!("Failed starting FFmpeg ({}): {e}", self.ffmpeg_path))?;
 
         let id = uuid::Uuid::new_v4().to_string();
         let started = now_ms();
         let meta = DvrRecording {
-            id: id.clone(),
+            id,
             channel_id,
-            channel_name: channel_name.clone(),
-            show_title: show_title.clone(),
+            channel_name,
+            show_title,
             file_path: out_path.to_string_lossy().to_string(),
             size_bytes: 0,
             duration_sec: 0,
@@ -187,20 +245,18 @@ impl DvrManager {
             watched: false,
         };
 
-        let mut g = self.active.lock().await;
-        *g = Some(RunningRecording {
+        *self.active.lock().await = Some(RunningRecording {
             meta,
             started_at_ms: started,
             child,
             schedule_id,
         });
-        drop(g);
 
+        drop(_lg);
         Ok(self.status().await)
     }
 
-    /// Gracefully stops FFmpeg (writes 'q' to stdin so MP4 moov header finalizes cleanly for VLC & VibeTV!).
-    pub async fn stop_recording(&self) -> Result<Option<DvrRecording>, String> {
+    async fn stop_recording_inner(&self) -> Result<Option<DvrRecording>, String> {
         let running = self.active.lock().await.take();
         let Some(mut r) = running else {
             return Ok(None);
@@ -213,55 +269,30 @@ impl DvrManager {
         let waited = tokio::time::timeout(std::time::Duration::from_secs(6), r.child.wait()).await;
         if waited.is_err() {
             let _ = r.child.kill().await;
+            let _ = r.child.wait().await;
         }
 
-        let elapsed_sec = ((now_ms() - r.started_at_ms).max(0) / 1000) as u64;
-        let path = PathBuf::from(&r.meta.file_path);
-        let size_bytes = fs::metadata(&path).map(|m| m.len()).unwrap_or(0);
+        Ok(self.finalize_record_meta(r.meta, r.started_at_ms, r.schedule_id))
+    }
 
-        if size_bytes < 1024 {
-            let _ = fs::remove_file(&path);
-            if let Some(sid) = r.schedule_id {
-                self.mark_schedule_status(&sid, "FAILED", None);
-            }
-            return Ok(None);
-        }
-
-        let mut saved = r.meta;
-        saved.size_bytes = size_bytes;
-        saved.duration_sec = elapsed_sec.max(1);
-
-        let mut list = self.store.load_recordings();
-        list.insert(0, saved.clone());
-        let _ = self.store.save_recordings(&list);
-
-        if let Some(sid) = r.schedule_id {
-            self.mark_schedule_status(&sid, "COMPLETED", Some(saved.id.clone()));
-        }
-
-        self.run_storage_janitor();
-        Ok(Some(saved))
+    pub async fn stop_recording(&self) -> Result<Option<DvrRecording>, String> {
+        let _lg = self.lifecycle_mu.lock().await;
+        self.stop_recording_inner().await
     }
 
     fn mark_schedule_status(&self, schedule_id: &str, status: &str, rec_id: Option<String>) {
-        let list: Vec<_> = self
-            .store
-            .load_scheduled()
-            .into_iter()
-            .map(|mut s| {
+        let _ = self.store.update_scheduled(|list| {
+            for s in list.iter_mut() {
                 if s.id == schedule_id {
                     s.status = status.to_string();
                     if rec_id.is_some() {
                         s.recording_id = rec_id.clone();
                     }
                 }
-                s
-            })
-            .collect();
-        let _ = self.store.save_scheduled(&list);
+            }
+        });
     }
 
-    /// Starts rolling 30-min Live TV Pause buffer (450 x 4s segments in %APPDATA%\VibeTV\timeshift\).
     pub async fn start_timeshift(&self, stream_url: &str) -> Result<(), String> {
         self.stop_timeshift().await;
         let dir = self.store.timeshift_dir();
@@ -291,7 +322,7 @@ impl DvrManager {
                 "-hls_time",
                 "4",
                 "-hls_list_size",
-                "450", // 450 * 4s = 30 minutes rolling window
+                "450",
                 "-hls_flags",
                 "delete_segments+append_list+omit_endlist",
                 "-hls_segment_filename",
@@ -323,80 +354,76 @@ impl DvrManager {
     }
 
     pub fn delete_recording(&self, id: &str) -> Result<(), String> {
-        let list = self.store.load_recordings();
-        if let Some(rec) = list.iter().find(|r| r.id == id) {
-            let _ = fs::remove_file(Path::new(&rec.file_path));
-        }
-        let remaining: Vec<_> = list.into_iter().filter(|r| r.id != id).collect();
-        self.store.save_recordings(&remaining)
+        let _ = self.store.update_recordings(|list| {
+            if let Some(rec) = list.iter().find(|r| r.id == id) {
+                let _ = fs::remove_file(Path::new(&rec.file_path));
+            }
+            list.retain(|r| r.id != id);
+        })?;
+        Ok(())
     }
 
-    /// Enforces 7d Watch Later / 2h TEMP expiry + storage cap (5/10/20 GB; 0 = Unlimited).
-    /// Always preserves PINNED items and deletes oldest watched items first.
     pub fn run_storage_janitor(&self) -> u64 {
         let settings = self.store.load_settings();
         let now = now_ms();
-        let mut list = self.store.load_recordings();
         let mut freed: u64 = 0;
 
-        // 1. Remove missing files & expired non-pinned items
-        list.retain(|rec| {
-            let p = Path::new(&rec.file_path);
-            if !p.exists() {
-                return false;
-            }
-            if rec.retention_mode == "PINNED" {
-                return true;
-            }
-            let age_ms = (now - rec.created_at).max(0);
-            let max_age_ms = if rec.retention_mode == "TEMP_2H" {
-                2 * 3600 * 1000
-            } else {
-                7 * 24 * 3600 * 1000
-            };
-            if age_ms > max_age_ms {
-                freed += rec.size_bytes;
-                let _ = fs::remove_file(p);
-                false
-            } else {
-                true
+        let _ = self.store.update_recordings(|list| {
+            list.retain_mut(|rec| {
+                let p = Path::new(&rec.file_path);
+                let Ok(meta) = fs::metadata(p) else {
+                    return false;
+                };
+                rec.size_bytes = meta.len();
+                if rec.retention_mode == "PINNED" {
+                    return true;
+                }
+                let age_ms = (now - rec.created_at).max(0);
+                let max_age_ms = if rec.retention_mode == "TEMP_2H" {
+                    2 * 3600 * 1000
+                } else {
+                    7 * 24 * 3600 * 1000
+                };
+                if age_ms > max_age_ms {
+                    freed += rec.size_bytes;
+                    let _ = fs::remove_file(p);
+                    false
+                } else {
+                    true
+                }
+            });
+
+            if settings.dvr_budget_gb > 0 {
+                let cap_bytes = (settings.dvr_budget_gb as u64) * 1024 * 1024 * 1024;
+                let mut total: u64 = list.iter().map(|r| r.size_bytes).sum();
+                if total > cap_bytes {
+                    let mut indices: Vec<usize> = list
+                        .iter()
+                        .enumerate()
+                        .filter(|(_, r)| r.retention_mode != "PINNED")
+                        .map(|(i, _)| i)
+                        .collect();
+                    indices.sort_by_key(|&i| (!list[i].watched, list[i].created_at));
+
+                    let mut to_remove = std::collections::HashSet::new();
+                    for i in indices {
+                        if total <= cap_bytes {
+                            break;
+                        }
+                        let _ = fs::remove_file(Path::new(&list[i].file_path));
+                        total = total.saturating_sub(list[i].size_bytes);
+                        freed += list[i].size_bytes;
+                        to_remove.insert(i);
+                    }
+                    let mut idx = 0;
+                    list.retain(|_| {
+                        let keep = !to_remove.contains(&idx);
+                        idx += 1;
+                        keep
+                    });
+                }
             }
         });
-
-        // 2. Enforce storage cap (0 = Unlimited)
-        if settings.dvr_budget_gb > 0 {
-            let cap_bytes = (settings.dvr_budget_gb as u64) * 1024 * 1024 * 1024;
-            let mut total: u64 = list.iter().map(|r| r.size_bytes).sum();
-            if total > cap_bytes {
-                // Sort candidate indices: watched first, then oldest
-                let mut indices: Vec<usize> = list
-                    .iter()
-                    .enumerate()
-                    .filter(|(_, r)| r.retention_mode != "PINNED")
-                    .map(|(i, _)| i)
-                    .collect();
-                indices.sort_by_key(|&i| (!list[i].watched, list[i].created_at));
-
-                let mut to_remove = std::collections::HashSet::new();
-                for i in indices {
-                    if total <= cap_bytes {
-                        break;
-                    }
-                    let _ = fs::remove_file(Path::new(&list[i].file_path));
-                    total = total.saturating_sub(list[i].size_bytes);
-                    freed += list[i].size_bytes;
-                    to_remove.insert(i);
-                }
-                let mut idx = 0;
-                list.retain(|_| {
-                    let keep = !to_remove.contains(&idx);
-                    idx += 1;
-                    keep
-                });
-            }
-        }
-
-        let _ = self.store.save_recordings(&list);
         freed
     }
 }
@@ -406,8 +433,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn sanitizes_windows_filenames() {
+    fn sanitizes_windows_filenames_and_reserved_names() {
         assert_eq!(sanitize_filename("Wild: India/4K? *Live*"), "Wild- India-4K- -Live-");
-        assert_eq!(sanitize_filename("   "), "VibeTV Recording");
+        assert_eq!(sanitize_filename("CON"), "_CON");
+        assert_eq!(sanitize_filename("nul.mp4"), "_nul.mp4");
+        assert_eq!(sanitize_filename("   \r\n  "), "VibeTV Recording");
     }
 }

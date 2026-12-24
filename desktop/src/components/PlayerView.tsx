@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import Hls from "hls.js";
 import type {
@@ -39,6 +39,7 @@ interface PlayerViewProps {
   onToggleRecord: (showTitle?: string) => void;
   onOpenGuide: () => void;
   onOpenChannels: () => void;
+  onOpenShortcuts: () => void;
   onVolumeChange: (v: number) => void;
   onBanner: (msg: string, actionLabel?: string, onAction?: () => void) => void;
   onRecordingEnded: (rec: DvrRecording) => void;
@@ -51,6 +52,7 @@ const ASPECT_LABELS = ["Fit (16:9)", "Zoom (Crop)", "Stretch (Fill)"];
 export const PlayerView: React.FC<PlayerViewProps> = ({
   channel,
   recording,
+  channels,
   schedule,
   settings,
   proxyPort,
@@ -64,15 +66,22 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
   onToggleRecord,
   onOpenGuide,
   onOpenChannels,
+  onOpenShortcuts,
   onVolumeChange,
   onBanner,
   onRecordingEnded,
   onWatchActiveChange,
 }) => {
-  const videoRef = React.useRef<HTMLVideoElement | null>(null);
-  const hlsRef = React.useRef<Hls | null>(null);
-  const hideTimerRef = React.useRef<number | null>(null);
-  const pauseEpochRef = React.useRef<number>(0);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const hlsRef = useRef<Hls | null>(null);
+  const hideTimerRef = useRef<number | null>(null);
+  const mediaRetryTimerRef = useRef<number | null>(null);
+  const feedbackTimerRef = useRef<number | null>(null);
+  const volSaveTimerRef = useRef<number | null>(null);
+  const pauseEpochRef = useRef<number>(0);
+  const hoveringHudRef = useRef(false);
+  const sessionTokenRef = useRef(0);
+  const triedIndicesRef = useRef<Set<number>>(new Set());
 
   const [hudVisible, setHudVisible] = useState(true);
   const [isPlaying, setIsPlaying] = useState(true);
@@ -82,6 +91,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
   const [isTimeshifting, setIsTimeshifting] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [volume, setVolume] = useState(settings.volume);
   const [muted, setMuted] = useState(false);
   const [aspectIdx, setAspectIdx] = useState(0);
   const [sleepMin, setSleepMin] = useState(0);
@@ -93,6 +103,8 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
   const [subTracks, setSubTracks] = useState<{ id: number; name: string; selected: boolean }[]>([]);
   const [stageIndex, setStageIndex] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [activeStreamUrl, setActiveStreamUrl] = useState(channel.streamUrl);
+  const [feedbackPill, setFeedbackPill] = useState<string | null>(null);
 
   const supportsHevc = React.useMemo(() => {
     try {
@@ -105,35 +117,74 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
     }
   }, []);
 
-  const stages = React.useMemo(
-    () => buildFailoverUrls(channel, settings.proxyShieldMode, proxyPort, settings.workerBaseUrl),
-    [channel, settings.proxyShieldMode, proxyPort, settings.workerBaseUrl]
+  const stages = React.useMemo(() => {
+    const raw = buildFailoverUrls(channel, settings.proxyShieldMode, proxyPort, settings.workerBaseUrl);
+    // Prioritize FFmpeg H.264 fMP4 remux FIRST for known HEVC-only feeds when WebView2 lacks HEVC — while preserving full fallback chain!
+    if (!supportsHevc && (channel.id === 506 || channel.id === 3532)) {
+      const remux = raw.filter((s) => s.isRemux);
+      const rest = raw.filter((s) => !s.isRemux);
+      return [...remux, ...rest];
+    }
+    return raw;
+  }, [channel, settings.proxyShieldMode, proxyPort, settings.workerBaseUrl, supportsHevc]);
+
+  const showFeedback = React.useCallback((text: string, ms = 1200) => {
+    if (feedbackTimerRef.current) window.clearTimeout(feedbackTimerRef.current);
+    setFeedbackPill(text);
+    feedbackTimerRef.current = window.setTimeout(() => setFeedbackPill(null), ms);
+  }, []);
+
+  // Sync external volume updates cleanly
+  useEffect(() => {
+    setVolume(settings.volume);
+  }, [settings.volume]);
+
+  // Apply volume directly to <video>
+  useEffect(() => {
+    if (videoRef.current) {
+      videoRef.current.volume = Math.max(0, Math.min(1, volume));
+      videoRef.current.muted = muted;
+    }
+  }, [volume, muted]);
+
+  const applyVolume = React.useCallback(
+    (next: number, showToast = false) => {
+      const clamped = Math.max(0, Math.min(1, next));
+      setVolume(clamped);
+      if (clamped > 0 && muted) setMuted(false);
+      if (showToast) showFeedback(`Volume ${Math.round(clamped * 100)}%`);
+      if (volSaveTimerRef.current) window.clearTimeout(volSaveTimerRef.current);
+      volSaveTimerRef.current = window.setTimeout(() => onVolumeChange(clamped), 300);
+    },
+    [muted, onVolumeChange, showFeedback]
   );
 
-  // Known HEVC-only feeds jump straight to H.264 fMP4 remux if WebView2 lacks HEVC extensions
-  const initialStageIndex = React.useMemo(() => {
-    if (!supportsHevc && (channel.id === 506 || channel.id === 3532)) {
-      const idx = stages.findIndex((s) => s.isRemux);
-      if (idx >= 0) return idx;
-    }
-    return 0;
-  }, [supportsHevc, channel.id, stages]);
+  // Cleanup timers on unmount
+  useEffect(() => {
+    return () => {
+      if (hideTimerRef.current) window.clearTimeout(hideTimerRef.current);
+      if (mediaRetryTimerRef.current) window.clearTimeout(mediaRetryTimerRef.current);
+      if (feedbackTimerRef.current) window.clearTimeout(feedbackTimerRef.current);
+      if (volSaveTimerRef.current) window.clearTimeout(volSaveTimerRef.current);
+    };
+  }, []);
 
-  // Track active watching state for Mindful session budget timer
+  // Sync fullscreen state with OS window events
+  useEffect(() => {
+    const win = getCurrentWindow();
+    const sync = () => {
+      win.isFullscreen().then(setIsFullscreen).catch(() => {});
+    };
+    window.addEventListener("resize", sync);
+    sync();
+    return () => window.removeEventListener("resize", sync);
+  }, []);
+
   useEffect(() => {
     onWatchActiveChange(!pausedByUser);
     return () => onWatchActiveChange(false);
   }, [pausedByUser, onWatchActiveChange]);
 
-  // Apply volume
-  useEffect(() => {
-    if (videoRef.current) {
-      videoRef.current.volume = Math.max(0, Math.min(1, settings.volume));
-      videoRef.current.muted = muted;
-    }
-  }, [settings.volume, muted]);
-
-  // Sleep timer
   useEffect(() => {
     if (sleepMin <= 0) return;
     const t = window.setTimeout(() => {
@@ -144,70 +195,101 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
     return () => window.clearTimeout(t);
   }, [sleepMin, onBanner]);
 
-  const showHud = React.useCallback(() => {
-    setHudVisible(true);
+  const scheduleHudHide = React.useCallback(() => {
     if (hideTimerRef.current) window.clearTimeout(hideTimerRef.current);
     hideTimerRef.current = window.setTimeout(() => {
-      if (!showAudioMenu && !showSubMenu && !pausedByUser) {
+      if (!hoveringHudRef.current && !showAudioMenu && !showSubMenu && !pausedByUser) {
         setHudVisible(false);
       }
     }, 3200);
   }, [showAudioMenu, showSubMenu, pausedByUser]);
 
-  const refreshTracks = React.useCallback(() => {
-    const hls = hlsRef.current;
-    if (!hls) {
-      setAudioTracks([]);
-      setSubTracks([]);
-      return;
-    }
-    const aTracks = (hls.audioTracks || []).map((t, idx) => ({
-      id: idx,
-      name: normalizeAudioTrackLabel(channel.id, t.lang, t.name),
-      selected: idx === hls.audioTrack,
-    }));
-    setAudioTracks(aTracks);
-    const sTracks = [
-      { id: -1, name: "Off", selected: hls.subtitleTrack === -1 },
-      ...(hls.subtitleTracks || []).map((t, idx) => ({
-        id: idx,
-        name: t.name || t.lang?.toUpperCase() || `Subtitle ${idx + 1}`,
-        selected: idx === hls.subtitleTrack,
-      })),
-    ];
-    setSubTracks(sTracks);
-  }, [channel.id]);
+  const showHud = React.useCallback(() => {
+    setHudVisible(true);
+    scheduleHudHide();
+  }, [scheduleHudHide]);
 
-  // Load stream or plain local DVR recording
+  // Restart hide timer when audio/sub popovers close
+  useEffect(() => {
+    if (!showAudioMenu && !showSubMenu && !pausedByUser) {
+      scheduleHudHide();
+    }
+  }, [showAudioMenu, showSubMenu, pausedByUser, scheduleHudHide]);
+
+  const advanceFailover = React.useCallback(() => {
+    const nextIdx = stages.findIndex((_, i) => !triedIndicesRef.current.has(i));
+    if (nextIdx >= 0) {
+      triedIndicesRef.current.add(nextIdx);
+      setStageIndex(nextIdx);
+    } else {
+      setFailed(true);
+      setIsBuffering(false);
+    }
+  }, [stages]);
+
+  const refreshTracks = React.useCallback(
+    (sourceUrl?: string) => {
+      const hls = hlsRef.current;
+      if (!hls) {
+        setAudioTracks([]);
+        setSubTracks([]);
+        return;
+      }
+      const refUrl = sourceUrl || activeStreamUrl;
+      const aTracks = (hls.audioTracks || []).map((t, idx) => ({
+        id: idx,
+        name: normalizeAudioTrackLabel(channel.id, t.lang, t.name, refUrl),
+        selected: idx === hls.audioTrack,
+      }));
+      setAudioTracks(aTracks);
+      const sTracks = [
+        { id: -1, name: "Off", selected: hls.subtitleTrack === -1 },
+        ...(hls.subtitleTracks || []).map((t, idx) => ({
+          id: idx,
+          name: t.name || t.lang?.toUpperCase() || `Subtitle ${idx + 1}`,
+          selected: idx === hls.subtitleTrack,
+        })),
+      ];
+      setSubTracks(sTracks);
+    },
+    [channel.id, activeStreamUrl]
+  );
+
   const loadSource = React.useCallback(
     (srcUrl: string, label: string, isLocalDvr = false, seekToEnd = false) => {
       const video = videoRef.current;
       if (!video) return;
 
+      if (mediaRetryTimerRef.current) {
+        window.clearTimeout(mediaRetryTimerRef.current);
+        mediaRetryTimerRef.current = null;
+      }
       if (hlsRef.current) {
         hlsRef.current.destroy();
         hlsRef.current = null;
       }
 
+      const myToken = ++sessionTokenRef.current;
+      setActiveStreamUrl(srcUrl);
       setStageLabel(label);
       setIsBuffering(true);
       setFailed(false);
 
-      if (isLocalDvr) {
+      if (isLocalDvr || srcUrl.includes("/remux?")) {
         video.src = srcUrl;
         video.load();
         video.play().catch(() => {});
         return;
       }
 
-      if (Hls.isSupported() && !srcUrl.includes("/remux?")) {
+      if (Hls.isSupported()) {
         const hls = new Hls({
           enableWorker: true,
           lowLatencyMode: false,
           maxBufferLength: 30,
           maxMaxBufferLength: 60,
           backBufferLength: 120,
-          startLevel: -1, // Auto up to 4K!
+          startLevel: -1,
           capLevelToPlayerSize: false,
         });
         hlsRef.current = hls;
@@ -215,24 +297,28 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
         hls.attachMedia(video);
 
         hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          if (myToken !== sessionTokenRef.current) return;
           setIsBuffering(false);
-          refreshTracks();
-          // Preferred audio auto-select (Hindi/English normalized for Broadpeak!)
-          const prefIdx = hls.audioTracks.findIndex((t) => {
-            const labelNorm = normalizeAudioTrackLabel(channel.id, t.lang, t.name).toLowerCase();
-            return labelNorm.startsWith("hindi") || labelNorm.startsWith("english");
-          });
-          if (prefIdx >= 0 && hls.audioTrack !== prefIdx) {
-            hls.audioTrack = prefIdx;
+          refreshTracks(srcUrl);
+          // Rank Hindi > English explicitly after Broadpeak PID normalization
+          const ranked = hls.audioTracks
+            .map((t, idx) => {
+              const name = normalizeAudioTrackLabel(channel.id, t.lang, t.name, srcUrl).toLowerCase();
+              const score = name.startsWith("hindi") ? 2 : name.startsWith("english") ? 1 : 0;
+              return { idx, score };
+            })
+            .sort((a, b) => b.score - a.score);
+          if (ranked[0] && ranked[0].score > 0 && hls.audioTrack !== ranked[0].idx) {
+            hls.audioTrack = ranked[0].idx;
           }
           if (seekToEnd && Number.isFinite(video.duration)) {
             video.currentTime = Math.max(0, video.duration - 20);
           }
           video.play().catch(() => {});
         });
-        hls.on(Hls.Events.AUDIO_TRACKS_UPDATED, refreshTracks);
-        hls.on(Hls.Events.SUBTITLE_TRACKS_UPDATED, refreshTracks);
-        hls.on(Hls.Events.AUDIO_TRACK_SWITCHED, refreshTracks);
+        hls.on(Hls.Events.AUDIO_TRACKS_UPDATED, () => refreshTracks(srcUrl));
+        hls.on(Hls.Events.SUBTITLE_TRACKS_UPDATED, () => refreshTracks(srcUrl));
+        hls.on(Hls.Events.AUDIO_TRACK_SWITCHED, () => refreshTracks(srcUrl));
         hls.on(Hls.Events.LEVEL_SWITCHED, (_, data) => {
           const lvl = hls.levels[data.level];
           if (lvl?.height) {
@@ -240,53 +326,59 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
           }
         });
         hls.on(Hls.Events.ERROR, (_, data) => {
-          if (data.fatal) {
+          if (myToken !== sessionTokenRef.current || !data.fatal) return;
+          const isCodecErr =
+            data.details === "manifestIncompatibleCodecsError" ||
+            data.details === "bufferAddCodecError";
+          if (isCodecErr) {
             const remuxIdx = stages.findIndex((s) => s.isRemux);
-            const isCodecErr =
-              data.details === "manifestIncompatibleCodecsError" ||
-              data.details === "bufferAddCodecError";
-            if (isCodecErr && remuxIdx >= 0) {
+            if (remuxIdx >= 0 && !triedIndicesRef.current.has(remuxIdx)) {
+              triedIndicesRef.current.add(remuxIdx);
               setStageIndex(remuxIdx);
               return;
             }
-            if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
-              setStageIndex((prev) => prev + 1);
-            } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
-              hls.recoverMediaError();
-              window.setTimeout(() => {
-                if (video.readyState === 0) setStageIndex((prev) => prev + 1);
-              }, 2000);
-            } else {
-              setStageIndex((prev) => prev + 1);
-            }
+          }
+          if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+            hls.recoverMediaError();
+            mediaRetryTimerRef.current = window.setTimeout(() => {
+              if (myToken === sessionTokenRef.current && video.readyState === 0) {
+                advanceFailover();
+              }
+            }, 2200);
+          } else {
+            advanceFailover();
           }
         });
       } else {
-        // Direct fMP4 FFmpeg remux / native HLS fallback
         video.src = srcUrl;
         video.load();
         video.play().catch(() => {});
       }
     },
-    [channel.id, refreshTracks, stages]
+    [channel.id, refreshTracks, stages, advanceFailover]
   );
 
-  // Reset on channel / recording change
+  // Reset cleanly on channel / recording change (show transient zap pill!)
   useEffect(() => {
-    setStageIndex(initialStageIndex);
+    triedIndicesRef.current = new Set([0]);
+    setStageIndex(0);
     setPausedByUser(false);
     setIsTimeshifting(false);
     setPausedSec(0);
     setShowAudioMenu(false);
     setShowSubMenu(false);
     api.stopTimeshift().catch(() => {});
+
     if (recording) {
       loadSource(`http://127.0.0.1:${proxyPort}/dvr/${recording.id}`, "Saved Recording", true);
-    } else if (stages[initialStageIndex]) {
-      loadSource(stages[initialStageIndex].url, stages[initialStageIndex].label, false);
+    } else if (stages[0]) {
+      const idxNum = channels.findIndex((c) => c.id === channel.id) + 1;
+      showFeedback(`#${idxNum || channel.id} · ${channel.name}`, 1600);
+      loadSource(stages[0].url, stages[0].label, false);
     }
     showHud();
     return () => {
+      sessionTokenRef.current++;
       if (hlsRef.current) {
         hlsRef.current.destroy();
         hlsRef.current = null;
@@ -296,9 +388,9 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [channel.id, recording?.id]);
 
-  // Handle failover cascade
+  // Run subsequent failover stage when stageIndex changes
   useEffect(() => {
-    if (recording || stageIndex === initialStageIndex) return;
+    if (recording || stageIndex === 0) return;
     const next = stages[stageIndex];
     if (!next) {
       setFailed(true);
@@ -306,9 +398,8 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
       return;
     }
     loadSource(next.url, next.label, false);
-  }, [stageIndex, initialStageIndex, stages, recording, loadSource]);
+  }, [stageIndex, stages, recording, loadSource]);
 
-  // Pause elapsed ticker
   useEffect(() => {
     if (!pausedByUser || recording) return;
     const id = window.setInterval(() => {
@@ -320,7 +411,6 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
   const togglePlayPause = React.useCallback(async () => {
     const video = videoRef.current;
     if (!video) return;
-
     if (recording) {
       if (video.paused) {
         video.play().catch(() => {});
@@ -332,9 +422,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
       showHud();
       return;
     }
-
     if (!pausedByUser && !video.paused) {
-      // Enter exact Live TV Pause + silently start 30m FFmpeg rolling buffer
       video.pause();
       setPausedByUser(true);
       pauseEpochRef.current = Date.now();
@@ -347,14 +435,11 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
       if (isTimeshifting) {
         video.play().catch(() => {});
       } else if (elapsedMs <= 15_000) {
-        // <=15s: exact zero-reload RAM frame resume!
         api.stopTimeshift().catch(() => {});
         video.play().catch(() => {});
       } else {
-        // >15s: switch cleanly to 30m local ring buffer!
         setIsTimeshifting(true);
-        const tsUrl = `http://127.0.0.1:${proxyPort}/timeshift/live.m3u8`;
-        loadSource(tsUrl, "Timeshift 30m", false, true);
+        loadSource(`http://127.0.0.1:${proxyPort}/timeshift/live.m3u8`, "Timeshift 30m", false, true);
         onBanner("Resumed from pause (30m Live Pause buffer)");
       }
       showHud();
@@ -370,6 +455,8 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
       onBack();
       return;
     }
+    triedIndicesRef.current = new Set([0]);
+    setStageIndex(0);
     if (stages[0]) loadSource(stages[0].url, stages[0].label, false);
     onBanner("Synced to Live");
     showHud();
@@ -382,11 +469,16 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
     setIsFullscreen(!cur);
   }, []);
 
-  // Keyboard shortcuts
+  // Full PC Keyboard Controls inside Player (strictly respects modals & text inputs!)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement)?.tagName === "INPUT") return;
-      if (e.key === " " || e.key.toLowerCase() === "k") {
+      if (modalOpen) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) {
+        return;
+      }
+      const key = e.key.toLowerCase();
+      if (e.key === " " || key === "k") {
         e.preventDefault();
         togglePlayPause();
       } else if (e.key === "ArrowUp") {
@@ -396,50 +488,73 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
         e.preventDefault();
         onZap(1);
       } else if (e.key === "ArrowLeft" && videoRef.current) {
-        videoRef.current.currentTime = Math.max(0, videoRef.current.currentTime - 10);
+        if (Number.isFinite(duration) && duration > 0 && (recording || isTimeshifting)) {
+          videoRef.current.currentTime = Math.max(0, videoRef.current.currentTime - 10);
+          showFeedback("−10s");
+        }
         showHud();
       } else if (e.key === "ArrowRight" && videoRef.current) {
-        videoRef.current.currentTime = Math.min(duration || videoRef.current.duration || 0, videoRef.current.currentTime + 10);
+        if (Number.isFinite(duration) && duration > 0 && (recording || isTimeshifting)) {
+          videoRef.current.currentTime = Math.min(duration, videoRef.current.currentTime + 10);
+          showFeedback("+10s");
+        }
         showHud();
-      } else if (e.key.toLowerCase() === "f") {
+      } else if (key === "f") {
         toggleFullscreen();
-      } else if (e.key.toLowerCase() === "m") {
-        setMuted((v) => !v);
+      } else if (key === "m") {
+        setMuted((v) => {
+          showFeedback(!v ? "Muted" : `Volume ${Math.round(volume * 100)}%`);
+          return !v;
+        });
         showHud();
-      } else if (e.key.toLowerCase() === "r" && !recording) {
+      } else if (key === "r" && !recording) {
         const curTitle = schedule?.current?.title;
         onToggleRecord(curTitle && !isGenericShowTitle(curTitle, channel.name) ? curTitle : channel.name);
-      } else if (e.key.toLowerCase() === "g") {
+      } else if (key === "g") {
         onOpenGuide();
-      } else if (e.key.toLowerCase() === "c") {
+      } else if (key === "c") {
         onOpenChannels();
-      } else if (e.key.toLowerCase() === "p") {
+      } else if (key === "p") {
         onTogglePip();
+      } else if (e.key === "?") {
+        onOpenShortcuts();
       } else if (e.key === "Escape") {
-        if (modalOpen) return;
-        if (isPip) onTogglePip();
-        else if (isFullscreen) toggleFullscreen();
-        else onBack();
+        if (showAudioMenu || showSubMenu) {
+          setShowAudioMenu(false);
+          setShowSubMenu(false);
+        } else if (isPip) {
+          onTogglePip();
+        } else if (isFullscreen) {
+          toggleFullscreen();
+        } else {
+          onBack();
+        }
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [
+    modalOpen,
     togglePlayPause,
     toggleFullscreen,
     onZap,
     onToggleRecord,
     onOpenGuide,
     onOpenChannels,
+    onOpenShortcuts,
     onTogglePip,
     onBack,
     isPip,
-    modalOpen,
     isFullscreen,
+    showAudioMenu,
+    showSubMenu,
     duration,
+    isTimeshifting,
     recording,
     schedule,
     channel.name,
+    volume,
+    showFeedback,
     showHud,
   ]);
 
@@ -449,18 +564,19 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
 
   return (
     <div
-      className="fixed inset-0 bg-black z-40 overflow-hidden"
+      className="fixed inset-0 bg-black z-40 overflow-hidden select-none"
       onMouseMove={showHud}
       onWheel={(e) => {
-        const next = Math.max(0, Math.min(1, settings.volume + (e.deltaY < 0 ? 0.05 : -0.05)));
-        onVolumeChange(next);
+        if (modalOpen) return;
+        const delta = e.deltaY < 0 ? 0.05 : -0.05;
+        applyVolume(volume + delta, true);
         showHud();
       }}
       onDoubleClick={() => {
         if (!isPip) toggleFullscreen();
       }}
     >
-      {/* Video surface */}
+      {/* Video surface with native error failover */}
       <video
         ref={videoRef}
         className={`w-full h-full bg-black ${ASPECT_MODES[aspectIdx]}`}
@@ -481,6 +597,14 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
         }}
         onPause={() => setIsPlaying(false)}
         onWaiting={() => setIsBuffering(true)}
+        onError={() => {
+          if (recording) {
+            setFailed(true);
+            setIsBuffering(false);
+          } else {
+            advanceFailover();
+          }
+        }}
         onTimeUpdate={(e) => {
           const v = e.currentTarget;
           setCurrentTime(v.currentTime || 0);
@@ -498,109 +622,153 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
         </div>
       )}
 
+      {/* Transient Zap / Volume / Seek Feedback Pill */}
+      {feedbackPill && !isPip && (
+        <div className="pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 z-50 glass-pill rounded-full px-4 py-1.5 text-[13px] font-semibold text-white shadow-xl animate-sheet">
+          {feedbackPill}
+        </div>
+      )}
+
       {/* Offline / Error Overlay */}
       {failed && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black/70 backdrop-blur-md">
+        <div className="fixed inset-0 flex items-center justify-center bg-black/75 backdrop-blur-md">
           <div className="glass-panel rounded-sheet p-7 max-w-sm text-center space-y-4">
-            <h3 className="text-lg font-bold text-white">{channel.name} Offline</h3>
-            <p className="text-[13px] text-text-secondary">
-              Broadcast unreachable across direct mirrors, Cloudflare Edge & FFmpeg fallback.
+            <h3 className="text-lg font-bold text-white">
+              {recording ? "Recording Unavailable" : `${channel.name} Offline`}
+            </h3>
+            <p className="text-[13px] text-white/70">
+              {recording
+                ? "The file may have been moved or uses an unsupported codec. You can still open it in VLC."
+                : "Broadcast unreachable across direct mirrors, Cloudflare Edge & FFmpeg fallback."}
             </p>
             <div className="flex items-center justify-center gap-2.5">
               <button
+                type="button"
                 onClick={() => {
-                  setStageIndex(0);
-                  setFailed(false);
-                  if (stages[0]) loadSource(stages[0].url, stages[0].label, false);
+                  if (recording) {
+                    api.openDvrFolder(recording.filePath);
+                  } else {
+                    triedIndicesRef.current = new Set([0]);
+                    setStageIndex(0);
+                    setFailed(false);
+                    if (stages[0]) loadSource(stages[0].url, stages[0].label, false);
+                  }
                 }}
-                className="h-9 px-5 rounded-full bg-white text-black text-[13px] font-bold"
+                className="h-9 px-5 rounded-full bg-white text-black text-[13px] font-bold hover:bg-white/90 active:scale-95 transition-all"
               >
-                Retry
+                {recording ? "Open Folder" : "Retry"}
               </button>
               <button
-                onClick={() => onZap(1)}
-                className="h-9 px-5 rounded-full glass-pill text-[13px] font-semibold text-white"
+                type="button"
+                onClick={() => (recording ? onBack() : onZap(1))}
+                className="h-9 px-5 rounded-full glass-pill text-[13px] font-semibold text-white hover:bg-white/15 transition-colors"
               >
-                Next Channel
+                {recording ? "Back" : "Next Channel"}
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Active Background DVR Status Pill (Always visible even when HUD hides!) */}
-      {dvrStatus.isRecording && !isPip && (
-        <button
-          onClick={() => onToggleRecord()}
-          title="Click to Stop & Save"
-          className="fixed top-20 right-6 z-50 glass-pill rounded-full px-3.5 py-1.5 flex items-center gap-2 text-[12px] font-semibold text-white hover:bg-white/15 transition-colors"
-        >
-          <span className="w-2 h-2 rounded-full bg-accent-live animate-pulse" />
-          REC {formatDurationShort(dvrStatus.elapsedSec)}
-        </button>
-      )}
-
-      {/* Mini PiP Minimal Chrome */}
+      {/* Mini PiP Minimal Chrome (dedicated top drag bar so clicks reach video!) */}
       {isPip ? (
-        <div
-          className={`fixed inset-0 transition-opacity duration-200 ${hudVisible ? "opacity-100" : "opacity-0"}`}
-          data-tauri-drag-region
-        >
-          <div className="absolute top-2 left-2 right-2 flex items-center justify-between gap-2">
-            <span className="glass-pill rounded-full px-2.5 py-1 text-[11px] font-semibold text-white truncate max-w-[65%] pointer-events-none">
+        <>
+          <div
+            className={`fixed top-0 left-0 right-0 h-11 px-2.5 flex items-center justify-between gap-2 bg-gradient-to-b from-black/75 to-transparent transition-opacity duration-200 ${
+              hudVisible ? "opacity-100" : "opacity-0 pointer-events-none"
+            }`}
+            data-tauri-drag-region
+          >
+            <span className="glass-pill rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-white truncate max-w-[70%] pointer-events-none">
               {recording ? recording.showTitle : channel.name}
             </span>
             <button
+              type="button"
               onClick={onTogglePip}
               title="Exit Mini PiP (P)"
-              className="w-7 h-7 rounded-full glass-pill flex items-center justify-center hover:bg-white/20"
+              aria-label="Exit Mini PiP"
+              className="w-7 h-7 rounded-full glass-pill flex items-center justify-center hover:bg-white/25 transition-colors"
             >
               <Icon name="ic_pip" size={14} />
             </button>
           </div>
-          <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-2 glass-pill rounded-full px-3 py-1.5">
-            <button onClick={togglePlayPause} className="p-1">
-              <Icon name={isPlaying ? "ic_pause" : "ic_play_arrow"} size={16} />
+          <div
+            className={`fixed bottom-2.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5 glass-pill rounded-full px-2.5 py-1 transition-opacity duration-200 ${
+              hudVisible ? "opacity-100" : "opacity-0 pointer-events-none"
+            }`}
+          >
+            <button
+              type="button"
+              onClick={togglePlayPause}
+              title="Play / Pause"
+              aria-label="Play or Pause"
+              className="w-7 h-7 rounded-full hover:bg-white/20 flex items-center justify-center transition-colors"
+            >
+              <Icon name={pausedByUser || !isPlaying ? "ic_play_arrow" : "ic_pause"} size={15} />
             </button>
-            <button onClick={() => setMuted((m) => !m)} className="p-1">
+            <button
+              type="button"
+              onClick={() => setMuted((m) => !m)}
+              title="Mute / Unmute"
+              aria-label="Mute or Unmute"
+              className="w-7 h-7 rounded-full hover:bg-white/20 flex items-center justify-center transition-colors"
+            >
               <Icon name="ic_volume" size={15} className={muted ? "opacity-40" : ""} />
             </button>
           </div>
-        </div>
+        </>
       ) : (
         <>
           {/* Full Top HUD */}
           <div
-            className={`fixed top-0 left-0 right-0 px-6 pt-5 pb-12 bg-gradient-to-b from-black/85 via-black/45 to-transparent flex items-center gap-4 transition-opacity duration-200 ${
+            onMouseEnter={() => {
+              hoveringHudRef.current = true;
+              if (hideTimerRef.current) window.clearTimeout(hideTimerRef.current);
+            }}
+            onMouseLeave={() => {
+              hoveringHudRef.current = false;
+              scheduleHudHide();
+            }}
+            className={`fixed top-0 left-0 right-0 px-6 pt-5 pb-12 bg-gradient-to-b from-black/85 via-black/45 to-transparent flex items-center gap-3.5 transition-opacity duration-200 ${
               hudVisible ? "opacity-100" : "opacity-0 pointer-events-none"
             }`}
             data-tauri-drag-region
           >
             <button
+              type="button"
               onClick={onBack}
               title="Back (Esc)"
-              className="no-drag w-10 h-10 rounded-full glass-pill hover:bg-white/20 flex items-center justify-center"
+              aria-label="Back to Home"
+              className="w-10 h-10 rounded-full glass-pill hover:bg-white/20 active:scale-95 flex items-center justify-center transition-all shrink-0"
             >
               <Icon name="ic_arrow_back" size={18} />
             </button>
 
             <ChannelLogo channel={channel} size={42} />
 
-            <div className="min-w-0 flex-1 max-w-xl">
-              <div className="flex items-center gap-2.5">
+            <div className="min-w-0 flex-1 max-w-xl pointer-events-none">
+              <div className="flex items-center gap-2">
                 <h2 className="text-[18px] font-bold text-white truncate">
                   {recording ? recording.showTitle : channel.name}
                 </h2>
-                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-white/80 shrink-0">
+                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/12 text-white/85 shrink-0">
                   {recording ? "SAVED" : stageLabel}
                 </span>
+                {dvrStatus.isRecording && (
+                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-accent-live/25 border border-accent-live/45 text-[11px] font-semibold text-accent-live shrink-0">
+                    <span className="w-1.5 h-1.5 rounded-full bg-accent-live animate-pulse" />
+                    REC {formatDurationShort(dvrStatus.elapsedSec)}
+                  </span>
+                )}
               </div>
               {!recording && hasRealShow ? (
                 <div className="space-y-1">
-                  <p className="text-[12.5px] text-white/80 truncate">
+                  <p className="text-[12.5px] text-white/85 truncate">
                     {curShow!.title}
                     {minsLeft(curShow) > 0 ? ` (${minsLeft(curShow)}m left)` : ""}
-                    {schedule?.next?.title ? ` · Up next: ${schedule.next.title} @ ${formatIstTime(schedule.next.startEpoch)}` : ""}
+                    {schedule?.next?.title
+                      ? ` · Up next: ${schedule.next.title} @ ${formatIstTime(schedule.next.startEpoch)}`
+                      : ""}
                   </p>
                   <div className="h-[2.5px] w-72 max-w-full rounded-full bg-white/20 overflow-hidden">
                     <div className="h-full bg-accent-live" style={{ width: `${showProgress(curShow)}%` }} />
@@ -608,60 +776,89 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
                 </div>
               ) : (
                 <p className="text-[12.5px] text-text-secondary truncate">
-                  {recording ? `${recording.channelName} · ${formatDurationShort(recording.durationSec)}` : channel.category}
+                  {recording
+                    ? `${recording.channelName} · ${formatDurationShort(recording.durationSec)}`
+                    : channel.category}
                 </p>
               )}
             </div>
 
-            <div className="no-drag flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 shrink-0">
               {!recording && (
                 <button
+                  type="button"
                   onClick={() => onToggleFavorite(channel.id)}
                   title="Favorite"
-                  className="w-10 h-10 rounded-full glass-pill hover:bg-white/20 flex items-center justify-center"
+                  aria-label="Toggle favorite"
+                  className="w-9 h-9 rounded-full glass-pill hover:bg-white/20 active:scale-95 flex items-center justify-center transition-all"
                 >
-                  <Icon name={isFav ? "ic_star_filled" : "ic_star_outline"} size={18} />
+                  <Icon name={isFav ? "ic_star_filled" : "ic_star_outline"} size={17} />
                 </button>
               )}
               <button
+                type="button"
                 onClick={() => {
                   const next = sleepMin === 0 ? 15 : sleepMin === 15 ? 30 : sleepMin === 30 ? 60 : sleepMin === 60 ? 90 : 0;
                   setSleepMin(next);
                   onBanner(next > 0 ? `Sleep timer set: ${next}m` : "Sleep timer off");
                 }}
                 title="Sleep Timer"
-                className={`w-10 h-10 rounded-full glass-pill hover:bg-white/20 flex items-center justify-center ${
+                aria-label="Sleep Timer"
+                className={`w-9 h-9 rounded-full glass-pill hover:bg-white/20 active:scale-95 flex items-center justify-center transition-all ${
                   sleepMin > 0 ? "ring-1 ring-accent-amber" : ""
                 }`}
               >
-                <Icon name="ic_sleep_timer" size={18} />
+                <Icon name="ic_sleep_timer" size={17} />
               </button>
               <button
+                type="button"
+                onClick={onOpenShortcuts}
+                title="Shortcuts (?)"
+                aria-label="Keyboard Shortcuts"
+                className="w-9 h-9 rounded-full glass-pill hover:bg-white/20 active:scale-95 flex items-center justify-center text-[13px] font-bold text-white/85 transition-all"
+              >
+                ?
+              </button>
+              <button
+                type="button"
                 onClick={onTogglePip}
                 title="Mini PiP Always-on-Top (P)"
-                className="w-10 h-10 rounded-full glass-pill hover:bg-white/20 flex items-center justify-center"
+                aria-label="Toggle Mini PiP"
+                className="w-9 h-9 rounded-full glass-pill hover:bg-white/20 active:scale-95 flex items-center justify-center transition-all"
               >
-                <Icon name="ic_pip" size={18} />
+                <Icon name="ic_pip" size={17} />
               </button>
               <button
+                type="button"
                 onClick={onOpenGuide}
                 title="24h TV Guide (G)"
-                className="w-10 h-10 rounded-full glass-pill hover:bg-white/20 flex items-center justify-center"
+                aria-label="24h TV Guide"
+                className="w-9 h-9 rounded-full glass-pill hover:bg-white/20 active:scale-95 flex items-center justify-center transition-all"
               >
-                <Icon name="ic_calendar_guide" size={18} />
+                <Icon name="ic_calendar_guide" size={17} />
               </button>
               <button
+                type="button"
                 onClick={onOpenChannels}
                 title="Channel Drawer (C)"
-                className="w-10 h-10 rounded-full glass-pill hover:bg-white/20 flex items-center justify-center"
+                aria-label="Channel Drawer"
+                className="w-9 h-9 rounded-full glass-pill hover:bg-white/20 active:scale-95 flex items-center justify-center transition-all"
               >
-                <Icon name="ic_channels" size={18} />
+                <Icon name="ic_channels" size={17} />
               </button>
             </div>
           </div>
 
           {/* Full Bottom HUD */}
           <div
+            onMouseEnter={() => {
+              hoveringHudRef.current = true;
+              if (hideTimerRef.current) window.clearTimeout(hideTimerRef.current);
+            }}
+            onMouseLeave={() => {
+              hoveringHudRef.current = false;
+              scheduleHudHide();
+            }}
             className={`fixed bottom-0 left-0 right-0 px-6 pb-5 pt-14 bg-gradient-to-t from-black/90 via-black/50 to-transparent flex flex-col gap-3 transition-opacity duration-200 ${
               hudVisible ? "opacity-100" : "opacity-0 pointer-events-none"
             }`}
@@ -679,6 +876,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
                 {(recording || isTimeshifting) && duration > 0 && (
                   <input
                     type="range"
+                    aria-label="Playback position"
                     min={0}
                     max={Math.max(1, duration)}
                     step={0.5}
@@ -692,8 +890,9 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
                   />
                 )}
                 <button
+                  type="button"
                   onClick={jumpToLive}
-                  className="h-7 px-3.5 rounded-full bg-accent-live hover:bg-accent-live/90 text-[11.5px] font-bold text-white tracking-wide shrink-0"
+                  className="h-7 px-3.5 rounded-full bg-accent-live hover:bg-accent-live/90 active:scale-95 text-[11.5px] font-bold text-white tracking-wide shrink-0 transition-all"
                 >
                   LIVE
                 </button>
@@ -705,33 +904,35 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
               {/* Left tools */}
               <div className="flex items-center gap-2.5 w-60">
                 <button
+                  type="button"
                   onClick={() => {
                     const next = (aspectIdx + 1) % ASPECT_MODES.length;
                     setAspectIdx(next);
-                    onBanner(`Aspect: ${ASPECT_LABELS[next]}`);
+                    showFeedback(`Aspect: ${ASPECT_LABELS[next]}`);
                   }}
                   title="Aspect Ratio"
-                  className="w-9 h-9 rounded-full glass-pill hover:bg-white/20 flex items-center justify-center"
+                  aria-label="Cycle Aspect Ratio"
+                  className="w-9 h-9 rounded-full glass-pill hover:bg-white/20 active:scale-95 flex items-center justify-center transition-all"
                 >
                   <Icon name="ic_aspect_ratio" size={17} />
                 </button>
                 <button
+                  type="button"
                   onClick={() => setMuted((m) => !m)}
                   title="Mute (M)"
-                  className="w-9 h-9 rounded-full glass-pill hover:bg-white/20 flex items-center justify-center"
+                  aria-label="Mute or Unmute"
+                  className="w-9 h-9 rounded-full glass-pill hover:bg-white/20 active:scale-95 flex items-center justify-center transition-all"
                 >
                   <Icon name="ic_volume" size={17} className={muted ? "opacity-40" : ""} />
                 </button>
                 <input
                   type="range"
+                  aria-label="Volume"
                   min={0}
                   max={1}
                   step={0.02}
-                  value={muted ? 0 : settings.volume}
-                  onChange={(e) => {
-                    setMuted(false);
-                    onVolumeChange(Number(e.target.value));
-                  }}
+                  value={muted ? 0 : volume}
+                  onChange={(e) => applyVolume(Number(e.target.value), false)}
                   className="vibe-range w-24"
                 />
               </div>
@@ -740,16 +941,20 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
               <div className="flex items-center gap-3">
                 {!recording && (
                   <button
+                    type="button"
                     onClick={() => onZap(-1)}
                     title="Previous Channel (↑)"
-                    className="w-10 h-10 rounded-full hover:bg-white/15 flex items-center justify-center"
+                    aria-label="Previous Channel"
+                    className="w-10 h-10 rounded-full hover:bg-white/15 active:scale-95 flex items-center justify-center transition-all"
                   >
                     <Icon name="ic_skip_previous" size={22} />
                   </button>
                 )}
                 <button
+                  type="button"
                   onClick={togglePlayPause}
                   title="Play / Pause (Space)"
+                  aria-label="Play or Pause"
                   className="w-[52px] h-[52px] rounded-full bg-white text-black hover:scale-105 active:scale-95 transition-transform flex items-center justify-center shadow-xl"
                 >
                   <Icon
@@ -760,9 +965,11 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
                 </button>
                 {!recording && (
                   <button
+                    type="button"
                     onClick={() => onZap(1)}
                     title="Next Channel (↓)"
-                    className="w-10 h-10 rounded-full hover:bg-white/15 flex items-center justify-center"
+                    aria-label="Next Channel"
+                    className="w-10 h-10 rounded-full hover:bg-white/15 active:scale-95 flex items-center justify-center transition-all"
                   >
                     <Icon name="ic_skip_next" size={22} />
                   </button>
@@ -772,44 +979,48 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
               {/* Right tools */}
               <div className="relative flex items-center justify-end gap-2 w-60">
                 <button
+                  type="button"
                   onClick={() => {
                     refreshTracks();
                     setShowSubMenu((v) => !v);
                     setShowAudioMenu(false);
                   }}
                   title="Subtitles"
-                  className="w-9 h-9 rounded-full glass-pill hover:bg-white/20 flex items-center justify-center"
+                  aria-label="Subtitles"
+                  className="w-9 h-9 rounded-full glass-pill hover:bg-white/20 active:scale-95 flex items-center justify-center transition-all"
                 >
                   <Icon name="ic_subtitles" size={17} />
                 </button>
                 <button
+                  type="button"
                   onClick={() => {
                     refreshTracks();
                     setShowAudioMenu((v) => !v);
                     setShowSubMenu(false);
                   }}
                   title="Audio Language"
-                  className="w-9 h-9 rounded-full glass-pill hover:bg-white/20 flex items-center justify-center"
+                  aria-label="Audio Language"
+                  className="w-9 h-9 rounded-full glass-pill hover:bg-white/20 active:scale-95 flex items-center justify-center transition-all"
                 >
                   <Icon name="ic_audio_language" size={17} />
                 </button>
                 {!recording && (
                   <button
-                    onClick={() =>
-                      onToggleRecord(
-                        hasRealShow ? curShow!.title : channel.name
-                      )
-                    }
+                    type="button"
+                    onClick={() => onToggleRecord(hasRealShow ? curShow!.title : channel.name)}
                     title={dvrStatus.isRecording ? "Stop & Save Recording (R)" : "Record Live TV (R)"}
-                    className="w-9 h-9 rounded-full glass-pill hover:bg-white/20 flex items-center justify-center"
+                    aria-label={dvrStatus.isRecording ? "Stop Recording" : "Record Live TV"}
+                    className="w-9 h-9 rounded-full glass-pill hover:bg-white/20 active:scale-95 flex items-center justify-center transition-all"
                   >
                     <Icon name={dvrStatus.isRecording ? "ic_stop" : "ic_record"} size={17} />
                   </button>
                 )}
                 <button
+                  type="button"
                   onClick={toggleFullscreen}
                   title="Fullscreen (F)"
-                  className="h-9 px-3 rounded-full glass-pill hover:bg-white/20 text-[11.5px] font-semibold text-white"
+                  aria-label="Toggle Fullscreen"
+                  className="h-9 px-3 rounded-full glass-pill hover:bg-white/20 active:scale-95 text-[11.5px] font-semibold text-white transition-all"
                 >
                   {isFullscreen ? "Exit" : "Full"}
                 </button>
@@ -817,22 +1028,23 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
                 {/* Audio Language Popover */}
                 {showAudioMenu && (
                   <div className="absolute bottom-12 right-0 w-56 glass-panel rounded-2xl p-2 space-y-1 animate-sheet">
-                    <p className="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                    <p className="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-white/60">
                       Audio Language
                     </p>
                     {audioTracks.length === 0 ? (
-                      <p className="px-2.5 py-2 text-[12.5px] text-text-muted">Default stream audio</p>
+                      <p className="px-2.5 py-2 text-[12.5px] text-white/60">Default stream audio</p>
                     ) : (
                       audioTracks.map((t) => (
                         <button
                           key={t.id}
+                          type="button"
                           onClick={() => {
                             if (hlsRef.current) hlsRef.current.audioTrack = t.id;
                             refreshTracks();
                             setShowAudioMenu(false);
                             onBanner(`Audio: ${t.name}`);
                           }}
-                          className={`w-full text-left px-3 py-2 rounded-xl text-[13px] font-medium ${
+                          className={`w-full text-left px-3 py-2 rounded-xl text-[13px] font-medium transition-colors ${
                             t.selected ? "bg-white text-black font-semibold" : "text-white hover:bg-white/10"
                           }`}
                         >
@@ -846,19 +1058,20 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
                 {/* Subtitles Popover */}
                 {showSubMenu && (
                   <div className="absolute bottom-12 right-0 w-56 glass-panel rounded-2xl p-2 space-y-1 animate-sheet">
-                    <p className="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                    <p className="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-white/60">
                       Subtitles
                     </p>
                     {subTracks.map((t) => (
                       <button
                         key={t.id}
+                        type="button"
                         onClick={() => {
                           if (hlsRef.current) hlsRef.current.subtitleTrack = t.id;
                           refreshTracks();
                           setShowSubMenu(false);
                           onBanner(`Subtitles: ${t.name}`);
                         }}
-                        className={`w-full text-left px-3 py-2 rounded-xl text-[13px] font-medium ${
+                        className={`w-full text-left px-3 py-2 rounded-xl text-[13px] font-medium transition-colors ${
                           t.selected ? "bg-white text-black font-semibold" : "text-white hover:bg-white/10"
                         }`}
                       >

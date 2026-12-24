@@ -8,17 +8,21 @@ use axum::{
 };
 use reqwest::Client;
 use serde::Deserialize;
-use std::net::SocketAddr;
+use std::net::{IpAddr, SocketAddr};
+use std::path::Component;
 use std::process::Stdio;
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncSeekExt};
 use tokio::net::TcpListener;
 use tokio::process::Command;
+use tokio::sync::Semaphore;
 use tokio_util::io::ReaderStream;
 use url::Url;
 
 use crate::store::{AppStore, USER_AGENT};
+
+const MAX_MANIFEST_BYTES: usize = 4 * 1024 * 1024;
 
 #[derive(Clone)]
 pub struct ProxyState {
@@ -26,6 +30,7 @@ pub struct ProxyState {
     pub store: Arc<AppStore>,
     pub port: u16,
     pub ffmpeg_path: String,
+    pub remux_sem: Arc<Semaphore>,
 }
 
 #[derive(Deserialize)]
@@ -33,7 +38,31 @@ pub struct UrlQuery {
     pub url: String,
 }
 
-fn is_safe_remote_url(raw: &str) -> bool {
+fn is_disallowed_ip(ip: IpAddr) -> bool {
+    match ip {
+        IpAddr::V4(v4) => {
+            v4.is_loopback()
+                || v4.is_private()
+                || v4.is_link_local()
+                || v4.is_unspecified()
+                || v4.is_broadcast()
+                || v4.is_multicast()
+                || (v4.octets()[0] == 100 && (64..=127).contains(&v4.octets()[1])) // CGNAT
+        }
+        IpAddr::V6(v6) => {
+            if let Some(mapped) = v6.to_ipv4_mapped() {
+                return is_disallowed_ip(IpAddr::V4(mapped));
+            }
+            v6.is_loopback()
+                || v6.is_unspecified()
+                || v6.is_multicast()
+                || (v6.segments()[0] & 0xfe00) == 0xfc00 // ULA fc00::/7
+                || (v6.segments()[0] & 0xffc0) == 0xfe80 // link-local fe80::/10
+        }
+    }
+}
+
+pub fn is_safe_remote_url(raw: &str) -> bool {
     let Ok(parsed) = Url::parse(raw) else {
         return false;
     };
@@ -43,28 +72,51 @@ fn is_safe_remote_url(raw: &str) -> bool {
     let Some(host) = parsed.host_str() else {
         return false;
     };
-    let h = host.to_lowercase();
-    if h == "localhost" || h == "127.0.0.1" || h == "::1" || h == "[::1]" || h == "0.0.0.0" {
+    let h = host.trim_matches(['[', ']']).to_lowercase();
+    if h == "localhost" || h.ends_with(".localhost") || h.ends_with(".internal") || h.ends_with(".local") {
         return false;
     }
-    if h == "169.254.169.254" || h.ends_with(".internal") || h.ends_with(".local") {
-        return false;
+    if let Ok(ip) = h.parse::<IpAddr>() {
+        if is_disallowed_ip(ip) {
+            return false;
+        }
     }
     true
 }
 
-fn cors_headers() -> HeaderMap {
+fn cors_headers(req_headers: &HeaderMap) -> HeaderMap {
     let mut h = HeaderMap::new();
-    h.insert(header::ACCESS_CONTROL_ALLOW_ORIGIN, HeaderValue::from_static("*"));
+    let origin = req_headers
+        .get(header::ORIGIN)
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("");
+    // Allow strictly Tauri WebView & local Vite dev origins (prevents random browser tabs abusing localhost!)
+    let allowed_origin = if origin == "http://tauri.localhost"
+        || origin == "https://tauri.localhost"
+        || origin == "tauri://localhost"
+        || origin == "http://localhost:1420"
+    {
+        origin
+    } else {
+        "http://tauri.localhost"
+    };
+    if let Ok(ov) = HeaderValue::from_str(allowed_origin) {
+        h.insert(header::ACCESS_CONTROL_ALLOW_ORIGIN, ov);
+    }
+    h.insert(header::VARY, HeaderValue::from_static("Origin"));
     h.insert(
         header::ACCESS_CONTROL_ALLOW_METHODS,
         HeaderValue::from_static("GET, HEAD, OPTIONS"),
     );
     h.insert(
         header::ACCESS_CONTROL_ALLOW_HEADERS,
-        HeaderValue::from_static("*"),
+        HeaderValue::from_static("Range, Content-Type, Accept"),
     );
     h
+}
+
+async fn handle_options(req_headers: HeaderMap) -> Response {
+    (StatusCode::NO_CONTENT, cors_headers(&req_headers)).into_response()
 }
 
 fn rewrite_manifest(manifest: &str, base_url: &Url, proxy_port: u16) -> String {
@@ -72,6 +124,36 @@ fn rewrite_manifest(manifest: &str, base_url: &Url, proxy_port: u16) -> String {
         let encoded = url::form_urlencoded::byte_serialize(resolved.as_bytes()).collect::<String>();
         format!("http://127.0.0.1:{proxy_port}/proxy?url={encoded}")
     };
+
+    let rewrite_all_uris = |line: &str| -> String {
+        let mut out = String::with_capacity(line.len() + 64);
+        let mut rest = line;
+        while let Some(pos) = rest.find("URI=\"") {
+            let start = pos + 5;
+            out.push_str(&rest[..start]);
+            let after = &rest[start..];
+            if let Some(end) = after.find('"') {
+                let orig = &after[..end];
+                if let Ok(resolved) = base_url.join(orig) {
+                    if is_safe_remote_url(resolved.as_str()) {
+                        out.push_str(&wrap(resolved.as_str()));
+                    } else {
+                        out.push_str(orig);
+                    }
+                } else {
+                    out.push_str(orig);
+                }
+                out.push('"');
+                rest = &after[end + 1..];
+            } else {
+                out.push_str(after);
+                return out;
+            }
+        }
+        out.push_str(rest);
+        out
+    };
+
     let mut out = Vec::new();
     for line in manifest.lines() {
         let trimmed = line.trim();
@@ -80,42 +162,32 @@ fn rewrite_manifest(manifest: &str, base_url: &Url, proxy_port: u16) -> String {
             continue;
         }
         if trimmed.starts_with('#') {
-            // Rewrite URI="..." inside #EXT-X-KEY, #EXT-X-MEDIA, #EXT-X-MAP, etc.
-            if let Some(pos) = trimmed.find("URI=\"") {
-                let start = pos + 5;
-                if let Some(rel_end) = trimmed[start..].find('"') {
-                    let end = start + rel_end;
-                    let orig_uri = &trimmed[start..end];
-                    if let Ok(resolved) = base_url.join(orig_uri) {
-                        let replaced = format!(
-                            "{}{}{}",
-                            &trimmed[..start],
-                            wrap(resolved.as_str()),
-                            &trimmed[end..]
-                        );
-                        out.push(replaced);
-                        continue;
-                    }
-                }
+            if trimmed.contains("URI=\"") {
+                out.push(rewrite_all_uris(line));
+            } else {
+                out.push(line.to_string());
             }
-            out.push(line.to_string());
             continue;
         }
         if let Ok(resolved) = base_url.join(trimmed) {
-            out.push(wrap(resolved.as_str()));
-        } else {
-            out.push(line.to_string());
+            if is_safe_remote_url(resolved.as_str()) {
+                out.push(wrap(resolved.as_str()));
+                continue;
+            }
         }
+        out.push(line.to_string());
     }
     out.join("\n")
 }
 
 async fn handle_proxy(
     State(state): State<ProxyState>,
+    req_headers: HeaderMap,
     Query(q): Query<UrlQuery>,
 ) -> Response {
+    let ch = cors_headers(&req_headers);
     if !is_safe_remote_url(&q.url) {
-        return (StatusCode::BAD_REQUEST, cors_headers(), "Blocked or invalid URL").into_response();
+        return (StatusCode::BAD_REQUEST, ch, "Blocked or invalid URL").into_response();
     }
 
     let resp = match state
@@ -127,17 +199,16 @@ async fn handle_proxy(
     {
         Ok(r) => r,
         Err(e) => {
-            return (
-                StatusCode::BAD_GATEWAY,
-                cors_headers(),
-                format!("Upstream fetch failed: {e}"),
-            )
-                .into_response();
+            return (StatusCode::BAD_GATEWAY, ch, format!("Upstream fetch failed: {e}")).into_response();
         }
     };
 
     let status = resp.status();
     let final_url = resp.url().clone();
+    if !is_safe_remote_url(final_url.as_str()) {
+        return (StatusCode::FORBIDDEN, ch, "Redirect blocked").into_response();
+    }
+
     let content_type = resp
         .headers()
         .get(header::CONTENT_TYPE)
@@ -145,16 +216,26 @@ async fn handle_proxy(
         .unwrap_or("")
         .to_lowercase();
 
-    let is_manifest = content_type.contains("mpegurl")
-        || final_url.path().to_lowercase().ends_with(".m3u8")
-        || q.url.to_lowercase().contains(".m3u8");
+    let path_is_m3u8 = final_url.path().to_lowercase().ends_with(".m3u8")
+        || Url::parse(&q.url)
+            .map(|u| u.path().to_lowercase().ends_with(".m3u8"))
+            .unwrap_or(false);
+    let is_manifest = content_type.contains("mpegurl") || path_is_m3u8;
 
     if is_manifest && status.is_success() {
-        match resp.text().await {
-            Ok(body_text) => {
+        let len_ok = resp
+            .content_length()
+            .map(|l| l as usize <= MAX_MANIFEST_BYTES)
+            .unwrap_or(true);
+        if !len_ok {
+            return (StatusCode::PAYLOAD_TOO_LARGE, ch, "Manifest too large").into_response();
+        }
+        match resp.bytes().await {
+            Ok(raw_bytes) if raw_bytes.len() <= MAX_MANIFEST_BYTES => {
+                let body_text = String::from_utf8_lossy(&raw_bytes).into_owned();
+                let mut headers = ch;
                 if body_text.trim_start().starts_with("#EXTM3U") {
                     let rewritten = rewrite_manifest(&body_text, &final_url, state.port);
-                    let mut headers = cors_headers();
                     headers.insert(
                         header::CONTENT_TYPE,
                         HeaderValue::from_static("application/vnd.apple.mpegurl; charset=utf-8"),
@@ -162,37 +243,28 @@ async fn handle_proxy(
                     headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-cache"));
                     return (StatusCode::OK, headers, rewritten).into_response();
                 }
-                let mut headers = cors_headers();
                 headers.insert(
                     header::CONTENT_TYPE,
                     HeaderValue::from_static("text/plain; charset=utf-8"),
                 );
                 return (status, headers, body_text).into_response();
             }
-            Err(e) => {
-                return (StatusCode::BAD_GATEWAY, cors_headers(), e.to_string()).into_response();
-            }
+            Ok(_) => return (StatusCode::PAYLOAD_TOO_LARGE, ch, "Manifest too large").into_response(),
+            Err(e) => return (StatusCode::BAD_GATEWAY, ch, e.to_string()).into_response(),
         }
     }
 
-    let mut headers = cors_headers();
-    if let Ok(hv) = HeaderValue::from_str(if content_type.is_empty() {
-        "video/mp2t"
-    } else {
-        &content_type
-    }) {
+    let mut headers = ch;
+    if let Ok(hv) = HeaderValue::from_str(if content_type.is_empty() { "video/mp2t" } else { &content_type }) {
         headers.insert(header::CONTENT_TYPE, hv);
     }
     let stream = resp.bytes_stream();
     (status, headers, Body::from_stream(stream)).into_response()
 }
 
-/// Picks the best <=1080p video sub-playlist + optional demuxed audio URI from an HLS master
-/// so FFmpeg doesn't stall probing 4K + multi-bitrate variants before emitting the first fMP4 frame.
+/// Resolves <=1080p video sub-playlist + preferred audio track (DEFAULT=YES / Hindi / English)
+/// so FFmpeg skips probing 4K master variants before emitting the first fMP4 frame.
 async fn resolve_remux_inputs(client: &Client, master_url: &str) -> (String, Option<String>) {
-    let Ok(base) = Url::parse(master_url) else {
-        return (master_url.to_string(), None);
-    };
     let Ok(resp) = client
         .get(master_url)
         .header(header::USER_AGENT, USER_AGENT)
@@ -202,23 +274,38 @@ async fn resolve_remux_inputs(client: &Client, master_url: &str) -> (String, Opt
         return (master_url.to_string(), None);
     };
     let final_base = resp.url().clone();
-    let Ok(body) = resp.text().await else {
+    if !is_safe_remote_url(final_base.as_str()) {
         return (master_url.to_string(), None);
+    }
+    let Ok(body) = resp.text().await else {
+        return (final_base.to_string(), None);
     };
     if !body.contains("#EXT-X-STREAM-INF") {
         return (final_base.to_string(), None);
     }
     let lines: Vec<&str> = body.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
-    let mut audio_uri: Option<String> = None;
+    let mut best_audio: Option<(i32, String)> = None;
     let mut best_video: Option<(u32, String)> = None;
 
     for (i, line) in lines.iter().enumerate() {
-        if line.starts_with("#EXT-X-MEDIA:") && line.contains("TYPE=AUDIO") && audio_uri.is_none() {
+        if line.starts_with("#EXT-X-MEDIA:") && line.contains("TYPE=AUDIO") {
             if let Some(pos) = line.find("URI=\"") {
                 let s = pos + 5;
                 if let Some(rel_e) = line[s..].find('"') {
                     if let Ok(resolved) = final_base.join(&line[s..s + rel_e]) {
-                        audio_uri = Some(resolved.to_string());
+                        if is_safe_remote_url(resolved.as_str()) {
+                            let low = line.to_lowercase();
+                            let score = if low.contains("language=\"hin\"") || low.contains("language=\"hi\"") {
+                                30
+                            } else if low.contains("language=\"eng\"") || low.contains("language=\"en\"") {
+                                20
+                            } else {
+                                0
+                            } + if low.contains("default=yes") { 10 } else { 0 };
+                            if best_audio.as_ref().map_or(true, |(bs, _)| score > *bs) {
+                                best_audio = Some((score, resolved.to_string()));
+                            }
+                        }
                     }
                 }
             }
@@ -232,7 +319,9 @@ async fn resolve_remux_inputs(client: &Client, master_url: &str) -> (String, Opt
                 .unwrap_or(720);
             if height <= 1080 {
                 if let Ok(resolved) = final_base.join(lines[i + 1]) {
-                    if best_video.as_ref().map_or(true, |(bh, _)| height >= *bh) {
+                    if is_safe_remote_url(resolved.as_str())
+                        && best_video.as_ref().map_or(true, |(bh, _)| height >= *bh)
+                    {
                         best_video = Some((height, resolved.to_string()));
                     }
                 }
@@ -242,20 +331,27 @@ async fn resolve_remux_inputs(client: &Client, master_url: &str) -> (String, Opt
 
     let video_out = best_video
         .map(|(_, u)| u)
-        .unwrap_or_else(|| base.to_string());
-    (video_out, audio_uri)
+        .unwrap_or_else(|| final_base.to_string());
+    (video_out, best_audio.map(|(_, u)| u))
 }
 
-/// On-demand FFmpeg H.264/AAC fragmented-MP4 remux fallback for streams whose codec WebView2
-/// cannot decode natively (e.g., HEVC/H.265 without Microsoft HEVC Video Extensions).
-/// Fragmented MP4 (video/mp4) plays natively inside Chromium/WebView2 <video> elements!
+/// On-demand FFmpeg H.264/AAC fragmented-MP4 remux fallback (concurrency-capped to 2).
 async fn handle_remux(
     State(state): State<ProxyState>,
+    req_headers: HeaderMap,
     Query(q): Query<UrlQuery>,
 ) -> Response {
+    let ch = cors_headers(&req_headers);
     if !is_safe_remote_url(&q.url) {
-        return (StatusCode::BAD_REQUEST, cors_headers(), "Invalid stream URL").into_response();
+        return (StatusCode::BAD_REQUEST, ch, "Invalid stream URL").into_response();
     }
+
+    let permit = match state.remux_sem.clone().try_acquire_owned() {
+        Ok(p) => p,
+        Err(_) => {
+            return (StatusCode::TOO_MANY_REQUESTS, ch, "Remux busy — retry shortly").into_response();
+        }
+    };
 
     let (video_url, audio_url) = resolve_remux_inputs(&state.client, &q.url).await;
 
@@ -319,7 +415,7 @@ async fn handle_remux(
 
     let mut cmd = Command::new(&state.ffmpeg_path);
     #[cfg(target_os = "windows")]
-    cmd.creation_flags(0x08000000); // CREATE_NO_WINDOW
+    cmd.creation_flags(0x08000000);
     let mut child = match cmd
         .args(&args)
         .stdout(Stdio::piped())
@@ -329,55 +425,56 @@ async fn handle_remux(
     {
         Ok(c) => c,
         Err(e) => {
-            return (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                cors_headers(),
-                format!("FFmpeg spawn failed: {e}"),
-            )
-                .into_response();
+            return (StatusCode::INTERNAL_SERVER_ERROR, ch, format!("FFmpeg spawn failed: {e}")).into_response();
         }
     };
 
     let stdout = match child.stdout.take() {
         Some(s) => s,
-        None => {
-            return (StatusCode::INTERNAL_SERVER_ERROR, cors_headers(), "No FFmpeg stdout")
-                .into_response();
-        }
+        None => return (StatusCode::INTERNAL_SERVER_ERROR, ch, "No FFmpeg stdout").into_response(),
     };
 
-    let stream = futures_util::stream::unfold((stdout, child), |(mut out, mut child)| async move {
-        let mut buf = vec![0u8; 32 * 1024];
-        match out.read(&mut buf).await {
-            Ok(0) | Err(_) => {
-                let _ = child.kill().await;
-                None
+    let stream = futures_util::stream::unfold(
+        (stdout, child, permit),
+        |(mut out, mut child, permit)| async move {
+            let mut buf = vec![0u8; 32 * 1024];
+            match out.read(&mut buf).await {
+                Ok(0) | Err(_) => {
+                    let _ = child.kill().await;
+                    let _ = child.wait().await;
+                    drop(permit);
+                    None
+                }
+                Ok(n) => {
+                    buf.truncate(n);
+                    Some((Ok::<_, std::io::Error>(bytes::Bytes::from(buf)), (out, child, permit)))
+                }
             }
-            Ok(n) => {
-                buf.truncate(n);
-                Some((Ok::<_, std::io::Error>(bytes::Bytes::from(buf)), (out, child)))
-            }
-        }
-    });
+        },
+    );
 
-    let mut headers = cors_headers();
+    let mut headers = ch;
     headers.insert(header::CONTENT_TYPE, HeaderValue::from_static("video/mp4"));
     headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-cache"));
     (StatusCode::OK, headers, Body::from_stream(stream)).into_response()
 }
 
-/// Serves 30-min Live TV Pause ring-buffer segments & playlist from %APPDATA%\VibeTV\timeshift\.
+/// Streams rolling 30-min Live TV Pause segments from local cache dir without buffering whole files in RAM.
 async fn handle_timeshift(
     State(state): State<ProxyState>,
+    req_headers: HeaderMap,
     AxumPath(file): AxumPath<String>,
 ) -> Response {
-    if file.contains("..") || file.contains('/') || file.contains('\\') {
-        return (StatusCode::BAD_REQUEST, cors_headers(), "Invalid filename").into_response();
+    let ch = cors_headers(&req_headers);
+    let mut comps = std::path::Path::new(&file).components();
+    let is_single_normal = matches!((comps.next(), comps.next()), (Some(Component::Normal(_)), None));
+    if !is_single_normal || file.contains(':') {
+        return (StatusCode::BAD_REQUEST, ch, "Invalid filename").into_response();
     }
     let path = state.store.timeshift_dir().join(&file);
-    match tokio::fs::read(&path).await {
-        Ok(data) => {
-            let mut headers = cors_headers();
+    match tokio::fs::File::open(&path).await {
+        Ok(f) => {
+            let mut headers = ch;
             let ct = if file.ends_with(".m3u8") {
                 "application/vnd.apple.mpegurl; charset=utf-8"
             } else {
@@ -385,44 +482,46 @@ async fn handle_timeshift(
             };
             headers.insert(header::CONTENT_TYPE, HeaderValue::from_static(ct));
             headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-cache"));
-            (StatusCode::OK, headers, data).into_response()
+            (StatusCode::OK, headers, Body::from_stream(ReaderStream::new(f))).into_response()
         }
-        Err(_) => (StatusCode::NOT_FOUND, cors_headers(), "Not found").into_response(),
+        Err(_) => (StatusCode::NOT_FOUND, ch, "Not found").into_response(),
     }
 }
 
-/// Streams local plain .mp4/.mkv recordings from Videos\VibeTV with full HTTP Range seeking.
+/// Streams local plain .mp4/.mkv recordings with full HTTP Range seeking (416 on invalid ranges).
 async fn handle_dvr(
     State(state): State<ProxyState>,
     AxumPath(id): AxumPath<String>,
     req_headers: HeaderMap,
 ) -> Response {
+    let ch = cors_headers(&req_headers);
     let recs = state.store.load_recordings();
     let Some(rec) = recs.into_iter().find(|r| r.id == id) else {
-        return (StatusCode::NOT_FOUND, cors_headers(), "Recording not found").into_response();
+        return (StatusCode::NOT_FOUND, ch, "Recording not found").into_response();
     };
     let path = std::path::PathBuf::from(&rec.file_path);
     let mut file = match tokio::fs::File::open(&path).await {
         Ok(f) => f,
-        Err(_) => return (StatusCode::NOT_FOUND, cors_headers(), "File missing").into_response(),
+        Err(_) => return (StatusCode::NOT_FOUND, ch, "File missing").into_response(),
     };
     let meta = match file.metadata().await {
         Ok(m) => m,
-        Err(e) => {
-            return (StatusCode::INTERNAL_SERVER_ERROR, cors_headers(), e.to_string()).into_response();
-        }
+        Err(e) => return (StatusCode::INTERNAL_SERVER_ERROR, ch, e.to_string()).into_response(),
     };
     let total = meta.len();
     let mime = mime_guess::from_path(&path).first_or_octet_stream();
-    let mut headers = cors_headers();
+    let mut headers = ch;
     if let Ok(hv) = HeaderValue::from_str(mime.as_ref()) {
         headers.insert(header::CONTENT_TYPE, hv);
     }
     headers.insert(header::ACCEPT_RANGES, HeaderValue::from_static("bytes"));
 
     if let Some(range_val) = req_headers.get(header::RANGE).and_then(|v| v.to_str().ok()) {
-        if let Ok(ranges) = http_range_header::parse_range_header(range_val) {
-            if let Ok(validated) = ranges.validate(total) {
+        match http_range_header::parse_range_header(range_val)
+            .ok()
+            .and_then(|r| r.validate(total).ok())
+        {
+            Some(validated) => {
                 if let Some(r) = validated.first() {
                     let start = *r.start();
                     let end = *r.end();
@@ -437,6 +536,13 @@ async fn handle_dvr(
                     return (StatusCode::PARTIAL_CONTENT, headers, Body::from_stream(ReaderStream::new(limited))).into_response();
                 }
             }
+            None => {
+                headers.insert(
+                    header::CONTENT_RANGE,
+                    HeaderValue::from_str(&format!("bytes */{total}")).unwrap(),
+                );
+                return (StatusCode::RANGE_NOT_SATISFIABLE, headers, Body::empty()).into_response();
+            }
         }
     }
 
@@ -448,15 +554,23 @@ pub async fn start_proxy_server(store: Arc<AppStore>, ffmpeg_path: String) -> Re
     let listener = TcpListener::bind(SocketAddr::from(([127, 0, 0, 1], 0)))
         .await
         .map_err(|e| format!("Failed binding localhost proxy: {e}"))?;
-    let port = listener
-        .local_addr()
-        .map_err(|e| e.to_string())?
-        .port();
+    let port = listener.local_addr().map_err(|e| e.to_string())?.port();
+
+    // Re-check SSRF policy on every HTTP redirect hop!
+    let redirect_policy = reqwest::redirect::Policy::custom(|attempt| {
+        if attempt.previous().len() >= 6 {
+            return attempt.error("Too many redirects");
+        }
+        if !is_safe_remote_url(attempt.url().as_str()) {
+            return attempt.error("Redirect target blocked");
+        }
+        attempt.follow()
+    });
 
     let client = Client::builder()
         .connect_timeout(Duration::from_secs(10))
-        .timeout(Duration::from_secs(20))
-        .redirect(reqwest::redirect::Policy::limited(6))
+        .read_timeout(Duration::from_secs(15))
+        .redirect(redirect_policy)
         .danger_accept_invalid_certs(false)
         .build()
         .map_err(|e| e.to_string())?;
@@ -466,14 +580,15 @@ pub async fn start_proxy_server(store: Arc<AppStore>, ffmpeg_path: String) -> Re
         store,
         port,
         ffmpeg_path,
+        remux_sem: Arc::new(Semaphore::new(2)),
     };
 
     let app = Router::new()
         .route("/health", get(|| async { "ok" }))
-        .route("/proxy", get(handle_proxy))
-        .route("/remux", get(handle_remux))
-        .route("/timeshift/:file", get(handle_timeshift))
-        .route("/dvr/:id", get(handle_dvr))
+        .route("/proxy", get(handle_proxy).options(handle_options))
+        .route("/remux", get(handle_remux).options(handle_options))
+        .route("/timeshift/:file", get(handle_timeshift).options(handle_options))
+        .route("/dvr/:id", get(handle_dvr).options(handle_options))
         .with_state(state);
 
     tokio::spawn(async move {
@@ -490,6 +605,11 @@ mod tests {
     #[test]
     fn blocks_ssrf_targets() {
         assert!(!is_safe_remote_url("http://127.0.0.1:8080/x.m3u8"));
+        assert!(!is_safe_remote_url("http://127.0.0.2/x.m3u8"));
+        assert!(!is_safe_remote_url("http://10.0.0.1/x.m3u8"));
+        assert!(!is_safe_remote_url("http://192.168.1.5/x.m3u8"));
+        assert!(!is_safe_remote_url("http://172.16.0.1/x.m3u8"));
+        assert!(!is_safe_remote_url("http://[::ffff:127.0.0.1]/x.m3u8"));
         assert!(!is_safe_remote_url("http://localhost/x.m3u8"));
         assert!(!is_safe_remote_url("http://169.254.169.254/latest/meta-data"));
         assert!(!is_safe_remote_url("file:///C:/Windows/win.ini"));
@@ -497,11 +617,12 @@ mod tests {
     }
 
     #[test]
-    fn rewrites_manifest_urls_and_key_uri() {
+    fn rewrites_manifest_urls_and_all_key_uris() {
         let base = Url::parse("https://cdn.example.com/live/master.m3u8").unwrap();
-        let raw = "#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI=\"key.bin\"\nchunk_01.ts\n";
+        let raw = "#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI=\"key.bin\",IV=0x1,URI=\"backup.bin\"\nchunk_01.ts\n";
         let out = rewrite_manifest(raw, &base, 54321);
         assert!(out.contains("http://127.0.0.1:54321/proxy?url=https%3A%2F%2Fcdn.example.com%2Flive%2Fkey.bin"));
+        assert!(out.contains("http://127.0.0.1:54321/proxy?url=https%3A%2F%2Fcdn.example.com%2Flive%2Fbackup.bin"));
         assert!(out.contains("http://127.0.0.1:54321/proxy?url=https%3A%2F%2Fcdn.example.com%2Flive%2Fchunk_01.ts"));
     }
 }

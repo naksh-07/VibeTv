@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import type {
   ActiveDvrStatus,
   ActiveTab,
@@ -10,6 +11,7 @@ import type {
   DailyAiCuration,
   DvrRecording,
   EpgShow,
+  ScheduledAlert,
   ScheduledRecording,
 } from "./types";
 import {
@@ -18,6 +20,7 @@ import {
   formatBytes,
   getIstDateString,
   loadBundledChannels,
+  matchesFollowRule,
 } from "./services/api";
 import { runDailyGeminiCuration } from "./services/gemini";
 import { TitleBar } from "./components/TitleBar";
@@ -31,6 +34,7 @@ import {
   EpgGuideModal,
   NotifyFollowsModal,
   SettingsModal,
+  ShortcutsModal,
 } from "./components/Modals";
 
 const DEFAULT_SETTINGS: AppSettings = {
@@ -61,6 +65,7 @@ export default function App() {
   const [channels, setChannels] = useState<Channel[]>([]);
   const [schedules, setSchedules] = useState<Record<number, ChannelSchedule>>({});
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
+  const settingsRef = useRef<AppSettings>(DEFAULT_SETTINGS);
   const [recordings, setRecordings] = useState<DvrRecording[]>([]);
   const [scheduled, setScheduled] = useState<ScheduledRecording[]>([]);
   const [dvrStatus, setDvrStatus] = useState<ActiveDvrStatus>({
@@ -88,13 +93,15 @@ export default function App() {
   const [showChannelsDrawer, setShowChannelsDrawer] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showNotifyModal, setShowNotifyModal] = useState(false);
+  const [showShortcuts, setShowShortcuts] = useState(false);
 
-  // AI curator
+  // AI curator (attemptedDateRef prevents infinite retry loop on error!)
   const [curation, setCuration] = useState<DailyAiCuration | null>(null);
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
+  const attemptedAiDateRef = useRef<string | null>(null);
 
-  // Undo delete queue (3.5s Apple-style undo!)
+  // Multi-item Undo delete queue
   const [pendingDeleteIds, setPendingDeleteIds] = useState<string[]>([]);
   const deleteTimersRef = useRef<Map<string, number>>(new Map());
 
@@ -117,6 +124,93 @@ export default function App() {
     []
   );
 
+  // Cleanup all pending timers on unmount
+  useEffect(() => {
+    return () => {
+      if (bannerTimerRef.current) window.clearTimeout(bannerTimerRef.current);
+      deleteTimersRef.current.forEach((t) => window.clearTimeout(t));
+      deleteTimersRef.current.clear();
+    };
+  }, []);
+
+  // Functional updateSettings backed by settingsRef prevents stale-closure overwrites!
+  const updateSettings = useCallback(async (updater: AppSettings | ((prev: AppSettings) => AppSettings)) => {
+    const next = typeof updater === "function" ? updater(settingsRef.current) : updater;
+    settingsRef.current = next;
+    setSettings(next);
+    try {
+      await api.saveSettings(next);
+    } catch (e: any) {
+      showBanner(`Could not save setting: ${e?.message || e}`);
+    }
+  }, [showBanner]);
+
+  // Auto-arm both Followed Auto-Record slots AND notifiedChannelIds 5m alerts
+  const syncAutomationsFromEpg = useCallback(
+    async (epgMap: Record<number, ChannelSchedule>, chs: Channel[], curSettings: AppSettings) => {
+      const now = Date.now();
+
+      // 1. Auto-Record rules for Followed Shows
+      if (curSettings.autoRecordShows.length > 0) {
+        const existing = await api.getScheduled();
+        const existingIds = new Set(existing.map((s) => s.id));
+        for (const ch of chs) {
+          for (const s of epgMap[ch.id]?.slots || []) {
+            if (s.startEpoch <= now + 60_000) continue;
+            if (!matchesFollowRule(s.title, curSettings.autoRecordShows)) continue;
+            const sid = `${ch.id}_${s.startEpoch}`;
+            if (existingIds.has(sid)) continue;
+            existingIds.add(sid);
+            const updated = await api.scheduleRecording({
+              id: sid,
+              channelId: ch.id,
+              channelName: ch.name,
+              showTitle: s.title,
+              startEpoch: s.startEpoch,
+              endEpoch: s.endEpoch,
+              source: "FOLLOW_RULE",
+              status: "PENDING",
+              recordingId: null,
+            });
+            setScheduled(updated);
+          }
+        }
+      }
+
+      // 2. 5m pre-show Toast alerts for notifiedChannelIds & followed shows
+      if (curSettings.notifiedChannelIds.length > 0 || curSettings.followedShows.length > 0) {
+        const existingAlerts = await api.getAlerts();
+        const alertMap = new Map(existingAlerts.map((a) => [a.id, a]));
+        let changed = false;
+        for (const ch of chs) {
+          const chNotif = curSettings.notifiedChannelIds.includes(ch.id);
+          const nextSlots = (epgMap[ch.id]?.slots || []).filter((s) => s.startEpoch > now + 60_000).slice(0, 3);
+          for (const s of nextSlots) {
+            const followHit = matchesFollowRule(s.title, curSettings.followedShows);
+            if (!chNotif && !followHit) continue;
+            const aid = `auto_${ch.id}_${s.startEpoch}`;
+            if (alertMap.has(aid)) continue;
+            alertMap.set(aid, {
+              id: aid,
+              channelId: ch.id,
+              channelName: ch.name,
+              showTitle: s.title,
+              startEpoch: s.startEpoch,
+              endEpoch: s.endEpoch,
+              triggerEpoch: Math.max(now + 5000, s.startEpoch - 5 * 60_000),
+              reason: followHit ? "Followed show" : "Channel alert",
+            });
+            changed = true;
+          }
+        }
+        if (changed) {
+          await api.saveAlerts(Array.from(alertMap.values()).slice(-80));
+        }
+      }
+    },
+    []
+  );
+
   // Initial bootstrap
   useEffect(() => {
     (async () => {
@@ -130,6 +224,7 @@ export default function App() {
           api.getAiCache(),
           api.getDvrStatus(),
         ]);
+        settingsRef.current = s;
         setProxyPort(port);
         setSettings(s);
         setChannels(chs);
@@ -141,18 +236,20 @@ export default function App() {
             setCuration(JSON.parse(rawAi) as DailyAiCuration);
           } catch {}
         }
-        // Sync live EPG silently (rich dist/epg_live.json + JioTV #506 + Worker fallback)
         const epg = await fetchNowNextEpg(s.workerBaseUrl, port).catch(() => ({}));
         setSchedules(epg);
+        if (Object.keys(epg).length > 0) {
+          syncAutomationsFromEpg(epg, chs, s).catch(() => {});
+        }
       } catch (e: any) {
         showBanner(`Startup error: ${e?.message || e}`);
       }
     })();
-  }, [showBanner]);
+  }, [showBanner, syncAutomationsFromEpg]);
 
-  // Listen to Rust tray/scheduler DVR updates
+  // Listen to Rust tray / scheduler DVR updates & fired 5m alerts
   useEffect(() => {
-    const unsubPromise = listen<boolean>("vibetv://dvr-changed", async () => {
+    const unsubDvr = listen<boolean>("vibetv://dvr-changed", async () => {
       const [ds, recs, sched] = await Promise.all([
         api.getDvrStatus(),
         api.getRecordings(),
@@ -162,10 +259,26 @@ export default function App() {
       setRecordings(recs);
       setScheduled(sched);
     });
+    const unsubAlert = listen<ScheduledAlert>("vibetv://alert-fired", (ev) => {
+      const a = ev.payload;
+      showBanner(
+        `Starting in 5m: ${a.showTitle} (${a.channelName})`,
+        "Watch",
+        () => {
+          const ch = channels.find((c) => c.id === a.channelId);
+          if (ch) {
+            setPlayingRecording(null);
+            setPlayingChannel(ch);
+          }
+        },
+        7000
+      );
+    });
     return () => {
-      unsubPromise.then((f) => f());
+      unsubDvr.then((f) => f());
+      unsubAlert.then((f) => f());
     };
-  }, []);
+  }, [channels, showBanner]);
 
   // Poll DVR elapsed ONLY while actively recording (0% CPU when idle!)
   useEffect(() => {
@@ -179,34 +292,116 @@ export default function App() {
 
   // Refresh EPG every 60s when window is visible
   useEffect(() => {
-    if (!settings.workerBaseUrl) return;
+    if (!settings.workerBaseUrl || !channels.length) return;
     const id = window.setInterval(async () => {
       if (document.hidden) return;
-      const epg = await fetchNowNextEpg(settings.workerBaseUrl, proxyPort).catch(() => null);
-      if (epg) setSchedules(epg);
+      const epg = await fetchNowNextEpg(settingsRef.current.workerBaseUrl, proxyPort).catch(() => null);
+      if (epg) {
+        setSchedules(epg);
+        syncAutomationsFromEpg(epg, channels, settingsRef.current).catch(() => {});
+      }
     }, 60_000);
     return () => window.clearInterval(id);
-  }, [settings.workerBaseUrl, proxyPort]);
+  }, [settings.workerBaseUrl, proxyPort, channels, syncAutomationsFromEpg]);
 
-  // Global Ctrl+K search focus & Escape modal dismissal
+  const exitPlayerCleanly = useCallback(async () => {
+    if (isPip) {
+      await api.togglePip().catch(() => {});
+      setIsPip(false);
+    }
+    const win = getCurrentWindow();
+    if (await win.isFullscreen().catch(() => false)) {
+      await win.setFullscreen(false).catch(() => {});
+    }
+    setPlayingChannel(null);
+    setPlayingRecording(null);
+  }, [isPip]);
+
+  const handleSync = useCallback(async () => {
+    setSyncing(true);
+    try {
+      const epg = await fetchNowNextEpg(settingsRef.current.workerBaseUrl, proxyPort, true);
+      setSchedules(epg);
+      await syncAutomationsFromEpg(epg, channels, settingsRef.current);
+      const recs = await api.getRecordings();
+      setRecordings(recs);
+      showBanner("Synced live EPG & library");
+    } catch {
+      showBanner("EPG sync failed — using cached guide");
+    } finally {
+      setSyncing(false);
+    }
+  }, [channels, proxyPort, syncAutomationsFromEpg, showBanner]);
+
+  const modalOpen =
+    guideChannelId !== null || showChannelsDrawer || showSettings || showNotifyModal || showShortcuts;
+
+  // Global PC Keyboard Shortcuts (1/2/3, Ctrl+K, G, S, R, ?, Esc)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        if (playingChannel) setPlayingChannel(null);
+        if (playingChannel) exitPlayerCleanly();
+        setShowSettings(false);
+        setShowNotifyModal(false);
+        setShowChannelsDrawer(false);
+        setGuideChannelId(null);
+        setShowShortcuts(false);
         searchRef.current?.focus();
-      } else if (e.key === "Escape") {
-        if (showSettings) setShowSettings(false);
+        return;
+      }
+
+      if (e.key === "Escape") {
+        if (showShortcuts) setShowShortcuts(false);
+        else if (showSettings) setShowSettings(false);
         else if (showNotifyModal) setShowNotifyModal(false);
         else if (showChannelsDrawer) setShowChannelsDrawer(false);
         else if (guideChannelId !== null) setGuideChannelId(null);
+        return;
       }
+
+      // Skip single-key shortcuts when typing inside inputs/modals or inside active Player (Player handles its own!)
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable)
+      ) {
+        return;
+      }
+      if (modalOpen) return;
+
+      if (e.key === "?") {
+        e.preventDefault();
+        setShowShortcuts((v) => !v);
+        return;
+      }
+
+      if (playingChannel) return;
+
+      const low = e.key.toLowerCase();
+      if (e.key === "1") setActiveTab("live");
+      else if (e.key === "2") setActiveTab("today");
+      else if (e.key === "3") setActiveTab("library");
+      else if (low === "g") setGuideChannelId(channels[0]?.id || 127);
+      else if (low === "s") setShowSettings(true);
+      else if (low === "r") handleSync();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [playingChannel, showSettings, showNotifyModal, showChannelsDrawer, guideChannelId]);
+  }, [
+    playingChannel,
+    modalOpen,
+    showShortcuts,
+    showSettings,
+    showNotifyModal,
+    showChannelsDrawer,
+    guideChannelId,
+    channels,
+    handleSync,
+    exitPlayerCleanly,
+  ]);
 
-  // Mindful accumulated session budget timer (only ticks while watching!)
+  // Mindful accumulated session budget timer (ticks ONLY while actively watching!)
   useEffect(() => {
     if (!isWatchingActive || settings.sessionBudgetMin <= 0) return;
     const id = window.setInterval(() => {
@@ -217,105 +412,53 @@ export default function App() {
           `${settings.sessionBudgetMin}m complete — good time to step away`,
           "Close Player",
           () => {
-            setPlayingChannel(null);
-            setPlayingRecording(null);
+            exitPlayerCleanly();
           },
           8000
         );
       }
     }, 5000);
     return () => window.clearInterval(id);
-  }, [isWatchingActive, settings.sessionBudgetMin, showBanner]);
-
-  const updateSettings = useCallback(async (next: AppSettings) => {
-    setSettings(next);
-    await api.saveSettings(next);
-  }, []);
-
-  // Auto-arm scheduled recordings for Followed Shows with Auto-Rec ON
-  const syncFollowAutoRecords = useCallback(
-    async (epgMap: Record<number, ChannelSchedule>, chs: Channel[], curSettings: AppSettings) => {
-      if (!curSettings.autoRecordShows.length) return;
-      const now = Date.now();
-      const existing = await api.getScheduled();
-      const existingIds = new Set(existing.map((s) => s.id));
-      for (const ch of chs) {
-        const slots = epgMap[ch.id]?.slots || [];
-        for (const s of slots) {
-          if (s.startEpoch <= now + 60_000) continue;
-          const titleLow = s.title.toLowerCase();
-          const matched = curSettings.autoRecordShows.some((r) => {
-            const k = r.trim().toLowerCase();
-            return k.length >= 2 && (titleLow === k || titleLow.includes(k));
-          });
-          if (!matched) continue;
-          const sid = `${ch.id}_${s.startEpoch}`;
-          if (existingIds.has(sid)) continue;
-          existingIds.add(sid);
-          const updated = await api.scheduleRecording({
-            id: sid,
-            channelId: ch.id,
-            channelName: ch.name,
-            showTitle: s.title,
-            startEpoch: s.startEpoch,
-            endEpoch: s.endEpoch,
-            source: "FOLLOW_RULE",
-            status: "PENDING",
-            recordingId: null,
-          });
-          setScheduled(updated);
-        }
-      }
-    },
-    []
-  );
-
-  const handleSync = useCallback(async () => {
-    setSyncing(true);
-    try {
-      const epg = await fetchNowNextEpg(settings.workerBaseUrl, proxyPort);
-      setSchedules(epg);
-      await syncFollowAutoRecords(epg, channels, settings);
-      const recs = await api.getRecordings();
-      setRecordings(recs);
-      showBanner("Synced live EPG & library");
-    } catch {
-      showBanner("EPG sync failed — using cached guide");
-    } finally {
-      setSyncing(false);
-    }
-  }, [settings, channels, proxyPort, syncFollowAutoRecords, showBanner]);
+  }, [isWatchingActive, settings.sessionBudgetMin, showBanner, exitPlayerCleanly]);
 
   const handleRunAi = useCallback(async () => {
     if (!channels.length) return;
+    const today = getIstDateString();
+    attemptedAiDateRef.current = today;
     setAiLoading(true);
     setAiError(null);
     try {
-      const { curation: fresh, modelUsed } = await runDailyGeminiCuration(channels, settings, proxyPort);
+      const { curation: fresh, modelUsed } = await runDailyGeminiCuration(
+        channels,
+        settingsRef.current,
+        proxyPort
+      );
       setCuration(fresh);
       await api.saveAiCache(JSON.stringify(fresh));
-      await updateSettings({
-        ...settings,
+      await updateSettings((prev) => ({
+        ...prev,
         geminiModel: modelUsed,
-        lastAiSyncDate: getIstDateString(),
+        lastAiSyncDate: today,
         lastAiSyncStatus: `${fresh.topPicks.length} picks (${modelUsed})`,
-      });
+      }));
       showBanner(`Curated ${fresh.topPicks.length} calm picks (${modelUsed})`);
     } catch (e: any) {
       setAiError(e?.message || String(e));
     } finally {
       setAiLoading(false);
     }
-  }, [channels, settings, updateSettings, showBanner]);
+  }, [channels, proxyPort, updateSettings, showBanner]);
 
-  // Auto-run once per day when user opens Today tab (never unsolicited background ping!)
+  // Auto-run ONCE per IST date (prevents infinite error retry loop!)
   useEffect(() => {
+    const today = getIstDateString();
     if (
       activeTab === "today" &&
       settings.geminiApiKey.trim() &&
       channels.length > 0 &&
       !aiLoading &&
-      curation?.istDate !== getIstDateString()
+      curation?.istDate !== today &&
+      attemptedAiDateRef.current !== today
     ) {
       handleRunAi();
     }
@@ -323,24 +466,30 @@ export default function App() {
 
   const handleToggleFavorite = useCallback(
     async (channelId: number) => {
-      const exists = settings.favoriteChannelIds.includes(channelId);
-      const nextIds = exists
-        ? settings.favoriteChannelIds.filter((id) => id !== channelId)
-        : [...settings.favoriteChannelIds, channelId];
-      await updateSettings({ ...settings, favoriteChannelIds: nextIds });
+      let added = false;
+      await updateSettings((prev) => {
+        const exists = prev.favoriteChannelIds.includes(channelId);
+        added = !exists;
+        return {
+          ...prev,
+          favoriteChannelIds: exists
+            ? prev.favoriteChannelIds.filter((id) => id !== channelId)
+            : [...prev.favoriteChannelIds, channelId],
+        };
+      });
       const ch = channels.find((c) => c.id === channelId);
-      showBanner(exists ? `Removed ${ch?.name || "channel"} from Favorites` : `Added ${ch?.name || "channel"} to Favorites`);
+      showBanner(added ? `Added ${ch?.name || "channel"} to Favorites` : `Removed ${ch?.name || "channel"} from Favorites`);
     },
-    [settings, channels, updateSettings, showBanner]
+    [channels, updateSettings, showBanner]
   );
 
   const handlePlayChannel = useCallback(
     (ch: Channel) => {
       setPlayingRecording(null);
       setPlayingChannel(ch);
-      updateSettings({ ...settings, lastChannelId: ch.id }).catch(() => {});
+      updateSettings((prev) => ({ ...prev, lastChannelId: ch.id })).catch(() => {});
     },
-    [settings, updateSettings]
+    [updateSettings]
   );
 
   const handleToggleRecord = useCallback(
@@ -351,7 +500,7 @@ export default function App() {
         setRecordings(await api.getRecordings());
         if (saved) {
           showBanner(
-            `Saved to Videos\\VibeTV (${formatBytes(saved.sizeBytes)})`,
+            `Saved (${formatBytes(saved.sizeBytes)})`,
             "Play",
             () => {
               const ch = channels.find((c) => c.id === saved.channelId) || channels[0];
@@ -393,14 +542,14 @@ export default function App() {
         maxDurationSec: dur,
       });
       setDvrStatus(st);
-      showBanner(`Saving "${pick.title}" to Videos\\VibeTV`);
+      showBanner(`Saving "${pick.title}" to DVR folder`);
     },
     [channels, showBanner]
   );
 
   const handleScheduleShow = useCallback(
     async (ch: Channel, show: EpgShow, source: ScheduledRecording["source"] = "MANUAL") => {
-      const item: ScheduledRecording = {
+      const updated = await api.scheduleRecording({
         id: `${ch.id}_${show.startEpoch}`,
         channelId: ch.id,
         channelName: ch.name,
@@ -410,8 +559,7 @@ export default function App() {
         source,
         status: "PENDING",
         recordingId: null,
-      };
-      const updated = await api.scheduleRecording(item);
+      });
       setScheduled(updated);
       showBanner(`Auto-Record armed: ${show.title}`);
     },
@@ -443,22 +591,28 @@ export default function App() {
 
   const handleToggleFollow = useCallback(
     async (title: string) => {
-      const exists = settings.followedShows.some((s) => s.toLowerCase() === title.toLowerCase());
-      const followedShows = exists
-        ? settings.followedShows.filter((s) => s.toLowerCase() !== title.toLowerCase())
-        : [...settings.followedShows, title];
-      const autoRecordShows = exists
-        ? settings.autoRecordShows.filter((s) => s.toLowerCase() !== title.toLowerCase())
-        : settings.autoRecordShows;
-      await updateSettings({ ...settings, followedShows, autoRecordShows });
-      showBanner(exists ? `Unfollowed "${title}"` : `Following "${title}"`);
+      let nowFollowing = false;
+      await updateSettings((prev) => {
+        const exists = prev.followedShows.some((s) => s.toLowerCase() === title.toLowerCase());
+        nowFollowing = !exists;
+        return {
+          ...prev,
+          followedShows: exists
+            ? prev.followedShows.filter((s) => s.toLowerCase() !== title.toLowerCase())
+            : [...prev.followedShows, title],
+          autoRecordShows: exists
+            ? prev.autoRecordShows.filter((s) => s.toLowerCase() !== title.toLowerCase())
+            : prev.autoRecordShows,
+        };
+      });
+      showBanner(nowFollowing ? `Following "${title}"` : `Unfollowed "${title}"`);
     },
-    [settings, updateSettings, showBanner]
+    [updateSettings, showBanner]
   );
 
   const handleDeleteWithUndo = useCallback(
     (rec: DvrRecording) => {
-      setPendingDeleteIds((prev) => [...prev, rec.id]);
+      setPendingDeleteIds((prev) => (prev.includes(rec.id) ? prev : [...prev, rec.id]));
       const t = window.setTimeout(async () => {
         deleteTimersRef.current.delete(rec.id);
         setPendingDeleteIds((prev) => prev.filter((id) => id !== rec.id));
@@ -467,14 +621,13 @@ export default function App() {
       }, 3600);
       deleteTimersRef.current.set(rec.id, t);
       showBanner(
-        "Deleted recording",
+        `Deleted "${rec.showTitle}"`,
         "Undo",
         () => {
           const timer = deleteTimersRef.current.get(rec.id);
           if (timer) window.clearTimeout(timer);
           deleteTimersRef.current.delete(rec.id);
           setPendingDeleteIds((prev) => prev.filter((id) => id !== rec.id));
-          setBanner(null);
         },
         3500
       );
@@ -498,7 +651,7 @@ export default function App() {
   );
 
   return (
-    <div className="w-screen h-screen flex flex-col overflow-hidden bg-black/90 text-white">
+    <div className="w-screen h-screen flex flex-col overflow-hidden text-white">
       {!isPip && (
         <TitleBar
           activeTab={activeTab}
@@ -511,6 +664,7 @@ export default function App() {
           onSync={handleSync}
           onOpenGuide={() => setGuideChannelId(playingChannel?.id || channels[0]?.id || 127)}
           onOpenSettings={() => setShowSettings(true)}
+          onOpenShortcuts={() => setShowShortcuts(true)}
         />
       )}
 
@@ -550,14 +704,13 @@ export default function App() {
             onToggleFollow={handleToggleFollow}
             onSkip={async (title) => {
               const key = title.trim().toLowerCase();
-              const next = {
-                ...settings,
+              await updateSettings((prev) => ({
+                ...prev,
                 dismissedShows: {
-                  ...settings.dismissedShows,
+                  ...prev.dismissedShows,
                   [key]: Date.now() + 7 * 24 * 3600 * 1000,
                 },
-              };
-              await updateSettings(next);
+              }));
               showBanner(`Skipped "${title}" for 7 days`);
             }}
           />
@@ -580,8 +733,7 @@ export default function App() {
             }}
             onTogglePin={async (rec) => {
               const nextMode = rec.retentionMode === "PINNED" ? "WATCH_LATER" : "PINNED";
-              const updated = await api.updateRecordingMeta(rec.id, nextMode, undefined);
-              setRecordings(updated);
+              setRecordings(await api.updateRecordingMeta(rec.id, nextMode, undefined));
             }}
             onDeleteRecording={handleDeleteWithUndo}
             onOpenFolder={(fp) => api.openDvrFolder(fp)}
@@ -595,12 +747,19 @@ export default function App() {
               showBanner("Auto-Record cancelled");
             }}
             onToggleFollowAutoRec={async (show) => {
-              const exists = settings.autoRecordShows.some((a) => a.toLowerCase() === show.toLowerCase());
-              const autoRecordShows = exists
-                ? settings.autoRecordShows.filter((a) => a.toLowerCase() !== show.toLowerCase())
-                : [...settings.autoRecordShows, show];
-              await updateSettings({ ...settings, autoRecordShows });
-              showBanner(exists ? `Auto-Rec off for "${show}"` : `Auto-Rec enabled for "${show}"`);
+              let enabled = false;
+              await updateSettings((prev) => {
+                const exists = prev.autoRecordShows.some((a) => a.toLowerCase() === show.toLowerCase());
+                enabled = !exists;
+                return {
+                  ...prev,
+                  autoRecordShows: exists
+                    ? prev.autoRecordShows.filter((a) => a.toLowerCase() !== show.toLowerCase())
+                    : [...prev.autoRecordShows, show],
+                };
+              });
+              syncAutomationsFromEpg(schedules, channels, settingsRef.current).catch(() => {});
+              showBanner(enabled ? `Auto-Rec enabled for "${show}"` : `Auto-Rec off for "${show}"`);
             }}
             onRemoveFollow={handleToggleFollow}
             onOpenNotifyChannels={() => setShowNotifyModal(true)}
@@ -618,29 +777,29 @@ export default function App() {
           proxyPort={proxyPort}
           dvrStatus={dvrStatus}
           isPip={isPip}
-          modalOpen={guideChannelId !== null || showChannelsDrawer || showSettings || showNotifyModal}
+          modalOpen={modalOpen}
           onTogglePip={handleTogglePip}
-          onBack={() => {
-            if (isPip) handleTogglePip();
-            setPlayingChannel(null);
-            setPlayingRecording(null);
-          }}
+          onBack={exitPlayerCleanly}
           onZap={handleZap}
           onSelectChannel={handlePlayChannel}
           onToggleFavorite={handleToggleFavorite}
           onToggleRecord={handleToggleRecord}
           onOpenGuide={() => setGuideChannelId(playingChannel.id)}
           onOpenChannels={() => setShowChannelsDrawer(true)}
-          onVolumeChange={(v) => updateSettings({ ...settings, volume: v })}
+          onOpenShortcuts={() => setShowShortcuts(true)}
+          onVolumeChange={(v) => updateSettings((prev) => ({ ...prev, volume: v }))}
           onBanner={showBanner}
           onRecordingEnded={async (rec) => {
-            const updated = await api.updateRecordingMeta(rec.id, undefined, true);
-            setRecordings(updated);
-            showBanner(`Finished "${rec.showTitle}"`, "Library", () => {
-              setPlayingChannel(null);
-              setPlayingRecording(null);
-              setActiveTab("library");
-            }, 6000);
+            setRecordings(await api.updateRecordingMeta(rec.id, undefined, true));
+            showBanner(
+              `Finished "${rec.showTitle}"`,
+              "Library",
+              () => {
+                exitPlayerCleanly();
+                setActiveTab("library");
+              },
+              6000
+            );
           }}
           onWatchActiveChange={setIsWatchingActive}
         />
@@ -673,7 +832,7 @@ export default function App() {
           channels={channels}
           settings={settings}
           onSave={(next) => {
-            updateSettings(next);
+            updateSettings(next).then(() => syncAutomationsFromEpg(schedules, channels, next).catch(() => {}));
             showBanner("Alerts & follows saved");
           }}
           onClose={() => setShowNotifyModal(false)}
@@ -691,6 +850,8 @@ export default function App() {
           onBanner={showBanner}
         />
       )}
+
+      {showShortcuts && <ShortcutsModal onClose={() => setShowShortcuts(false)} />}
 
       {banner && (
         <GlassBanner
