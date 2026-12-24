@@ -23,8 +23,8 @@ enum class StreamTier(
     ELITE_FAST(
         minBufferMs = 15000,
         maxBufferMs = 30000,
-        startBufferMs = 250,
-        rebufferMs = 1000,
+        startBufferMs = 600,
+        rebufferMs = 1500,
         watchdogToleranceTicks = 6, // 3.0s
         allowProxyShield = false,  // Direct-only from India
         tierLabel = "Elite FAST CDN"
@@ -38,8 +38,8 @@ enum class StreamTier(
     RELAY_MANAGED(
         minBufferMs = 15000,
         maxBufferMs = 30000,
-        startBufferMs = 400,
-        rebufferMs = 1200,
+        startBufferMs = 800,
+        rebufferMs = 1800,
         watchdogToleranceTicks = 8, // 4.0s
         allowProxyShield = false,   // 100% direct-only for India target
         tierLabel = "Managed Relay"
@@ -51,11 +51,11 @@ enum class StreamTier(
      * Needs: 700ms start buffer, 10s-25s safe shock absorber, direct connection.
      */
     RAW_JUGAAD(
-        minBufferMs = 10000,
-        maxBufferMs = 25000,
-        startBufferMs = 700,
-        rebufferMs = 1500,
-        watchdogToleranceTicks = 10, // 5.0s
+        minBufferMs = 20000,
+        maxBufferMs = 45000,
+        startBufferMs = 2000,  // Safe shock-absorber so single-bitrate IP feeds never stutter on start
+        rebufferMs = 4000,
+        watchdogToleranceTicks = 12, // 6.0s
         allowProxyShield = false,   // Direct-only (CF free tier drops custom streaming ports)
         tierLabel = "Raw IPTV Feed"
     ),
@@ -66,11 +66,11 @@ enum class StreamTier(
      * Needs: 350ms instant zapping, 15s-30s elastic buffer moat in RAM, 3.0s watchdog, direct connection.
      */
     DTH_SATELLITE(
-        minBufferMs = 15000,
-        maxBufferMs = 30000,
-        startBufferMs = 450,  // Instant zapping while keeping 15-30s elastic buffer cushion
-        rebufferMs = 1200,
-        watchdogToleranceTicks = 12, // 6.0s tolerance for transponder PTS jumps & GOP alignment
+        minBufferMs = 20000,
+        maxBufferMs = 45000,
+        startBufferMs = 2000,  // 2.0s cushion stops single-bitrate 4Mbps overseas feeds from stuttering
+        rebufferMs = 4000,     // 4.0s recovery cushion eliminates rebuffer-loop "atak atak ke"
+        watchdogToleranceTicks = 14, // 7.0s tolerance for transponder PTS jumps & GOP alignment
         allowProxyShield = false,   // Direct-only
         tierLabel = "DTH Satellite Feed"
     );

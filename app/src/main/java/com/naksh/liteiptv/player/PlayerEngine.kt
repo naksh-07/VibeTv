@@ -319,19 +319,19 @@ class PlayerEngine(
 
 
 
-        // Layer 2: Sonic WSOLA Elastic Micro-Rate Time-Warping (0.95x - 1.05x)
-
+        // Layer 2: Natural micro-rate live edge control (0.97x - 1.03x) with wider error tolerance
+        // prevents audible wobble and automatically steps back +1.5s behind live edge on any rebuffer
         val livePlaybackSpeedControl = androidx.media3.exoplayer.DefaultLivePlaybackSpeedControl.Builder()
 
-            .setFallbackMinPlaybackSpeed(0.95f)
+            .setFallbackMinPlaybackSpeed(0.97f)
 
-            .setFallbackMaxPlaybackSpeed(1.05f)
+            .setFallbackMaxPlaybackSpeed(1.03f)
 
-            .setMinUpdateIntervalMs(1000L)
+            .setMinUpdateIntervalMs(1500L)
 
-            .setMaxLiveOffsetErrorMsForUnitSpeed(1000L)
+            .setMaxLiveOffsetErrorMsForUnitSpeed(2000L)
 
-            .setTargetLiveOffsetIncrementOnRebufferMs(1000L)
+            .setTargetLiveOffsetIncrementOnRebufferMs(1500L)
 
             .build()
 
@@ -709,6 +709,21 @@ class PlayerEngine(
         // Note: For raw IP streams without extension (e.g. :2122/play/a01k), omit setMimeType
 
         // to allow Media3's default content-type sniffer to identify raw MPEG-TS or TS streams.
+
+        // Safe live edge cushion prevents ERROR_CODE_BEHIND_LIVE_WINDOW (1002) resets on live HLS/TS.
+        // Never attach to local file:// DVR recordings or timeshift VOD playlists.
+        if (url.startsWith("http", ignoreCase = true)) {
+            val isUnstableTier = adaptiveLoadControl.currentTier == StreamTier.RAW_JUGAAD ||
+                adaptiveLoadControl.currentTier == StreamTier.DTH_SATELLITE
+            val liveConfig = MediaItem.LiveConfiguration.Builder()
+                .setTargetOffsetMs(if (isUnstableTier) 12_000L else 8_000L)
+                .setMinOffsetMs(if (isUnstableTier) 4_000L else 2_000L)
+                .setMaxOffsetMs(if (isUnstableTier) 35_000L else 30_000L)
+                .setMinPlaybackSpeed(0.97f)
+                .setMaxPlaybackSpeed(1.03f)
+                .build()
+            builder.setLiveConfiguration(liveConfig)
+        }
 
         return builder.build()
 
