@@ -1,40 +1,7 @@
 {
-  "generated_at": 1798065685170,
+  "generated_at": 1798089848867,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
-    {
-      "channel_id": 1050,
-      "channel_name": "WB TV Movies (Warner Bros)",
-      "language": "eng",
-      "title": "Bad Girls All Star Battle",
-      "desc": "Ray J welcomes 14 All Star Bad Girls to square off in a battle for the title of the Baddest Bad Girl and $100,000; the girls face off agains",
-      "reason": "Epic historical drama",
-      "start": 1798079400000,
-      "end": 1798083960000,
-      "start_time_str": "8:00 AM"
-    },
-    {
-      "channel_id": 1503,
-      "channel_name": "Animal Planet HD",
-      "language": "eng",
-      "title": "River Monsters",
-      "desc": "Jeremy was once pulled into a river by a goonch catfish during his very first investigation. Years later, he is worried that the monster has",
-      "reason": "Freshwater expedition",
-      "start": 1798079400000,
-      "end": 1798083000000,
-      "start_time_str": "8:00 AM"
-    },
-    {
-      "channel_id": 844,
-      "channel_name": "Discovery HD",
-      "language": "eng",
-      "title": "Ed Helms",
-      "desc": "As Bear puts Ed Helms through his paces with a cringe-worthy dinner menu, he manages to conquer his limitations and discover a new side of h",
-      "reason": "Science & Exploration pick",
-      "start": 1798079400000,
-      "end": 1798083000000,
-      "start_time_str": "8:00 AM"
-    },
     {
       "channel_id": 480,
       "channel_name": "Sony BBC Earth HD",
@@ -53,9 +20,42 @@
       "title": "Raja Rasoi Aur Anya Kahaniyaan",
       "desc": "The narrator provides information about the local cuisines in several regions of India and the extravagant culinary traditions of Indian roy",
       "reason": "Indian royal culinary history",
-      "start": 1798088400000,
-      "end": 1798091100000,
-      "start_time_str": "10:30 AM"
+      "start": 1798093800000,
+      "end": 1798095300000,
+      "start_time_str": "12:00 PM"
+    },
+    {
+      "channel_id": 1050,
+      "channel_name": "WB TV Movies (Warner Bros)",
+      "language": "eng",
+      "title": "Bad Girls All Star Battle",
+      "desc": "The girls face-off in a gladiator-style slug-fest.",
+      "reason": "Epic historical drama",
+      "start": 1798098780000,
+      "end": 1798101720000,
+      "start_time_str": "1:23 PM"
+    },
+    {
+      "channel_id": 8002,
+      "channel_name": "Star Movies Select HD",
+      "language": "eng",
+      "title": "Movie To Be Announced",
+      "desc": "Bringing the best in cinema.",
+      "reason": "Movies pick",
+      "start": 1798115400000,
+      "end": 1798126200000,
+      "start_time_str": "6:00 PM"
+    },
+    {
+      "channel_id": 844,
+      "channel_name": "Discovery HD",
+      "language": "eng",
+      "title": "En la tierra de los maoris",
+      "desc": "Bear Grylls explores New Zealand's North Island, finding water and food in abundance, yet the terrain remains treacherous and unforgiving.",
+      "reason": "Science & Exploration pick",
+      "start": 1798115400000,
+      "end": 1798119000000,
+      "start_time_str": "6:00 PM"
     }
   ]
 }
