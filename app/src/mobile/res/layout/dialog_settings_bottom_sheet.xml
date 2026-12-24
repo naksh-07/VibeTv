@@ -103,7 +103,7 @@
             android:layout_width="match_parent"
             android:layout_height="42dp"
             android:background="@drawable/bg_search_light"
-            android:hint="Model (default: gemini-2.5-flash)"
+            android:hint="Model (default: gemini-3.5-flash-lite)"
             android:inputType="text"
             android:maxLines="1"
             android:paddingStart="12dp"

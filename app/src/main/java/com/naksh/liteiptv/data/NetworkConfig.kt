@@ -4,7 +4,7 @@ import android.content.Context
 
 object NetworkConfig {
     const val DEFAULT_WORKER_URL = "https://vibetv-backend.riyasaksena502.workers.dev"
-    const val DEFAULT_PLAYLIST_URL = "https://raw.githubusercontent.com/naksh-07/VibeTv/master/dist/master_catalog.json"
+    const val DEFAULT_PLAYLIST_URL = "https://raw.githubusercontent.com/naksh-07/VibeTv/vibetv-mobile/dist/master_catalog.json"
     const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 
     private const val PREFS_NAME = "vibetv_mobile_prefs"
@@ -18,7 +18,15 @@ object NetworkConfig {
     private const val KEY_LAST_AI_SYNC_DATE = "pref_last_ai_sync_ist_date"
     private const val KEY_LAST_AI_SYNC_STATUS = "pref_last_ai_sync_status"
 
-    const val DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+    const val DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
+
+    private val RETIRED_GEMINI_MODELS = setOf(
+        "gemini-2.5-flash",
+        "gemini-2.0-flash",
+        "gemini-2.0-flash-exp",
+        "gemini-1.5-flash",
+        "gemini-1.5-flash-latest"
+    )
 
     fun getWorkerBaseUrl(context: Context?): String {
         val raw = context?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -109,7 +117,7 @@ object NetworkConfig {
         val raw = context?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             ?.getString(KEY_GEMINI_MODEL, DEFAULT_GEMINI_MODEL)
             ?.trim()
-        return if (!raw.isNullOrBlank()) raw else DEFAULT_GEMINI_MODEL
+        return if (!raw.isNullOrBlank() && raw !in RETIRED_GEMINI_MODELS) raw else DEFAULT_GEMINI_MODEL
     }
 
     fun setGeminiModel(context: Context, model: String) {

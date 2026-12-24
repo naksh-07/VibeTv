@@ -31,9 +31,11 @@ class GeminiRecommendationEngine {
         private const val READ_TIMEOUT_MS = 45_000
 
         private val FALLBACK_FLASH_MODELS = listOf(
-            "gemini-2.5-flash",
+            "gemini-3.5-flash-lite",
+            "gemini-3.8-flash",
             "gemini-flash-latest",
-            "gemini-2.0-flash"
+            "gemini-3.6-flash",
+            "gemini-2.5-flash-lite"
         )
 
         /**
@@ -374,7 +376,9 @@ class GeminiRecommendationEngine {
 
         val candidates = buildList {
             val pref = preferredModel.trim()
-            if (pref.isNotBlank()) add(pref)
+            if (pref.isNotBlank() && pref != "gemini-2.5-flash" && pref != "gemini-2.0-flash" && pref != "gemini-1.5-flash") {
+                add(pref)
+            }
             for (fallback in FALLBACK_FLASH_MODELS) {
                 if (!contains(fallback)) add(fallback)
             }
