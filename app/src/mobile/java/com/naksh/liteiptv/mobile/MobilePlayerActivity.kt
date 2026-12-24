@@ -1878,6 +1878,14 @@ class MobilePlayerActivity : AppCompatActivity() {
             }
             container.addView(row)
         }
+        sheet.setOnShowListener {
+            val bs = sheet.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+            bs?.let {
+                val behavior = com.google.android.material.bottomsheet.BottomSheetBehavior.from(it)
+                behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
+                behavior.skipCollapsed = true
+            }
+        }
         sheet.show()
     }
 

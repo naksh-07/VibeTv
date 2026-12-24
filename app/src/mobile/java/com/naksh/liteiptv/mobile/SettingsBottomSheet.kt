@@ -137,7 +137,7 @@ class SettingsBottomSheet(
                         NetworkConfig.setGeminiModel(context, keyCheck.resolvedModel)
                         etGeminiModel.setText(keyCheck.resolvedModel)
                         DailyCurationWorker.ensureScheduled(context)
-                        btnTestCurate.text = "Curating 22 ch..."
+                        btnTestCurate.text = "Curating ${allChannels.size} ch..."
                         tvAiSyncStatus.text = "Key valid! Fetching 24h EPG & querying Gemini..."
                     }
                 }
