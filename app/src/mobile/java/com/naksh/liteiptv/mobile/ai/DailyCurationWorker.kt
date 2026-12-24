@@ -72,7 +72,8 @@ object DailyCurationOrchestrator {
 }
 
 /**
- * Self-rescheduling WorkManager worker anchored to 05:00:00 AM IST daily.
+ * Foreground-only coordinator: no background boot/5AM auto-start wakeups.
+ * Any previously scheduled WorkManager job is cancelled cleanly.
  */
 class DailyCurationWorker(
     appContext: Context,
@@ -82,37 +83,22 @@ class DailyCurationWorker(
     companion object {
         private const val UNIQUE_WORK_NAME = "vibetv_daily_5am_ist_curation"
 
-        fun ensureScheduled(context: Context, forceReplace: Boolean = false) {
-            val delayMs = IstScheduleCalculator.millisUntilNext5AmIst()
-            val constraints = Constraints.Builder()
-                .setRequiredNetworkType(NetworkType.CONNECTED)
-                .build()
+        fun cancelScheduled(context: Context) {
+            runCatching {
+                WorkManager.getInstance(context.applicationContext).cancelUniqueWork(UNIQUE_WORK_NAME)
+            }
+        }
 
-            val request = OneTimeWorkRequestBuilder<DailyCurationWorker>()
-                .setInitialDelay(delayMs, TimeUnit.MILLISECONDS)
-                .setConstraints(constraints)
-                .build()
-
-            WorkManager.getInstance(context.applicationContext).enqueueUniqueWork(
-                UNIQUE_WORK_NAME,
-                if (forceReplace) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP,
-                request
-            )
+        // Kept for binary/callsite compatibility: deliberately cancels background work
+        // because daily curation now runs strictly on app open (device-only, zero auto-start).
+        fun ensureScheduled(context: Context, @Suppress("UNUSED_PARAMETER") forceReplace: Boolean = false) {
+            cancelScheduled(context)
         }
     }
 
     override suspend fun doWork(): Result {
-        val outcome = DailyCurationOrchestrator.runOnce(applicationContext, forceAiRequest = false)
-        val shouldRetry = outcome is GeminiRecommendationEngine.CurationResult.Failure &&
-            NetworkConfig.isAiRecommendationsEnabled(applicationContext) &&
-            NetworkConfig.getGeminiApiKey(applicationContext).isNotBlank() &&
-            runAttemptCount < 2
-
-        if (shouldRetry) {
-            return Result.retry()
-        }
-        // Only schedule tomorrow's 5:00 AM IST run after this run finishes without retrying
-        ensureScheduled(applicationContext, forceReplace = true)
+        // Never execute unattended in background; cancel future retries cleanly.
+        cancelScheduled(applicationContext)
         return Result.success()
     }
 }

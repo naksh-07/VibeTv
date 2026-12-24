@@ -17,7 +17,8 @@ class BootCompletedReceiver : BroadcastReceiver() {
             action == Intent.ACTION_TIME_CHANGED ||
             action == Intent.ACTION_TIMEZONE_CHANGED
         ) {
-            DailyCurationWorker.ensureScheduled(context)
+            // Cancel any legacy background AI worker; daily AI runs strictly on app open.
+            DailyCurationWorker.cancelScheduled(context)
             ShowNotificationScheduler.rescheduleAllForToday(context)
         }
     }

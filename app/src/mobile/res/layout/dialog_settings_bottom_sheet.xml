@@ -53,7 +53,7 @@
             android:id="@+id/swAiCuratorEnabled"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:text="Enable Daily AI Curation (5:00 AM IST)"
+            android:text="Auto-curate once per day on app open"
             android:textColor="@color/text_primary"
             android:textSize="13sp"
             app:thumbTint="@color/switch_thumb_obsidian"

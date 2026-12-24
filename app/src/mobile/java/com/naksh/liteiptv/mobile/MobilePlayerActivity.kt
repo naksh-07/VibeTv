@@ -227,21 +227,18 @@ class MobilePlayerActivity : AppCompatActivity() {
         override fun run() {
 
             if (isPausedByUser) {
-
                 val elapsedSec = (System.currentTimeMillis() - pauseStartEpoch) / 1000
-
                 val min = elapsedSec / 60
-
                 val sec = elapsedSec % 60
-
+                val bufferedSec = playerEngine.timeshiftRecorder.getTotalBufferedDuration().toInt()
                 timeshiftHudRow.visibility = View.VISIBLE
-
-                tvTimeshiftOffset.text = String.format("⏸ PAUSED %02d:%02d", min, sec)
-
+                tvTimeshiftOffset.text = if (bufferedSec > 0) {
+                    String.format("PAUSED %02d:%02d • Saved %ds", min, sec, bufferedSec.coerceAtMost(300))
+                } else {
+                    String.format("PAUSED %02d:%02d", min, sec)
+                }
                 btnGoLive.visibility = View.VISIBLE
-
-                btnGoLive.text = "🔴 GO LIVE"
-
+                btnGoLive.text = "GO LIVE"
             } else if (playerEngine.isPlayingRecording) {
 
                 timeshiftHudRow.visibility = View.VISIBLE
@@ -1509,57 +1506,34 @@ class MobilePlayerActivity : AppCompatActivity() {
         }
 
         if (player.isPlaying) {
-
             isPausedByUser = true
-
             pauseStartEpoch = System.currentTimeMillis()
-
             playerEngine.pausePlayback()
-
             btnPlayPause.setImageResource(R.drawable.ic_play_arrow)
-
             btnPlayPause.contentDescription = "Play"
-
-
-
             timeshiftHudRow.visibility = View.VISIBLE
-
-            tvTimeshiftOffset.text = "⏸ PAUSED 00:00"
-
+            tvTimeshiftOffset.text = "PAUSED 00:00"
             btnGoLive.visibility = View.VISIBLE
-
-            btnGoLive.text = "🔴 GO LIVE"
-
+            btnGoLive.text = "GO LIVE"
             showHud()
-
         } else {
-
-            val elapsedSec = (System.currentTimeMillis() - pauseStartEpoch) / 1000
-
             isPausedByUser = false
-
-            if (elapsedSec > 10) {
-
-                playerEngine.jumpToLive()
-
-                Toast.makeText(this, "🔴 Resumed Live TV (Edge Synced)", Toast.LENGTH_SHORT).show()
-
+            playerEngine.resumePlayback()
+            if (playerEngine.isTimeshiftingMode) {
+                val offset = playerEngine.getBehindLiveOffsetSeconds()
+                val min = offset / 60
+                val sec = offset % 60
+                timeshiftHudRow.visibility = View.VISIBLE
+                tvTimeshiftOffset.text = String.format("-%02d:%02d Behind Live", min, sec)
+                btnGoLive.visibility = View.VISIBLE
+                btnGoLive.text = "GO LIVE"
+                Toast.makeText(this, "Resumed from pause (5m auto-buffer)", Toast.LENGTH_SHORT).show()
             } else {
-
-                playerEngine.resumePlayback()
-
-                Toast.makeText(this, "▶ Playing", Toast.LENGTH_SHORT).show()
-
+                timeshiftHudRow.visibility = View.GONE
             }
-
-            timeshiftHudRow.visibility = View.GONE
-
             btnPlayPause.setImageResource(R.drawable.ic_pause)
-
             btnPlayPause.contentDescription = "Pause"
-
             scheduleHudHide()
-
         }
 
         updatePlayPauseIcon()

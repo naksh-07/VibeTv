@@ -568,7 +568,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Add Google AI Studio key in Settings for 5 AM IST AI curation"
+                            android:text="Add Google AI Studio key in Settings for daily on-open AI curation"
                             android:textColor="@color/text_secondary"
                             android:textSize="11sp" />
 

@@ -319,7 +319,8 @@ class HomeActivity : AppCompatActivity() {
 
         // 8. Stale-While-Revalidate Cloud Playlist Sync + 5 AM IST AI Catch-Up
         syncChannelsFromCloud(showToast = false)
-        DailyCurationWorker.ensureScheduled(this)
+        // Cancel any legacy 5 AM background WorkManager job; daily AI runs ONLY when user opens app.
+        DailyCurationWorker.cancelScheduled(this)
         runCatchUpAiCurationIfNeeded()
     }
 
@@ -757,7 +758,7 @@ class HomeActivity : AppCompatActivity() {
             renderChannelBestPicks(curation.channelBestPicks)
         } else {
             tvAiPicksBannerText.text = if (!apiKeyConfigured || !aiEnabled) {
-                "Add Google AI Studio key in Settings for 5 AM IST Top 5 + Per-Channel Picks"
+                "Add Google AI Studio key in Settings for daily on-open Top 5 + Per-Channel Picks"
             } else {
                 "No AI picks cached yet — tap Sync to curate today's ${allChannels.size} channels"
             }

@@ -1471,53 +1471,71 @@ class PlayerEngine(
 
 
     fun pausePlayback() {
-
         pauseTimestampMs = System.currentTimeMillis()
-
         player.pause()
-
+        // Automatically start rolling 5-min encrypted timeshift capture on pause
+        // (zero manual Record tap required; auto-cleaned on GO LIVE / channel switch / exit).
+        if (!isPlayingRecording && !isTimeshiftingMode) {
+            val activeUrl = player.currentMediaItem?.localConfiguration?.uri?.toString()
+                ?.takeIf { it.startsWith("http") }
+                ?: currentChannel?.streamUrl
+            if (!activeUrl.isNullOrBlank() && activeUrl.startsWith("http")) {
+                timeshiftRecorder.startCapture(activeUrl)
+            }
+        }
     }
-
-
 
     fun pauseWithTimeshift() {
-
         pausePlayback()
-
     }
 
-
-
     fun resumePlayback() {
-
         if (isPlayingRecording) {
-
             player.play()
-
             return
-
         }
 
-
+        // If already playing from local encrypted timeshift buffer, just unpause in-place!
+        if (isTimeshiftingMode) {
+            player.play()
+            onTimeshiftOffsetChanged?.invoke(getBehindLiveOffsetSeconds(), true)
+            return
+        }
 
         val pausedDurationMs = System.currentTimeMillis() - pauseTimestampMs
-
-        if (pausedDurationMs <= 10_000L) {
-
-            // Short pause (<= 10 seconds): resume normal playback directly
-
+        if (pausedDurationMs <= 8_000L) {
+            // Very short pause (<= 8s): resume live frame instantly & clean temp capture
+            timeshiftRecorder.stopCapture()
+            timeshiftRecorder.clearStorage()
             player.play()
-
             onTimeshiftOffsetChanged?.invoke(0L, false)
-
-        } else {
-
-            // Extended pause (> 10 seconds): re-sync seamlessly to live edge to prevent BehindLiveWindow stalls
-
-            jumpToLive()
-
+            return
         }
 
+        // Extended pause (> 8s): if automatic rolling buffer captured segments, play straight from pause point!
+        if (timeshiftRecorder.hasPlayableBuffer()) {
+            try {
+                isTimeshiftingMode = true
+                val mediaItem = MediaItem.Builder()
+                    .setUri(android.net.Uri.fromFile(timeshiftRecorder.playlistFile))
+                    .setMediaId("timeshift_${currentChannel?.id ?: 0}")
+                    .setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8)
+                    .build()
+                currentSessionId = System.currentTimeMillis()
+                player.setMediaItem(mediaItem)
+                player.prepare()
+                player.seekTo(0L)
+                player.play()
+                val offset = (pausedDurationMs / 1000L).coerceAtLeast(1L)
+                onTimeshiftOffsetChanged?.invoke(offset, true)
+                return
+            } catch (e: Exception) {
+                android.util.Log.w("PlayerEngine", "Timeshift resume fallback to live: ${e.message}")
+            }
+        }
+
+        // Fallback if stream didn't support HLS segment capture (e.g., raw TS or zero segments yet)
+        jumpToLive()
     }
 
 
@@ -1531,39 +1549,24 @@ class PlayerEngine(
 
 
     fun jumpToLive() {
-
         if (isPlayingRecording) {
-
             returnToLiveStream()
-
             return
-
         }
-
-        if (isTimeshiftingMode) {
-
-            isTimeshiftingMode = false
-
+        val wasCapturing = timeshiftRecorder.isCapturing.get() || isTimeshiftingMode
+        isTimeshiftingMode = false
+        if (wasCapturing) {
             timeshiftRecorder.stopCapture()
-
             timeshiftRecorder.clearStorage()
-
-            onTimeshiftOffsetChanged?.invoke(0L, false)
-
-            val ch = currentChannel ?: return
-
-            playChannel(ch)
-
-        } else {
-
-            player.seekToDefaultPosition()
-
-            player.play()
-
-            onTimeshiftOffsetChanged?.invoke(0L, false)
-
         }
-
+        onTimeshiftOffsetChanged?.invoke(0L, false)
+        val ch = currentChannel
+        if (wasCapturing && ch != null) {
+            playChannel(ch)
+        } else {
+            player.seekToDefaultPosition()
+            player.play()
+        }
     }
 
 

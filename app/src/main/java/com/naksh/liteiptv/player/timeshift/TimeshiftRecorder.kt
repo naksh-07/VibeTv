@@ -41,7 +41,7 @@ data class TimeshiftSegment(
 class TimeshiftRecorder(
     private val context: Context? = null,
     private val cipherEngine: StreamCipherEngine,
-    val maxBufferDurationSec: Double = 1200.0, // 20-minute rolling window
+    val maxBufferDurationSec: Double = 300.0, // 5-minute automatic rolling pause buffer (zero manual record needed)
     private val userAgent: String = NetworkConfig.USER_AGENT,
     customDirectory: File? = null
 ) {
@@ -67,7 +67,7 @@ class TimeshiftRecorder(
             stopCapture()
         }
 
-        clearStorage()
+        clearStorageSync()
         downloadedUrls.clear()
         recordedSegments.clear()
         isCapturing.set(true)
@@ -209,7 +209,14 @@ class TimeshiftRecorder(
             }
 
             try {
-                playlistFile.writeText(sb.toString(), Charsets.UTF_8)
+                // Atomic write prevents ExoPlayer ParserException from reading half-written playlist
+                val tmp = File(timeshiftDir, "${playlistFile.name}.tmp")
+                tmp.writeText(sb.toString(), Charsets.UTF_8)
+                if (!tmp.renameTo(playlistFile)) {
+                    playlistFile.writeText(sb.toString(), Charsets.UTF_8)
+                    tmp.delete()
+                }
+                Unit
             } catch (e: Exception) {
                 Log.e(TAG, "Failed writing timeshift.m3u8: ${e.message}")
             }
@@ -320,16 +327,26 @@ class TimeshiftRecorder(
         Log.d(TAG, "Timeshift capture stopped.")
     }
 
-    fun clearStorage() {
-        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
-            try {
-                timeshiftDir.listFiles()?.forEach { it.delete() }
-            } catch (_: Exception) {}
-        }
+    fun clearStorageSync() {
+        try {
+            timeshiftDir.listFiles()?.forEach { it.delete() }
+        } catch (_: Exception) {}
         synchronized(recordedSegments) {
             recordedSegments.clear()
         }
         downloadedUrls.clear()
+    }
+
+    fun clearStorage() {
+        scope.launch {
+            clearStorageSync()
+        }
+    }
+
+    fun hasPlayableBuffer(): Boolean {
+        synchronized(recordedSegments) {
+            return recordedSegments.isNotEmpty() && playlistFile.exists() && playlistFile.length() > 0L
+        }
     }
 
     fun getTotalBufferedDuration(): Double {

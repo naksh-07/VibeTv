@@ -382,14 +382,19 @@ class GeminiRecommendationEngine {
             for (fallback in FALLBACK_FLASH_MODELS) {
                 if (!contains(fallback)) add(fallback)
             }
-        }
+        }.toMutableList()
 
+        val tried = mutableSetOf<String>()
+        var dynamicDiscoveryDone = false
         var lastError = "Unable to reach Gemini API"
-        for (model in candidates) {
+        var idx = 0
+        while (idx < candidates.size) {
+            val model = candidates[idx++]
+            if (!tried.add(model)) continue
             val response = postGenerateContent(cleanedKey, model, requestBody)
             when (response) {
                 is HttpCallResult.Success -> {
-                    return@withContext try {
+                    val parsedResult = try {
                         val candidateText = extractCandidateText(response.body)
                         val curation = parseAndGroundResponse(
                             rawJsonText = candidateText,
@@ -398,20 +403,36 @@ class GeminiRecommendationEngine {
                             modelUsed = model
                         )
                         if (curation.dailyTop5.isEmpty() && curation.channelBestPicks.isEmpty()) {
-                            CurationResult.Failure("Gemini returned empty picks")
+                            null
                         } else {
-                            CurationResult.Success(curation)
+                            curation
                         }
                     } catch (e: Exception) {
-                        CurationResult.Failure("Parse error: ${e.message}")
+                        lastError = "Parse error ($model): ${e.message}"
+                        null
+                    }
+                    if (parsedResult != null) {
+                        return@withContext CurationResult.Success(parsedResult)
                     }
                 }
                 is HttpCallResult.Error -> {
                     lastError = response.message
-                    // Retry next candidate on model not found/unsupported (404/400) or temporary overload (503/429)
-                    if (response.httpCode != 404 && response.httpCode != 400 && response.httpCode != 503 && response.httpCode != 429) {
+                    // Only abort immediately on hard auth rejection (401/403); retry next model on 400/404/429/500/503/timeout
+                    if (response.httpCode == 401 || response.httpCode == 403) {
                         break
                     }
+                }
+            }
+            // If all static candidates were exhausted, dynamically discover live Flash models once
+            if (idx >= candidates.size && !dynamicDiscoveryDone) {
+                dynamicDiscoveryDone = true
+                when (val disc = validateApiKey(cleanedKey, preferredModel)) {
+                    is KeyValidationResult.Valid -> {
+                        if (disc.resolvedModel !in tried) {
+                            candidates.add(disc.resolvedModel)
+                        }
+                    }
+                    is KeyValidationResult.Invalid -> Unit
                 }
             }
         }
