@@ -86,12 +86,28 @@ class TimeshiftRecorder(
     var captureStartEpochMs: Long = 0L
         private set
 
+    /** Exact millisecond offset into seg_1000 matching the frame where Pause was pressed. */
+    @Volatile
+    var resumeSeekOffsetMs: Long = 0L
+        private set
+
+    /** How many milliseconds behind live edge the paused frame was when capture began. */
+    @Volatile
+    var anchorLiveOffsetMs: Long = 15_000L
+        private set
+
     val isCapturing = AtomicBoolean(false)
     var onProgressUpdate: ((bufferedSeconds: Double, segmentCount: Int) -> Unit)? = null
 
     private data class HlsKeyInfo(val method: String, val keyUrl: String?, val ivHex: String?)
+    private data class ParsedSegment(
+        val url: String,
+        val extinf: Double,
+        val remoteSeqForIv: Long,
+        val keyInfo: HlsKeyInfo?
+    )
 
-    fun startCapture(streamUrl: String) {
+    fun startCapture(streamUrl: String, pauseLiveOffsetMs: Long = 15_000L) {
         if (!streamUrl.startsWith("http", ignoreCase = true)) return
 
         val oldJob = recordJob
@@ -99,6 +115,8 @@ class TimeshiftRecorder(
         isCapturing.set(true)
         isPlaybackActive = false
         captureStartEpochMs = System.currentTimeMillis()
+        resumeSeekOffsetMs = 0L
+        anchorLiveOffsetMs = pauseLiveOffsetMs.coerceIn(0L, 120_000L)
         oldJob?.cancel()
 
         recordJob = scope.launch {
@@ -108,7 +126,7 @@ class TimeshiftRecorder(
             if (sessionToken.get() != myToken || !isActive || !isCapturing.get()) return@launch
 
             clearStorageSync()
-            Log.d(TAG, "Starting timeshift capture (session=$myToken) for $streamUrl")
+            Log.d(TAG, "Starting anchored timeshift capture (session=$myToken, liveOffsetMs=$anchorLiveOffsetMs) for $streamUrl")
             var resolvedMediaUrl = streamUrl
             var resolvedAudioUrl: String? = null
             var isResolved = false
@@ -116,6 +134,9 @@ class TimeshiftRecorder(
             var monotonicSeq = 1000L
             var audioMonotonicSeq = 1000L
             var hasSeenMediaSeq = false
+            var isFirstVideoPoll = true
+            var isFirstAudioPoll = true
+            var anchoredTailCount = 2
             hasSeparateAudio = false
 
             while (isActive && isCapturing.get() && sessionToken.get() == myToken) {
@@ -156,12 +177,11 @@ class TimeshiftRecorder(
                         }
                     }
 
+                    val parsedSegments = mutableListOf<ParsedSegment>()
                     var currentExtinfDuration = 4.0
                     var currentKeyInfo: HlsKeyInfo? = null
                     var segIndexInPlaylist = 0L
-
                     for (line in lines) {
-                        if (sessionToken.get() != myToken || !isCapturing.get()) break
                         val trimmed = line.trim()
                         when {
                             trimmed.startsWith("#EXT-X-KEY:") -> {
@@ -175,52 +195,83 @@ class TimeshiftRecorder(
                                 val segmentRemoteUrl = resolveRelativeUrl(resolvedMediaUrl, trimmed)
                                 val remoteSeqForIv = (if (hasSeenMediaSeq) remoteMediaSeq else 0L) + segIndexInPlaylist
                                 segIndexInPlaylist++
-
-                                if (!downloadedUrls.contains(segmentRemoteUrl)) {
-                                    val localSeq = monotonicSeq++
-                                    val segFile = File(timeshiftDir, "seg_${localSeq}.enc")
-
-                                    var cdnKeyBytes: ByteArray? = null
-                                    var cdnIvBytes: ByteArray? = null
-                                    val ki = currentKeyInfo
-                                    if (ki != null && ki.method.equals("AES-128", ignoreCase = true) && ki.keyUrl != null) {
-                                        cdnKeyBytes = fetchKeyBytes(ki.keyUrl)
-                                        cdnIvBytes = if (ki.ivHex != null) hexToBytes(ki.ivHex) else sequenceToIv(remoteSeqForIv)
-                                        if (cdnKeyBytes == null || cdnIvBytes == null) {
-                                            Log.w(TAG, "Skipping encrypted segment because key fetch failed")
-                                            continue
-                                        }
-                                    }
-
-                                    val success = downloadAndEncryptSegment(segmentRemoteUrl, segFile, cdnKeyBytes, cdnIvBytes)
-                                    if (success && sessionToken.get() == myToken) {
-                                        downloadedUrls.add(segmentRemoteUrl)
-                                        synchronized(recordedSegments) {
-                                            recordedSegments.add(
-                                                TimeshiftSegment(
-                                                    sequenceNumber = localSeq,
-                                                    durationSeconds = currentExtinfDuration,
-                                                    file = segFile,
-                                                    remoteUrl = segmentRemoteUrl
-                                                )
-                                            )
-                                        }
-                                    } else {
-                                        segFile.delete()
-                                    }
-                                }
+                                parsedSegments.add(ParsedSegment(segmentRemoteUrl, currentExtinfDuration, remoteSeqForIv, currentKeyInfo))
                             }
                         }
                     }
 
-                    // Capture matching demuxed audio rendition when present (e.g. Travelxp HD)
+                    // Anchor EXACTLY at the paused live frame on first poll — skip stale pre-pause segments!
+                    var startIndex = 0
+                    if (isFirstVideoPoll && parsedSegments.isNotEmpty()) {
+                        isFirstVideoPoll = false
+                        val totalDurMs = parsedSegments.sumOf { (it.extinf * 1000.0).toLong() }
+                        val targetFromStartMs = (totalDurMs - anchorLiveOffsetMs)
+                            .coerceIn(0L, (totalDurMs - 1000L).coerceAtLeast(0L))
+                        var accMs = 0L
+                        for (i in parsedSegments.indices) {
+                            val segMs = (parsedSegments[i].extinf * 1000.0).toLong().coerceAtLeast(1000L)
+                            if (accMs + segMs > targetFromStartMs) {
+                                startIndex = i
+                                resumeSeekOffsetMs = (targetFromStartMs - accMs).coerceAtLeast(0L)
+                                break
+                            }
+                            accMs += segMs
+                        }
+                        for (i in 0 until startIndex) {
+                            downloadedUrls.add(parsedSegments[i].url)
+                        }
+                        anchoredTailCount = (parsedSegments.size - startIndex).coerceAtLeast(1)
+                        Log.i(TAG, "Anchored timeshift at seg[$startIndex/${parsedSegments.size}] seekOffset=${resumeSeekOffsetMs}ms (total=${totalDurMs}ms, liveOff=${anchorLiveOffsetMs}ms)")
+                    }
+
+                    for (i in startIndex until parsedSegments.size) {
+                        if (sessionToken.get() != myToken || !isCapturing.get()) break
+                        val seg = parsedSegments[i]
+                        if (!downloadedUrls.contains(seg.url)) {
+                            val localSeq = monotonicSeq++
+                            val segFile = File(timeshiftDir, "seg_${localSeq}.enc")
+
+                            var cdnKeyBytes: ByteArray? = null
+                            var cdnIvBytes: ByteArray? = null
+                            val ki = seg.keyInfo
+                            if (ki != null && ki.method.equals("AES-128", ignoreCase = true) && ki.keyUrl != null) {
+                                cdnKeyBytes = fetchKeyBytes(ki.keyUrl)
+                                cdnIvBytes = if (ki.ivHex != null) hexToBytes(ki.ivHex) else sequenceToIv(seg.remoteSeqForIv)
+                                if (cdnKeyBytes == null || cdnIvBytes == null) {
+                                    Log.w(TAG, "Skipping encrypted segment because key fetch failed")
+                                    continue
+                                }
+                            }
+
+                            val success = downloadAndEncryptSegment(seg.url, segFile, cdnKeyBytes, cdnIvBytes)
+                            if (success && sessionToken.get() == myToken) {
+                                downloadedUrls.add(seg.url)
+                                synchronized(recordedSegments) {
+                                    recordedSegments.add(
+                                        TimeshiftSegment(
+                                            sequenceNumber = localSeq,
+                                            durationSeconds = seg.extinf,
+                                            file = segFile,
+                                            remoteUrl = seg.url
+                                        )
+                                    )
+                                }
+                            } else {
+                                segFile.delete()
+                            }
+                        }
+                    }
+
+                    // Capture matching demuxed audio rendition aligned to the same tail segment count
                     val audioUrl = resolvedAudioUrl
                     if (audioUrl != null && sessionToken.get() == myToken && isCapturing.get()) {
                         audioMonotonicSeq = captureDemuxedAudio(
                             audioUrl = audioUrl,
                             myToken = myToken,
-                            startLocalSeq = audioMonotonicSeq
+                            startLocalSeq = audioMonotonicSeq,
+                            anchorTailCount = if (isFirstAudioPoll) anchoredTailCount else null
                         )
+                        isFirstAudioPoll = false
                     }
 
                     if (sessionToken.get() != myToken) break
@@ -249,7 +300,12 @@ class TimeshiftRecorder(
         }
     }
 
-    private fun captureDemuxedAudio(audioUrl: String, myToken: Long, startLocalSeq: Long): Long {
+    private fun captureDemuxedAudio(
+        audioUrl: String,
+        myToken: Long,
+        startLocalSeq: Long,
+        anchorTailCount: Int? = null
+    ): Long {
         var nextSeq = startLocalSeq
         val manifestText = fetchHttpText(audioUrl) ?: return nextSeq
         if (!manifestText.contains("#EXTM3U")) return nextSeq
@@ -263,11 +319,11 @@ class TimeshiftRecorder(
                 hasSeq = true
             }
         }
+        val entries = mutableListOf<ParsedSegment>()
         var extinf = 4.0
         var keyInfo: HlsKeyInfo? = null
         var idx = 0L
         for (line in lines) {
-            if (sessionToken.get() != myToken || !isCapturing.get()) break
             val t = line.trim()
             when {
                 t.startsWith("#EXT-X-KEY:") -> keyInfo = parseKeyTag(t, audioUrl)
@@ -276,26 +332,37 @@ class TimeshiftRecorder(
                     val segUrl = resolveRelativeUrl(audioUrl, t)
                     val ivSeq = (if (hasSeq) remoteSeq else 0L) + idx
                     idx++
-                    if (!downloadedAudioUrls.contains(segUrl)) {
-                        val localSeq = nextSeq++
-                        val segFile = File(timeshiftDir, "aseg_${localSeq}.enc")
-                        var kBytes: ByteArray? = null
-                        var ivBytes: ByteArray? = null
-                        val ki = keyInfo
-                        if (ki != null && ki.method.equals("AES-128", ignoreCase = true) && ki.keyUrl != null) {
-                            kBytes = fetchKeyBytes(ki.keyUrl)
-                            ivBytes = if (ki.ivHex != null) hexToBytes(ki.ivHex) else sequenceToIv(ivSeq)
-                            if (kBytes == null || ivBytes == null) continue
-                        }
-                        if (downloadAndEncryptSegment(segUrl, segFile, kBytes, ivBytes) && sessionToken.get() == myToken) {
-                            downloadedAudioUrls.add(segUrl)
-                            synchronized(recordedAudioSegments) {
-                                recordedAudioSegments.add(TimeshiftSegment(localSeq, extinf, segFile, segUrl))
-                            }
-                        } else {
-                            segFile.delete()
-                        }
+                    entries.add(ParsedSegment(segUrl, extinf, ivSeq, keyInfo))
+                }
+            }
+        }
+        val startIdx = if (anchorTailCount != null && entries.size > anchorTailCount) {
+            val skip = entries.size - anchorTailCount
+            for (i in 0 until skip) downloadedAudioUrls.add(entries[i].url)
+            skip
+        } else 0
+
+        for (i in startIdx until entries.size) {
+            if (sessionToken.get() != myToken || !isCapturing.get()) break
+            val seg = entries[i]
+            if (!downloadedAudioUrls.contains(seg.url)) {
+                val localSeq = nextSeq++
+                val segFile = File(timeshiftDir, "aseg_${localSeq}.enc")
+                var kBytes: ByteArray? = null
+                var ivBytes: ByteArray? = null
+                val ki = seg.keyInfo
+                if (ki != null && ki.method.equals("AES-128", ignoreCase = true) && ki.keyUrl != null) {
+                    kBytes = fetchKeyBytes(ki.keyUrl)
+                    ivBytes = if (ki.ivHex != null) hexToBytes(ki.ivHex) else sequenceToIv(seg.remoteSeqForIv)
+                    if (kBytes == null || ivBytes == null) continue
+                }
+                if (downloadAndEncryptSegment(seg.url, segFile, kBytes, ivBytes) && sessionToken.get() == myToken) {
+                    downloadedAudioUrls.add(seg.url)
+                    synchronized(recordedAudioSegments) {
+                        recordedAudioSegments.add(TimeshiftSegment(localSeq, seg.extinf, segFile, seg.url))
                     }
+                } else {
+                    segFile.delete()
                 }
             }
         }

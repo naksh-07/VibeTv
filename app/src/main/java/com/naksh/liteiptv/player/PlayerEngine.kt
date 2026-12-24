@@ -1527,15 +1527,22 @@ class PlayerEngine(
 
     fun pausePlayback() {
         pauseTimestampMs = System.currentTimeMillis()
+        // Measure exact offset behind live edge BEFORE pausing so TimeshiftRecorder anchors on the SAME frame!
+        val liveOffsetMs = try {
+            val raw = player.currentLiveOffset
+            if (raw != androidx.media3.common.C.TIME_UNSET && raw >= 0L) raw else 15_000L
+        } catch (_: Exception) {
+            15_000L
+        }
         player.pause()
-        // Automatically start rolling 5-min encrypted timeshift capture on pause
-        // (zero manual Record tap required; auto-cleaned on GO LIVE / channel switch / exit).
+        // Automatically start rolling 15-min encrypted timeshift capture anchored right at this frame
+        // (zero manual Record tap required; auto-cleaned on LIVE / channel switch / exit).
         if (!isPlayingRecording && !isTimeshiftingMode) {
             val activeUrl = player.currentMediaItem?.localConfiguration?.uri?.toString()
                 ?.takeIf { it.startsWith("http") }
                 ?: currentChannel?.streamUrl
             if (!activeUrl.isNullOrBlank() && activeUrl.startsWith("http")) {
-                timeshiftRecorder.startCapture(activeUrl)
+                timeshiftRecorder.startCapture(activeUrl, pauseLiveOffsetMs = liveOffsetMs)
             }
         }
     }
@@ -1558,8 +1565,8 @@ class PlayerEngine(
         }
 
         val pausedDurationMs = System.currentTimeMillis() - pauseTimestampMs
-        if (pausedDurationMs <= 8_000L) {
-            // Very short pause (<= 8s): resume live frame instantly & clean temp capture
+        if (pausedDurationMs <= 15_000L) {
+            // Short pause (<= 15s): resume ExoPlayer's exact paused RAM frame with 0ms reload/jump!
             timeshiftRecorder.stopCapture()
             timeshiftRecorder.clearStorage()
             player.play()
@@ -1567,12 +1574,13 @@ class PlayerEngine(
             return
         }
 
-        // Extended pause (> 8s): if automatic rolling buffer captured segments, play straight from pause point!
+        // Extended pause (> 15s): seamlessly switch to anchored local encrypted buffer at EXACT paused offset!
         if (timeshiftRecorder.hasPlayableBuffer()) {
             try {
                 isTimeshiftingMode = true
                 timeshiftRecorder.isPlaybackActive = true
                 currentSessionId = System.currentTimeMillis()
+                val seekOffsetMs = timeshiftRecorder.resumeSeekOffsetMs.coerceAtLeast(0L)
                 val mediaItem = MediaItem.Builder()
                     .setUri(android.net.Uri.fromFile(timeshiftRecorder.playlistFile))
                     .setMediaId("$currentSessionId:timeshift_${currentChannel?.id ?: 0}")
@@ -1583,9 +1591,8 @@ class PlayerEngine(
                         .setExceedVideoConstraintsIfNecessary(true)
                         .build()
                 }
-                player.setMediaItem(mediaItem)
+                player.setMediaItem(mediaItem, seekOffsetMs)
                 player.prepare()
-                player.seekTo(0L)
                 player.play()
                 val offset = getBehindLiveOffsetSeconds().coerceAtLeast((pausedDurationMs / 1000L).coerceAtLeast(1L))
                 onTimeshiftOffsetChanged?.invoke(offset, true)
@@ -1747,15 +1754,11 @@ class PlayerEngine(
 
 
     fun getBehindLiveOffsetSeconds(): Long {
-
         if (!isTimeshiftingMode) return 0L
-
-        val startMs = timeshiftRecorder.captureStartEpochMs
+        val bufferedSec = timeshiftRecorder.getTotalBufferedDuration()
         val currentPosSec = player.currentPosition.coerceAtLeast(0L) / 1000.0
-        val wallElapsedSec = if (startMs > 0L) (System.currentTimeMillis() - startMs) / 1000.0 else timeshiftRecorder.getTotalBufferedDuration()
-        val bufferedSec = maxOf(wallElapsedSec, timeshiftRecorder.getTotalBufferedDuration())
-        return Math.max(1.0, bufferedSec - currentPosSec).toLong()
-
+        val rawBehind = bufferedSec - currentPosSec
+        return rawBehind.coerceAtLeast(1.0).toLong()
     }
 
 

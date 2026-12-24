@@ -240,13 +240,8 @@ class MobilePlayerActivity : AppCompatActivity() {
                 val elapsedSec = (System.currentTimeMillis() - pauseStartEpoch) / 1000
                 val min = elapsedSec / 60
                 val sec = elapsedSec % 60
-                val bufferedSec = playerEngine.timeshiftRecorder.getTotalBufferedDuration().toInt()
                 timeshiftHudRow.visibility = View.VISIBLE
-                tvTimeshiftOffset.text = if (bufferedSec > 0) {
-                    String.format("PAUSED %02d:%02d · %ds", min, sec, bufferedSec.coerceAtMost(900))
-                } else {
-                    String.format("PAUSED %02d:%02d", min, sec)
-                }
+                tvTimeshiftOffset.text = String.format("PAUSED %02d:%02d", min, sec)
                 sbTimeshiftScrubber?.visibility = View.GONE
                 btnGoLive.visibility = View.VISIBLE
                 btnGoLive.text = "LIVE"
