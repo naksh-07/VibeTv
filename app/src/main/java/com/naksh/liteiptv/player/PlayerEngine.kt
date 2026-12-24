@@ -67,9 +67,9 @@ class PlayerEngine(
 
     val maxBufferMs: Int = 30000,
 
-    val bufferForPlaybackMs: Int = 1200,
+    val bufferForPlaybackMs: Int = 350,
 
-    val bufferForPlaybackAfterRebufferMs: Int = 2000,
+    val bufferForPlaybackAfterRebufferMs: Int = 1200,
 
     maxVideoWidth: Int = 1920,
 
@@ -282,8 +282,30 @@ class PlayerEngine(
             )
             .setTsExtractorMode(TsExtractor.MODE_MULTI_PMT)
 
-        val mediaSourceFactory = DefaultMediaSourceFactory(context, extractorsFactory)
+        // Chunkless HLS preparation skips waiting for full media segments before starting decode (-1.0s to -2.0s startup!)
+        val hlsMediaSourceFactory = androidx.media3.exoplayer.hls.HlsMediaSource.Factory(universalDataSourceFactory)
+            .setAllowChunklessPreparation(true)
+        val fallbackMediaSourceFactory = DefaultMediaSourceFactory(context, extractorsFactory)
             .setDataSourceFactory(universalDataSourceFactory)
+        val smartMediaSourceFactory = object : androidx.media3.exoplayer.source.MediaSource.Factory {
+            override fun setDrmSessionManagerProvider(drmSessionManagerProvider: androidx.media3.exoplayer.drm.DrmSessionManagerProvider) = apply {
+                hlsMediaSourceFactory.setDrmSessionManagerProvider(drmSessionManagerProvider)
+                fallbackMediaSourceFactory.setDrmSessionManagerProvider(drmSessionManagerProvider)
+            }
+            override fun setLoadErrorHandlingPolicy(loadErrorHandlingPolicy: androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy) = apply {
+                hlsMediaSourceFactory.setLoadErrorHandlingPolicy(loadErrorHandlingPolicy)
+                fallbackMediaSourceFactory.setLoadErrorHandlingPolicy(loadErrorHandlingPolicy)
+            }
+            override fun getSupportedTypes(): IntArray = fallbackMediaSourceFactory.supportedTypes
+            override fun createMediaSource(mediaItem: MediaItem): androidx.media3.exoplayer.source.MediaSource {
+                val uriStr = mediaItem.localConfiguration?.uri?.toString().orEmpty().lowercase()
+                val mime = mediaItem.localConfiguration?.mimeType
+                val isHls = mime == androidx.media3.common.MimeTypes.APPLICATION_M3U8 || uriStr.contains(".m3u8") || uriStr.contains("jmp2.uk")
+                return if (isHls) hlsMediaSourceFactory.createMediaSource(mediaItem)
+                else fallbackMediaSourceFactory.createMediaSource(mediaItem)
+            }
+        }
+        val mediaSourceFactory = smartMediaSourceFactory
 
 
 

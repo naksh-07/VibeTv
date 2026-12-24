@@ -211,7 +211,7 @@
     "name": "Epic TV",
     "category": "History & Culture",
     "description": "Raja Rasoi, Tagore Stories, Sanchetna aur Bhartiya Itihas",
-    "streamUrl": "https://jmp2.uk/stvp-IN17000109O",
+    "streamUrl": "https://d1fodel5fjpe8b.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-68r9vf9490xt2/master.m3u8?ads.ads_cdn=cf&ads.afsdk_params=%7BAFSDK_VALUE%7D&ads.app_domain=%7BAPP_DOMAIN%7D&ads.app_name=%7BAPP_NAME%7D&ads.cdn=cf&ads.device_did=%7BPSID%7D&ads.device_dnt=%7BTARGETOPT%7D&ads.privacy_values=%7BPRIVACY_VALUES%7D&ads.private1=%7BPRIVATE1%7D&ads.service_id=IN17000109O&ads.ssai_vendor=SSSLIVE&pb_type=pb-68r9vf9490xt2_cloudfront_mediatailor",
     "logo": "https://dtil.tmsimg.com/assets/GNLZZGG0032DV5H.png?lock=720x540",
     "country": "IN",
     "language": "hin",
@@ -220,21 +220,23 @@
     "source": "samsung_fast",
     "channel_id": "EpicTV.in",
     "tvgId": "EpicTV.in",
-    "backupUrls": [],
+    "backupUrls": [
+      "https://jmp2.uk/stvp-IN17000109O"
+    ],
     "isHealthy": true,
     "rank_score": 95,
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
     "isPriority": true,
     "isHot": true,
-    "stream_preset": "relay_managed"
+    "stream_preset": "elite_fast"
   },
   {
     "id": 2040,
     "name": "DocuBay",
     "category": "Knowledge & Discoveries",
     "description": "World-class premium global documentaries in English & Hindi",
-    "streamUrl": "https://jmp2.uk/stvp-IN8000186A",
+    "streamUrl": "https://cc-mgr91yrk4pehy.akamaized.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-mgr91yrk4pehy/playlist.m3u8?ads.device_did=%7BPSID%7D&ads.device_dnt=%7BTARGETOPT%7D&ads.app_domain=%7BAPP_DOMAIN%7D&ads.app_name=%7BAPP_NAME%7D&ads.ssai_vendor=SSSLIVE&ads.afsdk_params=%7BAFSDK_VALUE%7D&ads.privacy_values=%7BPRIVACY_VALUES%7D&ads.private1=%7BPRIVATE1%7D&ads.service_id=IN8000186A",
     "logo": "https://i.imgur.com/OGyeLLR.png",
     "country": "IN",
     "language": "eng",
@@ -244,21 +246,23 @@
     "channel_id": "DocuBay.in",
     "tvgId": "DocuBayTV.in",
     "is_subtitled_or_dual": false,
-    "backupUrls": [],
+    "backupUrls": [
+      "https://jmp2.uk/stvp-IN8000186A"
+    ],
     "isHealthy": true,
     "rank_score": 93,
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
     "isPriority": true,
     "isSubtitled": false,
-    "stream_preset": "relay_managed"
+    "stream_preset": "elite_fast"
   },
   {
     "id": 1276,
     "name": "Animax FAST",
     "category": "Entertainment",
     "description": "24/7 Premium Anime (Naruto, Demon Slayer, Bleach) with English subtitles",
-    "streamUrl": "https://jmp2.uk/stvp-INBD13000043W",
+    "streamUrl": "https://amg02159-kcglobal-amg02159c1-samsung-in-521.playouts.now.amagi.tv/playlist/amg02159-kcglobal-animax-samsungin/playlist.m3u8?ads.did=%7BPSID%7D&ads.dnt=%7BTARGETOPT%7D&ads.app_domain=%7BAPP_DOMAIN%7D&ads.app_name=%7BAPP_NAME%7D&ads.coppa=0",
     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Animax.png/500px-Animax.png",
     "country": "JP",
     "language": "jpn",
@@ -269,21 +273,23 @@
     "tvgId": "Animax.in",
     "isSubtitled": true,
     "is_subtitled_or_dual": true,
-    "backupUrls": [],
+    "backupUrls": [
+      "https://jmp2.uk/stvp-INBD13000043W"
+    ],
     "isHealthy": true,
     "rank_score": 98,
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
     "isPriority": true,
     "isHot": true,
-    "stream_preset": "relay_managed"
+    "stream_preset": "elite_fast"
   },
   {
     "id": 4609,
     "name": "Red Bull TV",
     "category": "Sports",
     "description": "High-octane action sports, F1, Dakar rally, and stunts",
-    "streamUrl": "https://jmp2.uk/stvp-ATBD1500003ES",
+    "streamUrl": "https://d2wh218z89956x.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-w2lcn2ju6b68e/playlist.m3u8?ads.device_did=%7BPSID%7D&ads.device_dnt=%7BTARGETOPT%7D&ads.app_domain=%7BAPP_DOMAIN%7D&ads.app_name=%7BAPP_NAME%7D&ads.consent=%7BTC_STRING%7D&ads.ssai_vendor=SSSLIVE&ads.privacy_values=%7BPRIVACY_VALUES%7D&ads.private1=%7BPRIVATE1%7D&ads.service_id=ATBD1500003ES",
     "logo": "https://images.pluto.tv/channels/5e7cb84a172a0f0007da69e4/colorLogoPNG.png",
     "country": "AT",
     "language": "eng",
@@ -292,7 +298,9 @@
     "source": "samsung_fast",
     "channel_id": "RedBullTV.at",
     "tvgId": "RedBullTV.at",
-    "backupUrls": [],
+    "backupUrls": [
+      "https://jmp2.uk/stvp-ATBD1500003ES"
+    ],
     "isHealthy": true,
     "rank_score": 97,
     "popularity_tier": "TIER_1_ELITE",
@@ -301,14 +309,14 @@
     "isHot": true,
     "isSubtitled": true,
     "is_subtitled_or_dual": true,
-    "stream_preset": "relay_managed"
+    "stream_preset": "elite_fast"
   },
   {
     "id": 4502,
     "name": "WaterBear",
     "category": "Wildlife & Nature",
     "description": "Award-winning environmental and climate documentaries",
-    "streamUrl": "https://jmp2.uk/stvp-GBBC300003UQ",
+    "streamUrl": "https://amg01415-waterbearnetwor-waterbear-samsunguk-1h0y8.amagi.tv/playlist/amg01415-waterbearnetwor-waterbear-samsunguk/playlist.m3u8?ads.did=%7BPSID%7D&ads.dnt=%7BTARGETOPT%7D&ads.app_domain=%7BAPP_DOMAIN%7D&ads.app_name=%7BAPP_NAME%7D&ads.tc_string=%7BTC_STRING%7D&ads.coppa=0",
     "logo": "https://framerusercontent.com/images/41VQQ7F0fYlp1MX1N4Ixog5QnPI.png",
     "country": "GB",
     "language": "eng",
@@ -317,14 +325,16 @@
     "source": "samsung_fast",
     "channel_id": "WaterBear.gb",
     "tvgId": "WaterBear.gb",
-    "backupUrls": [],
+    "backupUrls": [
+      "https://jmp2.uk/stvp-GBBC300003UQ"
+    ],
     "isHealthy": true,
     "rank_score": 86,
     "popularity_tier": "TIER_2_CURATED",
     "device_target": "mobile",
     "isSubtitled": true,
     "is_subtitled_or_dual": true,
-    "stream_preset": "relay_managed"
+    "stream_preset": "elite_fast"
   },
   {
     "id": 2515,
@@ -356,7 +366,7 @@
     "name": "WildEarth Live",
     "category": "Wildlife & Nature",
     "description": "24/7 Live Safari from the African wilderness",
-    "streamUrl": "https://jmp2.uk/stvp-US3800007CR",
+    "streamUrl": "https://pb-bjbfsuwpuc7cn.akamaized.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-bjbfsuwpuc7cn/WildEarth.m3u8?ads.ads_cdn=ak&ads.afsdk_params=%7BAFSDK_VALUE%7D&ads.app_domain=%7BAPP_DOMAIN%7D&ads.app_name=%7BAPP_NAME%7D&ads.cdn=ak&ads.device_did=%7BPSID%7D&ads.device_dnt=%7BTARGETOPT%7D&ads.privacy_values=%7BPRIVACY_VALUES%7D&ads.private1=%7BPRIVATE1%7D&ads.service_id=US3800007CR&ads.ssai_vendor=SSSLIVE&ads.us_privacy=%7BUS_PRIVACY%7D&pb_type=pb-bjbfsuwpuc7cn_akamai_mediatailor",
     "logo": "https://i.imgur.com/Vhv5gjN.png",
     "country": "US",
     "language": "eng",
@@ -365,20 +375,22 @@
     "source": "samsung_fast",
     "channel_id": "WildEarth.us",
     "tvgId": "WildEarth.us",
-    "backupUrls": [],
+    "backupUrls": [
+      "https://jmp2.uk/stvp-US3800007CR"
+    ],
     "isHealthy": true,
     "rank_score": 93,
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
     "isPriority": true,
-    "stream_preset": "relay_managed"
+    "stream_preset": "elite_fast"
   },
   {
     "id": 3532,
     "name": "Love Nature 4K",
     "category": "Wildlife & Nature",
     "description": "Cinematic wildlife and pristine nature in full UHD / HD",
-    "streamUrl": "https://jmp2.uk/stvp-USBA3400003IP",
+    "streamUrl": "https://pb-ehs1glsha1juy.akamaized.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-ehs1glsha1juy/Love_Nature_4K.m3u8?ads.ads_cdn=ak&ads.afsdk_params=%7BAFSDK_VALUE%7D&ads.app_domain=%7BAPP_DOMAIN%7D&ads.app_name=%7BAPP_NAME%7D&ads.cdn=ak&ads.device_did=%7BPSID%7D&ads.device_dnt=%7BTARGETOPT%7D&ads.privacy_values=%7BPRIVACY_VALUES%7D&ads.private1=%7BPRIVATE1%7D&ads.service_id=USBA3400003IP&ads.ssai_vendor=SSSLIVE&ads.us_privacy=%7BUS_PRIVACY%7D&pb_type=pb-ehs1glsha1juy_akamai_mediatailor",
     "logo": "https://tv.lovenature.com/wp-content/uploads/2024/10/LoveNature2024_Logo_full_colour-copy.png",
     "country": "US",
     "language": "eng",
@@ -387,7 +399,9 @@
     "source": "samsung_fast",
     "channel_id": "LoveNature.us",
     "tvgId": "LoveNature.us",
-    "backupUrls": [],
+    "backupUrls": [
+      "https://jmp2.uk/stvp-USBA3400003IP"
+    ],
     "isHealthy": true,
     "rank_score": 98,
     "popularity_tier": "TIER_1_ELITE",
@@ -396,7 +410,7 @@
     "isHot": true,
     "isSubtitled": true,
     "is_subtitled_or_dual": true,
-    "stream_preset": "relay_managed"
+    "stream_preset": "elite_fast"
   },
   {
     "id": 3050,

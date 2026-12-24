@@ -108,6 +108,12 @@ class MobilePlayerActivity : AppCompatActivity() {
 
     private lateinit var bufferingProgress: ProgressBar
 
+    private lateinit var playerTuningBackdrop: LinearLayout
+
+    private lateinit var ivTuningLogo: ImageView
+
+    private lateinit var tvTuningChannelName: TextView
+
 
 
     // Floating HUD
@@ -369,6 +375,12 @@ class MobilePlayerActivity : AppCompatActivity() {
         gestureOverlay = findViewById(R.id.gestureOverlay)
 
         bufferingProgress = findViewById(R.id.bufferingProgress)
+
+        playerTuningBackdrop = findViewById(R.id.playerTuningBackdrop)
+
+        ivTuningLogo = findViewById(R.id.ivTuningLogo)
+
+        tvTuningChannelName = findViewById(R.id.tvTuningChannelName)
 
 
 
@@ -687,9 +699,9 @@ class MobilePlayerActivity : AppCompatActivity() {
 
             maxBufferMs = 30000,
 
-            bufferForPlaybackMs = 1200,
+            bufferForPlaybackMs = 350,
 
-            bufferForPlaybackAfterRebufferMs = 2000,
+            bufferForPlaybackAfterRebufferMs = 1200,
 
             maxVideoWidth = 1920,
 
@@ -930,6 +942,13 @@ class MobilePlayerActivity : AppCompatActivity() {
 
         playerEngine.player.addListener(object : Player.Listener {
 
+            override fun onRenderedFirstFrame() {
+                playerTuningBackdrop.animate().alpha(0f).setDuration(180L).withEndAction {
+                    playerTuningBackdrop.visibility = View.GONE
+                    playerTuningBackdrop.alpha = 1f
+                }.start()
+            }
+
             override fun onPlaybackStateChanged(playbackState: Int) {
 
                 when (playbackState) {
@@ -1053,6 +1072,7 @@ class MobilePlayerActivity : AppCompatActivity() {
                 hudHandler.removeCallbacks(showBufferingSpinnerRunnable)
                 bufferingProgress.visibility = View.GONE
                 healingHudPill.visibility = View.GONE
+                playerTuningBackdrop.visibility = View.GONE
                 unrecoverableOverlay.visibility = View.VISIBLE
                 tvUnrecoverableTitle.text = "${channel.name} Offline"
                 tvUnrecoverableSub.text = "Broadcast unreachable across direct mirrors & Cloudflare Edge."
@@ -1190,9 +1210,17 @@ class MobilePlayerActivity : AppCompatActivity() {
             ivPlayerChannelLogo.load(logoModel) {
                 crossfade(true)
             }
+            ivTuningLogo.load(logoModel) {
+                crossfade(false)
+            }
         } else {
             ivPlayerChannelLogo.visibility = View.GONE
+            ivTuningLogo.setImageDrawable(HomeChannelAdapter.createMonogram(resources, channel.name, channel.id))
         }
+        tvTuningChannelName.text = channel.name
+        playerTuningBackdrop.animate().cancel()
+        playerTuningBackdrop.alpha = 1f
+        playerTuningBackdrop.visibility = View.VISIBLE
 
 
 
@@ -1505,7 +1533,8 @@ class MobilePlayerActivity : AppCompatActivity() {
             return
         }
 
-        if (player.isPlaying) {
+        // Check playWhenReady so Pause responds instantly even during transient rebuffering
+        if (player.isPlaying || (player.playWhenReady && !isPausedByUser)) {
             isPausedByUser = true
             pauseStartEpoch = System.currentTimeMillis()
             playerEngine.pausePlayback()
