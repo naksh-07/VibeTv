@@ -33,3 +33,4 @@ release/*.xml
 desktop/
 release/VibeTV-PC*
 *.zip
+app/libs/*.aar

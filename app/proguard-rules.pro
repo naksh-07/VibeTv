@@ -6,6 +6,10 @@
     native <methods>;
 }
 
+# sherpa-onnx offline AI captions JNI & Kotlin config classes (mobile flavor)
+-keep class com.k2fsa.sherpa.onnx.** { *; }
+-dontwarn com.k2fsa.sherpa.onnx.**
+
 # Don't warn on optional codecs/extensions
 -dontwarn androidx.media3.**
 -dontwarn org.checkerframework.**

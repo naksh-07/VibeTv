@@ -100,6 +100,12 @@ class MobilePlayerActivity : AppCompatActivity() {
 
     private lateinit var tvSubtitleOverlay: TextView
 
+    // Offline On-Device AI English Live Captions (sherpa-onnx 2.0.4: Zipformer Fast / Parakeet TDT v2 Accents)
+    private lateinit var captionAudioProcessor: com.naksh.liteiptv.mobile.captions.CaptionAudioProcessor
+    private lateinit var captionEngine: com.naksh.liteiptv.mobile.captions.CaptionEngine
+    private var aiCaptionsActive = false
+    private var aiCaptionMode = com.naksh.liteiptv.mobile.captions.CaptionMode.FAST
+
 
 
     private lateinit var playerView: CustomPlayerView
@@ -720,7 +726,67 @@ class MobilePlayerActivity : AppCompatActivity() {
 
 
 
-        // 2. Initialize Mobile-Tuned PlayerEngine with process-wide DVR engine (survives exit/zap!)
+        // 2. Initialize Mobile-Tuned PlayerEngine with process-wide DVR engine + offline AI Caption PCM tap!
+        aiCaptionMode = com.naksh.liteiptv.mobile.captions.CaptionPrefs.getMode(this)
+        aiCaptionsActive = com.naksh.liteiptv.mobile.captions.CaptionPrefs.isEnabled(this)
+        captionEngine = com.naksh.liteiptv.mobile.captions.CaptionEngine(
+            context = this,
+            onCaption = { confirmed, live ->
+                runOnUiThread {
+                    if (isDestroyed || !aiCaptionsActive) return@runOnUiThread
+                    val sb = android.text.SpannableStringBuilder()
+                    if (confirmed.isNotEmpty()) {
+                        val s0 = sb.length
+                        sb.append(confirmed)
+                        sb.setSpan(
+                            android.text.style.ForegroundColorSpan(android.graphics.Color.WHITE),
+                            s0,
+                            sb.length,
+                            android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                        )
+                    }
+                    if (confirmed.isNotEmpty() && live.isNotEmpty()) sb.append(" ")
+                    if (live.isNotEmpty()) {
+                        val s1 = sb.length
+                        sb.append(live)
+                        sb.setSpan(
+                            android.text.style.ForegroundColorSpan(android.graphics.Color.argb(200, 255, 255, 255)),
+                            s1,
+                            sb.length,
+                            android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                        )
+                    }
+                    if (sb.isNotEmpty()) {
+                        tvSubtitleOverlay.text = sb
+                        tvSubtitleOverlay.visibility = View.VISIBLE
+                    }
+                }
+            },
+            onStatus = { statusMsg ->
+                runOnUiThread {
+                    if (isDestroyed) return@runOnUiThread
+                    if (statusMsg != null) {
+                        tvSubtitleOverlay.text = statusMsg
+                        tvSubtitleOverlay.visibility = View.VISIBLE
+                    } else if (tvSubtitleOverlay.text?.contains("Loading") == true) {
+                        tvSubtitleOverlay.visibility = View.GONE
+                    }
+                }
+            },
+            onClear = {
+                runOnUiThread {
+                    if (isDestroyed) return@runOnUiThread
+                    if (aiCaptionsActive) {
+                        tvSubtitleOverlay.visibility = View.GONE
+                        tvSubtitleOverlay.text = ""
+                    }
+                }
+            }
+        )
+        captionAudioProcessor = com.naksh.liteiptv.mobile.captions.CaptionAudioProcessor { pcm ->
+            captionEngine.feedPcm(pcm)
+        }
+
         playerEngine = PlayerEngine(
             context = this,
             minBufferMs = 15000,
@@ -732,8 +798,17 @@ class MobilePlayerActivity : AppCompatActivity() {
             userAgent = com.naksh.liteiptv.data.NetworkConfig.USER_AGENT,
             workerBaseUrl = com.naksh.liteiptv.data.NetworkConfig.getWorkerBaseUrl(this),
             sharedCipherEngine = com.naksh.liteiptv.mobile.dvr.VibeDvrEngine.getCipher(this),
-            sharedDvrManager = com.naksh.liteiptv.mobile.dvr.VibeDvrEngine.getDvrManager(this)
+            sharedDvrManager = com.naksh.liteiptv.mobile.dvr.VibeDvrEngine.getDvrManager(this),
+            extraAudioProcessor = captionAudioProcessor
         )
+
+        if (aiCaptionsActive) {
+            if (captionEngine.start(aiCaptionMode)) {
+                captionAudioProcessor.enabled = true
+            } else {
+                aiCaptionsActive = false
+            }
+        }
 
         sbTimeshiftScrubber = findViewById(R.id.sbTimeshiftScrubber)
         sbTimeshiftScrubber?.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
@@ -1239,6 +1314,7 @@ class MobilePlayerActivity : AppCompatActivity() {
     private fun tuneToChannel(index: Int) {
 
         if (index !in channelList.indices) return
+        if (::captionEngine.isInitialized) captionEngine.clearDisplay()
 
 
 
@@ -1993,32 +2069,76 @@ class MobilePlayerActivity : AppCompatActivity() {
         val options = mutableListOf<Pair<String, Boolean>>()
         val actions = mutableListOf<() -> Unit>()
 
+        // 1. Built-in Offline AI English Captions (sherpa-onnx — works on EVERY channel & DVR!)
+        val hasFast = com.naksh.liteiptv.mobile.captions.CaptionEngine.hasFastModel(this)
+        val hasAccents = com.naksh.liteiptv.mobile.captions.CaptionEngine.hasAccentsModel(this)
+
+        options.add("AI English: Off" to !aiCaptionsActive)
+        actions.add {
+            disableAiCaptions()
+            AppleUi.showBanner(this, "AI English Captions Off")
+        }
+
+        val fastSuffix = if (hasFast) "" else " (Model missing)"
+        options.add("AI English: Live Fast · Zipformer (~250ms)$fastSuffix" to (aiCaptionsActive && aiCaptionMode == com.naksh.liteiptv.mobile.captions.CaptionMode.FAST))
+        actions.add {
+            enableAiCaptions(com.naksh.liteiptv.mobile.captions.CaptionMode.FAST)
+        }
+
+        val accSuffix = if (hasAccents) "" else " (Model missing)"
+        options.add("AI English: Best Accents · Parakeet TDT v2$accSuffix" to (aiCaptionsActive && aiCaptionMode == com.naksh.liteiptv.mobile.captions.CaptionMode.ACCENTS))
+        actions.add {
+            enableAiCaptions(com.naksh.liteiptv.mobile.captions.CaptionMode.ACCENTS)
+        }
+
+        // 2. Embedded broadcast CC tracks (when present in stream)
         if (actualTracks.isNotEmpty()) {
             subtitleTracks.forEach { track ->
-                val title = if (track.trackIndex == -1) "Off (Disable Subtitles)" else "CC: ${track.title}"
-                options.add(title to track.isSelected)
+                val title = if (track.trackIndex == -1) "Embedded CC: Off" else "Embedded CC: ${track.title}"
+                options.add(title to (track.isSelected && !aiCaptionsActive))
                 actions.add {
+                    if (track.trackIndex != -1) disableAiCaptions()
                     playerEngine.selectSubtitleTrack(track)
                     AppleUi.showBanner(this, "Subtitles: ${track.title}")
                 }
             }
-        } else {
-            options.add("No embedded CC in this stream" to false)
-            actions.add {
-                AppleUi.showBanner(this, "Use Android Live Caption below for instant captions.")
-            }
         }
 
-        options.add("How to use Android Live Caption" to false)
+        options.add("Android Live Caption (System)" to false)
         actions.add { launchLiveCaptionSettings() }
 
         showObsidianSelectorSheet(
-            title = "Subtitles & Captions",
+            title = "Subtitles & AI Captions",
             subtitle = channelList.getOrNull(currentIndex)?.name,
             options = options
         ) { idx ->
             actions[idx].invoke()
         }
+    }
+
+    private fun enableAiCaptions(mode: com.naksh.liteiptv.mobile.captions.CaptionMode) {
+        aiCaptionMode = mode
+        com.naksh.liteiptv.mobile.captions.CaptionPrefs.setMode(this, mode)
+        val ok = captionEngine.start(mode)
+        if (ok) {
+            aiCaptionsActive = true
+            captionAudioProcessor.enabled = true
+            com.naksh.liteiptv.mobile.captions.CaptionPrefs.setEnabled(this, true)
+            AppleUi.showBanner(this, "AI English Captions ON (${mode.shortLabel})")
+        } else {
+            aiCaptionsActive = false
+            captionAudioProcessor.enabled = false
+            AppleUi.showBanner(this, "Model not found in Android/data/com.naksh.liteiptv/files/captions")
+        }
+    }
+
+    private fun disableAiCaptions() {
+        aiCaptionsActive = false
+        if (::captionAudioProcessor.isInitialized) captionAudioProcessor.enabled = false
+        if (::captionEngine.isInitialized) captionEngine.stop()
+        com.naksh.liteiptv.mobile.captions.CaptionPrefs.setEnabled(this, false)
+        tvSubtitleOverlay.visibility = View.GONE
+        tvSubtitleOverlay.text = ""
     }
 
 
@@ -2489,6 +2609,8 @@ class MobilePlayerActivity : AppCompatActivity() {
     override fun onDestroy() {
         sleepTimerJob?.cancel()
         sessionBudgetJob?.cancel()
+        if (::captionAudioProcessor.isInitialized) captionAudioProcessor.enabled = false
+        if (::captionEngine.isInitialized) captionEngine.stop()
         super.onDestroy()
 
         // P0-MEM-01: Sever DecorView insets listener to prevent Activity & View hierarchy leak

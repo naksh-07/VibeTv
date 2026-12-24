@@ -11,8 +11,8 @@ android {
         applicationId = "com.naksh.liteiptv"
         minSdk = 26
         targetSdk = 35
-        versionCode = 24
-        versionName = "2.3.0"
+        versionCode = 25
+        versionName = "2.4.0"
     }
 
     flavorDimensions += "device"
@@ -94,6 +94,7 @@ dependencies {
     implementation("io.coil-kt:coil:2.6.0")
     implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
     implementation("androidx.work:work-runtime-ktx:2.9.1")
+    "mobileImplementation"(files("libs/sherpa-onnx-2.0.4.aar"))
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20231013")

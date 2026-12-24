@@ -81,7 +81,9 @@ class PlayerEngine(
 
     sharedCipherEngine: com.naksh.liteiptv.player.crypto.StreamCipherEngine? = null,
 
-    sharedDvrManager: com.naksh.liteiptv.player.timeshift.DvrManager? = null
+    sharedDvrManager: com.naksh.liteiptv.player.timeshift.DvrManager? = null,
+
+    extraAudioProcessor: androidx.media3.common.audio.AudioProcessor? = null
 
 ) {
 
@@ -192,7 +194,21 @@ class PlayerEngine(
 
         // 2. Hardware Decoder Selection with Safe Software Fallback
 
-        val renderersFactory = NextRenderersFactory(context).apply {
+        val renderersFactory = object : NextRenderersFactory(context) {
+            override fun buildAudioSink(
+                context: Context,
+                enableFloatOutput: Boolean,
+                enableAudioTrackPlaybackParams: Boolean
+            ): androidx.media3.exoplayer.audio.AudioSink? {
+                val sinkBuilder = androidx.media3.exoplayer.audio.DefaultAudioSink.Builder(context)
+                    .setEnableFloatOutput(enableFloatOutput)
+                    .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
+                if (extraAudioProcessor != null) {
+                    sinkBuilder.setAudioProcessors(arrayOf(extraAudioProcessor))
+                }
+                return sinkBuilder.build()
+            }
+        }.apply {
 
             setMediaCodecSelector(MediaCodecSelector.DEFAULT)
 
