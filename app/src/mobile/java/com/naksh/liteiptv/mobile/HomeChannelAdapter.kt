@@ -155,7 +155,8 @@ class HomeChannelAdapter(
         val isGeneric = currentTitle.isBlank() ||
             currentTitle.equals("Live Broadcast", ignoreCase = true) ||
             currentTitle.equals("Upcoming Programme", ignoreCase = true) ||
-            currentTitle.equals("Upcoming Program", ignoreCase = true)
+            currentTitle.equals("Upcoming Program", ignoreCase = true) ||
+            currentTitle.equals(channel.name, ignoreCase = true)
         if (currentShow != null && !isGeneric) {
             holder.tvLiveShowTitle.text = currentTitle
             holder.tvLiveShowTitle.visibility = View.VISIBLE

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Whisper-subtle inner halo ring -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#10FFFFFF"
+        android:strokeWidth="1.2"
+        android:pathData="M54,23A31,31 0,1 0,54 85A31,31 0,1 0,54 23Z" />
+    <!-- Soft rounded Broadcast V chevron (optically centered) -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFF7F7FA"
+        android:strokeWidth="9.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M35.5,40.0L54,69.0L72.5,40.0" />
+    <!-- Crisp crimson live broadcast dot nestled cleanly inside the V cradle -->
+    <path
+        android:fillColor="#FFFF375F"
+        android:pathData="M54,34.4a6.1,6.1 0,1 0,0.01 0Z" />
+</vector>

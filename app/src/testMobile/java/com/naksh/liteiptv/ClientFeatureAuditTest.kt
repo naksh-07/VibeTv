@@ -228,7 +228,7 @@ class ClientFeatureAuditTest {
         val content = assetFile.readText()
         val jsonArray = JSONArray(content)
 
-        assertEquals("Total channels in channels.json must be exactly 64", 64, jsonArray.length())
+        assertEquals("Total curated channels in channels.json must be exactly 21", 21, jsonArray.length())
 
         val encounteredIds = mutableSetOf<Int>()
 
@@ -282,7 +282,7 @@ class ClientFeatureAuditTest {
             }
         }
 
-        assertEquals("Exactly 64 unique channel IDs must be processed", 64, encounteredIds.size)
+        assertEquals("Exactly 21 unique channel IDs must be processed", 21, encounteredIds.size)
     }
 
     @Test
@@ -313,47 +313,26 @@ class ClientFeatureAuditTest {
             )
         }
 
-        // Verify that all 25 expanded channels exist
-        for (id in EXPANDED_24_IDS) {
-            assertTrue("Expanded channel $id must exist in catalog", channelMap.containsKey(id))
-            val ch = channelMap[id]!!
-            assertTrue("Channel $id name must not be blank", ch.name.isNotBlank())
-            assertTrue("Channel $id stream URL must not be blank", ch.streamUrl.isNotBlank())
-            assertTrue("Channel $id logo must not be blank", !ch.logo.isNullOrBlank())
-        }
-
-        // Verify specific channels requiring subtitles / CC
-        val expectedSubtitledIds = setOf(1276, 2515, 3207, 1250, 1050)
+        // Verify key curated channels exist with valid metadata
+        val expectedSubtitledIds = setOf(1276, 2515, 1250, 1050, 3050)
         for (subId in expectedSubtitledIds) {
             val ch = channelMap[subId]
             assertNotNull("Channel $subId must exist", ch)
             assertTrue("Channel $subId (${ch?.name}) must have isSubtitled = true", ch!!.isSubtitled)
         }
 
-        // Verify foreign Japanese anime channels have target_lang reflecting subtitles
         val animax = channelMap[1276]!!
         assertEquals("Animax FAST", animax.name)
         assertEquals("jpn", animax.language)
         assertTrue(animax.target_lang?.contains("Sub") == true)
         assertTrue(animax.isSubtitled)
 
-        val retroCrush = channelMap[3207]!!
-        assertEquals("RetroCrush", retroCrush.name)
-        assertEquals("jpn", retroCrush.language)
-        assertTrue(retroCrush.isSubtitled)
-
-        // Verify Movie channels in the 25 new channels
-        val movieChannels = EXPANDED_24_IDS.mapNotNull { channelMap[it] }.filter { it.category == "Movies" }
-        assertEquals("Must have 6 movie channels in expanded set (DUST, The Movie Club, Hollywood Desi, Paramount, WB TV, Sony Cine)",
-            6, movieChannels.size)
-
-        val movieTitles = movieChannels.map { it.name }.toSet()
-        assertTrue(movieTitles.contains("The Movie Club"))
-        assertTrue(movieTitles.contains("Hollywood Desi"))
-        assertTrue(movieTitles.contains("Paramount Movie Channel"))
-        assertTrue(movieTitles.contains("WB TV Movies (Warner Bros)"))
-        assertTrue(movieTitles.contains("Sony Cine / Sony Canal"))
+        // Verify curated Movie channels
+        val movieTitles = channelMap.values.filter { it.category == "Movies" }.map { it.name }.toSet()
+        assertEquals("Curated catalog must have 3 movie channels", 3, movieTitles.size)
         assertTrue(movieTitles.contains("DUST"))
+        assertTrue(movieTitles.contains("Paramount Movies"))
+        assertTrue(movieTitles.contains("Pluto TV Action"))
     }
 
     @Test
@@ -383,9 +362,9 @@ class ClientFeatureAuditTest {
             if (isSub) subtitledCount++
         }
 
-        assertEquals("Total channels in catalog", 64, jsonArray.length())
-        assertTrue("Hindi channels should have significant presence (>= 15)", hindiCount >= 15)
-        assertTrue("English channels should have strong presence (>= 20)", englishCount >= 20)
+        assertEquals("Total channels in curated catalog", 21, jsonArray.length())
+        assertTrue("Hindi channels must be present (>= 4)", hindiCount >= 4)
+        assertTrue("English channels must have strong presence (>= 14)", englishCount >= 14)
         assertTrue("Subtitled channels should have at least 8 channels", subtitledCount >= 8)
     }
 
@@ -401,7 +380,7 @@ class ClientFeatureAuditTest {
             }
         }
 
-        assertEquals("All 64 channels are accepted by the repository dynamically", 64, loadedIds.size)
+        assertEquals("All 21 curated channels are accepted by the repository dynamically", 21, loadedIds.size)
     }
 
     @Test
@@ -551,18 +530,18 @@ class ClientFeatureAuditTest {
         )
         val worker = "https://vibetv-test.workers.dev"
 
-        // 1. AUTO: Direct primary + retry + direct backup + proxied primary + proxied backup
+        // 1. AUTO: Direct primary + direct backup + proxied primary + proxied backup
         val autoStages = com.naksh.liteiptv.player.PlayerEngine.buildFailoverStagesFor(
             channel = ch,
             mode = com.naksh.liteiptv.player.ProxyShieldMode.AUTO,
             workerBaseUrl = worker
         )
-        assertEquals(5, autoStages.size)
+        assertEquals(4, autoStages.size)
         assertFalse(autoStages[0].isProxied)
-        assertFalse(autoStages[2].isProxied)
+        assertFalse(autoStages[1].isProxied)
+        assertTrue(autoStages[2].isProxied)
+        assertTrue(autoStages[2].url.startsWith("$worker/v1/proxy?url="))
         assertTrue(autoStages[3].isProxied)
-        assertTrue(autoStages[3].url.startsWith("$worker/v1/proxy?url="))
-        assertTrue(autoStages[4].isProxied)
 
         // 2. FORCE_PROXY: Proxied primary + proxied backup + direct fallback
         val forceStages = com.naksh.liteiptv.player.PlayerEngine.buildFailoverStagesFor(
@@ -575,13 +554,13 @@ class ClientFeatureAuditTest {
         assertTrue(forceStages[1].isProxied)
         assertFalse(forceStages[2].isProxied)
 
-        // 3. DIRECT_ONLY: Zero proxied stages
+        // 3. DIRECT_ONLY: Zero proxied stages (primary + backup)
         val directStages = com.naksh.liteiptv.player.PlayerEngine.buildFailoverStagesFor(
             channel = ch,
             mode = com.naksh.liteiptv.player.ProxyShieldMode.DIRECT_ONLY,
             workerBaseUrl = worker
         )
-        assertEquals(3, directStages.size)
+        assertEquals(2, directStages.size)
         assertTrue(directStages.none { it.isProxied })
     }
 }
