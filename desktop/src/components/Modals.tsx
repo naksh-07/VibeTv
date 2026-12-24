@@ -124,6 +124,7 @@ export const ShortcutsModal: React.FC<{ onClose: () => void }> = ({ onClose }) =
         [["R"], "Start / Stop & Save recording"],
         [["P"], "Toggle Always-on-Top Mini PiP"],
         [["F"], "Toggle Fullscreen (or double-click)"],
+        [["V"], "Toggle AI English Captions (local)"],
         [["C"], "Open Channel Drawer"],
       ],
     },

@@ -1,8 +1,10 @@
+pub mod captions;
 pub mod dvr;
 pub mod proxy;
 pub mod scheduler;
 pub mod store;
 
+use captions::{CaptionManager, SharedCaptionManager};
 use dvr::{resolve_ffmpeg_path, ActiveDvrStatus, DvrManager};
 use scheduler::SchedulerHandle;
 use store::{AppSettings, AppStore, DvrRecording, ScheduledAlert, ScheduledRecording};
@@ -29,6 +31,7 @@ struct SavedBounds {
 pub struct AppState {
     pub store: Arc<AppStore>,
     pub dvr: Arc<DvrManager>,
+    pub captions: SharedCaptionManager,
     pub proxy_port: u16,
     pub scheduler: SchedulerHandle,
     pub quitting: AtomicBool,
@@ -312,6 +315,27 @@ fn send_toast(app: AppHandle, title: String, body: String) {
 }
 
 #[tauri::command]
+fn is_captions_available() -> bool {
+    CaptionManager::resolve_python_path().is_some()
+}
+
+#[tauri::command]
+async fn start_captions(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    model: Option<String>,
+) -> Result<String, String> {
+    let chosen = model.unwrap_or_else(|| state.store.load_settings().caption_model);
+    state.captions.start(app, chosen).await
+}
+
+#[tauri::command]
+async fn stop_captions(app: AppHandle, state: State<'_, AppState>) -> Result<(), String> {
+    state.captions.stop(Some(&app)).await;
+    Ok(())
+}
+
+#[tauri::command]
 fn toggle_pip(app: AppHandle, state: State<'_, AppState>) -> Result<bool, String> {
     let window = app.get_webview_window("main").ok_or("No main window")?;
     let entering = !state.pip_active.load(Ordering::SeqCst);
@@ -390,10 +414,11 @@ fn toggle_pip(app: AppHandle, state: State<'_, AppState>) -> Result<bool, String
     Ok(entering)
 }
 
-/// Async quit avoids deadlocking/freezing the UI thread during FFmpeg shutdown.
+/// Async quit avoids deadlocking/freezing the UI thread during FFmpeg / caption shutdown.
 #[tauri::command]
 async fn quit_app(app: AppHandle, state: State<'_, AppState>) -> Result<(), String> {
     state.quitting.store(true, Ordering::SeqCst);
+    state.captions.stop(None).await;
     let dvr = state.dvr.clone();
     dvr.stop_timeshift().await;
     if dvr.is_recording().await {
@@ -407,11 +432,13 @@ pub fn run() {
     let store = Arc::new(AppStore::new());
     let ffmpeg_path = resolve_ffmpeg_path();
     let dvr = Arc::new(DvrManager::new(store.clone(), ffmpeg_path.clone()));
+    let captions: SharedCaptionManager = Arc::new(CaptionManager::new());
     dvr.clear_timeshift_dir();
     dvr.run_storage_janitor();
 
     let proxy_port = tauri::async_runtime::block_on(proxy::start_proxy_server(
         store.clone(),
+        captions.clone(),
         ffmpeg_path,
     ))
     .expect("Failed to start VibeTV localhost proxy");
@@ -457,6 +484,7 @@ pub fn run() {
             app.manage(AppState {
                 store: store.clone(),
                 dvr: dvr.clone(),
+                captions: captions.clone(),
                 proxy_port,
                 scheduler: sched,
                 quitting: AtomicBool::new(false),
@@ -509,8 +537,10 @@ pub fn run() {
                         let st = app.state::<AppState>();
                         st.quitting.store(true, Ordering::SeqCst);
                         let dvr = st.dvr.clone();
+                        let caps = st.captions.clone();
                         let app_c = app.clone();
                         tauri::async_runtime::spawn(async move {
+                            caps.stop(None).await;
                             dvr.stop_timeshift().await;
                             if dvr.is_recording().await {
                                 let _ = dvr.stop_recording().await;
@@ -571,6 +601,9 @@ pub fn run() {
             get_ai_cache,
             save_ai_cache,
             send_toast,
+            is_captions_available,
+            start_captions,
+            stop_captions,
             toggle_pip,
             quit_app
         ])

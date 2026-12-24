@@ -841,6 +841,13 @@ export default function App() {
           onOpenChannels={() => setShowChannelsDrawer(true)}
           onOpenShortcuts={() => setShowShortcuts(true)}
           onVolumeChange={(v) => updateSettings((prev) => ({ ...prev, volume: v }))}
+          onCaptionPrefsChange={(enabled, model) =>
+            updateSettings((prev) => ({
+              ...prev,
+              aiCaptionsEnabled: enabled,
+              captionModel: model ?? prev.captionModel ?? "small.en",
+            }))
+          }
           onBanner={showBanner}
           onRecordingEnded={async (rec) => {
             setRecordings(await api.updateRecordingMeta(rec.id, undefined, true));

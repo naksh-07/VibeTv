@@ -50,6 +50,10 @@ pub struct AppSettings {
     pub last_channel_id: Option<i32>,
     #[serde(default = "default_volume")]
     pub volume: f32,
+    #[serde(default)]
+    pub ai_captions_enabled: bool,
+    #[serde(default = "default_caption_model")]
+    pub caption_model: String, // "small.en" | "base.en"
 }
 
 fn default_worker_url() -> String { DEFAULT_WORKER_URL.to_string() }
@@ -59,6 +63,7 @@ fn default_session_budget() -> u32 { 45 }
 fn default_wind_down() -> i32 { 23 }
 fn default_dvr_budget() -> u32 { 10 }
 fn default_volume() -> f32 { 1.0 }
+fn default_caption_model() -> String { "small.en".to_string() }
 
 impl Default for AppSettings {
     fn default() -> Self {
@@ -83,6 +88,8 @@ impl Default for AppSettings {
             dismissed_shows: std::collections::HashMap::new(),
             last_channel_id: None,
             volume: 1.0,
+            ai_captions_enabled: false,
+            caption_model: default_caption_model(),
         }
     }
 }

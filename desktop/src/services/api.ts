@@ -42,6 +42,9 @@ export const api = {
   getAiCache: () => invoke<string | null>("get_ai_cache"),
   saveAiCache: (rawJson: string) => invoke<void>("save_ai_cache", { rawJson }),
   sendToast: (title: string, body: string) => invoke<void>("send_toast", { title, body }),
+  isCaptionsAvailable: () => invoke<boolean>("is_captions_available"),
+  startCaptions: (model?: string) => invoke<string>("start_captions", { model }),
+  stopCaptions: () => invoke<void>("stop_captions"),
   togglePip: () => invoke<boolean>("toggle_pip"),
   quitApp: () => invoke<void>("quit_app"),
 };

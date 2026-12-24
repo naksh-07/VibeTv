@@ -57,6 +57,8 @@ export interface AppSettings {
   dismissedShows: Record<string, number>;
   lastChannelId: number | null;
   volume: number;
+  aiCaptionsEnabled?: boolean;
+  captionModel?: "small.en" | "base.en";
 }
 
 export interface DvrRecording {

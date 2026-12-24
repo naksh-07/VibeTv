@@ -1,9 +1,9 @@
 use axum::{
-    body::Body,
-    extract::{Path as AxumPath, Query, State},
+    body::{Body, Bytes},
+    extract::{DefaultBodyLimit, Path as AxumPath, Query, State},
     http::{header, HeaderMap, HeaderValue, StatusCode},
     response::{IntoResponse, Response},
-    routing::get,
+    routing::{get, post},
     Router,
 };
 use reqwest::dns::{Addrs, Name, Resolve, Resolving};
@@ -21,6 +21,7 @@ use tokio::sync::Semaphore;
 use tokio_util::io::ReaderStream;
 use url::Url;
 
+use crate::captions::SharedCaptionManager;
 use crate::store::{AppStore, USER_AGENT};
 
 const MAX_MANIFEST_BYTES: usize = 4 * 1024 * 1024;
@@ -29,6 +30,7 @@ const MAX_MANIFEST_BYTES: usize = 4 * 1024 * 1024;
 pub struct ProxyState {
     pub client: Client,
     pub store: Arc<AppStore>,
+    pub captions: SharedCaptionManager,
     pub port: u16,
     pub ffmpeg_path: String,
     pub remux_sem: Arc<Semaphore>,
@@ -107,7 +109,7 @@ fn cors_headers(req_headers: &HeaderMap) -> HeaderMap {
     h.insert(header::VARY, HeaderValue::from_static("Origin"));
     h.insert(
         header::ACCESS_CONTROL_ALLOW_METHODS,
-        HeaderValue::from_static("GET, HEAD, OPTIONS"),
+        HeaderValue::from_static("GET, POST, HEAD, OPTIONS"),
     );
     h.insert(
         header::ACCESS_CONTROL_ALLOW_HEADERS,
@@ -634,7 +636,24 @@ async fn handle_dvr(
     (StatusCode::OK, headers, Body::from_stream(ReaderStream::new(file))).into_response()
 }
 
-pub async fn start_proxy_server(store: Arc<AppStore>, ffmpeg_path: String) -> Result<u16, String> {
+async fn handle_captions_pcm(
+    State(state): State<ProxyState>,
+    req_headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    let ch = cors_headers(&req_headers);
+    if body.is_empty() {
+        return (StatusCode::NO_CONTENT, ch).into_response();
+    }
+    let _ = state.captions.push_pcm(body.to_vec()).await;
+    (StatusCode::NO_CONTENT, ch).into_response()
+}
+
+pub async fn start_proxy_server(
+    store: Arc<AppStore>,
+    captions: SharedCaptionManager,
+    ffmpeg_path: String,
+) -> Result<u16, String> {
     let listener = TcpListener::bind(SocketAddr::from(([127, 0, 0, 1], 0)))
         .await
         .map_err(|e| format!("Failed binding localhost proxy: {e}"))?;
@@ -663,6 +682,7 @@ pub async fn start_proxy_server(store: Arc<AppStore>, ffmpeg_path: String) -> Re
     let state = ProxyState {
         client,
         store,
+        captions,
         port,
         ffmpeg_path,
         remux_sem: Arc::new(Semaphore::new(2)),
@@ -674,6 +694,12 @@ pub async fn start_proxy_server(store: Arc<AppStore>, ffmpeg_path: String) -> Re
         .route("/remux", get(handle_remux).options(handle_options))
         .route("/timeshift/:file", get(handle_timeshift).options(handle_options))
         .route("/dvr/:id", get(handle_dvr).options(handle_options))
+        .route(
+            "/captions/pcm",
+            post(handle_captions_pcm)
+                .options(handle_options)
+                .layer(DefaultBodyLimit::max(256 * 1024)),
+        )
         .with_state(state);
 
     tokio::spawn(async move {

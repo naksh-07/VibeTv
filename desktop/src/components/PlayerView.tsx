@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import { listen } from "@tauri-apps/api/event";
 import Hls from "hls.js";
 import type {
   ActiveDvrStatus,
@@ -41,6 +42,7 @@ interface PlayerViewProps {
   onOpenChannels: () => void;
   onOpenShortcuts: () => void;
   onVolumeChange: (v: number) => void;
+  onCaptionPrefsChange: (enabled: boolean, model?: "small.en" | "base.en") => void;
   onBanner: (msg: string, actionLabel?: string, onAction?: () => void) => void;
   onRecordingEnded: (rec: DvrRecording) => void;
   onWatchActiveChange: (watching: boolean) => void;
@@ -68,6 +70,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
   onOpenChannels,
   onOpenShortcuts,
   onVolumeChange,
+  onCaptionPrefsChange,
   onBanner,
   onRecordingEnded,
   onWatchActiveChange,
@@ -108,6 +111,15 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [activeStreamUrl, setActiveStreamUrl] = useState(channel.streamUrl);
   const [feedbackPill, setFeedbackPill] = useState<string | null>(null);
+  const [captionText, setCaptionText] = useState("");
+  const [captionStatus, setCaptionStatus] = useState<"off" | "loading" | "ready" | "error">("off");
+  const [captionError, setCaptionError] = useState<string | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const mediaSourceRef = useRef<MediaElementAudioSourceNode | null>(null);
+  const procNodeRef = useRef<ScriptProcessorNode | null>(null);
+  const pcmAccumRef = useRef<number[]>([]);
+  const aiCaptionsOn = Boolean(settings.aiCaptionsEnabled);
+  const captionModel: "small.en" | "base.en" = settings.captionModel === "base.en" ? "base.en" : "small.en";
 
   const supportsHevc = React.useMemo(() => {
     try {
@@ -167,6 +179,151 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
     },
     [muted, onVolumeChange, showFeedback]
   );
+
+  // Listen to local faster-whisper caption events emitted from Rust
+  useEffect(() => {
+    const unCaption = listen<string>("vibetv://caption", (ev) => {
+      setCaptionText(ev.payload || "");
+      setCaptionStatus("ready");
+    });
+    const unClear = listen<boolean>("vibetv://caption-clear", () => {
+      setCaptionText("");
+    });
+    const unStatus = listen<{ state?: string; message?: string }>("vibetv://caption-status", (ev) => {
+      const p = ev.payload || {};
+      if (p.state === "loading") {
+        setCaptionStatus("loading");
+        setCaptionError(null);
+      } else if (p.state === "ready") {
+        setCaptionStatus("ready");
+        setCaptionError(null);
+      } else if (p.message) {
+        setCaptionStatus("error");
+        setCaptionError(p.message);
+      }
+    });
+    return () => {
+      unCaption.then((f) => f());
+      unClear.then((f) => f());
+      unStatus.then((f) => f());
+    };
+  }, []);
+
+  // Manage local AI caption sidecar + Web Audio 16kHz PCM tap (0% CPU when off!)
+  useEffect(() => {
+    if (!aiCaptionsOn) {
+      setCaptionText("");
+      setCaptionStatus("off");
+      setCaptionError(null);
+      if (procNodeRef.current) {
+        try { procNodeRef.current.disconnect(); } catch {}
+        procNodeRef.current.onaudioprocess = null;
+        procNodeRef.current = null;
+      }
+      pcmAccumRef.current = [];
+      api.stopCaptions().catch(() => {});
+      return;
+    }
+
+    let cancelled = false;
+    setCaptionStatus("loading");
+    setCaptionError(null);
+    setCaptionText("");
+
+    api.startCaptions(captionModel).catch((e: any) => {
+      if (!cancelled) {
+        setCaptionStatus("error");
+        setCaptionError(e?.message || String(e));
+        onBanner(`AI Captions unavailable: ${e?.message || e}`);
+      }
+    });
+
+    const video = videoRef.current;
+    if (video) {
+      try {
+        if (!audioCtxRef.current) {
+          audioCtxRef.current = new window.AudioContext();
+        }
+        const ctx = audioCtxRef.current;
+        if (ctx.state === "suspended") ctx.resume().catch(() => {});
+        if (!mediaSourceRef.current) {
+          mediaSourceRef.current = ctx.createMediaElementSource(video);
+          mediaSourceRef.current.connect(ctx.destination);
+        }
+        if (procNodeRef.current) {
+          try { procNodeRef.current.disconnect(); } catch {}
+          procNodeRef.current.onaudioprocess = null;
+        }
+        const proc = ctx.createScriptProcessor(4096, 1, 1);
+        const ratio = ctx.sampleRate / 16000;
+        const sink = ctx.createGain();
+        sink.gain.value = 0;
+        proc.onaudioprocess = (ev) => {
+          if (cancelled || video.paused) return;
+          const inp = ev.inputBuffer.getChannelData(0);
+          const outLen = Math.floor(inp.length / ratio);
+          const acc = pcmAccumRef.current;
+          for (let i = 0; i < outLen; i++) {
+            const start = Math.floor(i * ratio);
+            const end = Math.min(inp.length, Math.floor((i + 1) * ratio));
+            let sum = 0;
+            for (let j = start; j < end; j++) sum += inp[j];
+            const s = Math.max(-1, Math.min(1, sum / Math.max(1, end - start)));
+            acc.push(s < 0 ? s * 0x8000 : s * 0x7fff);
+          }
+          // Flush ~0.5s (8000 samples = 16 KB) to localhost Axum caption stdin pipe
+          if (acc.length >= 8000) {
+            const i16 = new Int16Array(acc.splice(0, acc.length));
+            fetch(`http://127.0.0.1:${proxyPort}/captions/pcm`, {
+              method: "POST",
+              headers: { "Content-Type": "application/octet-stream" },
+              body: i16.buffer,
+            }).catch(() => {});
+          }
+        };
+        mediaSourceRef.current.connect(proc);
+        proc.connect(sink);
+        sink.connect(ctx.destination);
+        procNodeRef.current = proc;
+      } catch (e: any) {
+        if (!cancelled) {
+          setCaptionStatus("error");
+          setCaptionError(e?.message || "Audio capture failed");
+        }
+      }
+    }
+
+    return () => {
+      cancelled = true;
+      if (procNodeRef.current) {
+        try { procNodeRef.current.disconnect(); } catch {}
+        procNodeRef.current.onaudioprocess = null;
+        procNodeRef.current = null;
+      }
+      pcmAccumRef.current = [];
+    };
+  }, [aiCaptionsOn, captionModel, proxyPort, onBanner]);
+
+  // Clear stale caption text immediately on zap/stop and stop worker on player unmount
+  useEffect(() => {
+    setCaptionText("");
+    pcmAccumRef.current = [];
+  }, [channel.id, recording?.id]);
+
+  useEffect(() => {
+    return () => {
+      if (procNodeRef.current) {
+        try { procNodeRef.current.disconnect(); } catch {}
+        procNodeRef.current = null;
+      }
+      api.stopCaptions().catch(() => {});
+      if (audioCtxRef.current) {
+        audioCtxRef.current.close().catch(() => {});
+        audioCtxRef.current = null;
+        mediaSourceRef.current = null;
+      }
+    };
+  }, []);
 
   // Cleanup timers on unmount
   useEffect(() => {
@@ -574,6 +731,11 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
         onOpenChannels();
       } else if (key === "p") {
         onTogglePip();
+      } else if (key === "v") {
+        const next = !aiCaptionsOn;
+        onCaptionPrefsChange(next);
+        showFeedback(next ? `AI Captions On (${captionModel})` : "AI Captions Off");
+        showHud();
       } else if (e.key === "?") {
         onOpenShortcuts();
       } else if (e.key === "Escape") {
@@ -602,6 +764,9 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
     onOpenChannels,
     onOpenShortcuts,
     onTogglePip,
+    aiCaptionsOn,
+    captionModel,
+    onCaptionPrefsChange,
     onBack,
     isPip,
     isFullscreen,
@@ -636,9 +801,10 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
         showHud();
       }}
     >
-      {/* Video surface with native error failover */}
+      {/* Video surface with CORS-clean Web Audio capture & native error failover */}
       <video
         ref={videoRef}
+        crossOrigin="anonymous"
         className={`w-full h-full bg-black ${ASPECT_MODES[aspectIdx]}`}
         autoPlay
         playsInline
@@ -677,6 +843,31 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
           if (recording) onRecordingEnded(recording);
         }}
       />
+
+      {/* Apple TV+ Cinema Live AI English Subtitle Overlay */}
+      {aiCaptionsOn && (captionText || captionStatus === "loading") && (
+        <div
+          className={`pointer-events-none fixed left-1/2 -translate-x-1/2 z-40 transition-all duration-200 max-w-[82vw] ${
+            isPip ? "bottom-12" : hudVisible ? "bottom-28" : "bottom-9"
+          }`}
+        >
+          <div className="px-4 py-2 rounded-2xl bg-black/72 backdrop-blur-md border border-white/[0.1] shadow-2xl text-center">
+            {captionText ? (
+              <p
+                className={`font-semibold text-white leading-snug tracking-[0.01em] ${
+                  isPip ? "text-[12px]" : "text-[19px]"
+                }`}
+              >
+                {captionText}
+              </p>
+            ) : (
+              <p className="text-[12.5px] font-medium text-white/75">
+                Loading {captionModel} captions…
+              </p>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Buffering indicator */}
       {isBuffering && !failed && (
@@ -1118,14 +1309,63 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
                   </div>
                 )}
 
-                {/* Subtitles Popover */}
+                {/* Subtitles Popover (Embedded + Local AI English Captions) */}
                 {showSubMenu && (
-                  <div className="absolute bottom-12 right-0 w-56 glass-panel rounded-2xl p-2 space-y-1 animate-sheet">
-                    <p className="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-white/60">
-                      Subtitles
+                  <div className="absolute bottom-12 right-0 w-64 glass-panel rounded-2xl p-2.5 space-y-2 animate-sheet">
+                    <div className="space-y-1.5 pb-2 border-b border-white/[0.1]">
+                      <p className="px-2 pt-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-white/60">
+                        AI English Captions (Local)
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = !aiCaptionsOn;
+                          onCaptionPrefsChange(next);
+                          showFeedback(next ? `AI Captions On (${captionModel})` : "AI Captions Off");
+                        }}
+                        className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-semibold transition-colors ${
+                          aiCaptionsOn ? "bg-white text-black" : "bg-white/[0.06] text-white hover:bg-white/[0.12]"
+                        }`}
+                      >
+                        <span>Auto English (V)</span>
+                        <span className="text-[11px] font-bold">
+                          {aiCaptionsOn ? (captionStatus === "loading" ? "Loading…" : "ON") : "OFF"}
+                        </span>
+                      </button>
+                      <div className="flex gap-1.5 px-0.5">
+                        {(
+                          [
+                            ["small.en", "Best Accents"],
+                            ["base.en", "Fastest"],
+                          ] as const
+                        ).map(([m, label]) => (
+                          <button
+                            key={m}
+                            type="button"
+                            onClick={() => {
+                              onCaptionPrefsChange(true, m);
+                              showFeedback(`Caption model: ${m}`);
+                            }}
+                            className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold border transition-colors ${
+                              captionModel === m
+                                ? "bg-white/20 text-white border-white/35"
+                                : "bg-white/[0.04] text-white/65 border-white/[0.08] hover:bg-white/[0.1]"
+                            }`}
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+                      {captionError && (
+                        <p className="px-2 text-[11px] text-accent-live leading-tight">{captionError}</p>
+                      )}
+                    </div>
+
+                    <p className="px-2 text-[10.5px] font-semibold uppercase tracking-wider text-white/60">
+                      Embedded Broadcast
                     </p>
                     {subTracks.length === 0 ? (
-                      <p className="px-3 py-2 text-[12.5px] text-white/60">No subtitles available</p>
+                      <p className="px-2.5 py-1.5 text-[12px] text-white/55">No embedded subtitles</p>
                     ) : (
                       subTracks.map((t) => (
                         <button
