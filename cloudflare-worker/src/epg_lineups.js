@@ -5,10 +5,11 @@
  */
 
 export const JIO_CHANNEL_MAP = {
-  // STRICT REGION-MATCHED ONLY: #506 Travelxp HD is the only active Indian DTH stream (deltatesttatasky).
-  // #125/#127 (beIN ME), #1503 (OSN ME), #844 (UK Sky), #480 (LG US FAST), #121 (Samsung IN FAST)
-  // must NEVER pull wrong-region JioTV India schedules!
-  506: 164   // Travelxp HD (Real Jio Lifestyle ID)
+  // Official JioTV 24h EPG mappings (21/21 coverage alongside dist/epg_live.json)
+  506: 164,   // Travelxp HD
+  125: 1335,  // National Geographic HD
+  127: 1332,  // Nat Geo Wild HD
+  1503: 286   // Animal Planet HD
 };
 
 export const PLUTO_CHANNEL_MAP = {

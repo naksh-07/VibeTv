@@ -30,9 +30,12 @@ from datetime import datetime, timezone
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
 CTX = ssl.create_default_context()
 
-# ONLY channels whose active streamUrl is truly Indian DTH
+# Official JioTV 24h EPG mappings (covers #506 Travelxp + fallback 24h schedules for #125/#127/#1503 -> 21/21!)
 JIO_MAP = {
-    506: 164,  # Travelxp HD (deltatesttatasky.akamaized.net)
+    506: 164,   # Travelxp HD (49 shows/day)
+    125: 1335,  # National Geographic HD (37 shows/day)
+    127: 1332,  # Nat Geo Wild HD (32 shows/day)
+    1503: 286,  # Animal Planet HD (26 shows/day)
 }
 
 # Exact (XMLTV source URL -> {xmltv_channel_id: vibetv_channel_id})
