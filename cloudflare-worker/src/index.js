@@ -105,7 +105,7 @@ async function handleChannels(request, url, env, ctx) {
   const cache = (typeof caches !== "undefined" && caches.default) ? caches.default : null;
   // Versioned cache key busts legacy cache immediately across all edge locations
   const cacheUrl = new URL(url.toString());
-  cacheUrl.searchParams.set("catalog_rev", "fast_elite_curated_v19");
+  cacheUrl.searchParams.set("catalog_rev", "fast_elite_curated_v20");
   const cacheKey = new Request(cacheUrl.toString(), request);
 
   if (cache) {
@@ -249,7 +249,19 @@ export function formatISTTimeString(epochMs) {
  */
 export function generateRollingSchedule(channel, now) {
   const channelId = channel.id;
-  const lineup = CHANNEL_LINEUPS[channelId] || GENRE_LINEUPS[channel.category] || GENRE_LINEUPS["Wildlife & Nature"];
+  const channelLineup = CHANNEL_LINEUPS[channelId];
+  if (!channelLineup) {
+    const slotMs = 30 * 60 * 1000;
+    const slotStart = Math.floor(now / slotMs) * slotMs;
+    const slotEnd = slotStart + slotMs;
+    return {
+      channel_id: channelId,
+      name: cleanChannelName(channel.name),
+      current: { title: "Live Broadcast", start: slotStart, end: slotEnd, progress: 0 },
+      next: { title: "Upcoming Program", start: slotEnd, end: slotEnd + slotMs, start_time_str: formatISTTimeString(slotEnd) }
+    };
+  }
+  const lineup = channelLineup;
 
   let totalMinutes = 0;
   for (const s of lineup) {
@@ -491,14 +503,82 @@ export async function fetchPlutoEpgLive(plutoId, now, timeoutMs = 1200) {
   return null;
 }
 
+export async function fetchGitHubLiveEpg(env, now, timeoutMs = 2500) {
+  const epgUrl = env?.UPSTREAM_EPG_LIVE_URL || "https://raw.githubusercontent.com/naksh-07/VibeTv/vibetv-mobile/dist/epg_live.json";
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const headers = { "User-Agent": DEFAULT_USER_AGENT };
+    if (env?.GITHUB_TOKEN && epgUrl.includes("raw.githubusercontent.com")) {
+      headers["Authorization"] = `Bearer ${env.GITHUB_TOKEN}`;
+    }
+    const resp = await fetch(epgUrl, { headers, signal: controller.signal });
+    clearTimeout(timeoutId);
+    if (!resp.ok) return null;
+    const data = await resp.json();
+    const map = {};
+    const chObj = data?.channels || {};
+    for (const [cid, shows] of Object.entries(chObj)) {
+      if (!Array.isArray(shows) || shows.length === 0) continue;
+      let cur = null;
+      let nxt = null;
+      for (let i = 0; i < shows.length; i++) {
+        const s = shows[i];
+        if (!s?.start || !s?.end || s.end <= s.start) continue;
+        if (now >= s.start && now < s.end) {
+          cur = s;
+          nxt = shows[i + 1] || null;
+          break;
+        } else if (s.start > now && !nxt) {
+          nxt = s;
+        }
+      }
+      if (cur) {
+        const dur = cur.end - cur.start;
+        map[cid] = {
+          current: {
+            title: cur.title || "Live Broadcast",
+            start: cur.start,
+            end: cur.end,
+            progress: dur > 0 ? Math.min(100, Math.max(0, Math.floor(((now - cur.start) / dur) * 100))) : 0
+          },
+          next: nxt ? {
+            title: nxt.title || "Upcoming Program",
+            start: nxt.start,
+            end: nxt.end,
+            start_time_str: formatISTTimeString(nxt.start)
+          } : null
+        };
+      }
+    }
+    return map;
+  } catch (_) {
+    clearTimeout(timeoutId);
+    return null;
+  }
+}
+
 /**
  * Aggregates live schedules across all channels with concurrency limit and fallback
  */
-export async function aggregateAllChannels(channels, now) {
+export async function aggregateAllChannels(channels, now, env = {}) {
   // 1. Prepopulate all channels with deterministic rolling grid
   const scheduleMap = new Map();
   for (const ch of channels) {
     scheduleMap.set(ch.id, generateRollingSchedule(ch, now));
+  }
+
+  // 1b. Overlay authentic synced XMLTV/Jio schedules from dist/epg_live.json (covers Curiosity NOW, Epic TV, PBS, etc.)
+  const ghLiveMap = await fetchGitHubLiveEpg(env, now);
+  if (ghLiveMap) {
+    for (const [cidStr, liveEntry] of Object.entries(ghLiveMap)) {
+      const cid = Number(cidStr);
+      const existing = scheduleMap.get(cid);
+      if (existing && liveEntry?.current) {
+        existing.current = liveEntry.current;
+        if (liveEntry.next) existing.next = liveEntry.next;
+      }
+    }
   }
 
   // 2. Identify candidate live channels (JioTV and Pluto TV)
@@ -714,7 +794,7 @@ export async function handleNowNext(request, url, env, ctx) {
 
     ctx.waitUntil((async () => {
       try {
-        const livePayload = await aggregateAllChannels(channels, now);
+        const livePayload = await aggregateAllChannels(channels, now, env);
         const liveResponse = new Response(JSON.stringify(livePayload), {
           status: 200,
           headers: {
@@ -730,7 +810,7 @@ export async function handleNowNext(request, url, env, ctx) {
     return instantResponse;
   }
 
-  const payload = await aggregateAllChannels(channels, now);
+  const payload = await aggregateAllChannels(channels, now, env);
 
   const response = new Response(JSON.stringify(payload), {
     status: 200,
