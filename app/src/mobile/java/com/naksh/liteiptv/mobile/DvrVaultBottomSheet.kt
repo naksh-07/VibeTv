@@ -105,16 +105,8 @@ class DvrVaultBottomSheet(
 
     override fun onStart() {
         super.onStart()
-        val sheet = findViewById<View>(com.google.android.material.R.id.design_bottom_sheet) ?: return
-        sheet.setBackgroundColor(android.graphics.Color.TRANSPARENT)
-        val behavior = BottomSheetBehavior.from(sheet)
-        val targetHeight = (context.resources.displayMetrics.heightPixels * 0.78).toInt()
-        sheet.layoutParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
-        rvRecordings.layoutParams = rvRecordings.layoutParams.apply {
-            height = (targetHeight - AppleUi.dp(context, 120)).coerceAtLeast(AppleUi.dp(context, 180))
-        }
-        behavior.state = BottomSheetBehavior.STATE_EXPANDED
-        behavior.skipCollapsed = true
+        val sheetRoot = findViewById<View>(R.id.dvrVaultEmptyState)?.parent as? View
+        AppleUi.configureSheet(this, sheetRoot, portraitHeightRatio = null, landscapeHeightRatio = 0.94f)
     }
 
     override fun onDetachedFromWindow() {
@@ -122,7 +114,9 @@ class DvrVaultBottomSheet(
         val idsToCommit = pendingDeleteIds.toList()
         pendingDeleteIds.clear()
         if (idsToCommit.isNotEmpty()) {
-            Thread { idsToCommit.forEach { dvrManager.deleteRecording(it) } }.start()
+            kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
+                idsToCommit.forEach { dvrManager.deleteRecording(it) }
+            }
         }
         scope.cancel()
     }

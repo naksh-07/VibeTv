@@ -456,7 +456,11 @@ export async function fetchGitHubLiveEpg(env, now, timeoutMs = 2500) {
     if (env?.GITHUB_TOKEN && epgUrl.includes("raw.githubusercontent.com")) {
       headers["Authorization"] = `Bearer ${env.GITHUB_TOKEN}`;
     }
-    const resp = await fetch(epgUrl, { headers, signal: controller.signal });
+    let resp = await fetch(epgUrl, { headers, signal: controller.signal });
+    if (!resp.ok && headers["Authorization"]) {
+      const noAuth = { "User-Agent": DEFAULT_USER_AGENT };
+      resp = await fetch(epgUrl, { headers: noAuth, signal: controller.signal });
+    }
     clearTimeout(timeoutId);
     if (!resp.ok) return null;
     const data = await resp.json();
@@ -664,17 +668,24 @@ export async function handleHighlights(request, url, env, ctx) {
     if (env?.GITHUB_TOKEN && highlightsUrl.includes("raw.githubusercontent.com")) {
       headers["Authorization"] = `Bearer ${env.GITHUB_TOKEN}`;
     }
-    const resp = await fetch(highlightsUrl, { headers, signal: controller.signal });
+    let resp = await fetch(highlightsUrl, { headers, signal: controller.signal });
+    if (!resp.ok && headers["Authorization"]) {
+      resp = await fetch(highlightsUrl, { headers: { "User-Agent": DEFAULT_USER_AGENT }, signal: controller.signal });
+    }
     clearTimeout(timeoutId);
     if (resp.ok) {
       const data = await resp.json();
       if (Array.isArray(data?.daily_top_5) && data.daily_top_5.length > 0) {
-        const res = new Response(JSON.stringify(data), {
-          status: 200,
-          headers: { ...CORS_HEADERS, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300, s-maxage=600" }
-        });
-        if (cache && ctx?.waitUntil) ctx.waitUntil(cache.put(cacheKey, res.clone()));
-        return res;
+        const upcoming = data.daily_top_5.filter(item => !item?.end || item.end > nowMs);
+        if (upcoming.length > 0) {
+          const payload = { ...data, daily_top_5: upcoming };
+          const res = new Response(JSON.stringify(payload), {
+            status: 200,
+            headers: { ...CORS_HEADERS, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300, s-maxage=600" }
+          });
+          if (cache && ctx?.waitUntil) ctx.waitUntil(cache.put(cacheKey, res.clone()));
+          return res;
+        }
       }
     }
   } catch (_) {
@@ -777,11 +788,16 @@ export async function handleNowNext(request, url, env, ctx) {
  * Returns complete 24-hour calibrated broadcast programme guide for all channels or requested channel.
  */
 export async function handleCatalogue(request, url, env, ctx) {
+  const cache = (typeof caches !== "undefined" && caches.default) ? caches.default : null;
+  const cacheKey = new Request(url.toString(), request);
+  if (cache) {
+    const cachedResp = await cache.match(cacheKey);
+    if (cachedResp) return cachedResp;
+  }
+
   const now = Date.now();
   const reqChannelId = url.searchParams.get("channel_id") || url.searchParams.get("id");
   const channels = fallbackChannels;
-  const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
-  const istNow = now + IST_OFFSET_MS;
 
   const result = {
     updated_at: now,
@@ -793,19 +809,51 @@ export async function handleCatalogue(request, url, env, ctx) {
     ? channels.filter(c => c.id.toString() === reqChannelId.toString())
     : channels;
 
-  // Also load synced exact-region XMLTV schedules for 24h catalogue view
+  // Load synced exact-region XMLTV schedules (edge-cached 5m, with 4s timeout + fallback without auth header)
   let ghAllShows = {};
+  let ghSource = "none";
+  const epgUrl = env?.UPSTREAM_EPG_LIVE_URL || "https://raw.githubusercontent.com/naksh-07/VibeTv/vibetv-mobile/dist/epg_live.json";
+  const ghCacheKey = new Request("https://vibetv-internal.local/epg_live.json");
   try {
-    const epgUrl = env?.UPSTREAM_EPG_LIVE_URL || "https://raw.githubusercontent.com/naksh-07/VibeTv/vibetv-mobile/dist/epg_live.json";
-    const ghHeaders = { "User-Agent": DEFAULT_USER_AGENT };
-    if (env?.GITHUB_TOKEN && epgUrl.includes("raw.githubusercontent.com")) {
-      ghHeaders["Authorization"] = `Bearer ${env.GITHUB_TOKEN}`;
+    let ghData = null;
+    if (cache) {
+      const cHit = await cache.match(ghCacheKey);
+      if (cHit && cHit.ok) {
+        ghData = await cHit.json();
+        ghSource = "gh_cache";
+      }
     }
-    const ghResp = await fetch(epgUrl, { headers: ghHeaders });
-    if (ghResp.ok) {
-      const ghData = await ghResp.json();
-      ghAllShows = ghData?.channels || {};
+    if (!ghData) {
+      const controller = new AbortController();
+      const tId = setTimeout(() => controller.abort(), 4500);
+      try {
+        const ghHeaders = { "User-Agent": DEFAULT_USER_AGENT };
+        if (env?.GITHUB_TOKEN && epgUrl.includes("raw.githubusercontent.com")) {
+          ghHeaders["Authorization"] = `Bearer ${env.GITHUB_TOKEN}`;
+        }
+        let ghResp = await fetch(epgUrl, { headers: ghHeaders, signal: controller.signal });
+        if (!ghResp.ok && ghHeaders["Authorization"]) {
+          ghResp = await fetch(epgUrl, { headers: { "User-Agent": DEFAULT_USER_AGENT }, signal: controller.signal });
+        }
+        clearTimeout(tId);
+        if (ghResp.ok) {
+          const text = await ghResp.text();
+          ghData = JSON.parse(text);
+          ghSource = "gh_live";
+          if (cache && ctx?.waitUntil) {
+            ctx.waitUntil(cache.put(ghCacheKey, new Response(text, {
+              headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=300" }
+            })));
+          }
+        } else {
+          ghSource = `gh_http_${ghResp.status}`;
+        }
+      } catch (e) {
+        clearTimeout(tId);
+        ghSource = `gh_err`;
+      }
     }
+    ghAllShows = ghData?.channels || {};
   } catch (_) {}
 
   for (const ch of targetChannels) {
@@ -911,14 +959,19 @@ export async function handleCatalogue(request, url, env, ctx) {
     };
   }
 
-  return new Response(JSON.stringify(result), {
+  const finalResp = new Response(JSON.stringify(result), {
     status: 200,
     headers: {
       ...CORS_HEADERS,
       "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "public, max-age=300, s-maxage=600"
+      "Cache-Control": ghSource.startsWith("gh_live") || ghSource === "gh_cache" ? "public, max-age=300, s-maxage=600" : "public, max-age=30, s-maxage=60",
+      "X-VibeTV-EpgSource": ghSource
     }
   });
+  if (cache && ctx?.waitUntil && (ghSource === "gh_live" || ghSource === "gh_cache")) {
+    ctx.waitUntil(cache.put(cacheKey, finalResp.clone()));
+  }
+  return finalResp;
 }
 
 /**

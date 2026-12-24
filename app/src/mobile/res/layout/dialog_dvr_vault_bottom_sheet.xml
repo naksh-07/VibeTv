@@ -88,11 +88,11 @@
             android:textSize="13sp" />
     </LinearLayout>
 
-    <!-- Recordings List (height set dynamically in DvrVaultBottomSheet) -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvDvrRecordings"
         android:layout_width="match_parent"
-        android:layout_height="320dp"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:clipToPadding="false"
         android:overScrollMode="never" />
 

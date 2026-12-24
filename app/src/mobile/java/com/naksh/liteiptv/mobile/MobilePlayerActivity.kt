@@ -430,20 +430,45 @@ class MobilePlayerActivity : AppCompatActivity() {
 
             )
 
-            // Preserve 40dp gradient fade buffer so HUD edges never cut sharply
+            val land = com.naksh.liteiptv.mobile.ui.AppleUi.isLandscape(this)
+            val fadePx = dpToPx(if (land) 18 else 36)
             topControlsHud.setPadding(
                 maxOf(cutoutInsets.left, dpToPx(16)),
-                maxOf(cutoutInsets.top, dpToPx(14)),
+                maxOf(cutoutInsets.top, dpToPx(if (land) 10 else 14)),
                 maxOf(cutoutInsets.right, dpToPx(16)),
-                dpToPx(36)
+                fadePx
             )
 
             bottomControlsHud.setPadding(
                 maxOf(cutoutInsets.left, dpToPx(20)),
-                dpToPx(36),
+                fadePx,
                 maxOf(cutoutInsets.right, dpToPx(20)),
-                maxOf(cutoutInsets.bottom, dpToPx(16))
+                maxOf(cutoutInsets.bottom, dpToPx(if (land) 10 else 16))
             )
+
+            // Keep floating pills & banners safely inside display cutouts and non-overlapping
+            (dvrStatusPill.layoutParams as? android.widget.FrameLayout.LayoutParams)?.let { lp ->
+                lp.topMargin = maxOf(cutoutInsets.top, dpToPx(10)) + dpToPx(if (land) 60 else 72)
+                lp.marginEnd = maxOf(cutoutInsets.right, dpToPx(16))
+                dvrStatusPill.layoutParams = lp
+            }
+            (healingHudPill.layoutParams as? android.widget.FrameLayout.LayoutParams)?.let { lp ->
+                lp.topMargin = maxOf(cutoutInsets.top, dpToPx(10)) + dpToPx(if (land) 60 else 72)
+                lp.marginEnd = maxOf(cutoutInsets.right, dpToPx(16))
+                healingHudPill.layoutParams = lp
+            }
+            (btnUnlockScreen.layoutParams as? android.widget.FrameLayout.LayoutParams)?.let { lp ->
+                lp.bottomMargin = maxOf(cutoutInsets.bottom, dpToPx(16)) + dpToPx(20)
+                btnUnlockScreen.layoutParams = lp
+            }
+            (tvSubtitleOverlay.layoutParams as? android.widget.FrameLayout.LayoutParams)?.let { lp ->
+                lp.bottomMargin = maxOf(cutoutInsets.bottom, dpToPx(12)) + dpToPx(if (land) 72 else 96)
+                tvSubtitleOverlay.layoutParams = lp
+            }
+            (dvrSavedBanner.layoutParams as? android.widget.FrameLayout.LayoutParams)?.let { lp ->
+                lp.bottomMargin = maxOf(cutoutInsets.bottom, dpToPx(12)) + dpToPx(if (land) 120 else 148)
+                dvrSavedBanner.layoutParams = lp
+            }
 
             insets
 
@@ -1705,6 +1730,10 @@ class MobilePlayerActivity : AppCompatActivity() {
 
         }
 
+        com.naksh.liteiptv.mobile.ui.AppleUi.setViewBlur(playerView, 26f)
+        bottomSheet.setOnDismissListener {
+            com.naksh.liteiptv.mobile.ui.AppleUi.setViewBlur(playerView, 0f)
+        }
         bottomSheet.show()
 
     }
@@ -1845,6 +1874,10 @@ class MobilePlayerActivity : AppCompatActivity() {
 
         }
 
+        com.naksh.liteiptv.mobile.ui.AppleUi.setViewBlur(playerView, 26f)
+        sheet.setOnDismissListener {
+            com.naksh.liteiptv.mobile.ui.AppleUi.setViewBlur(playerView, 0f)
+        }
         sheet.show()
 
     }
@@ -1883,6 +1916,10 @@ class MobilePlayerActivity : AppCompatActivity() {
 
         )
 
+        com.naksh.liteiptv.mobile.ui.AppleUi.setViewBlur(playerView, 26f)
+        sheet.setOnDismissListener {
+            com.naksh.liteiptv.mobile.ui.AppleUi.setViewBlur(playerView, 0f)
+        }
         sheet.show()
 
     }
@@ -1928,6 +1965,10 @@ class MobilePlayerActivity : AppCompatActivity() {
                 }
             }
             container.addView(row)
+        }
+        com.naksh.liteiptv.mobile.ui.AppleUi.setViewBlur(playerView, 26f)
+        sheet.setOnDismissListener {
+            com.naksh.liteiptv.mobile.ui.AppleUi.setViewBlur(playerView, 0f)
         }
         sheet.show()
     }
@@ -2215,6 +2256,10 @@ class MobilePlayerActivity : AppCompatActivity() {
         if (!playerEngine.player.isPlaying && !playerEngine.isPlayingRecording && !isPausedByUser && st != androidx.media3.common.Player.STATE_IDLE) {
             playerEngine.player.play()
         }
+        if (!isPausedByUser && !playerEngine.isPlayingRecording) {
+            playerEngine.resumeWatchdog()
+        }
+        startSessionBudgetTimer()
         channelList.getOrNull(currentIndex)?.let { startEpgTicker(it.id) }
 
     }
@@ -2335,13 +2380,11 @@ class MobilePlayerActivity : AppCompatActivity() {
 
     override fun onStop() {
         super.onStop()
-        // Buffer live TV automatically when locking screen / backgrounding without PiP
+        sessionBudgetJob?.cancel()
+        playerEngine.pauseWatchdog()
+        // Zero-waste background: pause cleanly without launching rogue background Timeshift downloads!
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N || !isInPictureInPictureMode) {
-            if (!playerEngine.isPlayingRecording && !isPausedByUser) {
-                playerEngine.pausePlayback()
-            } else {
-                playerEngine.player.pause()
-            }
+            playerEngine.player.pause()
         }
     }
 

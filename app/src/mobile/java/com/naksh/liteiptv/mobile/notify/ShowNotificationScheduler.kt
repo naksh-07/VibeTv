@@ -24,6 +24,8 @@ object ShowNotificationScheduler {
     const val EXTRA_CHANNEL_NAME = "extra_channel_name"
     const val EXTRA_SHOW_TITLE = "extra_show_title"
     const val EXTRA_START_TIME_STR = "extra_start_time_str"
+    const val EXTRA_START_EPOCH = "extra_start_epoch"
+    const val EXTRA_END_EPOCH = "extra_end_epoch"
     const val EXTRA_BADGE_SUMMARY = "extra_badge_summary"
     const val EXTRA_REASON = "extra_reason"
     const val EXTRA_NOTIFICATION_ID = "extra_notification_id"
@@ -98,6 +100,8 @@ object ShowNotificationScheduler {
                 putExtra(EXTRA_CHANNEL_NAME, item.channelName)
                 putExtra(EXTRA_SHOW_TITLE, item.title)
                 putExtra(EXTRA_START_TIME_STR, item.startTimeStr)
+                putExtra(EXTRA_START_EPOCH, item.startEpoch)
+                putExtra(EXTRA_END_EPOCH, item.endEpoch)
                 putExtra(EXTRA_BADGE_SUMMARY, item.badgeSummary)
                 putExtra(EXTRA_REASON, item.reason)
                 putExtra(EXTRA_NOTIFICATION_ID, item.requestCode)

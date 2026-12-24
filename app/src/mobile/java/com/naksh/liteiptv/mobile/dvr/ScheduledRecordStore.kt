@@ -183,8 +183,7 @@ class ScheduledRecordStore(private val context: Context) {
         for (bundle in snapshot) {
             for (slot in bundle.slots) {
                 if (slot.startEpoch <= nowMs + 60_000L) continue
-                val norm = NotificationPrefsManager.normalizeSeriesKey(slot.title)
-                if (autoRecordKeys.any { rule -> norm == rule || (rule.length >= 4 && norm.contains(rule)) }) {
+                if (NotificationPrefsManager.matchesFollowRule(slot.title, autoRecordKeys)) {
                     if (!isSlotScheduled(bundle.channelId, slot.startEpoch)) {
                         scheduleShow(
                             channelId = bundle.channelId,

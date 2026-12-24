@@ -38,6 +38,7 @@ class ChannelBottomSheet(
         super.onCreate(savedInstanceState)
         val view = LayoutInflater.from(context).inflate(R.layout.dialog_channel_bottom_sheet, null)
         setContentView(view)
+        com.naksh.liteiptv.mobile.ui.AppleUi.applySheetInsets(view, 16)
 
         etSearch = view.findViewById(R.id.etSearchChannels)
         rvCategories = view.findViewById(R.id.rvCategories)
@@ -110,15 +111,12 @@ class ChannelBottomSheet(
 
     override fun onStart() {
         super.onStart()
-        val bottomSheet = findViewById<android.view.View>(com.google.android.material.R.id.design_bottom_sheet)
-        bottomSheet?.let { sheet ->
-            val behavior = com.google.android.material.bottomsheet.BottomSheetBehavior.from(sheet)
-            val targetHeight = (context.resources.displayMetrics.heightPixels * 0.80).toInt()
-            sheet.layoutParams.height = targetHeight
-            behavior.peekHeight = targetHeight
-            behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
-            behavior.skipCollapsed = true
-            sheet.requestLayout()
-        }
+        val sheetRoot = findViewById<android.view.View>(R.id.etSearchChannels)?.parent?.parent as? android.view.View
+        com.naksh.liteiptv.mobile.ui.AppleUi.configureSheet(
+            this,
+            sheetRoot,
+            portraitHeightRatio = 0.80f,
+            landscapeHeightRatio = 0.95f
+        )
     }
 }

@@ -12,6 +12,7 @@ data class ScheduledShowAlarm(
     val channelName: String,
     val title: String,
     val startEpoch: Long,
+    val endEpoch: Long = 0L,
     val triggerAtMs: Long,
     val startTimeStr: String,
     val badgeSummary: String,
@@ -26,6 +27,7 @@ object NotificationDeduplicator {
         val channelName: String,
         val title: String,
         val startEpoch: Long,
+        val endEpoch: Long = 0L,
         val startTimeStr: String,
         val tags: LinkedHashSet<String> = linkedSetOf(),
         var reason: String = ""
@@ -47,6 +49,7 @@ object NotificationDeduplicator {
             channelName: String,
             title: String,
             startEpoch: Long,
+            endEpoch: Long = 0L,
             startTimeStr: String,
             tag: String,
             reason: String
@@ -60,6 +63,7 @@ object NotificationDeduplicator {
                     channelName = channelName,
                     title = title,
                     startEpoch = startEpoch,
+                    endEpoch = endEpoch,
                     startTimeStr = startTimeStr,
                     tags = linkedSetOf(tag),
                     reason = reason
@@ -80,6 +84,7 @@ object NotificationDeduplicator {
                     channelName = pick.channelName,
                     title = pick.title,
                     startEpoch = pick.startEpoch,
+                    endEpoch = pick.endEpoch,
                     startTimeStr = pick.startTimeStr,
                     tag = "Top 5",
                     reason = pick.reason
@@ -97,6 +102,7 @@ object NotificationDeduplicator {
                         channelName = pick.channelName,
                         title = pick.title,
                         startEpoch = pick.startEpoch,
+                        endEpoch = pick.endEpoch,
                         startTimeStr = pick.startTimeStr,
                         tag = if (pick.isSignature) "Channel Best" else "Channel Pick",
                         reason = pick.reason
@@ -110,11 +116,7 @@ object NotificationDeduplicator {
             for (bundle in epgSnapshot) {
                 for (slot in bundle.slots) {
                     val slotKey = "${bundle.channelId}_${slot.startEpoch}"
-                    val normTitle = NotificationPrefsManager.normalizeShowKey(slot.title)
-                    val baseSeries = normTitle.substringBefore(":").trim()
-                    val isFollowed = followedShowKeys.any { fw ->
-                        fw.isNotBlank() && (normTitle == fw || (baseSeries.length >= 4 && baseSeries == fw))
-                    }
+                    val isFollowed = NotificationPrefsManager.matchesFollowRule(slot.title, followedShowKeys)
                     val isManual = manualSlotKeys.contains(slotKey)
 
                     if (isFollowed) {
@@ -123,6 +125,7 @@ object NotificationDeduplicator {
                             channelName = bundle.channelName,
                             title = slot.title,
                             startEpoch = slot.startEpoch,
+                            endEpoch = slot.endEpoch,
                             startTimeStr = slot.startTimeStr,
                             tag = "Followed",
                             reason = slot.description.ifBlank { "Followed show airing on ${bundle.channelName}" }
@@ -133,6 +136,7 @@ object NotificationDeduplicator {
                             channelName = bundle.channelName,
                             title = slot.title,
                             startEpoch = slot.startEpoch,
+                            endEpoch = slot.endEpoch,
                             startTimeStr = slot.startTimeStr,
                             tag = "Reminder",
                             reason = slot.description.ifBlank { "Scheduled reminder on ${bundle.channelName}" }

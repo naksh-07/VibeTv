@@ -55,6 +55,14 @@ class EpgCatalogueBottomSheet(
     private var loadJob: Job? = null
     private var cachedCuration: DailyAiCuration? = null
     private lateinit var notifyPrefs: NotificationPrefsManager
+    private var scheduledSlotIds: Set<String> = emptySet()
+
+    private fun refreshScheduledCache() {
+        scheduledSlotIds = com.naksh.liteiptv.mobile.dvr.ScheduledRecordStore(context)
+            .getUpcoming()
+            .map { it.id }
+            .toSet()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -81,6 +89,7 @@ class EpgCatalogueBottomSheet(
         // Setup Shows List
         notifyPrefs = NotificationPrefsManager(context)
         cachedCuration = RecommendationStore(context).loadCuration()
+        refreshScheduledCache()
 
         catalogueAdapter = EpgCatalogueAdapter(
             shows = emptyList(),
@@ -105,26 +114,40 @@ class EpgCatalogueBottomSheet(
                 notifyPrefs.isShowFollowed(show.title)
             },
             isShowScheduled = { show ->
-                com.naksh.liteiptv.mobile.dvr.ScheduledRecordStore(context).isSlotScheduled(selectedChannelId, show.startEpoch)
+                scheduledSlotIds.contains("${selectedChannelId}_${show.startEpoch}")
             },
             onToggleFollowClick = { show ->
                 val nowFollowed = notifyPrefs.toggleFollowShow(show.title)
-                ShowNotificationScheduler.rescheduleAllForToday(context)
+                dialogScope.launch(Dispatchers.IO) {
+                    ShowNotificationScheduler.rescheduleAllForToday(context)
+                }
                 catalogueAdapter.notifyDataSetChanged()
                 val hasPerm = ShowNotificationScheduler.hasNotificationPermission(context)
-                val msg = when {
-                    nowFollowed && hasPerm -> "Following \"${show.title}\" · 5m alert ON"
-                    nowFollowed -> "Following \"${show.title}\" · enable notifications"
-                    else -> "Unfollowed \"${show.title}\""
+                if (nowFollowed && !hasPerm) {
+                    com.naksh.liteiptv.mobile.ui.AppleUi.showBannerInDialog(
+                        this,
+                        "Following \"${show.title}\" · allow notifications for 5m alerts",
+                        actionLabel = "Enable",
+                        durationMs = 4000L
+                    ) {
+                        val intent = android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                            putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
+                        }
+                        context.startActivity(intent)
+                    }
+                } else {
+                    val msg = if (nowFollowed) "Following \"${show.title}\" · 5m alert ON" else "Unfollowed \"${show.title}\""
+                    com.naksh.liteiptv.mobile.ui.AppleUi.showBannerInDialog(this, msg)
                 }
-                com.naksh.liteiptv.mobile.ui.AppleUi.showBannerInDialog(this, msg)
             },
             onToggleScheduleClick = { show ->
                 val ch = allChannels.find { it.id == selectedChannelId }
                 if (ch != null) {
                     val schedStore = com.naksh.liteiptv.mobile.dvr.ScheduledRecordStore(context)
-                    if (schedStore.isSlotScheduled(selectedChannelId, show.startEpoch)) {
-                        schedStore.cancel("${selectedChannelId}_${show.startEpoch}")
+                    val slotKey = "${selectedChannelId}_${show.startEpoch}"
+                    if (scheduledSlotIds.contains(slotKey)) {
+                        schedStore.cancel(slotKey)
+                        refreshScheduledCache()
                         com.naksh.liteiptv.mobile.ui.AppleUi.showBannerInDialog(this, "Auto-record cancelled")
                     } else {
                         schedStore.scheduleShow(
@@ -135,6 +158,7 @@ class EpgCatalogueBottomSheet(
                             endEpoch = show.endEpoch,
                             source = com.naksh.liteiptv.mobile.dvr.ScheduledRecording.SOURCE_MANUAL
                         )
+                        refreshScheduledCache()
                         val exactOk = com.naksh.liteiptv.mobile.dvr.ScheduledRecordStore.canScheduleExactAlarms(context)
                         if (!exactOk) {
                             com.naksh.liteiptv.mobile.ui.AppleUi.showBannerInDialog(
@@ -165,9 +189,11 @@ class EpgCatalogueBottomSheet(
         rvShows.adapter = catalogueAdapter
         rvShows.clipToPadding = false
 
+        val root = findViewById<View>(R.id.tvCatalogueSubtitle)?.parent?.parent?.parent as? View
+        com.naksh.liteiptv.mobile.ui.AppleUi.applySheetInsets(root ?: rvShows, 12)
         ViewCompat.setOnApplyWindowInsetsListener(rvShows) { v, insets ->
-            val navBars = insets.getInsets(WindowInsetsCompat.Type.navigationBars())
-            val extraPadding = (16 * context.resources.displayMetrics.density).toInt()
+            val navBars = insets.getInsets(WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.displayCutout())
+            val extraPadding = (12 * context.resources.displayMetrics.density).toInt()
             v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, navBars.bottom + extraPadding)
             insets
         }
@@ -211,16 +237,13 @@ class EpgCatalogueBottomSheet(
 
     override fun onStart() {
         super.onStart()
-        val bottomSheet = findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
-        bottomSheet?.let { sheet ->
-            val behavior = com.google.android.material.bottomsheet.BottomSheetBehavior.from(sheet)
-            val targetHeight = (context.resources.displayMetrics.heightPixels * 0.85).toInt()
-            sheet.layoutParams.height = targetHeight
-            behavior.peekHeight = targetHeight
-            behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
-            behavior.skipCollapsed = true
-            sheet.requestLayout()
-        }
+        val sheetRoot = findViewById<View>(R.id.tvCatalogueSubtitle)?.parent?.parent?.parent as? View
+        com.naksh.liteiptv.mobile.ui.AppleUi.configureSheet(
+            this,
+            sheetRoot,
+            portraitHeightRatio = 0.85f,
+            landscapeHeightRatio = 0.96f
+        )
     }
 
     override fun onDetachedFromWindow() {

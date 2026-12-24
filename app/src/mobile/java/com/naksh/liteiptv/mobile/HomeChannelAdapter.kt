@@ -165,7 +165,9 @@ class HomeChannelAdapter(
             val nextTitle = nextShow?.title?.trim().orEmpty()
             val hasRealNext = nextTitle.isNotBlank() &&
                 !nextTitle.startsWith("Upcoming Program", ignoreCase = true) &&
-                !nextTitle.equals("Live Broadcast", ignoreCase = true)
+                !nextTitle.equals("Live Broadcast", ignoreCase = true) &&
+                !nextTitle.equals(currentTitle, ignoreCase = true) &&
+                !nextTitle.equals(channel.name, ignoreCase = true)
             if (hasRealNext) {
                 val minsLeft = currentShow.endsInMinutes
                 val prefix = if (minsLeft > 0) "${minsLeft}m left · " else ""

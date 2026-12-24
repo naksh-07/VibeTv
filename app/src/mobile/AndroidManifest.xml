@@ -21,7 +21,8 @@
             android:exported="true"
             android:theme="@style/Theme.VibeTv.Mobile.Light"
             android:launchMode="singleTop"
-            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden"
+            android:windowLayoutInDisplayCutoutMode="shortEdges"
+            android:configChanges="keyboard|keyboardHidden"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -49,6 +50,10 @@
 
         <receiver
             android:name=".mobile.notify.ShowReminderReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".mobile.notify.ShowActionReceiver"
             android:exported="false" />
 
         <receiver

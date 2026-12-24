@@ -8,6 +8,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -46,12 +47,14 @@ data class TimeshiftSegment(
  * - Session-scoped protected eviction & async cleanup off the UI thread
  */
 class TimeshiftRecorder(
-    private val context: Context? = null,
+    context: Context? = null,
     private val cipherEngine: StreamCipherEngine,
     val maxBufferDurationSec: Double = 900.0, // 15-min rolling pause buffer
     private val userAgent: String = NetworkConfig.USER_AGENT,
     customDirectory: File? = null
 ) {
+
+    private val context: Context? = context?.applicationContext
 
     private val TAG = "TimeshiftRecorder"
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
@@ -633,6 +636,12 @@ class TimeshiftRecorder(
         isPlaybackActive = false
         recordJob?.cancel()
         recordJob = null
+    }
+
+    fun release() {
+        stopCapture()
+        clearStorageSync()
+        scope.cancel()
     }
 
     fun clearStorageSync() {

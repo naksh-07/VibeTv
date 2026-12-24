@@ -195,7 +195,9 @@ class SettingsBottomSheet(
             if (isChecked && !ShowNotificationScheduler.hasNotificationPermission(context)) {
                 onRequestNotificationPermission?.invoke()
             }
-            ShowNotificationScheduler.rescheduleAllForToday(context)
+            uiScope?.launch(Dispatchers.IO) {
+                ShowNotificationScheduler.rescheduleAllForToday(context)
+            }
         }
 
         btnManageAlerts.setOnClickListener {
@@ -335,6 +337,16 @@ class SettingsBottomSheet(
             onSaveAndSync()
             dismiss()
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        AppleUi.configureSheet(
+            this,
+            findViewById(R.id.llSettingsRoot),
+            portraitHeightRatio = null,
+            landscapeHeightRatio = 0.95f
+        )
     }
 
     override fun onDetachedFromWindow() {

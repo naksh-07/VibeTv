@@ -84,23 +84,21 @@ class NotificationChannelsBottomSheet(
             com.naksh.liteiptv.mobile.ui.AppleUi.hapticConfirm(it)
             val scheduledCount = ShowNotificationScheduler.rescheduleAllForToday(context)
             onAlertsUpdated()
-            com.naksh.liteiptv.mobile.ui.AppleUi.showBannerInDialog(this, "Scheduled $scheduledCount upcoming alerts")
+            (context as? android.app.Activity)?.let { act ->
+                com.naksh.liteiptv.mobile.ui.AppleUi.showBanner(act, "Scheduled $scheduledCount upcoming alert${if (scheduledCount == 1) "" else "s"}")
+            }
             dismiss()
         }
     }
 
     override fun onStart() {
         super.onStart()
-        val bottomSheet = findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
-        bottomSheet?.let { sheet ->
-            val behavior = com.google.android.material.bottomsheet.BottomSheetBehavior.from(sheet)
-            val targetHeight = (context.resources.displayMetrics.heightPixels * 0.84).toInt()
-            sheet.layoutParams.height = targetHeight
-            behavior.peekHeight = targetHeight
-            behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
-            behavior.skipCollapsed = true
-            sheet.requestLayout()
-        }
+        com.naksh.liteiptv.mobile.ui.AppleUi.configureSheet(
+            this,
+            findViewById(R.id.llNotifySheetRoot),
+            portraitHeightRatio = 0.84f,
+            landscapeHeightRatio = 0.95f
+        )
     }
 
     private fun renderFollowedChips() {

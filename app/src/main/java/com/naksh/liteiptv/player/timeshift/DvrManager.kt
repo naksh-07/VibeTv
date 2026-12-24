@@ -120,7 +120,7 @@ data class DvrRecording(
 
 class DvrManager(
 
-    private val context: Context? = null,
+    context: Context? = null,
 
     private val cipherEngine: StreamCipherEngine,
 
@@ -136,9 +136,11 @@ class DvrManager(
 
     private val TAG = "DvrManager"
 
+    private val appContext: Context? = context?.applicationContext
+
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
-    val vaultDir: File = (customVaultDir ?: File(context?.filesDir ?: File(System.getProperty("java.io.tmpdir", "."), "dvr_vault"), "dvr_vault")).apply { mkdirs() }
+    val vaultDir: File = (customVaultDir ?: File(appContext?.filesDir ?: File(System.getProperty("java.io.tmpdir", "."), "dvr_vault"), "dvr_vault")).apply { mkdirs() }
 
     val registryFile: File = File(vaultDir, "recordings.json")
 
@@ -341,27 +343,23 @@ class DvrManager(
 
 
     /**
-
-     * Starts periodic background janitor to enforce 2-hour TTL and low-storage guards.
-
+     * Smart zero-waste janitor: sleeps until the earliest non-pinned recording expires.
+     * Exits immediately when no expiring recordings exist (ZERO 60s idle CPU wakeups!).
      */
-
     private fun startPeriodicJanitor() {
-
         janitorJob?.cancel()
-
         janitorJob = scope.launch {
-
             while (isActive) {
-
                 purgeExpiredRecordings()
-
-                delay(60_000L) // Check every 60 seconds
-
+                val nextExpiryMs = synchronized(recordingsList) {
+                    recordingsList
+                        .filter { it.retentionMode != DvrRecording.RETENTION_PINNED && it.id != currentActiveRecording?.id }
+                        .minOfOrNull { it.expiryTimestampMs }
+                } ?: break
+                val waitMs = (nextExpiryMs - System.currentTimeMillis()).coerceIn(60_000L, 6L * 3600L * 1000L)
+                delay(waitMs)
             }
-
         }
-
     }
 
 
@@ -516,6 +514,7 @@ class DvrManager(
         activeRecordingJob = scope.launch {
             recordChannelStream(targetUrl, recording, recDir, capSeconds)
         }
+        startPeriodicJanitor()
 
         return recording
     }
@@ -530,6 +529,7 @@ class DvrManager(
                 else -> System.currentTimeMillis() + defaultTtlMillis
             }
             saveRegistry()
+            startPeriodicJanitor()
             return true
         }
     }
@@ -711,8 +711,8 @@ class DvrManager(
                 conn.connectTimeout = 4000
                 conn.readTimeout = 4000
                 conn.setRequestProperty("User-Agent", userAgent)
-                val workerBase = NetworkConfig.getWorkerBaseUrl(context).trimEnd('/')
-                val apiKey = NetworkConfig.getWorkerApiKey(context)
+                val workerBase = NetworkConfig.getWorkerBaseUrl(appContext).trimEnd('/')
+                val apiKey = NetworkConfig.getWorkerApiKey(appContext)
                 if (apiKey.isNotBlank() && workerBase.isNotBlank() && currentUrl.startsWith(workerBase)) {
                     conn.setRequestProperty("X-Vibe-Key", apiKey)
                 }
@@ -768,7 +768,7 @@ class DvrManager(
         var audioSeqNumber = 1000L
         var consecutiveNullManifests = 0
 
-        while (scope.isActive && currentActiveRecording?.id == recording.id) {
+        while (kotlinx.coroutines.currentCoroutineContext()[Job]?.isActive != false && currentActiveRecording?.id == recording.id) {
             try {
                 val manifestText = fetchHttp(resolvedUrl)
                 if (manifestText == null) {
@@ -797,6 +797,8 @@ class DvrManager(
                 }
                 isResolved = true
 
+                // Capture count before loop to avoid rewriting recordings.json on idle ticks
+                val prevSize = segments.size + audioSegments.size
                 var currentExtinf = 4.0
                 var mediaSequence = 0L
                 var currentKeyInfo: HlsKeyInfo? = null
@@ -900,7 +902,9 @@ class DvrManager(
                     onRecordingProgress?.invoke(recording, recording.durationSeconds)
                 }
 
-                saveRegistry()
+                if (segments.size + audioSegments.size != prevSize) {
+                    saveRegistry()
+                }
 
                 // Enforce recording duration cap and low-storage safety guard (500MB)
                 val freeBytes = vaultDir.usableSpace
@@ -978,8 +982,8 @@ class DvrManager(
                 conn.connectTimeout = 6000
                 conn.readTimeout = 12000
                 conn.setRequestProperty("User-Agent", userAgent)
-                val workerBase = NetworkConfig.getWorkerBaseUrl(context).trimEnd('/')
-                val apiKey = NetworkConfig.getWorkerApiKey(context)
+                val workerBase = NetworkConfig.getWorkerBaseUrl(appContext).trimEnd('/')
+                val apiKey = NetworkConfig.getWorkerApiKey(appContext)
                 if (apiKey.isNotBlank() && workerBase.isNotBlank() && currentUrl.startsWith(workerBase)) {
                     conn.setRequestProperty("X-Vibe-Key", apiKey)
                 }
@@ -1042,8 +1046,8 @@ class DvrManager(
                 conn.connectTimeout = 4000
                 conn.readTimeout = 4000
                 conn.setRequestProperty("User-Agent", userAgent)
-                val workerBase = NetworkConfig.getWorkerBaseUrl(context).trimEnd('/')
-                val apiKey = NetworkConfig.getWorkerApiKey(context)
+                val workerBase = NetworkConfig.getWorkerBaseUrl(appContext).trimEnd('/')
+                val apiKey = NetworkConfig.getWorkerApiKey(appContext)
                 if (apiKey.isNotBlank() && workerBase.isNotBlank() && currentUrl.startsWith(workerBase)) {
                     conn.setRequestProperty("X-Vibe-Key", apiKey)
                 }

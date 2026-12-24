@@ -1760,12 +1760,23 @@ class PlayerEngine(
 
 
 
+    fun pauseWatchdog() {
+        watchdogHandler.removeCallbacks(watchdogRunnable)
+    }
+
+    fun resumeWatchdog() {
+        watchdogHandler.removeCallbacks(watchdogRunnable)
+        if (currentChannel != null && !isPlayingRecording) {
+            watchdogHandler.postDelayed(watchdogRunnable, 1000L)
+        }
+    }
+
     fun release() {
         try {
             watchdogHandler.removeCallbacks(watchdogRunnable)
-            timeshiftRecorder.stopCapture()
-            timeshiftRecorder.clearStorage()
+            timeshiftRecorder.release()
             dvrManager.activePlaybackRecordingId = null
+            dvrManager.onRecordingProgress = null
             if (ownsDvrManager) {
                 dvrManager.release()
             }

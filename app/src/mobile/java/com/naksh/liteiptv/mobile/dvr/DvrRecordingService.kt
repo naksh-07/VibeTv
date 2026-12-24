@@ -18,21 +18,31 @@ import androidx.core.content.ContextCompat
 import com.naksh.liteiptv.R
 import com.naksh.liteiptv.data.ChannelRepository
 import com.naksh.liteiptv.mobile.HomeActivity
+import com.naksh.liteiptv.mobile.MobilePlayerActivity
 import com.naksh.liteiptv.player.timeshift.DvrRecording
+import java.util.concurrent.Executors
 
 /**
- * Android 15-compliant Foreground Service for live & scheduled DVR recordings.
- * Keeps recording reliably across Back, channel zapping, and screen-off with a
- * persistent notification + 1-tap Stop action and strict endEpoch auto-stop.
+ * Zero-waste Android 15 Foreground Service for live & scheduled DVR recordings.
+ * - Uses native Android chronometer (ZERO 2s notify() polling wakeups!).
+ * - Splits silent ongoing status channel from default-importance Saved/Failed events channel.
+ * - Owns callbacks safely (clears onDestroy, prevents double-start race).
+ * - Runs catalog/registry disk I/O off the Main thread.
  */
 class DvrRecordingService : Service() {
 
     private val handler = Handler(Looper.getMainLooper())
+    private val ioExecutor = Executors.newSingleThreadExecutor()
     private var wakeLock: PowerManager.WakeLock? = null
     private var activeScheduleId: String? = null
     private var activeTitle: String = "Live Broadcast"
     private var activeChannelName: String = "VibeTV"
     private var autoStopRunnable: Runnable? = null
+
+    private var myFinishedCb: ((DvrRecording) -> Unit)? = null
+    private var myErrorCb: ((DvrRecording, String) -> Unit)? = null
+    @Volatile
+    private var isStoppingForReplacement = false
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -54,79 +64,97 @@ class DvrRecordingService : Service() {
                 val retentionMode = intent.getStringExtra(EXTRA_RETENTION_MODE)
                     ?: DvrRecording.RETENTION_WATCH_LATER
                 val maxDurationSec = intent.getLongExtra(EXTRA_MAX_DURATION_SEC, 7200L).coerceIn(60L, 14400L)
-                activeScheduleId = intent.getStringExtra(EXTRA_SCHEDULE_ID)
+                val newScheduleId = intent.getStringExtra(EXTRA_SCHEDULE_ID)
 
-                val repo = ChannelRepository(this)
-                val channel = repo.loadChannels().find { it.id == channelId }
-                if (channel == null) {
-                    Log.w(TAG, "Cannot start DVR: unknown channel $channelId")
-                    stopSelf()
-                    return START_NOT_STICKY
-                }
-
-                activeChannelName = channel.name
-                activeTitle = showTitle?.takeIf { it.isNotBlank() } ?: channel.name
-
-                val notif = buildRecordingNotification(activeChannelName, activeTitle, 0L)
+                // Promote to foreground immediately (Android 8+/15 requirement)
+                activeTitle = showTitle?.takeIf { it.isNotBlank() } ?: "Preparing..."
+                val initialNotif = buildRecordingNotification("VibeTV", activeTitle, System.currentTimeMillis())
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     startForeground(
                         NOTIF_ID_RECORDING,
-                        notif,
+                        initialNotif,
                         ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
                     )
                 } else {
-                    startForeground(NOTIF_ID_RECORDING, notif)
+                    startForeground(NOTIF_ID_RECORDING, initialNotif)
                 }
 
-                acquireWakeLock(maxDurationSec * 1000L + 60_000L)
+                autoStopRunnable?.let { handler.removeCallbacks(it) }
+                ioExecutor.execute {
+                    val channel = ChannelRepository(applicationContext).loadChannels().find { it.id == channelId }
+                    if (channel == null) {
+                        Log.w(TAG, "Cannot start DVR: unknown channel $channelId")
+                        handler.post { stopForegroundAndSelf() }
+                        return@execute
+                    }
 
-                val dvr = VibeDvrEngine.getDvrManager(this)
-                dvr.onRecordingFinished = { rec ->
-                    handler.post {
-                        activeScheduleId?.let { ScheduledRecordStore(this).markCompleted(it, rec.id) }
-                        if (rec.durationSeconds >= 4L) {
-                            showSavedNotification(rec)
+                    val dvr = VibeDvrEngine.getDvrManager(applicationContext)
+                    // Stop any prior recording BEFORE wiring callbacks for the new one (prevents race kill!)
+                    if (dvr.isRecordingActive()) {
+                        isStoppingForReplacement = true
+                        val prevSched = activeScheduleId
+                        val prevRec = dvr.stopRecording()
+                        if (prevSched != null && prevRec != null) {
+                            ScheduledRecordStore(applicationContext).markCompleted(prevSched, prevRec.id)
                         }
-                        releaseWakeLock()
-                        stopForeground(STOP_FOREGROUND_REMOVE)
-                        stopSelf()
+                        if (prevRec != null && prevRec.durationSeconds >= 4L) {
+                            showSavedNotification(prevRec)
+                        }
+                        isStoppingForReplacement = false
                     }
-                }
-                dvr.onRecordingError = { _, reason ->
+
+                    activeScheduleId = newScheduleId
+                    activeChannelName = channel.name
+                    activeTitle = showTitle?.takeIf { it.isNotBlank() } ?: channel.name
+                    val startedAtMs = System.currentTimeMillis()
+
+                    val finCb: (DvrRecording) -> Unit = { rec ->
+                        if (!isStoppingForReplacement) {
+                            handler.post {
+                                activeScheduleId?.let { ScheduledRecordStore(applicationContext).markCompleted(it, rec.id) }
+                                activeScheduleId = null
+                                if (rec.durationSeconds >= 4L) {
+                                    showSavedNotification(rec)
+                                }
+                                stopForegroundAndSelf()
+                            }
+                        }
+                    }
+                    val errCb: (DvrRecording, String) -> Unit = { rec, reason ->
+                        if (!isStoppingForReplacement) {
+                            handler.post {
+                                activeScheduleId?.let { ScheduledRecordStore(applicationContext).markFailed(it, reason) }
+                                activeScheduleId = null
+                                showFailedNotification(rec.showTitle ?: rec.channelName, reason)
+                                stopForegroundAndSelf()
+                            }
+                        }
+                    }
+                    myFinishedCb = finCb
+                    myErrorCb = errCb
+                    dvr.onRecordingFinished = finCb
+                    dvr.onRecordingError = errCb
+
+                    acquireWakeLock(maxDurationSec * 1000L + 60_000L)
+                    dvr.startRecording(
+                        channel = channel,
+                        overrideStreamUrl = overrideUrl,
+                        showTitle = activeTitle,
+                        retentionMode = retentionMode,
+                        maxDurationSeconds = maxDurationSec
+                    )
+
                     handler.post {
-                        activeScheduleId?.let { ScheduledRecordStore(this).markFailed(it, reason) }
-                        releaseWakeLock()
-                        stopForeground(STOP_FOREGROUND_REMOVE)
-                        stopSelf()
-                    }
-                }
-
-                dvr.startRecording(
-                    channel = channel,
-                    overrideStreamUrl = overrideUrl,
-                    showTitle = activeTitle,
-                    retentionMode = retentionMode,
-                    maxDurationSeconds = maxDurationSec
-                )
-
-                // Poll elapsed duration without overwriting PlayerEngine's UI progress callback
-                val ticker = object : Runnable {
-                    override fun run() {
-                        val active = dvr.getActiveRecording() ?: return
                         val mgr = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
                         mgr.notify(
                             NOTIF_ID_RECORDING,
-                            buildRecordingNotification(active.channelName, active.showTitle ?: active.channelName, active.durationSeconds)
+                            buildRecordingNotification(activeChannelName, activeTitle, startedAtMs)
                         )
-                        handler.postDelayed(this, 2000L)
+                        val stopper = Runnable { stopActiveAndSelf() }
+                        autoStopRunnable = stopper
+                        handler.postDelayed(stopper, maxDurationSec * 1000L)
                     }
                 }
-                handler.postDelayed(ticker, 2000L)
-
-                autoStopRunnable?.let { handler.removeCallbacks(it) }
-                val stopper = Runnable { stopActiveAndSelf() }
-                autoStopRunnable = stopper
-                handler.postDelayed(stopper, maxDurationSec * 1000L)
             }
         }
         return START_NOT_STICKY
@@ -134,6 +162,7 @@ class DvrRecordingService : Service() {
 
     override fun onTimeout(startId: Int, fgsType: Int) {
         Log.w(TAG, "Android 15 FGS dataSync timeout reached — finalizing recording gracefully")
+        showFailedNotification(activeTitle, "Recording stopped at Android time limit; saved progress kept.")
         stopActiveAndSelf()
     }
 
@@ -141,12 +170,17 @@ class DvrRecordingService : Service() {
         autoStopRunnable?.let { handler.removeCallbacks(it) }
         val dvr = VibeDvrEngine.getDvrManager(this)
         if (dvr.isRecordingActive()) {
-            dvr.stopRecording()
+            ioExecutor.execute { dvr.stopRecording() }
         } else {
-            releaseWakeLock()
-            stopForeground(STOP_FOREGROUND_REMOVE)
-            stopSelf()
+            stopForegroundAndSelf()
         }
+    }
+
+    private fun stopForegroundAndSelf() {
+        autoStopRunnable?.let { handler.removeCallbacks(it) }
+        releaseWakeLock()
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
     }
 
     private fun acquireWakeLock(timeoutMs: Long) {
@@ -165,13 +199,18 @@ class DvrRecordingService : Service() {
         wakeLock = null
     }
 
-    private fun buildRecordingNotification(channelName: String, title: String, elapsedSec: Long) =
-        NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_record)
+    private fun buildRecordingNotification(channelName: String, title: String, startedAtMs: Long) =
+        NotificationCompat.Builder(this, CHANNEL_ID_ONGOING)
+            .setSmallIcon(R.drawable.ic_stat_vibetv)
+            .setColor(ContextCompat.getColor(this, R.color.accent_live))
             .setContentTitle("Recording · $channelName")
-            .setContentText("$title · ${formatElapsed(elapsedSec)}")
+            .setContentText(title)
             .setOngoing(true)
+            .setOnlyAlertOnce(true)
             .setSilent(true)
+            .setUsesChronometer(true)
+            .setShowWhen(true)
+            .setWhen(startedAtMs)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setContentIntent(
                 PendingIntent.getActivity(
@@ -203,37 +242,79 @@ class DvrRecordingService : Service() {
             DvrRecording.RETENTION_WATCH_LATER -> "Saved for Watch Later (7d)"
             else -> "Quick save (2h auto-clean)"
         }
-        val notif = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_vault)
+        val playIntent = Intent(this, MobilePlayerActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra(MobilePlayerActivity.EXTRA_CHANNEL_ID, rec.channelId.toIntOrNull() ?: 0)
+            putExtra(MobilePlayerActivity.EXTRA_PLAY_RECORDING_ID, rec.id)
+        }
+        val libIntent = Intent(this, HomeActivity::class.java).apply {
+            putExtra(HomeActivity.EXTRA_OPEN_TAB, HomeActivity.TAB_LIBRARY)
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val nId = (rec.id.hashCode() and 0x7FFFFFFF).coerceAtLeast(100)
+        val notif = NotificationCompat.Builder(this, CHANNEL_ID_EVENTS)
+            .setSmallIcon(R.drawable.ic_stat_vibetv)
+            .setColor(ContextCompat.getColor(this, R.color.accent_green))
             .setContentTitle("Saved: $label")
             .setContentText("${formatElapsed(rec.durationSeconds)} · $retentionText")
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setContentIntent(
-                PendingIntent.getActivity(
-                    this,
-                    rec.id.hashCode(),
-                    Intent(this, HomeActivity::class.java).apply {
-                        putExtra(HomeActivity.EXTRA_OPEN_TAB, HomeActivity.TAB_LIBRARY)
-                        flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                    },
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                )
+                PendingIntent.getActivity(this, nId, playIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            )
+            .addAction(
+                R.drawable.ic_play_arrow,
+                "Watch Now",
+                PendingIntent.getActivity(this, nId + 1, playIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            )
+            .addAction(
+                R.drawable.ic_vault,
+                "Library",
+                PendingIntent.getActivity(this, nId + 2, libIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             )
             .build()
         val mgr = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        mgr.notify((rec.id.hashCode() and 0x7FFFFFFF).coerceAtLeast(100), notif)
+        mgr.notify(nId, notif)
+    }
+
+    private fun showFailedNotification(label: String, reason: String) {
+        val libIntent = Intent(this, HomeActivity::class.java).apply {
+            putExtra(HomeActivity.EXTRA_OPEN_TAB, HomeActivity.TAB_LIBRARY)
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val nId = ((label.hashCode() and 0x3FFFFFFF) + 9200)
+        val notif = NotificationCompat.Builder(this, CHANNEL_ID_EVENTS)
+            .setSmallIcon(R.drawable.ic_stat_vibetv)
+            .setColor(ContextCompat.getColor(this, R.color.accent_live))
+            .setContentTitle("Recording paused: $label")
+            .setContentText(reason)
+            .setAutoCancel(true)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setContentIntent(
+                PendingIntent.getActivity(this, nId, libIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            )
+            .build()
+        val mgr = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        mgr.notify(nId, notif)
     }
 
     override fun onDestroy() {
         autoStopRunnable?.let { handler.removeCallbacks(it) }
+        val dvr = VibeDvrEngine.getDvrManager(this)
+        if (dvr.onRecordingFinished === myFinishedCb) dvr.onRecordingFinished = null
+        if (dvr.onRecordingError === myErrorCb) dvr.onRecordingError = null
+        myFinishedCb = null
+        myErrorCb = null
         releaseWakeLock()
+        ioExecutor.shutdownNow()
         super.onDestroy()
     }
 
     companion object {
         private const val TAG = "DvrRecordingService"
-        const val CHANNEL_ID = "vibetv_dvr_recordings"
+        const val CHANNEL_ID = "vibetv_dvr_recordings" // legacy alias
+        const val CHANNEL_ID_ONGOING = "vibetv_dvr_ongoing"
+        const val CHANNEL_ID_EVENTS = "vibetv_dvr_events"
         private const val NOTIF_ID_RECORDING = 9101
         private const val NOTIF_ID_STOP_ACTION = 9102
 
@@ -250,15 +331,27 @@ class DvrRecordingService : Service() {
         fun ensureChannel(context: Context) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val mgr = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-                if (mgr.getNotificationChannel(CHANNEL_ID) == null) {
-                    val ch = NotificationChannel(
-                        CHANNEL_ID,
-                        "DVR Recordings & Watch Later",
-                        NotificationManager.IMPORTANCE_LOW
-                    ).apply {
-                        description = "Live recording status and saved Watch Later alerts."
-                    }
-                    mgr.createNotificationChannel(ch)
+                if (mgr.getNotificationChannel(CHANNEL_ID_ONGOING) == null) {
+                    mgr.createNotificationChannel(
+                        NotificationChannel(
+                            CHANNEL_ID_ONGOING,
+                            "Active Recording Status",
+                            NotificationManager.IMPORTANCE_LOW
+                        ).apply {
+                            description = "Silent ongoing indicator with Stop & Save while recording."
+                        }
+                    )
+                }
+                if (mgr.getNotificationChannel(CHANNEL_ID_EVENTS) == null) {
+                    mgr.createNotificationChannel(
+                        NotificationChannel(
+                            CHANNEL_ID_EVENTS,
+                            "Saved & Failed Recordings",
+                            NotificationManager.IMPORTANCE_DEFAULT
+                        ).apply {
+                            description = "Alerts when a Watch Later recording finishes or needs attention."
+                        }
+                    )
                 }
             }
         }
@@ -272,6 +365,7 @@ class DvrRecordingService : Service() {
             maxDurationSec: Long = 7200L,
             scheduleId: String? = null
         ) {
+            ensureChannel(context)
             val intent = Intent(context, DvrRecordingService::class.java).apply {
                 action = ACTION_START
                 putExtra(EXTRA_CHANNEL_ID, channelId)
@@ -285,8 +379,15 @@ class DvrRecordingService : Service() {
         }
 
         fun stop(context: Context) {
-            val intent = Intent(context, DvrRecordingService::class.java).apply { action = ACTION_STOP }
-            context.startService(intent)
+            val dvr = VibeDvrEngine.getDvrManager(context)
+            if (!dvr.isRecordingActive()) return
+            try {
+                val intent = Intent(context, DvrRecordingService::class.java).apply { action = ACTION_STOP }
+                context.startService(intent)
+            } catch (e: Exception) {
+                Log.w(TAG, "Background stopService fallback: ${e.message}")
+                dvr.stopRecording()
+            }
         }
 
         fun formatElapsed(sec: Long): String {

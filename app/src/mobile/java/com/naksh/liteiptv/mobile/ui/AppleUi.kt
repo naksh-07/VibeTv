@@ -2,8 +2,12 @@ package com.naksh.liteiptv.mobile.ui
 
 import android.app.Activity
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.RenderEffect
+import android.graphics.Shader
 import android.graphics.Typeface
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.TypedValue
@@ -11,6 +15,7 @@ import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -24,10 +29,10 @@ import com.naksh.liteiptv.R
 import java.lang.ref.WeakReference
 
 /**
- * Shared Apple HIG UI helpers for VibeTV Mobile:
- * - Translucent floating GlassBanner (replaces raw system Toasts)
- * - Consistent BottomSheetDialog builder (transparent rounded theme + expanded state + insets)
- * - Subtle haptics
+ * Shared Apple Liquid Glass & HIG helpers for VibeTV Mobile:
+ * - True Android 12+ hardware blur-behind (FLAG_BLUR_BEHIND + RenderEffect) with crisp API 26-30 fallback
+ * - Specular frosted glass pills & floating GlassBanner (WeakReference-safe, zero leaks)
+ * - Landscape-aware BottomSheet sizing (maxWidth=640dp, expanded, full cutout/IME insets)
  */
 object AppleUi {
 
@@ -43,12 +48,40 @@ object AppleUi {
         ).toInt()
     }
 
+    fun isLandscape(context: Context): Boolean {
+        return context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    }
+
+    fun supportsRealBlur(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false
+        return try {
+            val wm = context.getSystemService(Context.WINDOW_SERVICE) as? WindowManager
+            wm?.isCrossWindowBlurEnabled == true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    /**
+     * Applies or clears GPU RenderEffect blur on a target view (e.g., TextureView video surface behind modal sheets).
+     */
+    fun setViewBlur(view: View?, radiusPx: Float) {
+        if (view == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        try {
+            if (radiusPx > 0.5f) {
+                view.setRenderEffect(RenderEffect.createBlurEffect(radiusPx, radiusPx, Shader.TileMode.CLAMP))
+            } else {
+                view.setRenderEffect(null)
+            }
+        } catch (_: Exception) {}
+    }
+
     fun hapticTap(view: View?) {
         view?.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
     }
 
     fun hapticConfirm(view: View?) {
-        val flag = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+        val flag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             HapticFeedbackConstants.CONFIRM
         } else {
             HapticFeedbackConstants.VIRTUAL_KEY
@@ -57,27 +90,75 @@ object AppleUi {
     }
 
     /**
-     * Creates a sleek modal BottomSheetDialog with transparent rounded backdrop,
-     * proper dim scrim, status-bar visibility, and full expansion in landscape/portrait.
+     * Creates a sleek modal BottomSheetDialog with frosted glass blur-behind (API 31+),
+     * expanded state, and landscape max-width constraint.
      */
     fun createSheet(context: Context): BottomSheetDialog {
         val dialog = BottomSheetDialog(context, R.style.Theme_VibeTv_Mobile_BottomSheet)
         dialog.setOnShowListener { d ->
-            val sheet = (d as? BottomSheetDialog)
-                ?.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
-            if (sheet != null) {
-                sheet.setBackgroundColor(Color.TRANSPARENT)
-                val behavior = BottomSheetBehavior.from(sheet)
-                behavior.skipCollapsed = true
-                behavior.state = BottomSheetBehavior.STATE_EXPANDED
-                behavior.isDraggable = true
-            }
+            (d as? BottomSheetDialog)?.let { configureSheet(it, null) }
         }
         return dialog
     }
 
     /**
-     * Applies Android 15 navigation bar & IME bottom insets cleanly onto a BottomSheet root.
+     * Configures any BottomSheetDialog for Apple-grade frosted blur-behind, full expansion,
+     * landscape height ratio, and centered maxWidth (640dp) on wide/landscape displays.
+     */
+    fun configureSheet(
+        dialog: BottomSheetDialog,
+        sheetContentRoot: View? = null,
+        portraitHeightRatio: Float? = null,
+        landscapeHeightRatio: Float? = 0.95f
+    ) {
+        val ctx = dialog.context
+        val realBlur = supportsRealBlur(ctx)
+
+        dialog.window?.let { win ->
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && realBlur) {
+                try {
+                    win.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+                    val lp = win.attributes
+                    lp.blurBehindRadius = dp(ctx, 26)
+                    win.attributes = lp
+                    win.setBackgroundBlurRadius(dp(ctx, 22))
+                    win.setDimAmount(0.45f)
+                } catch (_: Exception) {}
+            } else {
+                win.setDimAmount(0.62f)
+            }
+        }
+
+        if (sheetContentRoot != null && realBlur) {
+            sheetContentRoot.setBackgroundResource(R.drawable.bg_bottom_sheet_blur)
+        }
+
+        val sheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet) ?: return
+        sheet.setBackgroundColor(Color.TRANSPARENT)
+        val behavior = BottomSheetBehavior.from(sheet)
+        val land = isLandscape(ctx)
+
+        if (ctx.resources.configuration.screenWidthDp >= 600 || land) {
+            behavior.maxWidth = dp(ctx, 640)
+        }
+
+        val ratio = if (land) landscapeHeightRatio else portraitHeightRatio
+        if (ratio != null) {
+            val targetH = (ctx.resources.displayMetrics.heightPixels * ratio).toInt()
+            sheet.layoutParams.height = targetH
+            behavior.peekHeight = targetH
+        } else {
+            sheet.layoutParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
+        }
+
+        behavior.skipCollapsed = true
+        behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        behavior.isDraggable = true
+        sheet.requestLayout()
+    }
+
+    /**
+     * Applies Android 15 system bar, display cutout (left/right in landscape!), and IME bottom insets cleanly.
      */
     fun applySheetInsets(rootView: View, baseBottomDp: Int = 20) {
         val baseBottomPx = dp(rootView.context, baseBottomDp)
@@ -85,17 +166,17 @@ object AppleUi {
         val baseTop = rootView.paddingTop
         val baseRight = rootView.paddingRight
         ViewCompat.setOnApplyWindowInsetsListener(rootView) { v, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.ime())
-            v.setPadding(baseLeft, baseTop, baseRight, baseBottomPx + bars.bottom)
+            val sys = insets.getInsets(
+                WindowInsetsCompat.Type.navigationBars() or
+                    WindowInsetsCompat.Type.displayCutout() or
+                    WindowInsetsCompat.Type.ime()
+            )
+            v.setPadding(baseLeft + sys.left, baseTop, baseRight + sys.right, baseBottomPx + sys.bottom)
             insets
         }
         ViewCompat.requestApplyInsets(rootView)
     }
 
-    /**
-     * Shows an iOS-style floating glass capsule banner inside the Activity window (or dialog).
-     * Automatically replaces any prior banner and supports an optional action (e.g. "Undo", "Vault").
-     */
     fun showBanner(
         activity: Activity?,
         message: String,
@@ -184,13 +265,15 @@ object AppleUi {
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.TOP or Gravity.CENTER_HORIZONTAL
             ).apply {
-                marginStart = dp(ctx, 16)
-                marginEnd = dp(ctx, 16)
+                val side = if (isLandscape(ctx)) dp(ctx, 48) else dp(ctx, 16)
+                marginStart = side
+                marginEnd = side
                 topMargin = navTop + dp(ctx, 10)
             }
 
             root.addView(row, lp)
-            activeBannerRef = WeakReference(row)
+            val rowRef = WeakReference<View>(row)
+            activeBannerRef = rowRef
             row.animate()
                 .alpha(1f)
                 .translationY(0f)
@@ -198,13 +281,14 @@ object AppleUi {
                 .setInterpolator(DecelerateInterpolator())
                 .start()
 
-            val hide = Runnable { dismissBanner(row) }
+            val hide = Runnable { rowRef.get()?.let { dismissBanner(it) } }
             dismissRunnable = hide
             mainHandler.postDelayed(hide, durationMs)
         }
     }
 
     private fun dismissBanner(banner: View) {
+        if (!banner.isAttachedToWindow) return
         banner.animate()
             .alpha(0f)
             .translationY(-dp(banner.context, 12).toFloat())

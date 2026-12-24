@@ -173,14 +173,33 @@ class HomeActivity : AppCompatActivity() {
         setupChannelGrid()
         setupListeners()
 
-        // Default to requested tab (e.g. from DVR notification) or Live
-        val openTab = intent?.getIntExtra(EXTRA_OPEN_TAB, TAB_LIVE) ?: TAB_LIVE
+        // Ensure notification channels exist immediately on Android/HyperOS Settings!
+        ShowNotificationScheduler.ensureNotificationChannel(this)
+        DvrRecordingService.ensureChannel(this)
+
+        // Default to requested tab (e.g. from DVR notification) or restored rotation state or Live
+        val openTab = intent?.getIntExtra(EXTRA_OPEN_TAB, -1)?.takeIf { it in TAB_LIVE..TAB_LIBRARY }
+            ?: savedInstanceState?.getInt("active_tab", TAB_LIVE)
+            ?: TAB_LIVE
         switchHomeTab(openTab)
 
         syncEpgData()
         syncChannelsFromCloud(showBanner = false)
         DailyCurationWorker.cancelScheduled(this)
         runCatchUpAiCurationIfNeeded()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt("active_tab", activeTab)
+    }
+
+    private var cachedCuration: com.naksh.liteiptv.mobile.ai.DailyAiCuration? = null
+    private var cachedScheduledIds: Set<String> = emptySet()
+
+    private fun refreshCachedCurationAndSchedules() {
+        cachedCuration = recommendationStore.loadCuration()
+        cachedScheduledIds = scheduledStore.getUpcoming().map { it.id }.toSet()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -235,10 +254,14 @@ class HomeActivity : AppCompatActivity() {
     private fun applyWindowInsets() {
         val rootLayout = findViewById<View>(R.id.llHomeRoot)
         ViewCompat.setOnApplyWindowInsetsListener(rootLayout) { _, insets ->
-            val sys = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-            // Keep OLED black behind 3-button / gesture nav bar so scrolling content never bleeds beneath system buttons.
+            val sys = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or
+                    WindowInsetsCompat.Type.displayCutout() or
+                    WindowInsetsCompat.Type.ime()
+            )
+            // Keep OLED black behind 3-button / gesture nav bar & keyboard so nothing bleeds or hides behind IME.
             rootLayout.setPadding(sys.left, sys.top, sys.right, sys.bottom)
-            val bottomPad = AppleUi.dp(this, 20)
+            val bottomPad = AppleUi.dp(this, 16)
             rvHomeChannels.setPadding(rvHomeChannels.paddingLeft, rvHomeChannels.paddingTop, rvHomeChannels.paddingRight, bottomPad)
             svHomeTop5.setPadding(svHomeTop5.paddingLeft, svHomeTop5.paddingTop, svHomeTop5.paddingRight, bottomPad)
             svHomeLibrary.setPadding(svHomeLibrary.paddingLeft, svHomeLibrary.paddingTop, svHomeLibrary.paddingRight, bottomPad)
@@ -356,6 +379,7 @@ class HomeActivity : AppCompatActivity() {
 
         btnLibraryManageChannels.setOnClickListener {
             AppleUi.hapticTap(it)
+            requestNotificationPermissionIfNeeded()
             NotificationChannelsBottomSheet(this, allChannels) {
                 renderLibraryTab()
             }.show()
@@ -466,7 +490,9 @@ class HomeActivity : AppCompatActivity() {
         }
         withContext(Dispatchers.Main) {
             latestSchedules = map
-            channelAdapter.setSchedules(map)
+            if (activeTab == TAB_LIVE) {
+                channelAdapter.setSchedules(map)
+            }
             updatePickOneLiveCard(map)
         }
     }
@@ -474,8 +500,7 @@ class HomeActivity : AppCompatActivity() {
     private fun updatePickOneLiveCard(schedules: Map<Int, ChannelSchedule>) {
         val nowMs = System.currentTimeMillis()
         val favIds = favoritesManager.getFavoriteIds()
-        val curation = recommendationStore.loadCuration()
-
+        val curation = cachedCuration ?: recommendationStore.loadCuration().also { cachedCuration = it }
         // Prefer a currently-airing AI Top 5 pick, else best live favorite, else first smooth live channel
         val liveTop5 = curation?.dailyTop5?.firstOrNull { nowMs in it.startEpoch..it.endEpoch }
         if (liveTop5 != null) {
@@ -640,7 +665,8 @@ class HomeActivity : AppCompatActivity() {
     }
 
     private fun renderTodayPicksTab() {
-        val curation = recommendationStore.loadCuration()
+        refreshCachedCurationAndSchedules()
+        val curation = cachedCuration
         val hasKey = NetworkConfig.getGeminiApiKey(this).isNotBlank()
         val dismissed = NetworkConfig.getDismissedShowKeys(this)
         val nowMs = System.currentTimeMillis()
@@ -837,6 +863,7 @@ class HomeActivity : AppCompatActivity() {
                 if (channelId > 0) openPlayer(channelId)
             })
             actionsRow.addView(makeActionChip("Save Later", primary = false) {
+                requestNotificationPermissionIfNeeded()
                 val ch = allChannels.find { it.id == channelId }
                 if (ch != null) {
                     val remainingSec = if (endEpoch > nowMs) ((endEpoch - nowMs) / 1000L).coerceIn(60L, 14400L) else 3600L
@@ -856,7 +883,7 @@ class HomeActivity : AppCompatActivity() {
         } else if (isUpcoming) {
             val slotKey = "${channelId}_$startEpoch"
             val isReminded = notifyPrefs.getManualSlotKeys().contains(slotKey)
-            val isScheduled = scheduledStore.isSlotScheduled(channelId, startEpoch)
+            val isScheduled = cachedScheduledIds.contains(slotKey)
 
             actionsRow.addView(makeActionChip(if (isReminded) "Alert On" else "Remind 5m", primary = !isReminded) {
                 requestNotificationPermissionIfNeeded()
@@ -1043,8 +1070,10 @@ class HomeActivity : AppCompatActivity() {
         })
         actions.addView(makeActionChip(if (rec.retentionMode == DvrRecording.RETENTION_PINNED) "Unpin" else "Keep", primary = false) {
             val next = if (rec.retentionMode == DvrRecording.RETENTION_PINNED) DvrRecording.RETENTION_WATCH_LATER else DvrRecording.RETENTION_PINNED
-            dvr.setRetentionMode(rec.id, next)
-            renderLibraryTab()
+            lifecycleScope.launch(Dispatchers.IO) {
+                dvr.setRetentionMode(rec.id, next)
+                withContext(Dispatchers.Main) { renderLibraryTab() }
+            }
         })
         actions.addView(makeActionChip("Delete", primary = false) {
             pendingDeleteIds.add(rec.id)
@@ -1179,11 +1208,19 @@ class HomeActivity : AppCompatActivity() {
                     connectTimeout = 8000; readTimeout = 8000
                     setRequestProperty("User-Agent", NetworkConfig.USER_AGENT)
                 }
-                if (conn.responseCode == 200) {
-                    val arr = org.json.JSONObject(conn.inputStream.bufferedReader().readText()).optJSONArray("daily_top_5")
-                    if (arr != null) for (i in 0 until arr.length()) picks.add(arr.getJSONObject(i))
+                try {
+                    if (conn.responseCode == 200) {
+                        val arr = org.json.JSONObject(conn.inputStream.bufferedReader().readText()).optJSONArray("daily_top_5")
+                        val nowMs = System.currentTimeMillis()
+                        if (arr != null) for (i in 0 until arr.length()) {
+                            val item = arr.getJSONObject(i)
+                            val end = item.optLong("end", 0L)
+                            if (end == 0L || end > nowMs) picks.add(item)
+                        }
+                    }
+                } finally {
+                    conn.disconnect()
                 }
-                conn.disconnect()
             } catch (_: Exception) {}
             withContext(Dispatchers.Main) {
                 if (picks.isNotEmpty()) cachedFallbackHighlights = picks
@@ -1269,6 +1306,14 @@ class HomeActivity : AppCompatActivity() {
         super.onDestroy()
         epgTickerJob?.cancel()
         searchDebounceJob?.cancel()
+        val idsToCommit = pendingDeleteIds.toList()
+        pendingDeleteIds.clear()
+        if (idsToCommit.isNotEmpty()) {
+            val dvr = VibeDvrEngine.getDvrManager(applicationContext)
+            kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
+                idsToCommit.forEach { dvr.deleteRecording(it) }
+            }
+        }
         findViewById<View>(R.id.llHomeRoot)?.let { ViewCompat.setOnApplyWindowInsetsListener(it, null) }
     }
 
@@ -1307,7 +1352,25 @@ class HomeActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             !ShowNotificationScheduler.hasNotificationPermission(this)
         ) {
-            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            if (shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                AppleUi.showBanner(
+                    this,
+                    "Turn on notifications for 5m alerts & recording status",
+                    actionLabel = "Enable",
+                    durationMs = 4500L
+                ) {
+                    try {
+                        val intent = Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                            putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName)
+                        }
+                        startActivity(intent)
+                    } catch (_: Exception) {
+                        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                }
+            }
         }
     }
 

@@ -48,6 +48,16 @@ class NotificationPrefsManager(private val context: Context) {
                 .trim()
             return if (base.length >= 4) base else normalizeShowKey(rawTitle)
         }
+
+        fun matchesFollowRule(rawTitle: String, rules: Set<String>): Boolean {
+            if (rules.isEmpty()) return false
+            val exact = normalizeShowKey(rawTitle)
+            val series = normalizeSeriesKey(rawTitle)
+            if (exact.isBlank()) return false
+            return rules.any { fw ->
+                fw.isNotBlank() && (exact == fw || series == fw || (fw.length >= 4 && series.contains(fw)))
+            }
+        }
     }
 
     fun isTop5NotificationsEnabled(): Boolean {
