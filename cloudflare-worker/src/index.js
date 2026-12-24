@@ -464,7 +464,10 @@ export async function fetchPlutoEpgLive(plutoId, now, timeoutMs = 1200) {
     const data = await resp.json();
     if (!Array.isArray(data) || data.length === 0) return null;
 
-    const timelines = data[0].timelines;
+    const matched = data.find(ch => (ch._id || ch.id) === plutoId);
+    if (!matched) return null;
+
+    const timelines = matched.timelines;
     if (!Array.isArray(timelines) || timelines.length === 0) return null;
 
     for (let i = 0; i < timelines.length; i++) {
