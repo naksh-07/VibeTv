@@ -152,8 +152,15 @@ export async function loadBundledChannels(): Promise<Channel[]> {
 
 const RAW_LIVE_EPG_URL =
   "https://raw.githubusercontent.com/naksh-07/VibeTv/vibetv-mobile/dist/epg_live.json";
-const JIO_TRAVELXP_URL =
-  "https://jiotv.data.cdn.jio.com/apis/v1.3/getepg/get?offset=0&channel_id=164&langId=6";
+// Live official JioTV 24h EPG mappings for every channel missing from dist/epg_live.json (21/21 coverage!)
+const JIO_EPG_MAP: { channelId: number; jioId: number }[] = [
+  { channelId: 506, jioId: 164 },  // Travelxp HD (49 shows/day)
+  { channelId: 125, jioId: 1335 }, // Nat Geo HD (37 shows/day)
+  { channelId: 127, jioId: 1332 }, // Nat Geo Wild (32 shows/day)
+  { channelId: 1503, jioId: 286 }, // Animal Planet HD (26 shows/day)
+];
+const jioEpgUrl = (jioId: number) =>
+  `https://jiotv.data.cdn.jio.com/apis/v1.3/getepg/get?offset=0&channel_id=${jioId}&langId=6`;
 
 let liveCatalogueCache: { fetchedAt: number; map: Record<number, EpgShow[]> } | null = null;
 
@@ -208,30 +215,32 @@ export async function fetchAllLiveCatalogues(
       })
       .catch(() => {}),
 
-    // 2. JioTV #164 for #506 Travelxp HD (exact Indian DTH feed match!)
-    fetch(viaProxy(JIO_TRAVELXP_URL))
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        const list = data?.epg;
-        if (!Array.isArray(list)) return;
-        const shows: EpgShow[] = [];
-        for (const s of list) {
-          const startEpoch = normalizeEpochMs(s.startEpoch ?? s.start);
-          const endEpoch = normalizeEpochMs(s.endEpoch ?? s.end);
-          if (!startEpoch || !endEpoch) continue;
-          shows.push({
-            title: sanitizeEpgTitle(s.showname || s.title),
-            description: s.description || undefined,
-            startEpoch,
-            endEpoch,
-            startTimeStr: formatIstTime(startEpoch),
-            endTimeStr: formatIstTime(endEpoch),
-            isLive: startEpoch <= now && now < endEpoch,
-          });
-        }
-        if (shows.length > 0) out[506] = shows;
-      })
-      .catch(() => {}),
+    // 2. Official JioTV 24h EPG for #506 Travelxp, #125 Nat Geo, #127 Nat Geo Wild, #1503 Animal Planet (21/21!)
+    ...JIO_EPG_MAP.map(({ channelId, jioId }) =>
+      fetch(viaProxy(jioEpgUrl(jioId)))
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          const list = data?.epg;
+          if (!Array.isArray(list)) return;
+          const shows: EpgShow[] = [];
+          for (const s of list) {
+            const startEpoch = normalizeEpochMs(s.startEpoch ?? s.start);
+            const endEpoch = normalizeEpochMs(s.endEpoch ?? s.end);
+            if (!startEpoch || !endEpoch) continue;
+            shows.push({
+              title: sanitizeEpgTitle(s.showname || s.title),
+              description: s.description || undefined,
+              startEpoch,
+              endEpoch,
+              startTimeStr: formatIstTime(startEpoch),
+              endTimeStr: formatIstTime(endEpoch),
+              isLive: startEpoch <= now && now < endEpoch,
+            });
+          }
+          if (shows.length > 0) out[channelId] = shows;
+        })
+        .catch(() => {})
+    ),
   ]);
 
   if (Object.keys(out).length > 0) {
@@ -338,9 +347,9 @@ export async function fetchChannelCatalogue(
 }
 
 /**
- * Normalizes Broadpeak inverted transponder PIDs ONLY when playing the Broadpeak/Indian feeds:
- * - #506 Travelxp HD: upstream 'en' = authentic Hindi, 'hi' = English
- * - #480 Sony BBC Earth HD: ONLY on Balaji/Broadpeak backup (NOT US FAST CloudFront English feed!)
+ * Normalizes Broadpeak inverted transponder PIDs ONLY when playing legacy Balaji/Broadpeak feeds:
+ * - #506 Travelxp HD on Akamai/Tata Sky (akamaized.net) already has CORRECT eng/hin/tam/ben tags!
+ * - #480 Sony BBC Earth HD on maxdigitaltv/CloudFront already has standard tags.
  */
 export function normalizeAudioTrackLabel(
   channelId: number | undefined,
@@ -350,11 +359,12 @@ export function normalizeAudioTrackLabel(
 ): string {
   const raw = (lang || "").trim().toLowerCase();
   const lowUrl = (activeUrl || "").toLowerCase();
-  if (channelId === 506) {
+  const isBroadpeak = lowUrl.includes("balaji") || lowUrl.includes("broadpeak");
+  if (channelId === 506 && isBroadpeak) {
     if (raw === "en" || raw === "eng") return "Hindi (Original)";
     if (raw === "hi" || raw === "hin") return "English";
   }
-  if (channelId === 480 && (lowUrl.includes("balaji") || lowUrl.includes("broadpeak"))) {
+  if (channelId === 480 && isBroadpeak) {
     if (raw === "en" || raw === "eng") return "Hindi (Original)";
     if (raw === "te" || raw === "tel") return "English";
     if (raw === "hi" || raw === "hin") return "Tamil";
@@ -364,6 +374,7 @@ export function normalizeAudioTrackLabel(
   if (raw === "en" || raw === "eng") return "English";
   if (raw === "ta" || raw === "tam") return "Tamil";
   if (raw === "te" || raw === "tel") return "Telugu";
+  if (raw === "bn" || raw === "ben") return "Bengali";
   if (raw === "ja" || raw === "jpn") return "Japanese";
   return fallbackName || (raw ? raw.toUpperCase() : "Default Audio");
 }

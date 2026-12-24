@@ -9,6 +9,7 @@
     "country": "QA",
     "language": "eng",
     "target_lang": "English",
+    "jioId": 1332,
     "tvgId": "NatGeoWild.qa",
     "source": "curated_baseline",
     "quality": "720p HD",
@@ -34,6 +35,7 @@
     "country": "QA",
     "language": "eng",
     "target_lang": "English",
+    "jioId": 1335,
     "tvgId": "NatGeo.qa",
     "source": "curated_baseline",
     "quality": "720p HD",
@@ -98,17 +100,18 @@
     "id": 480,
     "name": "Sony BBC Earth HD",
     "category": "Nature & Science",
-    "description": "BBC Earth FAST (US English feed)",
-    "streamUrl": "https://d3u3pfhhvuad9k.cloudfront.net/playlist/amg00793-bbcstudios-bbcearta-lgus/playlist.m3u8",
+    "description": "Sony BBC Earth HD (South Asia feed; US 1080p English backup)",
+    "streamUrl": "http://maxotts.maxdigitaltv.com/x-media/C59/master.m3u8",
     "logo": "https://i.imgur.com/XVUGLxa.png",
-    "country": "US",
+    "country": "IN",
     "language": "hin",
     "target_lang": "Hindi",
+    "jioId": 852,
     "tvgId": "USBD1700001RW",
-    "quality": "1080p",
-    "source": "deep2772_hindi_punjabi",
+    "quality": "720p HD",
+    "source": "maxdigitaltv",
     "backupUrls": [
-      "http://live.balajibroadband.com:3500/live/821.m3u8"
+      "https://d3u3pfhhvuad9k.cloudfront.net/playlist/amg00793-bbcstudios-bbcearta-lgus/playlist.m3u8"
     ],
     "isHealthy": true,
     "rank_score": 75,
@@ -135,7 +138,8 @@
     "is_subtitled_or_dual": true,
     "isSubtitled": false,
     "backupUrls": [
-      "http://live.balajibroadband.com:3500/live/562.m3u8"
+      "http://maxotts.maxdigitaltv.com/x-media/C279/master.m3u8",
+      "https://amg00416-amg00416c9-samsung-in-4882.playouts.now.amagi.tv/playlist/amg00416-travelxp-travelxphd-samsungin/playlist.m3u8"
     ],
     "isHealthy": true,
     "rank_score": 70,
@@ -154,6 +158,7 @@
     "country": "AE",
     "language": "eng",
     "target_lang": "English",
+    "jioId": 286,
     "quality": "720p HD",
     "source": "gpcdn",
     "backupUrls": [
@@ -203,7 +208,10 @@
     "target_lang": "Hindi",
     "quality": "1080p",
     "source": "amagi",
-    "backupUrls": [],
+    "backupUrls": [
+      "http://maxotts.maxdigitaltv.com/x-media/C202/master.m3u8",
+      "https://amg01448-amg01448c16-samsung-in-3495.playouts.now.amagi.tv/playlist/amg01448-samsungindia-historychannelenglish-samsungin/playlist.m3u8"
+    ],
     "isHealthy": true,
     "rank_score": 87,
     "popularity_tier": "TIER_1_ELITE",
