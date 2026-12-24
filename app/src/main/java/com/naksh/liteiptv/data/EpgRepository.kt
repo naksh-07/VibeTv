@@ -58,14 +58,11 @@ class EpgRepository(context: Context? = null) {
         private const val NETWORK_TIMEOUT_MS = 3500
         private const val CACHE_TTL_MS = 15 * 60 * 1000L // 15 minutes
 
+        // STRICT REGION-MATCHED ONLY: #506 Travelxp HD is the only active Indian DTH stream.
+        // Non-Indian/FAST streams (#127/#125 beIN ME, #1503 OSN ME, #844 UK Sky, #480 LG US FAST,
+        // #121 Samsung IN FAST) MUST come from the Worker's exact region-matched EPG — NEVER JioTV!
         val JIO_CHANNEL_MAP = mapOf(
-            127 to 1332,  // Nat Geo Wild HD
-            125 to 1335,  // National Geographic HD
-            1503 to 286,  // Animal Planet HD
-            844 to 463,   // Discovery HD
-            121 to 146,   // History TV18 HD
-            480 to 821,   // Sony BBC Earth HD
-            506 to 164    // Travelxp HD
+            506 to 164    // Travelxp HD (deltatesttatasky.akamaized.net)
         )
     }
 
@@ -265,7 +262,8 @@ class EpgRepository(context: Context? = null) {
      * Queries JioTV CDN directly for authentic, on-screen broadcast schedule matching TV with 100% precision.
      */
     suspend fun fetchLiveChannelSchedule(channelId: Int, jioId: Int? = null): ChannelSchedule? = withContext(Dispatchers.IO) {
-        val effectiveJioId = jioId ?: JIO_CHANNEL_MAP[channelId] ?: return@withContext null
+        // Never use stale per-channel jioId for non-Indian/FAST streams; strictly obey JIO_CHANNEL_MAP.
+        val effectiveJioId = JIO_CHANNEL_MAP[channelId] ?: return@withContext null
         val now = System.currentTimeMillis()
         val legacy = fetchFromJioCdn(effectiveJioId, now) ?: return@withContext null
 

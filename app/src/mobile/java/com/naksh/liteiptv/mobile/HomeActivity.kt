@@ -216,12 +216,14 @@ class HomeActivity : AppCompatActivity() {
         )
         swipeHomeRefresh.setOnRefreshListener {
             syncChannelsFromCloud(showToast = true)
+            syncEpgData()
         }
 
         ivHomeSync.setOnClickListener {
             ivHomeSync.animate().rotationBy(360f).setDuration(600).start()
             swipeHomeRefresh.isRefreshing = true
             syncChannelsFromCloud(showToast = true)
+            syncEpgData()
         }
 
         ivHomeTvGuide.setOnClickListener {
