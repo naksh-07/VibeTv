@@ -29,7 +29,6 @@ audit_snapshots/
 release/*.png
 release/*.xml
 
-# PC Build & Binaries (committed on vibetv-pc branch)
-desktop/
+# PC Build binaries (source tracked on vibetv-desktop; desktop/.gitignore ignores build output)
 release/VibeTV-PC*
 *.zip
