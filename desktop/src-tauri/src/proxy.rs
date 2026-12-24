@@ -6,6 +6,7 @@ use axum::{
     routing::get,
     Router,
 };
+use reqwest::dns::{Addrs, Name, Resolve, Resolving};
 use reqwest::Client;
 use serde::Deserialize;
 use std::net::{IpAddr, SocketAddr};
@@ -119,6 +120,49 @@ async fn handle_options(req_headers: HeaderMap) -> Response {
     (StatusCode::NO_CONTENT, cors_headers(&req_headers)).into_response()
 }
 
+/// Custom DNS resolver blocking any hostname that resolves to loopback/private/link-local/CGNAT.
+struct SafeDnsResolver;
+
+impl Resolve for SafeDnsResolver {
+    fn resolve(&self, name: Name) -> Resolving {
+        let host = name.as_str().to_string();
+        Box::pin(async move {
+            let addrs: Vec<SocketAddr> = tokio::net::lookup_host((host.as_str(), 0))
+                .await?
+                .collect();
+            if addrs.is_empty() {
+                return Err(Box::new(std::io::Error::new(
+                    std::io::ErrorKind::NotFound,
+                    "DNS lookup returned no addresses",
+                )) as Box<dyn std::error::Error + Send + Sync>);
+            }
+            for addr in &addrs {
+                if is_disallowed_ip(addr.ip()) {
+                    return Err(Box::new(std::io::Error::new(
+                        std::io::ErrorKind::PermissionDenied,
+                        "Blocked DNS target (private/local IP)",
+                    )) as Box<dyn std::error::Error + Send + Sync>);
+                }
+            }
+            Ok(Box::new(addrs.into_iter()) as Addrs)
+        })
+    }
+}
+
+fn find_uri_attr(haystack: &str) -> Option<usize> {
+    let bytes = haystack.as_bytes();
+    if bytes.len() < 5 {
+        return None;
+    }
+    bytes.windows(5).position(|w| {
+        w[0].eq_ignore_ascii_case(&b'u')
+            && w[1].eq_ignore_ascii_case(&b'r')
+            && w[2].eq_ignore_ascii_case(&b'i')
+            && w[3] == b'='
+            && w[4] == b'"'
+    })
+}
+
 fn rewrite_manifest(manifest: &str, base_url: &Url, proxy_port: u16) -> String {
     let wrap = |resolved: &str| -> String {
         let encoded = url::form_urlencoded::byte_serialize(resolved.as_bytes()).collect::<String>();
@@ -128,7 +172,7 @@ fn rewrite_manifest(manifest: &str, base_url: &Url, proxy_port: u16) -> String {
     let rewrite_all_uris = |line: &str| -> String {
         let mut out = String::with_capacity(line.len() + 64);
         let mut rest = line;
-        while let Some(pos) = rest.find("URI=\"") {
+        while let Some(pos) = find_uri_attr(rest) {
             let start = pos + 5;
             out.push_str(&rest[..start]);
             let after = &rest[start..];
@@ -162,7 +206,7 @@ fn rewrite_manifest(manifest: &str, base_url: &Url, proxy_port: u16) -> String {
             continue;
         }
         if trimmed.starts_with('#') {
-            if trimmed.contains("URI=\"") {
+            if find_uri_attr(trimmed).is_some() {
                 out.push(rewrite_all_uris(line));
             } else {
                 out.push(line.to_string());
@@ -190,13 +234,11 @@ async fn handle_proxy(
         return (StatusCode::BAD_REQUEST, ch, "Blocked or invalid URL").into_response();
     }
 
-    let resp = match state
-        .client
-        .get(&q.url)
-        .header(header::USER_AGENT, USER_AGENT)
-        .send()
-        .await
-    {
+    let mut req = state.client.get(&q.url).header(header::USER_AGENT, USER_AGENT);
+    if let Some(range) = req_headers.get(header::RANGE) {
+        req = req.header(header::RANGE, range);
+    }
+    let resp = match req.send().await {
         Ok(r) => r,
         Err(e) => {
             return (StatusCode::BAD_GATEWAY, ch, format!("Upstream fetch failed: {e}")).into_response();
@@ -234,7 +276,7 @@ async fn handle_proxy(
             Ok(raw_bytes) if raw_bytes.len() <= MAX_MANIFEST_BYTES => {
                 let body_text = String::from_utf8_lossy(&raw_bytes).into_owned();
                 let mut headers = ch;
-                if body_text.trim_start().starts_with("#EXTM3U") {
+                if body_text.trim_start_matches('\u{feff}').trim_start().starts_with("#EXTM3U") {
                     let rewritten = rewrite_manifest(&body_text, &final_url, state.port);
                     headers.insert(
                         header::CONTENT_TYPE,
@@ -258,6 +300,11 @@ async fn handle_proxy(
     if let Ok(hv) = HeaderValue::from_str(if content_type.is_empty() { "video/mp2t" } else { &content_type }) {
         headers.insert(header::CONTENT_TYPE, hv);
     }
+    for hname in [header::CONTENT_RANGE, header::CONTENT_LENGTH, header::ACCEPT_RANGES] {
+        if let Some(val) = resp.headers().get(&hname) {
+            headers.insert(hname, val.clone());
+        }
+    }
     let stream = resp.bytes_stream();
     (status, headers, Body::from_stream(stream)).into_response()
 }
@@ -274,12 +321,19 @@ async fn resolve_remux_inputs(client: &Client, master_url: &str) -> (String, Opt
         return (master_url.to_string(), None);
     };
     let final_base = resp.url().clone();
-    if !is_safe_remote_url(final_base.as_str()) {
+    if !resp.status().is_success() || !is_safe_remote_url(final_base.as_str()) {
         return (master_url.to_string(), None);
     }
-    let Ok(body) = resp.text().await else {
+    if resp.content_length().map(|l| l as usize > MAX_MANIFEST_BYTES).unwrap_or(false) {
+        return (final_base.to_string(), None);
+    }
+    let Ok(raw_bytes) = resp.bytes().await else {
         return (final_base.to_string(), None);
     };
+    if raw_bytes.len() > MAX_MANIFEST_BYTES {
+        return (final_base.to_string(), None);
+    }
+    let body = String::from_utf8_lossy(&raw_bytes);
     if !body.contains("#EXT-X-STREAM-INF") {
         return (final_base.to_string(), None);
     }
@@ -434,20 +488,44 @@ async fn handle_remux(
         None => return (StatusCode::INTERNAL_SERVER_ERROR, ch, "No FFmpeg stdout").into_response(),
     };
 
-    let stream = futures_util::stream::unfold(
-        (stdout, child, permit),
-        |(mut out, mut child, permit)| async move {
-            let mut buf = vec![0u8; 32 * 1024];
-            match out.read(&mut buf).await {
-                Ok(0) | Err(_) => {
+    // Guard ensures semaphore permit is only released AFTER FFmpeg is killed & reaped (even on client disconnect!)
+    struct RemuxGuard {
+        child: Option<tokio::process::Child>,
+        permit: Option<tokio::sync::OwnedSemaphorePermit>,
+    }
+    impl Drop for RemuxGuard {
+        fn drop(&mut self) {
+            if let (Some(mut child), Some(permit)) = (self.child.take(), self.permit.take()) {
+                tokio::spawn(async move {
                     let _ = child.kill().await;
                     let _ = child.wait().await;
                     drop(permit);
-                    None
-                }
-                Ok(n) => {
+                });
+            }
+        }
+    }
+
+    let guard = RemuxGuard {
+        child: Some(child),
+        permit: Some(permit),
+    };
+
+    let stream = futures_util::stream::unfold(
+        (stdout, guard),
+        |(mut out, mut guard)| async move {
+            let mut buf = vec![0u8; 32 * 1024];
+            match tokio::time::timeout(Duration::from_secs(20), out.read(&mut buf)).await {
+                Ok(Ok(n)) if n > 0 => {
                     buf.truncate(n);
-                    Some((Ok::<_, std::io::Error>(bytes::Bytes::from(buf)), (out, child, permit)))
+                    Some((Ok::<_, std::io::Error>(bytes::Bytes::from(buf)), (out, guard)))
+                }
+                _ => {
+                    if let (Some(mut c), Some(p)) = (guard.child.take(), guard.permit.take()) {
+                        let _ = c.kill().await;
+                        let _ = c.wait().await;
+                        drop(p);
+                    }
+                    None
                 }
             }
         },
@@ -517,6 +595,10 @@ async fn handle_dvr(
     headers.insert(header::ACCEPT_RANGES, HeaderValue::from_static("bytes"));
 
     if let Some(range_val) = req_headers.get(header::RANGE).and_then(|v| v.to_str().ok()) {
+        if total == 0 {
+            headers.insert(header::CONTENT_RANGE, HeaderValue::from_static("bytes */0"));
+            return (StatusCode::RANGE_NOT_SATISFIABLE, headers, Body::empty()).into_response();
+        }
         match http_range_header::parse_range_header(range_val)
             .ok()
             .and_then(|r| r.validate(total).ok())
@@ -526,7 +608,9 @@ async fn handle_dvr(
                     let start = *r.start();
                     let end = *r.end();
                     let len = end - start + 1;
-                    let _ = file.seek(std::io::SeekFrom::Start(start)).await;
+                    if let Err(e) = file.seek(std::io::SeekFrom::Start(start)).await {
+                        return (StatusCode::INTERNAL_SERVER_ERROR, headers, e.to_string()).into_response();
+                    }
                     let limited = file.take(len);
                     headers.insert(
                         header::CONTENT_RANGE,
@@ -568,6 +652,7 @@ pub async fn start_proxy_server(store: Arc<AppStore>, ffmpeg_path: String) -> Re
     });
 
     let client = Client::builder()
+        .dns_resolver(Arc::new(SafeDnsResolver))
         .connect_timeout(Duration::from_secs(10))
         .read_timeout(Duration::from_secs(15))
         .redirect(redirect_policy)
@@ -619,10 +704,17 @@ mod tests {
     #[test]
     fn rewrites_manifest_urls_and_all_key_uris() {
         let base = Url::parse("https://cdn.example.com/live/master.m3u8").unwrap();
-        let raw = "#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI=\"key.bin\",IV=0x1,URI=\"backup.bin\"\nchunk_01.ts\n";
+        let raw = "#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI=\"key.bin\",IV=0x1,uri=\"backup.bin\"\nchunk_01.ts\n";
         let out = rewrite_manifest(raw, &base, 54321);
         assert!(out.contains("http://127.0.0.1:54321/proxy?url=https%3A%2F%2Fcdn.example.com%2Flive%2Fkey.bin"));
         assert!(out.contains("http://127.0.0.1:54321/proxy?url=https%3A%2F%2Fcdn.example.com%2Flive%2Fbackup.bin"));
         assert!(out.contains("http://127.0.0.1:54321/proxy?url=https%3A%2F%2Fcdn.example.com%2Flive%2Fchunk_01.ts"));
+    }
+
+    #[test]
+    fn finds_case_insensitive_uri_attr() {
+        assert_eq!(find_uri_attr("#EXT-X-MAP:uri=\"init.mp4\""), Some(11));
+        assert_eq!(find_uri_attr("#EXT-X-KEY:URI=\"k.bin\""), Some(11));
+        assert_eq!(find_uri_attr("#EXT-X-ENDLIST"), None);
     }
 }

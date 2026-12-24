@@ -58,6 +58,7 @@ export const LiveView: React.FC<LiveViewProps> = ({
 
   // Full arrow-key navigation across responsive grid columns!
   const handleCardKeyDown = (e: React.KeyboardEvent, idx: number, ch: Channel) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       onPlay(ch);

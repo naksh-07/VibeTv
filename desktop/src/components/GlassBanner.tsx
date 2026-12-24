@@ -2,6 +2,7 @@ import React from "react";
 
 interface GlassBannerProps {
   message: string;
+  isPip?: boolean;
   actionLabel?: string;
   onAction?: () => void;
   onClose?: () => void;
@@ -9,12 +10,17 @@ interface GlassBannerProps {
 
 export const GlassBanner: React.FC<GlassBannerProps> = ({
   message,
+  isPip = false,
   actionLabel,
   onAction,
   onClose,
 }) => {
   return (
-    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] animate-sheet pointer-events-auto">
+    <div
+      className={`fixed left-1/2 -translate-x-1/2 z-[100] animate-sheet pointer-events-auto max-w-[92vw] ${
+        isPip ? "top-11" : "bottom-6"
+      }`}
+    >
       <div className="glass-panel rounded-full pl-5 pr-2.5 py-2 flex items-center gap-3.5 text-[13.5px] font-medium text-white shadow-2xl">
         <span>{message}</span>
         {actionLabel && onAction && (

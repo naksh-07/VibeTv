@@ -12,17 +12,17 @@ use std::sync::{Arc, Mutex};
 use tauri::{
     menu::{MenuBuilder, MenuItemBuilder},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
-    AppHandle, Emitter, LogicalPosition, LogicalSize, Manager, State, WindowEvent,
+    AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, PhysicalSize, State, WindowEvent,
 };
 use tauri_plugin_autostart::ManagerExt;
 use tauri_plugin_notification::NotificationExt;
 
 #[derive(Clone)]
 struct SavedBounds {
-    width: f64,
-    height: f64,
-    x: f64,
-    y: f64,
+    width: i32,
+    height: i32,
+    x: i32,
+    y: i32,
     maximized: bool,
 }
 
@@ -37,7 +37,7 @@ pub struct AppState {
     stop_menu_item: Mutex<Option<tauri::menu::MenuItem<tauri::Wry>>>,
 }
 
-fn update_tray_dvr_state(app: &AppHandle, recording: bool, label: Option<&str>) {
+pub(crate) fn update_tray_dvr_state(app: &AppHandle, recording: bool, label: Option<&str>) {
     let st = app.state::<AppState>();
     if let Ok(guard) = st.stop_menu_item.lock() {
         if let Some(item) = guard.as_ref() {
@@ -77,7 +77,6 @@ fn save_settings(
     settings: AppSettings,
 ) -> Result<(), String> {
     let prev = state.store.load_settings();
-    state.store.save_settings(&settings)?;
     if prev.start_with_windows != settings.start_with_windows {
         let al = app.autolaunch();
         let res = if settings.start_with_windows { al.enable() } else { al.disable() };
@@ -85,6 +84,7 @@ fn save_settings(
             return Err(format!("Autostart update failed: {e}"));
         }
     }
+    state.store.save_settings(&settings)?;
     state.scheduler.wake.notify_one();
     Ok(())
 }
@@ -95,8 +95,21 @@ fn export_settings_json(state: State<'_, AppState>) -> Result<String, String> {
 }
 
 #[tauri::command]
-fn import_settings_json(state: State<'_, AppState>, raw_json: String) -> Result<AppSettings, String> {
+fn import_settings_json(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    raw_json: String,
+) -> Result<AppSettings, String> {
+    let prev = state.store.load_settings();
     let updated = state.store.import_settings_json(&raw_json)?;
+    if prev.start_with_windows != updated.start_with_windows {
+        let al = app.autolaunch();
+        let res = if updated.start_with_windows { al.enable() } else { al.disable() };
+        if let Err(e) = res {
+            let _ = state.store.save_settings(&prev);
+            return Err(format!("Autostart update failed during import: {e}"));
+        }
+    }
     state.scheduler.wake.notify_one();
     Ok(updated)
 }
@@ -207,7 +220,15 @@ fn open_dvr_folder(state: State<'_, AppState>, file_path: Option<String>) -> Res
     let dvr_dir = state.store.resolve_dvr_dir(&state.store.load_settings());
     if let Some(fp) = file_path {
         let p = std::path::PathBuf::from(&fp);
-        if p.exists() && p.starts_with(&dvr_dir) {
+        let norm = |s: &str| s.replace('/', "\\").to_lowercase();
+        let fp_norm = norm(&fp);
+        let in_dvr_dir = fp_norm.starts_with(&norm(&dvr_dir.to_string_lossy()));
+        let is_known_rec = state
+            .store
+            .load_recordings()
+            .iter()
+            .any(|r| norm(&r.file_path) == fp_norm);
+        if p.exists() && (in_dvr_dir || is_known_rec) {
             #[cfg(target_os = "windows")]
             {
                 std::process::Command::new("explorer")
@@ -301,13 +322,12 @@ fn toggle_pip(app: AppHandle, state: State<'_, AppState>) -> Result<bool, String
             let _ = window.set_fullscreen(false);
         }
         let maximized = window.is_maximized().unwrap_or(false);
-        let scale = window.scale_factor().unwrap_or(1.0);
-        let sz = window.outer_size().map_err(|e| e.to_string())?.to_logical::<f64>(scale);
-        let pos = window.outer_position().map_err(|e| e.to_string())?.to_logical::<f64>(scale);
+        let sz = window.outer_size().map_err(|e| e.to_string())?;
+        let pos = window.outer_position().map_err(|e| e.to_string())?;
         if let Ok(mut guard) = state.saved_bounds.lock() {
             *guard = Some(SavedBounds {
-                width: sz.width,
-                height: sz.height,
+                width: sz.width as i32,
+                height: sz.height as i32,
                 x: pos.x,
                 y: pos.y,
                 maximized,
@@ -317,19 +337,22 @@ fn toggle_pip(app: AppHandle, state: State<'_, AppState>) -> Result<bool, String
             let _ = window.unmaximize();
         }
         let _ = window.set_min_size(Some(LogicalSize::new(320.0, 180.0)));
-        let _ = window.set_size(LogicalSize::new(480.0, 270.0));
         let _ = window.set_always_on_top(true);
 
-        // Position PiP on the CURRENT monitor's work_area (respecting taskbar & multi-monitor!)
+        // Use physical coordinates directly so mixed-DPI multi-monitor virtual desktops align accurately!
         if let Ok(Some(mon)) = window.current_monitor() {
             let ms = mon.scale_factor();
             let wa = mon.work_area();
-            let wa_pos = wa.position.to_logical::<f64>(ms);
-            let wa_size = wa.size.to_logical::<f64>(ms);
-            let _ = window.set_position(LogicalPosition::new(
-                wa_pos.x + wa_size.width - 496.0,
-                wa_pos.y + wa_size.height - 286.0,
+            let pip_w = (480.0 * ms).round() as i32;
+            let pip_h = (270.0 * ms).round() as i32;
+            let pad = (16.0 * ms).round() as i32;
+            let _ = window.set_size(PhysicalSize::new(pip_w as u32, pip_h as u32));
+            let _ = window.set_position(PhysicalPosition::new(
+                wa.position.x + wa.size.width as i32 - pip_w - pad,
+                wa.position.y + wa.size.height as i32 - pip_h - pad,
             ));
+        } else {
+            let _ = window.set_size(LogicalSize::new(480.0, 270.0));
         }
         state.pip_active.store(true, Ordering::SeqCst);
     } else {
@@ -337,23 +360,21 @@ fn toggle_pip(app: AppHandle, state: State<'_, AppState>) -> Result<bool, String
         let _ = window.set_min_size(Some(LogicalSize::new(960.0, 600.0)));
         let saved = state.saved_bounds.lock().ok().and_then(|mut g| g.take());
         if let Some(b) = saved {
-            let _ = window.set_size(LogicalSize::new(b.width.max(960.0), b.height.max(600.0)));
-            // Only restore saved position if it still intersects a connected monitor!
+            let _ = window.set_size(PhysicalSize::new(b.width.max(960) as u32, b.height.max(600) as u32));
             let on_screen = window
                 .available_monitors()
                 .ok()
                 .map(|mons| {
                     mons.iter().any(|m| {
-                        let ms = m.scale_factor();
-                        let mp = m.position().to_logical::<f64>(ms);
-                        let sz = m.size().to_logical::<f64>(ms);
-                        b.x + 120.0 > mp.x && b.x < mp.x + sz.width - 80.0
-                            && b.y + 80.0 > mp.y && b.y < mp.y + sz.height - 60.0
+                        let mp = m.position();
+                        let sz = m.size();
+                        b.x + 120 > mp.x && b.x < mp.x + sz.width as i32 - 80
+                            && b.y + 80 > mp.y && b.y < mp.y + sz.height as i32 - 60
                     })
                 })
                 .unwrap_or(false);
             if on_screen {
-                let _ = window.set_position(LogicalPosition::new(b.x, b.y));
+                let _ = window.set_position(PhysicalPosition::new(b.x, b.y));
             } else {
                 let _ = window.center();
             }
@@ -386,6 +407,7 @@ pub fn run() {
     let store = Arc::new(AppStore::new());
     let ffmpeg_path = resolve_ffmpeg_path();
     let dvr = Arc::new(DvrManager::new(store.clone(), ffmpeg_path.clone()));
+    dvr.clear_timeshift_dir();
     dvr.run_storage_janitor();
 
     let proxy_port = tauri::async_runtime::block_on(proxy::start_proxy_server(
@@ -422,6 +444,8 @@ pub fn run() {
             let menu = MenuBuilder::new(app)
                 .items(&[&show_item, &stop_item, &quit_item])
                 .build()?;
+
+            dvr.set_app_handle(app.handle().clone());
 
             let sched = scheduler::spawn_scheduler(
                 app.handle().clone(),

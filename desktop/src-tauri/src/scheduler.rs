@@ -35,12 +35,16 @@ pub fn spawn_scheduler(
             let now = now_ms();
             let mut next_wake_ms: Option<i64> = None;
 
-            // 1. Drain due 5m pre-show alerts atomically (only writes if changed!)
+            // 1. Drain due 5m pre-show alerts atomically and remember fired IDs for 24h (no spam!)
+            let fired_before = store.load_fired_alert_ids();
             let mut fired_alerts = Vec::new();
             let _ = store.update_alerts(|list| {
                 let before = list.len();
                 let mut keep = Vec::with_capacity(before);
                 for a in list.drain(..) {
+                    if fired_before.contains_key(&a.id) {
+                        continue;
+                    }
                     if a.trigger_epoch <= now + 2_000 {
                         if now - a.trigger_epoch <= 10 * 60 * 1000 {
                             fired_alerts.push(a);
@@ -53,14 +57,18 @@ pub fn spawn_scheduler(
                 *list = keep;
             });
 
-            for a in fired_alerts {
-                let _ = app
-                    .notification()
-                    .builder()
-                    .title(format!("Starting in 5m · {}", a.channel_name))
-                    .body(a.show_title.clone())
-                    .show();
-                let _ = app.emit("vibetv://alert-fired", &a);
+            if !fired_alerts.is_empty() {
+                let ids: Vec<String> = fired_alerts.iter().map(|a| a.id.clone()).collect();
+                let _ = store.mark_alerts_fired(&ids, now);
+                for a in fired_alerts {
+                    let _ = app
+                        .notification()
+                        .builder()
+                        .title(format!("Starting in 5m · {}", a.channel_name))
+                        .body(a.show_title.clone())
+                        .show();
+                    let _ = app.emit("vibetv://alert-fired", &a);
+                }
             }
 
             // 2. Snapshot due Scheduled Auto-Records (do NOT overwrite whole list after start_recording!)
@@ -94,6 +102,23 @@ pub fn spawn_scheduler(
             }
 
             for s in to_start {
+                // Never kill an already-running recording when two schedules overlap!
+                if dvr.is_recording().await {
+                    let sid = s.id.clone();
+                    let _ = store.update_scheduled(|list| {
+                        if let Some(x) = list.iter_mut().find(|x| x.id == sid && x.status == "PENDING") {
+                            x.status = "CANCELLED".to_string();
+                        }
+                    });
+                    let _ = app
+                        .notification()
+                        .builder()
+                        .title(format!("Skipped overlap · {}", s.channel_name))
+                        .body(format!("{} skipped because another recording is active", s.show_title))
+                        .show();
+                    continue;
+                }
+
                 let ch_url = channels_json
                     .iter()
                     .find(|c| c.get("id").and_then(|v| v.as_i64()) == Some(s.channel_id as i64))
@@ -127,12 +152,13 @@ pub fn spawn_scheduler(
                 let sid = s.id.clone();
                 let new_status = if ok { "RECORDING" } else { "FAILED" };
                 let _ = store.update_scheduled(|list| {
-                    if let Some(x) = list.iter_mut().find(|x| x.id == sid) {
+                    if let Some(x) = list.iter_mut().find(|x| x.id == sid && x.status == "PENDING") {
                         x.status = new_status.to_string();
                     }
                 });
 
                 if ok {
+                    crate::update_tray_dvr_state(&app, true, Some(&s.show_title));
                     let _ = app
                         .notification()
                         .builder()

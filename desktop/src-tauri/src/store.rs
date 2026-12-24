@@ -323,6 +323,23 @@ impl AppStore {
         Ok(out)
     }
 
+    pub fn load_fired_alert_ids(&self) -> std::collections::HashMap<String, i64> {
+        let _g = self.acquire();
+        Self::read_json_or_backup(&self.data_dir.join("fired_alerts.json"))
+    }
+
+    pub fn mark_alerts_fired(&self, ids: &[String], now_ms: i64) -> Result<(), String> {
+        let _g = self.acquire();
+        let path = self.data_dir.join("fired_alerts.json");
+        let mut map: std::collections::HashMap<String, i64> = Self::read_json_or_backup(&path);
+        // Prune entries older than 24 hours
+        map.retain(|_, ts| now_ms - *ts < 24 * 3600 * 1000);
+        for id in ids {
+            map.insert(id.clone(), now_ms);
+        }
+        Self::write_json_atomic(&path, &map)
+    }
+
     pub fn load_ai_cache(&self) -> Option<String> {
         let _g = self.acquire();
         fs::read_to_string(self.data_dir.join("ai_curation.json"))

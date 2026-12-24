@@ -46,7 +46,10 @@ const ModalFrame: React.FC<{
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("keydown", onKey);
-      prev?.focus?.();
+      // Only restore focus to previous trigger if focus wasn't intentionally moved elsewhere (e.g. Ctrl+K search!)
+      if (container?.contains(document.activeElement) || document.activeElement === document.body) {
+        prev?.focus?.();
+      }
     };
   }, []);
 
@@ -171,15 +174,24 @@ export const EpgGuideModal: React.FC<{
 }> = ({ channels, initialChannelId, workerBaseUrl, proxyPort, onClose, onTune, onSchedule, onRemind }) => {
   const [selectedId, setSelectedId] = useState(initialChannelId);
   const [shows, setShows] = useState<EpgShow[]>([]);
+  const [loadError, setLoadError] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const selectedChannel = channels.find((c) => c.id === selectedId) || channels[0];
 
   useEffect(() => {
     let alive = true;
+    setShows([]);
+    setLoadError(false);
     setLoading(true);
     fetchChannelCatalogue(workerBaseUrl, selectedId, proxyPort)
       .then((list) => alive && setShows(list))
+      .catch(() => {
+        if (alive) {
+          setShows([]);
+          setLoadError(true);
+        }
+      })
       .finally(() => alive && setLoading(false));
     return () => {
       alive = false;
@@ -214,6 +226,10 @@ export const EpgGuideModal: React.FC<{
         <div className="py-12 flex justify-center">
           <div className="w-7 h-7 rounded-full border-2 border-white/20 border-t-white animate-spin" />
         </div>
+      ) : loadError ? (
+        <p className="text-[13.5px] text-accent-live py-8 text-center">
+          Could not load guide right now — check your connection and try again.
+        </p>
       ) : shows.length === 0 ? (
         <p className="text-[13.5px] text-white/60 py-8 text-center">
           No 24h schedule available for this feed right now.
@@ -221,12 +237,14 @@ export const EpgGuideModal: React.FC<{
       ) : (
         <div className="space-y-2.5">
           {shows.map((s, i) => {
-            const live = s.startEpoch <= Date.now() && Date.now() < s.endEpoch;
+            const now = Date.now();
+            const live = s.startEpoch <= now && now < s.endEpoch;
+            const ended = s.endEpoch <= now;
             return (
               <div
                 key={`${s.startEpoch}_${i}`}
                 className={`rounded-2xl border p-4 flex items-center justify-between gap-4 ${
-                  live ? "border-white/20 bg-white/[0.06]" : "border-white/[0.07] bg-white/[0.02]"
+                  live ? "border-white/20 bg-white/[0.06]" : ended ? "border-white/[0.04] bg-white/[0.01] opacity-60" : "border-white/[0.07] bg-white/[0.02]"
                 }`}
               >
                 <div className="min-w-0 flex-1 space-y-1">
@@ -256,6 +274,8 @@ export const EpgGuideModal: React.FC<{
                   >
                     Watch
                   </button>
+                ) : ended ? (
+                  <span className="text-[11.5px] font-medium text-white/50 shrink-0 px-2">Ended</span>
                 ) : (
                   <div className="flex items-center gap-1.5 shrink-0 select-none">
                     <button
@@ -326,10 +346,15 @@ export const ChannelDrawerModal: React.FC<{
 export const NotifyFollowsModal: React.FC<{
   channels: Channel[];
   settings: AppSettings;
-  onSave: (next: AppSettings) => void;
+  onSave: (patch: Partial<AppSettings>) => void;
   onClose: () => void;
 }> = ({ channels, settings, onSave, onClose }) => {
-  const [draft, setDraft] = useState(settings);
+  const [draft, setDraft] = useState({
+    followedShows: settings.followedShows,
+    autoRecordShows: settings.autoRecordShows,
+    notifiedChannelIds: settings.notifiedChannelIds,
+    favoriteChannelIds: settings.favoriteChannelIds,
+  });
 
   const toggleChannel = (id: number) => {
     const exists = draft.notifiedChannelIds.includes(id);
@@ -427,7 +452,11 @@ export const NotifyFollowsModal: React.FC<{
         <button
           type="button"
           onClick={() => {
-            onSave(draft);
+            onSave({
+              followedShows: draft.followedShows,
+              autoRecordShows: draft.autoRecordShows,
+              notifiedChannelIds: draft.notifiedChannelIds,
+            });
             onClose();
           }}
           className="w-full h-11 rounded-full bg-white text-black text-[14px] font-bold hover:bg-white/90 active:scale-[0.99] transition-all"
@@ -442,10 +471,11 @@ export const NotifyFollowsModal: React.FC<{
 /* ---- Settings Modal (Mindful, DVR + Folder Picker, AI, Autostart, In-Modal JSON Import) ---- */
 export const SettingsModal: React.FC<{
   settings: AppSettings;
-  onSave: (next: AppSettings) => void;
+  onSave: (patch: Partial<AppSettings>) => void;
+  onImported: (updated: AppSettings) => void;
   onClose: () => void;
   onBanner: (msg: string) => void;
-}> = ({ settings, onSave, onClose, onBanner }) => {
+}> = ({ settings, onSave, onImported, onClose, onBanner }) => {
   const [draft, setDraft] = useState(settings);
   const [showKey, setShowKey] = useState(false);
   const [showImportBox, setShowImportBox] = useState(false);
@@ -484,7 +514,7 @@ export const SettingsModal: React.FC<{
     try {
       const updated = await api.importSettingsJson(importText);
       setDraft(updated);
-      onSave(updated);
+      onImported(updated);
       setShowImportBox(false);
       setImportText("");
       onBanner("Settings imported cleanly");
@@ -702,7 +732,18 @@ export const SettingsModal: React.FC<{
           <button
             type="button"
             onClick={() => {
-              onSave(draft);
+              onSave({
+                sessionBudgetMin: draft.sessionBudgetMin,
+                windDownHour: draft.windDownHour,
+                dvrBudgetGb: draft.dvrBudgetGb,
+                dvrDir: draft.dvrDir,
+                startWithWindows: draft.startWithWindows,
+                geminiApiKey: draft.geminiApiKey,
+                aiEnabled: Boolean(draft.geminiApiKey.trim()),
+                proxyShieldMode: draft.proxyShieldMode,
+                workerBaseUrl: draft.workerBaseUrl,
+                workerApiKey: draft.workerApiKey,
+              });
               onClose();
             }}
             className="flex-1 h-11 rounded-full bg-white text-black text-[14px] font-bold hover:bg-white/90 active:scale-[0.99] transition-all"

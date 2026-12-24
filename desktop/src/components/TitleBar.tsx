@@ -34,7 +34,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
 
   return (
     <header
-      className="h-16 px-5 flex items-center gap-3.5 border-b border-white/[0.08] bg-black/35 backdrop-blur-2xl shrink-0 z-30 select-none"
+      className="h-16 px-3 lg:px-5 flex items-center gap-2 lg:gap-3.5 border-b border-white/[0.08] bg-black/35 backdrop-blur-2xl shrink-0 z-30 select-none"
       data-tauri-drag-region
     >
       {/* Brand mark */}
@@ -53,7 +53,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
       </div>
 
       {/* Centered Segmented Pill (1 / 2 / 3) */}
-      <nav className="flex items-center p-1 rounded-full bg-white/[0.07] border border-white/[0.09] ml-1" aria-label="Main sections">
+      <nav className="flex items-center p-1 rounded-full bg-white/[0.07] border border-white/[0.09] ml-0.5 lg:ml-1 shrink-0" aria-label="Main sections">
         {(
           [
             ["live", "Live", "1"],
@@ -69,7 +69,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
               title={`${label} (${key})`}
               aria-current={active ? "page" : undefined}
               onClick={() => onTabChange(id)}
-              className={`px-4 py-1.5 rounded-full text-[13px] font-semibold transition-all duration-150 ${
+              className={`px-3 lg:px-4 py-1.5 rounded-full text-[13px] font-semibold transition-all duration-150 ${
                 active
                   ? "bg-white text-black shadow-sm"
                   : "text-white/70 hover:text-white"
@@ -82,10 +82,10 @@ export const TitleBar: React.FC<TitleBarProps> = ({
       </nav>
 
       {/* Drag spacer */}
-      <div className="flex-1 h-full min-w-[24px]" data-tauri-drag-region />
+      <div className="flex-1 h-full min-w-[8px]" data-tauri-drag-region />
 
       {/* Search pill (Ctrl+K) */}
-      <div className="relative flex items-center w-52 lg:w-64 h-9 px-3 rounded-full bg-white/[0.07] border border-white/[0.1] focus-within:border-white/35 focus-within:bg-white/[0.11] transition-colors">
+      <div className="relative flex items-center w-36 lg:w-64 h-9 px-3 rounded-full bg-white/[0.07] border border-white/[0.1] focus-within:border-white/35 focus-within:bg-white/[0.11] transition-colors shrink-0">
         <Icon name="ic_search" size={15} className="text-white/55 mr-2" />
         <input
           ref={searchRef}
@@ -113,7 +113,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
       </div>
 
       {/* Header Action Buttons */}
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-1 lg:gap-1.5 shrink-0">
         <button
           type="button"
           onClick={onOpenShortcuts}
@@ -155,7 +155,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
       </div>
 
       {/* Window Controls */}
-      <div className="flex items-center gap-1 pl-2 ml-1 border-l border-white/[0.1]">
+      <div className="flex items-center gap-1 pl-2 ml-1 border-l border-white/[0.1] shrink-0">
         <button
           type="button"
           onClick={() => win.minimize()}

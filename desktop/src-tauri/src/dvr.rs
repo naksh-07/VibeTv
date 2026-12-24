@@ -9,6 +9,9 @@ use tokio::io::AsyncWriteExt;
 use tokio::process::{Child, Command};
 use tokio::sync::Mutex;
 
+use tauri::{AppHandle, Emitter};
+use tauri_plugin_notification::NotificationExt;
+
 use crate::store::{AppStore, DvrRecording, USER_AGENT};
 
 pub fn resolve_ffmpeg_path() -> String {
@@ -71,8 +74,10 @@ pub struct DvrManager {
     pub ffmpeg_path: String,
     pub store: Arc<AppStore>,
     lifecycle_mu: Mutex<()>,
+    timeshift_mu: Mutex<()>,
     active: Mutex<Option<RunningRecording>>,
     timeshift: Mutex<Option<Child>>,
+    app_handle: std::sync::Mutex<Option<AppHandle>>,
 }
 
 fn now_ms() -> i64 {
@@ -88,8 +93,25 @@ impl DvrManager {
             ffmpeg_path,
             store,
             lifecycle_mu: Mutex::new(()),
+            timeshift_mu: Mutex::new(()),
             active: Mutex::new(None),
             timeshift: Mutex::new(None),
+            app_handle: std::sync::Mutex::new(None),
+        }
+    }
+
+    pub fn set_app_handle(&self, app: AppHandle) {
+        if let Ok(mut g) = self.app_handle.lock() {
+            *g = Some(app);
+        }
+    }
+
+    pub fn clear_timeshift_dir(&self) {
+        let dir = self.store.timeshift_dir();
+        if let Ok(entries) = fs::read_dir(&dir) {
+            for e in entries.flatten() {
+                let _ = fs::remove_file(e.path());
+            }
         }
     }
 
@@ -120,7 +142,7 @@ impl DvrManager {
         Some(saved)
     }
 
-    /// Reaps any finished/crashed FFmpeg child cleanly so status() never stays stuck "recording".
+    /// Reaps any finished/crashed FFmpeg child cleanly so status() and tray never stay stuck "recording".
     async fn reap_if_exited(&self) -> Option<DvrRecording> {
         let exited = {
             let mut g = self.active.lock().await;
@@ -134,7 +156,33 @@ impl DvrManager {
                 None
             }
         };
-        exited.and_then(|r| self.finalize_record_meta(r.meta, r.started_at_ms, r.schedule_id))
+        let Some(r) = exited else {
+            return None;
+        };
+        let show_title = r.meta.show_title.clone();
+        let ch_name = r.meta.channel_name.clone();
+        let saved = self.finalize_record_meta(r.meta, r.started_at_ms, r.schedule_id);
+        let app_opt = self.app_handle.lock().ok().and_then(|g| g.clone());
+        if let Some(app) = app_opt {
+            crate::update_tray_dvr_state(&app, false, None);
+            let _ = app.emit("vibetv://dvr-changed", false);
+            if let Some(rec) = &saved {
+                let _ = app
+                    .notification()
+                    .builder()
+                    .title(format!("Saved: {}", rec.show_title))
+                    .body(format!("{} · Saved to DVR folder", rec.channel_name))
+                    .show();
+            } else {
+                let _ = app
+                    .notification()
+                    .builder()
+                    .title(format!("Recording ended · {ch_name}"))
+                    .body(format!("{show_title} stopped before enough data was captured"))
+                    .show();
+            }
+        }
+        saved
     }
 
     pub async fn status(&self) -> ActiveDvrStatus {
@@ -294,7 +342,8 @@ impl DvrManager {
     }
 
     pub async fn start_timeshift(&self, stream_url: &str) -> Result<(), String> {
-        self.stop_timeshift().await;
+        let _tg = self.timeshift_mu.lock().await;
+        self.stop_timeshift_inner().await;
         let dir = self.store.timeshift_dir();
         let playlist = dir.join("live.m3u8");
         let seg_pattern = dir.join("seg_%04d.ts");
@@ -324,7 +373,7 @@ impl DvrManager {
                 "-hls_list_size",
                 "450",
                 "-hls_flags",
-                "delete_segments+append_list+omit_endlist",
+                "delete_segments+omit_endlist",
                 "-hls_segment_filename",
                 seg_pattern.to_string_lossy().as_ref(),
                 playlist.to_string_lossy().as_ref(),
@@ -340,27 +389,31 @@ impl DvrManager {
         Ok(())
     }
 
-    pub async fn stop_timeshift(&self) {
+    async fn stop_timeshift_inner(&self) {
         if let Some(mut c) = self.timeshift.lock().await.take() {
             let _ = c.kill().await;
             let _ = c.wait().await;
         }
-        let dir = self.store.timeshift_dir();
-        if let Ok(entries) = fs::read_dir(&dir) {
-            for e in entries.flatten() {
-                let _ = fs::remove_file(e.path());
-            }
-        }
+        self.clear_timeshift_dir();
+    }
+
+    pub async fn stop_timeshift(&self) {
+        let _tg = self.timeshift_mu.lock().await;
+        self.stop_timeshift_inner().await;
     }
 
     pub fn delete_recording(&self, id: &str) -> Result<(), String> {
-        let _ = self.store.update_recordings(|list| {
+        self.store.update_recordings(|list| {
             if let Some(rec) = list.iter().find(|r| r.id == id) {
-                let _ = fs::remove_file(Path::new(&rec.file_path));
+                if let Err(e) = fs::remove_file(Path::new(&rec.file_path)) {
+                    if e.kind() != std::io::ErrorKind::NotFound {
+                        return Err(format!("Cannot delete recording (file may be in use): {e}"));
+                    }
+                }
             }
             list.retain(|r| r.id != id);
-        })?;
-        Ok(())
+            Ok::<(), String>(())
+        })?
     }
 
     pub fn run_storage_janitor(&self) -> u64 {
@@ -372,7 +425,9 @@ impl DvrManager {
             list.retain_mut(|rec| {
                 let p = Path::new(&rec.file_path);
                 let Ok(meta) = fs::metadata(p) else {
-                    return false;
+                    // Only prune metadata when the parent directory is actually mounted/reachable!
+                    let parent_reachable = p.parent().map(|d| d.exists()).unwrap_or(false);
+                    return !parent_reachable;
                 };
                 rec.size_bytes = meta.len();
                 if rec.retention_mode == "PINNED" {

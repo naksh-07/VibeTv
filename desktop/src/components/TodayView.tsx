@@ -50,7 +50,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
       return bf - af;
     });
 
-  const livePick = picks.find((p) => p.startEpoch <= now && now < p.endEpoch) || picks[0];
+  const livePick = picks.find((p) => p.startEpoch <= now && now < p.endEpoch) || picks.find((p) => p.endEpoch > now);
   const findCh = (id: number) => channels.find((c) => c.id === id);
 
   if (!settings.geminiApiKey.trim()) {
@@ -161,6 +161,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
           {picks.map((pick) => {
             const ch = findCh(pick.channelId);
             const isLive = pick.startEpoch <= now && now < pick.endEpoch;
+            const isEnded = pick.endEpoch <= now;
             const isFollowed = matchesFollowRule(pick.title, settings.followedShows);
             return (
               <article
@@ -215,6 +216,10 @@ export const TodayView: React.FC<TodayViewProps> = ({
                         Save Later
                       </button>
                     </>
+                  ) : isEnded ? (
+                    <span className="h-8 px-3 rounded-full bg-white/[0.04] text-[12px] font-medium text-white/50 flex items-center">
+                      Ended
+                    </span>
                   ) : (
                     <>
                       <button

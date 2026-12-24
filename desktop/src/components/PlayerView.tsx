@@ -36,7 +36,7 @@ interface PlayerViewProps {
   onZap: (delta: number) => void;
   onSelectChannel: (channel: Channel) => void;
   onToggleFavorite: (channelId: number) => void;
-  onToggleRecord: (showTitle?: string) => void;
+  onToggleRecord: (showTitle?: string, activeUrl?: string) => void;
   onOpenGuide: () => void;
   onOpenChannels: () => void;
   onOpenShortcuts: () => void;
@@ -82,6 +82,9 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
   const hoveringHudRef = useRef(false);
   const sessionTokenRef = useRef(0);
   const triedIndicesRef = useRef<Set<number>>(new Set());
+  const stageChannelIdRef = useRef<number>(channel.id);
+  const lastSavedVolRef = useRef<number>(settings.volume);
+  const timeshiftRetriesRef = useRef(0);
 
   const [hudVisible, setHudVisible] = useState(true);
   const [isPlaying, setIsPlaying] = useState(true);
@@ -134,9 +137,12 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
     feedbackTimerRef.current = window.setTimeout(() => setFeedbackPill(null), ms);
   }, []);
 
-  // Sync external volume updates cleanly
+  // Sync external volume updates cleanly without snapping back own debounced wheel echoes
   useEffect(() => {
-    setVolume(settings.volume);
+    if (Math.abs(settings.volume - lastSavedVolRef.current) > 0.001) {
+      lastSavedVolRef.current = settings.volume;
+      setVolume(settings.volume);
+    }
   }, [settings.volume]);
 
   // Apply volume directly to <video>
@@ -154,7 +160,10 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
       if (clamped > 0 && muted) setMuted(false);
       if (showToast) showFeedback(`Volume ${Math.round(clamped * 100)}%`);
       if (volSaveTimerRef.current) window.clearTimeout(volSaveTimerRef.current);
-      volSaveTimerRef.current = window.setTimeout(() => onVolumeChange(clamped), 300);
+      volSaveTimerRef.current = window.setTimeout(() => {
+        lastSavedVolRef.current = clamped;
+        onVolumeChange(clamped);
+      }, 300);
     },
     [muted, onVolumeChange, showFeedback]
   );
@@ -312,7 +321,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
             hls.audioTrack = ranked[0].idx;
           }
           if (seekToEnd && Number.isFinite(video.duration)) {
-            video.currentTime = Math.max(0, video.duration - 20);
+            video.currentTime = 0;
           }
           video.play().catch(() => {});
         });
@@ -327,6 +336,26 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
         });
         hls.on(Hls.Events.ERROR, (_, data) => {
           if (myToken !== sessionTokenRef.current || !data.fatal) return;
+          // Timeshift buffer may need ~2s for FFmpeg to emit the first 4s HLS segment
+          if (srcUrl.includes("/timeshift/")) {
+            if (timeshiftRetriesRef.current < 3) {
+              timeshiftRetriesRef.current += 1;
+              mediaRetryTimerRef.current = window.setTimeout(() => {
+                if (myToken === sessionTokenRef.current) {
+                  hls.loadSource(srcUrl);
+                }
+              }, 1200);
+              return;
+            }
+            timeshiftRetriesRef.current = 0;
+            setIsTimeshifting(false);
+            api.stopTimeshift().catch(() => {});
+            onBanner("Live Pause buffer unavailable — resuming live");
+            triedIndicesRef.current = new Set([0]);
+            setStageIndex(0);
+            if (stages[0]) loadSource(stages[0].url, stages[0].label, false);
+            return;
+          }
           const isCodecErr =
             data.details === "manifestIncompatibleCodecsError" ||
             data.details === "bufferAddCodecError";
@@ -360,7 +389,10 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
 
   // Reset cleanly on channel / recording change (show transient zap pill!)
   useEffect(() => {
+    stageChannelIdRef.current = channel.id;
     triedIndicesRef.current = new Set([0]);
+    pauseEpochRef.current = 0;
+    timeshiftRetriesRef.current = 0;
     setStageIndex(0);
     setPausedByUser(false);
     setIsTimeshifting(false);
@@ -388,9 +420,9 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [channel.id, recording?.id]);
 
-  // Run subsequent failover stage when stageIndex changes
+  // Run subsequent failover stage ONLY for the active channel (prevents skipping stages[0] on zap!)
   useEffect(() => {
-    if (recording || stageIndex === 0) return;
+    if (recording || stageIndex === 0 || stageChannelIdRef.current !== channel.id) return;
     const next = stages[stageIndex];
     if (!next) {
       setFailed(true);
@@ -398,7 +430,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
       return;
     }
     loadSource(next.url, next.label, false);
-  }, [stageIndex, stages, recording, loadSource]);
+  }, [stageIndex, stages, recording, channel.id, loadSource]);
 
   useEffect(() => {
     if (!pausedByUser || recording) return;
@@ -407,6 +439,19 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
     }, 1000);
     return () => window.clearInterval(id);
   }, [pausedByUser, recording]);
+
+  const getActiveUpstreamUrl = React.useCallback(() => {
+    try {
+      if (activeStreamUrl.startsWith(`http://127.0.0.1:${proxyPort}/`)) {
+        const parsed = new URL(activeStreamUrl);
+        const raw = parsed.searchParams.get("url");
+        if (raw && raw.startsWith("http")) return raw;
+      } else if (activeStreamUrl.startsWith("http")) {
+        return activeStreamUrl;
+      }
+    } catch {}
+    return channel.streamUrl;
+  }, [activeStreamUrl, proxyPort, channel.streamUrl]);
 
   const togglePlayPause = React.useCallback(async () => {
     const video = videoRef.current;
@@ -428,25 +473,30 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
       pauseEpochRef.current = Date.now();
       setPausedSec(0);
       setHudVisible(true);
-      api.startTimeshift(channel.streamUrl).catch(() => {});
+      api.startTimeshift(getActiveUpstreamUrl()).catch(() => {});
     } else {
-      const elapsedMs = Date.now() - pauseEpochRef.current;
+      const hasValidPause = pausedByUser && pauseEpochRef.current > 0;
+      const elapsedMs = hasValidPause ? Date.now() - pauseEpochRef.current : 0;
       setPausedByUser(false);
       if (isTimeshifting) {
         video.play().catch(() => {});
-      } else if (elapsedMs <= 15_000) {
+      } else if (!hasValidPause || elapsedMs <= 15_000) {
+        pauseEpochRef.current = 0;
         api.stopTimeshift().catch(() => {});
         video.play().catch(() => {});
       } else {
+        timeshiftRetriesRef.current = 0;
         setIsTimeshifting(true);
         loadSource(`http://127.0.0.1:${proxyPort}/timeshift/live.m3u8`, "Timeshift 30m", false, true);
         onBanner("Resumed from pause (30m Live Pause buffer)");
       }
       showHud();
     }
-  }, [recording, pausedByUser, isTimeshifting, channel.streamUrl, proxyPort, loadSource, onBanner, showHud]);
+  }, [recording, pausedByUser, isTimeshifting, getActiveUpstreamUrl, proxyPort, loadSource, onBanner, showHud]);
 
   const jumpToLive = React.useCallback(() => {
+    pauseEpochRef.current = 0;
+    timeshiftRetriesRef.current = 0;
     setPausedByUser(false);
     setIsTimeshifting(false);
     setPausedSec(0);
@@ -469,10 +519,11 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
     setIsFullscreen(!cur);
   }, []);
 
-  // Full PC Keyboard Controls inside Player (strictly respects modals & text inputs!)
+  // Full PC Keyboard Controls inside Player (strictly respects modals, modifiers & text inputs!)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (modalOpen) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) {
         return;
@@ -481,10 +532,10 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
       if (e.key === " " || key === "k") {
         e.preventDefault();
         togglePlayPause();
-      } else if (e.key === "ArrowUp") {
+      } else if (e.key === "ArrowUp" && !recording) {
         e.preventDefault();
         onZap(-1);
-      } else if (e.key === "ArrowDown") {
+      } else if (e.key === "ArrowDown" && !recording) {
         e.preventDefault();
         onZap(1);
       } else if (e.key === "ArrowLeft" && videoRef.current) {
@@ -502,14 +553,21 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
       } else if (key === "f") {
         toggleFullscreen();
       } else if (key === "m") {
-        setMuted((v) => {
-          showFeedback(!v ? "Muted" : `Volume ${Math.round(volume * 100)}%`);
-          return !v;
-        });
+        const nextMuted = !muted;
+        setMuted(nextMuted);
+        if (!nextMuted && volume <= 0.001) {
+          applyVolume(0.2, false);
+          showFeedback("Volume 20%");
+        } else {
+          showFeedback(nextMuted ? "Muted" : `Volume ${Math.round(volume * 100)}%`);
+        }
         showHud();
       } else if (key === "r" && !recording) {
         const curTitle = schedule?.current?.title;
-        onToggleRecord(curTitle && !isGenericShowTitle(curTitle, channel.name) ? curTitle : channel.name);
+        onToggleRecord(
+          curTitle && !isGenericShowTitle(curTitle, channel.name) ? curTitle : channel.name,
+          getActiveUpstreamUrl()
+        );
       } else if (key === "g") {
         onOpenGuide();
       } else if (key === "c") {
@@ -539,6 +597,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
     toggleFullscreen,
     onZap,
     onToggleRecord,
+    getActiveUpstreamUrl,
     onOpenGuide,
     onOpenChannels,
     onOpenShortcuts,
@@ -554,6 +613,8 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
     schedule,
     channel.name,
     volume,
+    muted,
+    applyVolume,
     showFeedback,
     showHud,
   ]);
@@ -568,12 +629,11 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
       onMouseMove={showHud}
       onWheel={(e) => {
         if (modalOpen) return;
+        const target = e.target as HTMLElement | null;
+        if (target?.closest("button, [role='menu'], .glass-panel")) return;
         const delta = e.deltaY < 0 ? 0.05 : -0.05;
         applyVolume(volume + delta, true);
         showHud();
-      }}
-      onDoubleClick={() => {
-        if (!isPip) toggleFullscreen();
       }}
     >
       {/* Video surface with native error failover */}
@@ -582,6 +642,9 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
         className={`w-full h-full bg-black ${ASPECT_MODES[aspectIdx]}`}
         autoPlay
         playsInline
+        onDoubleClick={() => {
+          if (!isPip) toggleFullscreen();
+        }}
         onClick={() => {
           if (showAudioMenu || showSubMenu) {
             setShowAudioMenu(false);
@@ -1061,23 +1124,27 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
                     <p className="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-white/60">
                       Subtitles
                     </p>
-                    {subTracks.map((t) => (
-                      <button
-                        key={t.id}
-                        type="button"
-                        onClick={() => {
-                          if (hlsRef.current) hlsRef.current.subtitleTrack = t.id;
-                          refreshTracks();
-                          setShowSubMenu(false);
-                          onBanner(`Subtitles: ${t.name}`);
-                        }}
-                        className={`w-full text-left px-3 py-2 rounded-xl text-[13px] font-medium transition-colors ${
-                          t.selected ? "bg-white text-black font-semibold" : "text-white hover:bg-white/10"
-                        }`}
-                      >
-                        {t.name}
-                      </button>
-                    ))}
+                    {subTracks.length === 0 ? (
+                      <p className="px-3 py-2 text-[12.5px] text-white/60">No subtitles available</p>
+                    ) : (
+                      subTracks.map((t) => (
+                        <button
+                          key={t.id}
+                          type="button"
+                          onClick={() => {
+                            if (hlsRef.current) hlsRef.current.subtitleTrack = t.id;
+                            refreshTracks();
+                            setShowSubMenu(false);
+                            onBanner(`Subtitles: ${t.name}`);
+                          }}
+                          className={`w-full text-left px-3 py-2 rounded-xl text-[13px] font-medium transition-colors ${
+                            t.selected ? "bg-white text-black font-semibold" : "text-white hover:bg-white/10"
+                          }`}
+                        >
+                          {t.name}
+                        </button>
+                      ))
+                    )}
                   </div>
                 )}
               </div>
