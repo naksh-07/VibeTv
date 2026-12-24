@@ -187,8 +187,68 @@ async fn handle_proxy(
     (status, headers, Body::from_stream(stream)).into_response()
 }
 
-/// On-demand FFmpeg H.264/AAC remux fallback for streams whose codec WebView2 cannot decode natively
-/// (e.g., HEVC/H.265 on Windows machines without Microsoft HEVC Video Extensions).
+/// Picks the best <=1080p video sub-playlist + optional demuxed audio URI from an HLS master
+/// so FFmpeg doesn't stall probing 4K + multi-bitrate variants before emitting the first fMP4 frame.
+async fn resolve_remux_inputs(client: &Client, master_url: &str) -> (String, Option<String>) {
+    let Ok(base) = Url::parse(master_url) else {
+        return (master_url.to_string(), None);
+    };
+    let Ok(resp) = client
+        .get(master_url)
+        .header(header::USER_AGENT, USER_AGENT)
+        .send()
+        .await
+    else {
+        return (master_url.to_string(), None);
+    };
+    let final_base = resp.url().clone();
+    let Ok(body) = resp.text().await else {
+        return (master_url.to_string(), None);
+    };
+    if !body.contains("#EXT-X-STREAM-INF") {
+        return (final_base.to_string(), None);
+    }
+    let lines: Vec<&str> = body.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
+    let mut audio_uri: Option<String> = None;
+    let mut best_video: Option<(u32, String)> = None;
+
+    for (i, line) in lines.iter().enumerate() {
+        if line.starts_with("#EXT-X-MEDIA:") && line.contains("TYPE=AUDIO") && audio_uri.is_none() {
+            if let Some(pos) = line.find("URI=\"") {
+                let s = pos + 5;
+                if let Some(rel_e) = line[s..].find('"') {
+                    if let Ok(resolved) = final_base.join(&line[s..s + rel_e]) {
+                        audio_uri = Some(resolved.to_string());
+                    }
+                }
+            }
+        }
+        if line.starts_with("#EXT-X-STREAM-INF") && i + 1 < lines.len() && !lines[i + 1].starts_with('#') {
+            let height = line
+                .find("RESOLUTION=")
+                .and_then(|p| line[p + 11..].split(',').next())
+                .and_then(|r| r.split('x').nth(1))
+                .and_then(|h| h.parse::<u32>().ok())
+                .unwrap_or(720);
+            if height <= 1080 {
+                if let Ok(resolved) = final_base.join(lines[i + 1]) {
+                    if best_video.as_ref().map_or(true, |(bh, _)| height >= *bh) {
+                        best_video = Some((height, resolved.to_string()));
+                    }
+                }
+            }
+        }
+    }
+
+    let video_out = best_video
+        .map(|(_, u)| u)
+        .unwrap_or_else(|| base.to_string());
+    (video_out, audio_uri)
+}
+
+/// On-demand FFmpeg H.264/AAC fragmented-MP4 remux fallback for streams whose codec WebView2
+/// cannot decode natively (e.g., HEVC/H.265 without Microsoft HEVC Video Extensions).
+/// Fragmented MP4 (video/mp4) plays natively inside Chromium/WebView2 <video> elements!
 async fn handle_remux(
     State(state): State<ProxyState>,
     Query(q): Query<UrlQuery>,
@@ -197,44 +257,71 @@ async fn handle_remux(
         return (StatusCode::BAD_REQUEST, cors_headers(), "Invalid stream URL").into_response();
     }
 
+    let (video_url, audio_url) = resolve_remux_inputs(&state.client, &q.url).await;
+
+    let mut args = vec![
+        "-hide_banner".to_string(),
+        "-loglevel".to_string(),
+        "error".to_string(),
+        "-user_agent".to_string(),
+        USER_AGENT.to_string(),
+        "-reconnect".to_string(),
+        "1".to_string(),
+        "-reconnect_streamed".to_string(),
+        "1".to_string(),
+        "-reconnect_delay_max".to_string(),
+        "4".to_string(),
+        "-i".to_string(),
+        video_url,
+    ];
+    if let Some(au) = &audio_url {
+        args.extend([
+            "-user_agent".to_string(),
+            USER_AGENT.to_string(),
+            "-i".to_string(),
+            au.clone(),
+            "-map".to_string(),
+            "0:v:0".to_string(),
+            "-map".to_string(),
+            "1:a:0".to_string(),
+        ]);
+    } else {
+        args.extend([
+            "-map".to_string(),
+            "0:v:0".to_string(),
+            "-map".to_string(),
+            "0:a:0?".to_string(),
+        ]);
+    }
+    args.extend([
+        "-c:v".to_string(),
+        "libx264".to_string(),
+        "-preset".to_string(),
+        "ultrafast".to_string(),
+        "-tune".to_string(),
+        "zerolatency".to_string(),
+        "-pix_fmt".to_string(),
+        "yuv420p".to_string(),
+        "-g".to_string(),
+        "50".to_string(),
+        "-c:a".to_string(),
+        "aac".to_string(),
+        "-b:a".to_string(),
+        "128k".to_string(),
+        "-movflags".to_string(),
+        "frag_keyframe+empty_moov+default_base_moof".to_string(),
+        "-flush_packets".to_string(),
+        "1".to_string(),
+        "-f".to_string(),
+        "mp4".to_string(),
+        "pipe:1".to_string(),
+    ]);
+
     let mut cmd = Command::new(&state.ffmpeg_path);
     #[cfg(target_os = "windows")]
     cmd.creation_flags(0x08000000); // CREATE_NO_WINDOW
     let mut child = match cmd
-        .args([
-            "-hide_banner",
-            "-loglevel",
-            "error",
-            "-user_agent",
-            USER_AGENT,
-            "-reconnect",
-            "1",
-            "-reconnect_streamed",
-            "1",
-            "-reconnect_delay_max",
-            "4",
-            "-i",
-            &q.url,
-            "-map",
-            "0:v:0",
-            "-map",
-            "0:a:0?",
-            "-c:v",
-            "libx264",
-            "-preset",
-            "ultrafast",
-            "-tune",
-            "zerolatency",
-            "-pix_fmt",
-            "yuv420p",
-            "-c:a",
-            "aac",
-            "-b:a",
-            "128k",
-            "-f",
-            "mpegts",
-            "pipe:1",
-        ])
+        .args(&args)
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
         .kill_on_drop(true)
@@ -259,7 +346,6 @@ async fn handle_remux(
         }
     };
 
-    // Keep child alive while response stream is being consumed; kill_on_drop cleans up on client disconnect
     let stream = futures_util::stream::unfold((stdout, child), |(mut out, mut child)| async move {
         let mut buf = vec![0u8; 32 * 1024];
         match out.read(&mut buf).await {
@@ -275,7 +361,7 @@ async fn handle_remux(
     });
 
     let mut headers = cors_headers();
-    headers.insert(header::CONTENT_TYPE, HeaderValue::from_static("video/mp2t"));
+    headers.insert(header::CONTENT_TYPE, HeaderValue::from_static("video/mp4"));
     headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-cache"));
     (StatusCode::OK, headers, Body::from_stream(stream)).into_response()
 }

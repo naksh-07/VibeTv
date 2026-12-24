@@ -141,8 +141,8 @@ export default function App() {
             setCuration(JSON.parse(rawAi) as DailyAiCuration);
           } catch {}
         }
-        // Sync live EPG silently
-        const epg = await fetchNowNextEpg(s.workerBaseUrl).catch(() => ({}));
+        // Sync live EPG silently (rich dist/epg_live.json + JioTV #506 + Worker fallback)
+        const epg = await fetchNowNextEpg(s.workerBaseUrl, port).catch(() => ({}));
         setSchedules(epg);
       } catch (e: any) {
         showBanner(`Startup error: ${e?.message || e}`);
@@ -182,24 +182,29 @@ export default function App() {
     if (!settings.workerBaseUrl) return;
     const id = window.setInterval(async () => {
       if (document.hidden) return;
-      const epg = await fetchNowNextEpg(settings.workerBaseUrl).catch(() => null);
+      const epg = await fetchNowNextEpg(settings.workerBaseUrl, proxyPort).catch(() => null);
       if (epg) setSchedules(epg);
     }, 60_000);
     return () => window.clearInterval(id);
-  }, [settings.workerBaseUrl]);
+  }, [settings.workerBaseUrl, proxyPort]);
 
-  // Global Ctrl+K search focus
+  // Global Ctrl+K search focus & Escape modal dismissal
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         if (playingChannel) setPlayingChannel(null);
         searchRef.current?.focus();
+      } else if (e.key === "Escape") {
+        if (showSettings) setShowSettings(false);
+        else if (showNotifyModal) setShowNotifyModal(false);
+        else if (showChannelsDrawer) setShowChannelsDrawer(false);
+        else if (guideChannelId !== null) setGuideChannelId(null);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [playingChannel]);
+  }, [playingChannel, showSettings, showNotifyModal, showChannelsDrawer, guideChannelId]);
 
   // Mindful accumulated session budget timer (only ticks while watching!)
   useEffect(() => {
@@ -227,11 +232,50 @@ export default function App() {
     await api.saveSettings(next);
   }, []);
 
+  // Auto-arm scheduled recordings for Followed Shows with Auto-Rec ON
+  const syncFollowAutoRecords = useCallback(
+    async (epgMap: Record<number, ChannelSchedule>, chs: Channel[], curSettings: AppSettings) => {
+      if (!curSettings.autoRecordShows.length) return;
+      const now = Date.now();
+      const existing = await api.getScheduled();
+      const existingIds = new Set(existing.map((s) => s.id));
+      for (const ch of chs) {
+        const slots = epgMap[ch.id]?.slots || [];
+        for (const s of slots) {
+          if (s.startEpoch <= now + 60_000) continue;
+          const titleLow = s.title.toLowerCase();
+          const matched = curSettings.autoRecordShows.some((r) => {
+            const k = r.trim().toLowerCase();
+            return k.length >= 2 && (titleLow === k || titleLow.includes(k));
+          });
+          if (!matched) continue;
+          const sid = `${ch.id}_${s.startEpoch}`;
+          if (existingIds.has(sid)) continue;
+          existingIds.add(sid);
+          const updated = await api.scheduleRecording({
+            id: sid,
+            channelId: ch.id,
+            channelName: ch.name,
+            showTitle: s.title,
+            startEpoch: s.startEpoch,
+            endEpoch: s.endEpoch,
+            source: "FOLLOW_RULE",
+            status: "PENDING",
+            recordingId: null,
+          });
+          setScheduled(updated);
+        }
+      }
+    },
+    []
+  );
+
   const handleSync = useCallback(async () => {
     setSyncing(true);
     try {
-      const epg = await fetchNowNextEpg(settings.workerBaseUrl);
+      const epg = await fetchNowNextEpg(settings.workerBaseUrl, proxyPort);
       setSchedules(epg);
+      await syncFollowAutoRecords(epg, channels, settings);
       const recs = await api.getRecordings();
       setRecordings(recs);
       showBanner("Synced live EPG & library");
@@ -240,14 +284,14 @@ export default function App() {
     } finally {
       setSyncing(false);
     }
-  }, [settings.workerBaseUrl, showBanner]);
+  }, [settings, channels, proxyPort, syncFollowAutoRecords, showBanner]);
 
   const handleRunAi = useCallback(async () => {
     if (!channels.length) return;
     setAiLoading(true);
     setAiError(null);
     try {
-      const { curation: fresh, modelUsed } = await runDailyGeminiCuration(channels, settings);
+      const { curation: fresh, modelUsed } = await runDailyGeminiCuration(channels, settings, proxyPort);
       setCuration(fresh);
       await api.saveAiCache(JSON.stringify(fresh));
       await updateSettings({
@@ -522,9 +566,11 @@ export default function App() {
         {activeTab === "library" && (
           <LibraryView
             settings={settings}
+            dvrStatus={dvrStatus}
             recordings={recordings}
             scheduled={scheduled}
             pendingDeleteIds={pendingDeleteIds}
+            onStopActiveRecording={() => handleToggleRecord()}
             onPlayRecording={(rec) => {
               const ch = channels.find((c) => c.id === rec.channelId) || channels[0];
               if (ch) {
@@ -572,6 +618,7 @@ export default function App() {
           proxyPort={proxyPort}
           dvrStatus={dvrStatus}
           isPip={isPip}
+          modalOpen={guideChannelId !== null || showChannelsDrawer || showSettings || showNotifyModal}
           onTogglePip={handleTogglePip}
           onBack={() => {
             if (isPip) handleTogglePip();
@@ -604,6 +651,7 @@ export default function App() {
           channels={channels}
           initialChannelId={guideChannelId}
           workerBaseUrl={settings.workerBaseUrl}
+          proxyPort={proxyPort}
           onClose={() => setGuideChannelId(null)}
           onTune={handlePlayChannel}
           onSchedule={(ch, s) => handleScheduleShow(ch, s)}

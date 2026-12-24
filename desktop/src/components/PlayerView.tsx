@@ -30,6 +30,7 @@ interface PlayerViewProps {
   proxyPort: number;
   dvrStatus: ActiveDvrStatus;
   isPip: boolean;
+  modalOpen?: boolean;
   onTogglePip: () => void;
   onBack: () => void;
   onZap: (delta: number) => void;
@@ -55,6 +56,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
   proxyPort,
   dvrStatus,
   isPip,
+  modalOpen = false,
   onTogglePip,
   onBack,
   onZap,
@@ -92,10 +94,30 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
   const [stageIndex, setStageIndex] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
+  const supportsHevc = React.useMemo(() => {
+    try {
+      return (
+        typeof MediaSource !== "undefined" &&
+        MediaSource.isTypeSupported('video/mp4; codecs="hev1.1.6.L123.B0"')
+      );
+    } catch {
+      return false;
+    }
+  }, []);
+
   const stages = React.useMemo(
     () => buildFailoverUrls(channel, settings.proxyShieldMode, proxyPort, settings.workerBaseUrl),
     [channel, settings.proxyShieldMode, proxyPort, settings.workerBaseUrl]
   );
+
+  // Known HEVC-only feeds jump straight to H.264 fMP4 remux if WebView2 lacks HEVC extensions
+  const initialStageIndex = React.useMemo(() => {
+    if (!supportsHevc && (channel.id === 506 || channel.id === 3532)) {
+      const idx = stages.findIndex((s) => s.isRemux);
+      if (idx >= 0) return idx;
+    }
+    return 0;
+  }, [supportsHevc, channel.id, stages]);
 
   // Track active watching state for Mindful session budget timer
   useEffect(() => {
@@ -219,6 +241,14 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
         });
         hls.on(Hls.Events.ERROR, (_, data) => {
           if (data.fatal) {
+            const remuxIdx = stages.findIndex((s) => s.isRemux);
+            const isCodecErr =
+              data.details === "manifestIncompatibleCodecsError" ||
+              data.details === "bufferAddCodecError";
+            if (isCodecErr && remuxIdx >= 0) {
+              setStageIndex(remuxIdx);
+              return;
+            }
             if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
               setStageIndex((prev) => prev + 1);
             } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
@@ -232,18 +262,18 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
           }
         });
       } else {
-        // Direct MPEG-TS / FFmpeg remux / native HLS fallback
+        // Direct fMP4 FFmpeg remux / native HLS fallback
         video.src = srcUrl;
         video.load();
         video.play().catch(() => {});
       }
     },
-    [channel.id, refreshTracks]
+    [channel.id, refreshTracks, stages]
   );
 
   // Reset on channel / recording change
   useEffect(() => {
-    setStageIndex(0);
+    setStageIndex(initialStageIndex);
     setPausedByUser(false);
     setIsTimeshifting(false);
     setPausedSec(0);
@@ -252,8 +282,8 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
     api.stopTimeshift().catch(() => {});
     if (recording) {
       loadSource(`http://127.0.0.1:${proxyPort}/dvr/${recording.id}`, "Saved Recording", true);
-    } else if (stages[0]) {
-      loadSource(stages[0].url, stages[0].label, false);
+    } else if (stages[initialStageIndex]) {
+      loadSource(stages[initialStageIndex].url, stages[initialStageIndex].label, false);
     }
     showHud();
     return () => {
@@ -268,7 +298,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
 
   // Handle failover cascade
   useEffect(() => {
-    if (recording || stageIndex === 0) return;
+    if (recording || stageIndex === initialStageIndex) return;
     const next = stages[stageIndex];
     if (!next) {
       setFailed(true);
@@ -276,7 +306,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
       return;
     }
     loadSource(next.url, next.label, false);
-  }, [stageIndex, stages, recording, loadSource]);
+  }, [stageIndex, initialStageIndex, stages, recording, loadSource]);
 
   // Pause elapsed ticker
   useEffect(() => {
@@ -386,6 +416,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
       } else if (e.key.toLowerCase() === "p") {
         onTogglePip();
       } else if (e.key === "Escape") {
+        if (modalOpen) return;
         if (isPip) onTogglePip();
         else if (isFullscreen) toggleFullscreen();
         else onBack();
@@ -403,6 +434,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
     onTogglePip,
     onBack,
     isPip,
+    modalOpen,
     isFullscreen,
     duration,
     recording,
@@ -718,7 +750,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
                 <button
                   onClick={togglePlayPause}
                   title="Play / Pause (Space)"
-                  className="w-13 h-13 w-[52px] h-[52px] rounded-full bg-white text-black hover:scale-105 active:scale-95 transition-transform flex items-center justify-center shadow-xl"
+                  className="w-[52px] h-[52px] rounded-full bg-white text-black hover:scale-105 active:scale-95 transition-transform flex items-center justify-center shadow-xl"
                 >
                   <Icon
                     name={pausedByUser || !isPlaying ? "ic_play_arrow" : "ic_pause"}

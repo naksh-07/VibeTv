@@ -1,13 +1,15 @@
 import React from "react";
-import type { AppSettings, DvrRecording, ScheduledRecording } from "../types";
+import type { ActiveDvrStatus, AppSettings, DvrRecording, ScheduledRecording } from "../types";
 import { formatBytes, formatDurationShort, formatIstTime } from "../services/api";
 import { Icon } from "./Icon";
 
 interface LibraryViewProps {
   settings: AppSettings;
+  dvrStatus: ActiveDvrStatus;
   recordings: DvrRecording[];
   scheduled: ScheduledRecording[];
   pendingDeleteIds: string[];
+  onStopActiveRecording: () => void;
   onPlayRecording: (rec: DvrRecording) => void;
   onTogglePin: (rec: DvrRecording) => void;
   onDeleteRecording: (rec: DvrRecording) => void;
@@ -21,9 +23,11 @@ interface LibraryViewProps {
 
 export const LibraryView: React.FC<LibraryViewProps> = ({
   settings,
+  dvrStatus,
   recordings,
   scheduled,
   pendingDeleteIds,
+  onStopActiveRecording,
   onPlayRecording,
   onTogglePin,
   onDeleteRecording,
@@ -71,6 +75,29 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
           </button>
         </div>
       </section>
+
+      {/* Active Recording Live Banner */}
+      {dvrStatus.isRecording && (
+        <section className="rounded-[22px] border border-accent-live/40 bg-accent-live/10 p-4 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="w-2.5 h-2.5 rounded-full bg-accent-live animate-pulse shrink-0" />
+            <div className="min-w-0">
+              <p className="text-[14px] font-bold text-white truncate">
+                Recording · {dvrStatus.showTitle || dvrStatus.channelName}
+              </p>
+              <p className="text-[12px] text-white/70">
+                {dvrStatus.channelName} · {formatDurationShort(dvrStatus.elapsedSec)} elapsed · saves directly to Videos\VibeTV
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={onStopActiveRecording}
+            className="h-9 px-4 rounded-full bg-accent-live text-white text-[13px] font-bold hover:bg-accent-live/90 shrink-0"
+          >
+            Stop & Save
+          </button>
+        </section>
+      )}
 
       {/* Saved Recordings */}
       <section className="space-y-3">

@@ -38,10 +38,16 @@ export const TodayView: React.FC<TodayViewProps> = ({
   const now = Date.now();
   const istHour = getIstHour();
   const isWindDown = settings.windDownHour >= 18 && istHour >= settings.windDownHour;
-  const picks = (curation?.topPicks || []).filter((p) => {
-    const key = p.title.trim().toLowerCase();
-    return !(settings.dismissedShows[key] && settings.dismissedShows[key] > now);
-  });
+  const picks = (curation?.topPicks || [])
+    .filter((p) => {
+      const key = p.title.trim().toLowerCase();
+      return !(settings.dismissedShows[key] && settings.dismissedShows[key] > now);
+    })
+    .sort((a, b) => {
+      const af = settings.followedShows.some((f) => a.title.toLowerCase().includes(f.toLowerCase())) ? 1 : 0;
+      const bf = settings.followedShows.some((f) => b.title.toLowerCase().includes(f.toLowerCase())) ? 1 : 0;
+      return bf - af;
+    });
   const livePick = picks.find((p) => p.startEpoch <= now && now < p.endEpoch) || picks[0];
   const findCh = (id: number) => channels.find((c) => c.id === id);
 

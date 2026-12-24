@@ -44,11 +44,12 @@ export const EpgGuideModal: React.FC<{
   channels: Channel[];
   initialChannelId: number;
   workerBaseUrl: string;
+  proxyPort: number;
   onClose: () => void;
   onTune: (ch: Channel) => void;
   onSchedule: (ch: Channel, show: EpgShow) => void;
   onRemind: (ch: Channel, show: EpgShow) => void;
-}> = ({ channels, initialChannelId, workerBaseUrl, onClose, onTune, onSchedule, onRemind }) => {
+}> = ({ channels, initialChannelId, workerBaseUrl, proxyPort, onClose, onTune, onSchedule, onRemind }) => {
   const [selectedId, setSelectedId] = useState(initialChannelId);
   const [shows, setShows] = useState<EpgShow[]>([]);
   const [loading, setLoading] = useState(false);
@@ -58,13 +59,13 @@ export const EpgGuideModal: React.FC<{
   useEffect(() => {
     let alive = true;
     setLoading(true);
-    fetchChannelCatalogue(workerBaseUrl, selectedId)
+    fetchChannelCatalogue(workerBaseUrl, selectedId, proxyPort)
       .then((list) => alive && setShows(list))
       .finally(() => alive && setLoading(false));
     return () => {
       alive = false;
     };
-  }, [selectedId, workerBaseUrl]);
+  }, [selectedId, workerBaseUrl, proxyPort]);
 
   return (
     <ModalFrame

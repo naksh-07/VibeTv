@@ -198,11 +198,16 @@ impl AppStore {
         Ok(())
     }
 
+    fn read_json_clean(path: &Path) -> Option<String> {
+        fs::read_to_string(path)
+            .ok()
+            .map(|s| s.trim_start_matches('\u{feff}').to_string())
+    }
+
     pub fn load_settings(&self) -> AppSettings {
         let _g = self.lock.lock().unwrap();
         let path = self.data_dir.join("settings.json");
-        let mut s: AppSettings = fs::read_to_string(&path)
-            .ok()
+        let mut s: AppSettings = Self::read_json_clean(&path)
             .and_then(|raw| serde_json::from_str(&raw).ok())
             .unwrap_or_default();
         if s.dvr_dir.trim().is_empty() {
@@ -240,8 +245,9 @@ impl AppStore {
     /// Imports preferences JSON while preserving existing local API keys if absent in backup.
     pub fn import_settings_json(&self, raw_json: &str) -> Result<AppSettings, String> {
         let current = self.load_settings();
+        let cleaned = raw_json.trim_start_matches('\u{feff}');
         let mut incoming: AppSettings =
-            serde_json::from_str(raw_json).map_err(|e| format!("Invalid backup JSON: {e}"))?;
+            serde_json::from_str(cleaned).map_err(|e| format!("Invalid backup JSON: {e}"))?;
         if incoming.gemini_api_key.trim().is_empty() {
             incoming.gemini_api_key = current.gemini_api_key;
         }
@@ -258,8 +264,7 @@ impl AppStore {
     pub fn load_recordings(&self) -> Vec<DvrRecording> {
         let _g = self.lock.lock().unwrap();
         let path = self.data_dir.join("recordings.json");
-        fs::read_to_string(&path)
-            .ok()
+        Self::read_json_clean(&path)
             .and_then(|raw| serde_json::from_str(&raw).ok())
             .unwrap_or_default()
     }
@@ -273,8 +278,7 @@ impl AppStore {
     pub fn load_scheduled(&self) -> Vec<ScheduledRecording> {
         let _g = self.lock.lock().unwrap();
         let path = self.data_dir.join("scheduled_recordings.json");
-        fs::read_to_string(&path)
-            .ok()
+        Self::read_json_clean(&path)
             .and_then(|raw| serde_json::from_str(&raw).ok())
             .unwrap_or_default()
     }
@@ -288,8 +292,7 @@ impl AppStore {
     pub fn load_alerts(&self) -> Vec<ScheduledAlert> {
         let _g = self.lock.lock().unwrap();
         let path = self.data_dir.join("scheduled_alerts.json");
-        fs::read_to_string(&path)
-            .ok()
+        Self::read_json_clean(&path)
             .and_then(|raw| serde_json::from_str(&raw).ok())
             .unwrap_or_default()
     }

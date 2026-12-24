@@ -130,66 +130,205 @@ export function isGenericShowTitle(title: string, channelName: string): boolean 
   return false;
 }
 
+export function sanitizeEpgTitle(rawTitle?: string): string {
+  const raw = (rawTitle || "").trim();
+  if (!raw) return "Live Broadcast";
+  const parts = raw
+    .split(";")
+    .map((p) => p.trim())
+    .filter(Boolean);
+  for (const part of parts) {
+    if (/^[\x20-\x7E]+$/.test(part)) return part;
+  }
+  const ascii = (parts[0] || "").replace(/[^\x20-\x7E]+/g, " ").replace(/^[\s;:-]+|[\s;:-]+$/g, "");
+  return ascii || "Live Broadcast";
+}
+
 export async function loadBundledChannels(): Promise<Channel[]> {
   const res = await fetch("/channels.json");
   const arr = (await res.json()) as Channel[];
   return arr;
 }
 
-export async function fetchNowNextEpg(workerBaseUrl: string): Promise<Record<number, ChannelSchedule>> {
-  const base = workerBaseUrl.replace(/\/+$/, "");
-  const res = await fetch(`${base}/v1/epg/now-next`);
-  if (!res.ok) throw new Error(`EPG now-next ${res.status}`);
-  const data = await res.json();
-  const rawMap: Record<string, any> = data.channels || data.data || data;
-  const out: Record<number, ChannelSchedule> = {};
-  const now = Date.now();
+const RAW_LIVE_EPG_URL =
+  "https://raw.githubusercontent.com/naksh-07/VibeTv/vibetv-mobile/dist/epg_live.json";
+const JIO_TRAVELXP_URL =
+  "https://jiotv.data.cdn.jio.com/apis/v1.3/getepg/get?offset=0&channel_id=164&langId=6";
 
-  for (const [k, v] of Object.entries(rawMap)) {
-    const chId = Number(k);
-    if (!Number.isFinite(chId) || !v) continue;
-    const parseShow = (s: any): EpgShow | null => {
-      if (!s || !s.title) return null;
-      const startEpoch = normalizeEpochMs(s.startEpoch ?? s.start_epoch ?? s.start);
-      const endEpoch = normalizeEpochMs(s.endEpoch ?? s.end_epoch ?? s.end);
-      return {
-        title: String(s.title),
-        description: s.description ? String(s.description) : undefined,
-        startEpoch,
-        endEpoch,
-        startTimeStr: s.startTimeStr || (startEpoch ? formatIstTime(startEpoch) : ""),
-        endTimeStr: s.endTimeStr || (endEpoch ? formatIstTime(endEpoch) : ""),
-        isLive: startEpoch <= now && now < endEpoch,
-      };
-    };
-    const current = parseShow(v.current ?? v.now);
-    const next = parseShow(v.next);
-    const slots = [current, next].filter((x): x is EpgShow => Boolean(x));
-    out[chId] = { channelId: chId, current, next, slots };
+let liveCatalogueCache: { fetchedAt: number; map: Record<number, EpgShow[]> } | null = null;
+
+/**
+ * Fetches rich 24h schedules from the EXACT same sources as VibeTV Mobile:
+ * 1) GitHub auto-synced dist/epg_live.json (17 real channels with descriptions!)
+ * 2) Live JioTV CDN #164 for #506 Travelxp HD (49 real shows/day, routed via localhost proxy)
+ * 3) Worker /v1/epg/catalogue fallback (properly parses nested catalogues[chId].shows!)
+ */
+export async function fetchAllLiveCatalogues(
+  proxyPort: number,
+  forceRefresh = false
+): Promise<Record<number, EpgShow[]>> {
+  const now = Date.now();
+  if (!forceRefresh && liveCatalogueCache && now - liveCatalogueCache.fetchedAt < 10 * 60_000) {
+    return liveCatalogueCache.map;
   }
+
+  const out: Record<number, EpgShow[]> = {};
+
+  const viaProxy = (u: string) =>
+    proxyPort > 0 ? `http://127.0.0.1:${proxyPort}/proxy?url=${encodeURIComponent(u)}` : u;
+
+  await Promise.all([
+    // 1. dist/epg_live.json (17 channels)
+    fetch(RAW_LIVE_EPG_URL)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        const chMap = data?.channels;
+        if (!chMap || typeof chMap !== "object") return;
+        for (const [k, list] of Object.entries(chMap)) {
+          const chId = Number(k);
+          if (!Number.isFinite(chId) || !Array.isArray(list)) continue;
+          const shows: EpgShow[] = [];
+          for (const s of list as any[]) {
+            const startEpoch = normalizeEpochMs(s.start ?? s.startEpoch);
+            const endEpoch = normalizeEpochMs(s.end ?? s.endEpoch);
+            if (!startEpoch || !endEpoch) continue;
+            const title = sanitizeEpgTitle(s.title);
+            shows.push({
+              title,
+              description: s.desc || s.description || undefined,
+              startEpoch,
+              endEpoch,
+              startTimeStr: formatIstTime(startEpoch),
+              endTimeStr: formatIstTime(endEpoch),
+              isLive: startEpoch <= now && now < endEpoch,
+            });
+          }
+          if (shows.length > 0) out[chId] = shows;
+        }
+      })
+      .catch(() => {}),
+
+    // 2. JioTV #164 for #506 Travelxp HD (exact Indian DTH feed match!)
+    fetch(viaProxy(JIO_TRAVELXP_URL))
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        const list = data?.epg;
+        if (!Array.isArray(list)) return;
+        const shows: EpgShow[] = [];
+        for (const s of list) {
+          const startEpoch = normalizeEpochMs(s.startEpoch ?? s.start);
+          const endEpoch = normalizeEpochMs(s.endEpoch ?? s.end);
+          if (!startEpoch || !endEpoch) continue;
+          shows.push({
+            title: sanitizeEpgTitle(s.showname || s.title),
+            description: s.description || undefined,
+            startEpoch,
+            endEpoch,
+            startTimeStr: formatIstTime(startEpoch),
+            endTimeStr: formatIstTime(endEpoch),
+            isLive: startEpoch <= now && now < endEpoch,
+          });
+        }
+        if (shows.length > 0) out[506] = shows;
+      })
+      .catch(() => {}),
+  ]);
+
+  if (Object.keys(out).length > 0) {
+    liveCatalogueCache = { fetchedAt: now, map: out };
+  }
+  return out;
+}
+
+export async function fetchNowNextEpg(
+  workerBaseUrl: string,
+  proxyPort = 0
+): Promise<Record<number, ChannelSchedule>> {
+  const now = Date.now();
+  const out: Record<number, ChannelSchedule> = {};
+
+  // 1. Primary rich source: dist/epg_live.json + JioTV #506
+  const richMap = await fetchAllLiveCatalogues(proxyPort).catch(() => ({} as Record<number, EpgShow[]>));
+  for (const [k, shows] of Object.entries(richMap)) {
+    const chId = Number(k);
+    const current = shows.find((s) => s.startEpoch <= now && now < s.endEpoch) || null;
+    const next = shows.find((s) => s.startEpoch >= (current?.endEpoch || now)) || null;
+    if (current || next) {
+      out[chId] = { channelId: chId, current, next, slots: shows };
+    }
+  }
+
+  // 2. Backfill any missing channel from Cloudflare Worker /v1/epg/now-next
+  try {
+    const base = workerBaseUrl.replace(/\/+$/, "");
+    const res = await fetch(`${base}/v1/epg/now-next`);
+    if (res.ok) {
+      const data = await res.json();
+      const rawMap: Record<string, any> = data.channels || data.data || {};
+      for (const [k, v] of Object.entries(rawMap)) {
+        const chId = Number(k);
+        if (!Number.isFinite(chId) || !v || out[chId]) continue;
+        const parseShow = (s: any): EpgShow | null => {
+          if (!s || !s.title) return null;
+          const startEpoch = normalizeEpochMs(s.startEpoch ?? s.start_epoch ?? s.start);
+          const endEpoch = normalizeEpochMs(s.endEpoch ?? s.end_epoch ?? s.end);
+          return {
+            title: sanitizeEpgTitle(String(s.title)),
+            description: s.desc || s.description || undefined,
+            startEpoch,
+            endEpoch,
+            startTimeStr: s.start_time_str || s.startTimeStr || (startEpoch ? formatIstTime(startEpoch) : ""),
+            endTimeStr: s.endTimeStr || (endEpoch ? formatIstTime(endEpoch) : ""),
+            isLive: startEpoch <= now && now < endEpoch,
+          };
+        };
+        const current = parseShow(v.current ?? v.now);
+        const next = parseShow(v.next);
+        out[chId] = {
+          channelId: chId,
+          current,
+          next,
+          slots: [current, next].filter((x): x is EpgShow => Boolean(x)),
+        };
+      }
+    }
+  } catch {}
+
   return out;
 }
 
 export async function fetchChannelCatalogue(
   workerBaseUrl: string,
-  channelId: number
+  channelId: number,
+  proxyPort = 0
 ): Promise<EpgShow[]> {
+  const now = Date.now();
+
+  // 1. Prefer rich 24h catalogue (dist/epg_live.json + JioTV #506)
+  const rich = await fetchAllLiveCatalogues(proxyPort).catch(() => ({} as Record<number, EpgShow[]>));
+  if (rich[channelId]?.length) {
+    return rich[channelId].filter((s) => s.endEpoch > now - 30 * 60_000);
+  }
+
+  // 2. Fallback to Worker /v1/epg/catalogue (correct nested catalogues[id].shows schema!)
   const base = workerBaseUrl.replace(/\/+$/, "");
   const res = await fetch(`${base}/v1/epg/catalogue?channel_id=${channelId}`);
   if (!res.ok) return [];
   const data = await res.json();
-  const list: any[] = data.shows || data.catalogue || data.schedule || data.items || [];
-  const now = Date.now();
+  const nested = data?.catalogues?.[String(channelId)]?.shows;
+  const list: any[] = Array.isArray(nested)
+    ? nested
+    : data.shows || data.catalogue || data.schedule || data.items || [];
   return list
     .map((s) => {
-      const startEpoch = normalizeEpochMs(s.startEpoch ?? s.start_epoch ?? s.start);
-      const endEpoch = normalizeEpochMs(s.endEpoch ?? s.end_epoch ?? s.end);
+      const startEpoch = normalizeEpochMs(s.start ?? s.startEpoch ?? s.start_epoch);
+      const endEpoch = normalizeEpochMs(s.end ?? s.endEpoch ?? s.end_epoch);
       return {
-        title: String(s.title || "Live Broadcast"),
-        description: s.description ? String(s.description) : undefined,
+        title: sanitizeEpgTitle(String(s.title || "Live Broadcast")),
+        description: s.desc || s.description ? String(s.desc || s.description) : undefined,
         startEpoch,
         endEpoch,
-        startTimeStr: s.startTimeStr || (startEpoch ? formatIstTime(startEpoch) : ""),
+        startTimeStr: s.start_time_str || s.startTimeStr || (startEpoch ? formatIstTime(startEpoch) : ""),
         endTimeStr: s.endTimeStr || (endEpoch ? formatIstTime(endEpoch) : ""),
         isLive: Boolean(s.isLive) || (startEpoch <= now && now < endEpoch),
       };

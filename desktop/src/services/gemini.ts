@@ -12,7 +12,8 @@ const FALLBACK_MODELS = [
 
 export async function runDailyGeminiCuration(
   channels: Channel[],
-  settings: AppSettings
+  settings: AppSettings,
+  proxyPort = 0
 ): Promise<{ curation: DailyAiCuration; modelUsed: string }> {
   const apiKey = settings.geminiApiKey.trim();
   if (!apiKey) {
@@ -50,11 +51,11 @@ export async function runDailyGeminiCuration(
     ""
   );
 
-  // Fetch 24h schedules in parallel (fast edge-cached JSON)
+  // Fetch 24h schedules in parallel (rich dist/epg_live.json + JioTV #506 + Worker fallback!)
   const catalogues = await Promise.all(
     channels.map(async (ch) => ({
       channel: ch,
-      shows: (await fetchChannelCatalogue(settings.workerBaseUrl, ch.id).catch(() => [])).slice(0, 14),
+      shows: (await fetchChannelCatalogue(settings.workerBaseUrl, ch.id, proxyPort).catch(() => [])).slice(0, 14),
     }))
   );
 
