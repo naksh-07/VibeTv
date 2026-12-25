@@ -1,5 +1,5 @@
 {
-  "generated_at": 1798207476246,
+  "generated_at": 1798209165914,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
     {
@@ -9,9 +9,9 @@
       "title": "Top Gear",
       "desc": "Desde deslizarse por las pistas de carreras en superdeportivos relucientes hasta comprar una vieja chatarra para un plácido viaje por carret",
       "reason": "Classic automotive road trips",
-      "start": 1798208031000,
-      "end": 1798209831000,
-      "start_time_str": "7:43 PM"
+      "start": 1798209831000,
+      "end": 1798211631000,
+      "start_time_str": "8:13 PM"
     },
     {
       "channel_id": 844,
@@ -25,6 +25,17 @@
       "start_time_str": "8:30 PM"
     },
     {
+      "channel_id": 4611,
+      "channel_name": "Epic Bharat",
+      "language": "hin",
+      "title": "STORIES BY RABINDRANATH TAGORE",
+      "desc": "The Characters Of Tagore'S Stories Spring Into Life Through The Cinematic Imagination Of Acclaimed Filmmaker, Anurag Basu In ‘Stories By Rab",
+      "reason": "Classic Indian literary storytelling",
+      "start": 1798210906000,
+      "end": 1798212701000,
+      "start_time_str": "8:31 PM"
+    },
+    {
       "channel_id": 127,
       "channel_name": "Nat Geo Wild",
       "language": "eng",
@@ -36,26 +47,15 @@
       "start_time_str": "9:30 PM"
     },
     {
-      "channel_id": 1506,
-      "channel_name": "Bloomberg Originals",
+      "channel_id": 4623,
+      "channel_name": "Brave Wilderness",
       "language": "eng",
-      "title": "An Optimist's Guide to the Planet",
-      "desc": "From transforming concrete into a carbon sink to mining nickel from genetically enhanced plants, we meet the bold inventors preserving and a",
+      "title": "Giant Crocodile Found Could You Ou",
+      "desc": "A massive crocodile emerges—can a human really outrun it? Coyote pits human reflexes against one of nature's top aquatic predators.A venom",
       "reason": "PBS natural history documentary",
-      "start": 1798216200000,
-      "end": 1798219800000,
-      "start_time_str": "10:00 PM"
-    },
-    {
-      "channel_id": 3532,
-      "channel_name": "Love Nature 4K",
-      "language": "eng",
-      "title": "HF_A01059143U",
-      "desc": "Love Nature 4K US",
-      "reason": "PBS natural history documentary",
-      "start": 1798222206000,
-      "end": 1798225837000,
-      "start_time_str": "11:40 PM"
+      "start": 1798214404000,
+      "end": 1798216021000,
+      "start_time_str": "9:30 PM"
     }
   ]
 }

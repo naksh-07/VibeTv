@@ -268,7 +268,7 @@ test("GET /v1/epg/now-next returns 200 with proper JSON structure and covers 21 
   const data = await res.json();
   assert.ok(typeof data.updated_at === "number");
   assert.ok(data.updated_at > 0);
-  assert.equal(data.total_channels, 22);
+  assert.equal(data.total_channels, 36);
   assert.ok(data.channels && typeof data.channels === "object");
 
   // Verify priority channel exists: Nat Geo Wild HD (127)
@@ -406,7 +406,7 @@ test("GET /v1/epg/now-next merges live JioTV CDN EPG when available and falls ba
     assert.equal(travelxp.current.progress, 25); // 15 mins into 60 mins = 25%
 
     // 2. All 13 channels must still have valid rolling schedules (100% coverage)
-    assert.equal(data.total_channels, 22);
+    assert.equal(data.total_channels, 36);
     const natgeo = data.channels["125"];
     assert.ok(natgeo && natgeo.current && natgeo.current.title);
 
@@ -424,7 +424,7 @@ test("GET /v1/epg/now-next provides rolling schedules with 100% coverage across 
   assert.equal(res.status, 200);
   const data = await res.json();
 
-  assert.equal(data.total_channels, 22);
+  assert.equal(data.total_channels, 36);
   const expectedIds = ["127", "125", "2282", "1506", "480", "506", "1503", "844", "121"];
   for (const id of expectedIds) {
     const ch = data.channels[id];
@@ -504,7 +504,7 @@ test("Curated catalog integrity: 21 channels verified for categories, languages,
   const channelsPath = path.resolve(testDir, "../src/fallback_channels.json");
   const channels = JSON.parse(fs.readFileSync(channelsPath, "utf8"));
 
-  assert.equal(channels.length, 22, "Catalog must contain exactly 22 curated elite live channels");
+  assert.equal(channels.length, 36, "Catalog must contain exactly 36 curated elite live channels");
 
   const allowedPresets = new Set(["dth_satellite", "elite_fast", "relay_managed", "cable_jugaad"]);
   const allowedLanguages = new Set(["hin", "eng", "jpn", "spa"]);
@@ -591,5 +591,169 @@ test("GET /v1/proxy enforces optional VIBE_API_KEY when configured", async () =>
   const authorizedRes = await worker.fetch(authorizedReq, env, {});
   assert.equal(authorizedRes.status, 403);
 });
+
+function createMockKv() {
+  const store = new Map();
+  return {
+    store,
+    async get(key, type) {
+      const val = store.get(key);
+      if (val === undefined) return null;
+      return type === "json" ? JSON.parse(val) : val;
+    },
+    async put(key, value) {
+      store.set(key, String(value));
+    },
+    async delete(key) {
+      store.delete(key);
+    }
+  };
+}
+
+test("AI highlights: isJunkTitle filters raw feed codes and placeholders", async () => {
+  const { isJunkTitle } = await import("../src/ai_highlights.js");
+  assert.equal(isJunkTitle("HF_A01059143U"), true);
+  assert.equal(isJunkTitle("EPG123456"), true);
+  assert.equal(isJunkTitle("TBA"), true);
+  assert.equal(isJunkTitle("Live Broadcast"), true);
+  assert.equal(isJunkTitle("  "), true);
+  assert.equal(isJunkTitle("Planet Earth II"), false);
+  assert.equal(isJunkTitle("How It's Made"), false);
+  assert.equal(isJunkTitle("Top Gear"), false);
+});
+
+test("AI highlights: scheduled() curates Daily Top 5 with Gemini, prevents hallucination, and writes KV", async () => {
+  const kv = createMockKv();
+  const now = Date.now();
+  const mockEpgLive = {
+    channels: {
+      "480": [{ title: "Planet Earth II", desc: "Iconic wildlife documentary", start: now + 3600000, end: now + 7200000 }],
+      "844": [{ title: "How It's Made", desc: "Everyday engineering deep-dive", start: now + 4200000, end: now + 6000000 }],
+      "127": [{ title: "Wild Yellowstone", desc: "Bears and wolves in winter", start: now + 5400000, end: now + 9000000 }],
+      "1506": [{ title: "Bloomberg Tech", desc: "Latest AI & chips news", start: now + 6000000, end: now + 9600000 }],
+      "2515": [{ title: "Top Gear", desc: "Supercar road trip", start: now + 7200000, end: now + 10800000 }],
+      "3532": [{ title: "HF_A01059143U", desc: "Internal feed code", start: now + 3600000, end: now + 7200000 }]
+    }
+  };
+
+  let geminiCalls = 0;
+  let capturedKeyHeader = null;
+  let capturedUrl = "";
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    if (String(url).includes("epg_live.json")) {
+      return new Response(JSON.stringify(mockEpgLive), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    if (String(url).includes("generativelanguage.googleapis.com")) {
+      geminiCalls++;
+      capturedUrl = String(url);
+      capturedKeyHeader = init?.headers?.["x-goog-api-key"] || null;
+      return new Response(JSON.stringify({
+        candidates: [{
+          content: {
+            parts: [{
+              text: JSON.stringify({
+                picks: [
+                  { ref: 0, reason: "Stunning BBC wildlife cinematography" },
+                  { ref: 1, reason: "Satisfying everyday engineering breakdown" },
+                  { ref: 2, reason: "Gripping Yellowstone winter survival" },
+                  { ref: 3, reason: "Sharp AI and semiconductor briefing" },
+                  { ref: 4, reason: "Classic high-energy supercar road trip" },
+                  { ref: 999, reason: "Hallucinated ref must be ignored" }
+                ]
+              })
+            }]
+          }
+        }]
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    return originalFetch(url, init);
+  };
+
+  try {
+    const env = {
+      GEMINI_API_KEY: "test_secret_never_exposed",
+      GEMINI_MODEL: "gemini-3.5-flash-lite",
+      HIGHLIGHTS_KV: kv
+    };
+
+    await worker.scheduled({ scheduledTime: now }, env, {});
+    assert.equal(geminiCalls, 1);
+    assert.equal(capturedKeyHeader, "test_secret_never_exposed");
+    assert.ok(!capturedUrl.includes("test_secret_never_exposed"), "API key must never be placed in URL query");
+
+    // Verify GET /v1/epg/highlights serves from KV without calling Gemini again
+    const res = await worker.fetch(new Request("https://worker.local/v1/epg/highlights"), env, {});
+    assert.equal(res.status, 200);
+    assert.equal(geminiCalls, 1);
+
+    const data = await res.json();
+    assert.equal(data.source, "cloudflare-gemini");
+    assert.equal(data.model, "gemini-3.5-flash-lite");
+    assert.equal(data.daily_top_5.length, 5);
+    assert.ok(!data.daily_top_5.some(p => p.title === "HF_A01059143U"), "Raw feed codes must be filtered out");
+    assert.equal(new Set(data.daily_top_5.map(p => p.channel_id)).size, 5);
+
+    // Verify /v1/epg/highlights/status never leaks secret value
+    const statusRes = await worker.fetch(new Request("https://worker.local/v1/epg/highlights/status"), env, {});
+    assert.equal(statusRes.status, 200);
+    const statusText = await statusRes.text();
+    assert.ok(!statusText.includes("test_secret_never_exposed"));
+    const statusData = JSON.parse(statusText);
+    assert.equal(statusData.configured, true);
+    assert.equal(statusData.kv_bound, true);
+    assert.equal(statusData.last_run.last_status, "ok_gemini");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("AI highlights: falls back cleanly to heuristic scoring when Gemini fails", async () => {
+  const kv = createMockKv();
+  const now = Date.now();
+  const mockEpgLive = {
+    channels: {
+      "480": [{ title: "Planet Earth II", desc: "Iconic wildlife documentary", start: now + 3600000, end: now + 7200000 }],
+      "844": [{ title: "How It's Made", desc: "Engineering deep-dive", start: now + 4200000, end: now + 6000000 }],
+      "127": [{ title: "Wild Yellowstone", desc: "Winter wildlife survival", start: now + 5400000, end: now + 9000000 }],
+      "1506": [{ title: "Bloomberg Tech", desc: "AI and technology analysis", start: now + 6000000, end: now + 9600000 }],
+      "2515": [{ title: "Top Gear", desc: "Supercar adventures", start: now + 7200000, end: now + 10800000 }]
+    }
+  };
+
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    if (String(url).includes("epg_live.json")) {
+      return new Response(JSON.stringify(mockEpgLive), { status: 200 });
+    }
+    if (String(url).includes("generativelanguage.googleapis.com")) {
+      return new Response("Server Error", { status: 500 });
+    }
+    return originalFetch(url);
+  };
+
+  try {
+    const env = { GEMINI_API_KEY: "test_key", HIGHLIGHTS_KV: kv };
+    const res = await worker.fetch(new Request("https://worker.local/v1/epg/highlights"), env, {});
+    assert.equal(res.status, 200);
+    const data = await res.json();
+    assert.equal(data.source, "cloudflare-heuristic");
+    assert.equal(data.daily_top_5.length, 5);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("AI highlights: ?refresh=1 enforces VIBE_API_KEY auth", async () => {
+  const resNoSecret = await worker.fetch(new Request("https://worker.local/v1/epg/highlights?refresh=1"), {}, {});
+  assert.equal(resNoSecret.status, 403);
+
+  const resBadKey = await worker.fetch(new Request("https://worker.local/v1/epg/highlights?refresh=1", {
+    headers: { "X-Vibe-Key": "wrong" }
+  }), { VIBE_API_KEY: "real-secret" }, {});
+  assert.equal(resBadKey.status, 401);
+});
+
+
 
 

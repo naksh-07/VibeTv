@@ -56,6 +56,20 @@ EXACT_XMLTV_FEEDS = [
             "IN8000186A": 2040,    # DocuBay (ads.service_id=IN8000186A)
             "INBD13000043W": 1276, # Animax (samsungin)
             "IN460000585": 4610,   # Wild Flix (WBD India FAST, samsungin)
+            "IN1700011V7": 4611,   # Epic Bharat (samsungin)
+            "IN46000011Q": 4612,   # XXtreme Jobs (WBD India FAST, samsungin)
+            "IN4600004HW": 4613,   # House of Crime (WBD India FAST, samsungin)
+            "IN460000313": 4614,   # Foodie Hub (WBD India FAST, samsungin)
+            "INBC2800007ZP": 4615, # NDTV GoodTimes (samsungin)
+            "IN46000105Q": 4616,   # Cook & Bake (WBD India FAST, samsungin)
+            "IN3000003QJ": 4617,   # Foodxp (samsungin)
+            "IN3800010SH": 4618,   # Hollywood Desi (samsungin)
+            "IN3600007DC": 4619,   # Auto Live (samsungin)
+            "IN2100002GD": 4620,   # Zee Comedy Nation (samsungin)
+            "IN390002534": 4621,   # The Try Guys (samsungin)
+            "IN460000250": 4622,   # Wheel World (WBD India FAST, samsungin)
+            "IN3600008TY": 4623,   # Brave Wilderness (samsungin)
+            "INBA4900005PV": 4624, # INWONDER (samsungin)
         },
     ),
     (
