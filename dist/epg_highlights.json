@@ -1,28 +1,28 @@
 {
-  "generated_at": 1798167927480,
+  "generated_at": 1798199888866,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
     {
-      "channel_id": 127,
-      "channel_name": "Nat Geo Wild",
+      "channel_id": 3533,
+      "channel_name": "WildEarth Live",
       "language": "eng",
-      "title": "Strangest Nature",
-      "desc": "Bringing the best in television.",
+      "title": "Escape to Nature",
+      "desc": "Slow down and immerse yourself in nature with beautiful wildlife footage and sounds.",
       "reason": "PBS natural history documentary",
-      "start": 1798172640000,
-      "end": 1798175400000,
-      "start_time_str": "9:54 AM"
+      "start": 1798196400000,
+      "end": 1798201800000,
+      "start_time_str": "4:30 PM"
     },
     {
-      "channel_id": 506,
-      "channel_name": "Travelxp HD",
+      "channel_id": 480,
+      "channel_name": "Sony BBC Earth HD",
       "language": "hin",
-      "title": "Backpack Indonesia",
-      "desc": "From spirituality and nature to food and adventure, Hannah Jackson explores all that Bali has to offer travelers.",
+      "title": "David Attenborough's Natural Curiosities",
+      "desc": "How do some animals survive conditions so cold, they seem to defy the laws of nature?",
       "reason": "PBS natural history documentary",
-      "start": 1798176600000,
-      "end": 1798178400000,
-      "start_time_str": "11:00 AM"
+      "start": 1798199264000,
+      "end": 1798200830000,
+      "start_time_str": "5:17 PM"
     },
     {
       "channel_id": 1506,
