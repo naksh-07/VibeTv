@@ -1,39 +1,17 @@
 {
-  "generated_at": 1798199888866,
+  "generated_at": 1798206506498,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
-    {
-      "channel_id": 3533,
-      "channel_name": "WildEarth Live",
-      "language": "eng",
-      "title": "Escape to Nature",
-      "desc": "Slow down and immerse yourself in nature with beautiful wildlife footage and sounds.",
-      "reason": "PBS natural history documentary",
-      "start": 1798196400000,
-      "end": 1798201800000,
-      "start_time_str": "4:30 PM"
-    },
-    {
-      "channel_id": 480,
-      "channel_name": "Sony BBC Earth HD",
-      "language": "hin",
-      "title": "David Attenborough's Natural Curiosities",
-      "desc": "How do some animals survive conditions so cold, they seem to defy the laws of nature?",
-      "reason": "PBS natural history documentary",
-      "start": 1798199264000,
-      "end": 1798200830000,
-      "start_time_str": "5:17 PM"
-    },
     {
       "channel_id": 1506,
       "channel_name": "Bloomberg Originals",
       "language": "eng",
       "title": "Quantum Marketing",
-      "desc": "Airbnb Chief Experience Officer Hiroki Asai explains how the company seeks to drive deeper brand engagement through real-world experiences.",
+      "desc": "Raja Rajamannar sits down with Qualcomm Chief Marketing Officer Don McGuire to discuss transforming invisible infrastructure into a consumer",
       "reason": "Frontier physics & reality",
-      "start": 1798201800000,
-      "end": 1798203600000,
-      "start_time_str": "6:00 PM"
+      "start": 1798207200000,
+      "end": 1798209000000,
+      "start_time_str": "7:30 PM"
     },
     {
       "channel_id": 2515,
@@ -42,9 +20,9 @@
       "title": "Top Gear",
       "desc": "Desde deslizarse por las pistas de carreras en superdeportivos relucientes hasta comprar una vieja chatarra para un plácido viaje por carret",
       "reason": "Classic automotive road trips",
-      "start": 1798202631000,
-      "end": 1798204431000,
-      "start_time_str": "6:13 PM"
+      "start": 1798208031000,
+      "end": 1798209831000,
+      "start_time_str": "7:43 PM"
     },
     {
       "channel_id": 844,
@@ -56,6 +34,28 @@
       "start": 1798210800000,
       "end": 1798212600000,
       "start_time_str": "8:30 PM"
+    },
+    {
+      "channel_id": 127,
+      "channel_name": "Nat Geo Wild",
+      "language": "eng",
+      "title": "Africa Earth's Wild Home: Plains",
+      "desc": "Africa's vast plains are home to some of nature's greatest spectacles. As the environment constantly changes, wildlife must adapt to survive",
+      "reason": "PBS natural history documentary",
+      "start": 1798214400000,
+      "end": 1798218000000,
+      "start_time_str": "9:30 PM"
+    },
+    {
+      "channel_id": 3532,
+      "channel_name": "Love Nature 4K",
+      "language": "eng",
+      "title": "HF_A01059143U",
+      "desc": "Love Nature 4K US",
+      "reason": "PBS natural history documentary",
+      "start": 1798222206000,
+      "end": 1798225837000,
+      "start_time_str": "11:40 PM"
     }
   ]
 }

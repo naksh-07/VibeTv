@@ -2,8 +2,7 @@ name: Sync Real Live EPG (21 Channels)
 
 on:
   schedule:
-    - cron: '15 23 * * *' # 04:45 AM IST daily pre-curation refresh (before 5:00 AM IST AI run)
-    - cron: '0 5,11,17 * * *' # Daytime and evening refreshes
+    - cron: '15 */3 * * *' # Every 3 hours (keeps Samsung TV Plus ~6h rolling window fresh with zero gaps)
   workflow_dispatch:      # Manual trigger anytime from GitHub Actions tab
 
 permissions:

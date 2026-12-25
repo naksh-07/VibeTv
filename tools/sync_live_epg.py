@@ -30,13 +30,21 @@ from datetime import datetime, timezone
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
 CTX = ssl.create_default_context()
 
-# Official JioTV 24h EPG mappings (covers #506 Travelxp + fallback 24h schedules for #125/#127/#1503 -> 21/21!)
+# Official JioTV 24h EPG mappings — STRICT Indian DTH stream ONLY (#506 Travelxp HD).
+# Non-Indian feeds (#127/#1503 UK Sky -> UK1, #125 beIN ME -> honestly unmapped) MUST NOT use JioTV.
 JIO_MAP = {
-    506: 164,   # Travelxp HD (49 shows/day)
-    125: 1335,  # National Geographic HD (37 shows/day)
-    127: 1332,  # Nat Geo Wild HD (32 shows/day)
-    1503: 286,  # Animal Planet HD (26 shows/day)
+    506: 164,   # Travelxp HD (49 shows/day on Indian IP)
 }
+
+# Fallback XMLTV feeds used ONLY when primary source returns nothing (e.g. JioTV geo-blocked on CI).
+FALLBACK_XMLTV_FEEDS = [
+    (
+        "https://epgshare01.online/epgshare01/epg_ripper_IN4.xml.gz",
+        {
+            "TRAVEL.XP.(SD).in": 506, # Travelxp IN (~15.4h, globally reachable)
+        },
+    ),
+]
 
 # Exact (XMLTV source URL -> {xmltv_channel_id: vibetv_channel_id})
 EXACT_XMLTV_FEEDS = [
@@ -63,6 +71,7 @@ EXACT_XMLTV_FEEDS = [
         "https://i.mjh.nz/SamsungTVPlus/gb.xml.gz",
         {
             "GBBC300003UQ": 4502,  # WaterBear (waterbear-samsunguk)
+            "GB1400001E4": 2282,   # Curiosity NOW (curiositynowvtt-samsunggb, real titles + EN/SV/NL subs)
         },
     ),
     (
@@ -87,13 +96,14 @@ EXACT_XMLTV_FEEDS = [
     (
         "https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz",
         {
-            "Discovery.HD.uk": 844, # Discovery Channel UK (85.237.89.70:9590/uk-s/Discovery-Channel)
+            "NatGeoWild.HD.uk": 127,  # Nat Geo Wild HD UK (85.237.89.70:9590/uk-s/Nat-Geo-Wild-HD)
+            "Animal.Planet.uk": 1503, # Animal Planet HD UK (85.237.89.70:9590/uk-s/Animal-Planet-HD)
+            "Discovery.HD.uk": 844,   # Discovery Channel UK (85.237.89.70:9590/uk-s/Discovery-Channel)
         },
     ),
     (
         "https://epgshare01.online/epgshare01/epg_ripper_PLEX1.xml.gz",
         {
-            "plex.tv.Curiosity.NOW.plex": 2282,       # Curiosity NOW (wurl.com US FAST)
             "plex.tv.Bloomberg.Originals.plex": 1506, # Bloomberg Originals (originals-global.m3u8)
         },
     ),
@@ -167,6 +177,15 @@ def fetch_exact_xmltv_feed(url, id_map, now_ms):
                     en = parse_xmltv_time(elem.attrib.get("stop", ""))
                     if st and en and en > st and en >= min_end and st <= max_start:
                         title = sanitize_title(elem.findtext("title"))
+                        sub = sanitize_title(elem.findtext("sub-title")) if elem.findtext("sub-title") else ""
+                        if (
+                            sub
+                            and sub.lower() not in ("live broadcast", title.lower())
+                            and sub.lower() not in title.lower()
+                            and not re.fullmatch(r"\d{4}", sub)
+                            and len(sub) <= 60
+                        ):
+                            title = f"{title}: {sub}"
                         desc = (elem.findtext("desc") or "").strip()[:180]
                         out.setdefault(vid, []).append({
                             "title": title,
@@ -331,8 +350,26 @@ def main():
             live = next((s["title"] for s in shows if s["start"] <= now_ms < s["end"]), shows[0]["title"])
             print(f"[JioTV #{jid}] #{vid:4d}: {len(shows):2d} shows | LIVE={live}")
 
-    # 3. Carry forward unexpired schedules from previous dist/epg_live.json when an upstream
-    #    temporarily omits a channel or geo-blocks CI runners (e.g. JioTV HTTP 450 from US GitHub IP).
+    # 2b. Fallback XMLTV feeds (e.g. IN4 for #506 Travelxp when JioTV geo-blocks CI runners)
+    for url, id_map in FALLBACK_XMLTV_FEEDS:
+        needed = {xid: vid for xid, vid in id_map.items() if str(vid) not in epg_channels}
+        if not needed:
+            continue
+        label = url.replace("https://epgshare01.online/epgshare01/", "")
+        try:
+            res = fetch_exact_xmltv_feed(url, needed, now_ms)
+            for vid, shows in res.items():
+                if shows:
+                    epg_channels[str(vid)] = shows
+                    live = next((s["title"] for s in shows if s["start"] <= now_ms < s["end"]), shows[0]["title"])
+                    print(f"[fallback {label}] #{vid:4d}: {len(shows):2d} shows | LIVE={live}")
+        except Exception as ex:
+            print(f"[fallback {label}] ERR: {ex}")
+
+    # 3. Carry forward unexpired schedules ONLY for currently mapped channels (never revive unmapped wrong-region IDs)
+    allowed_ids = {str(vid) for _, id_map in EXACT_XMLTV_FEEDS for vid in id_map.values()}
+    allowed_ids |= {str(vid) for vid in JIO_MAP.keys()}
+    allowed_ids |= {str(vid) for _, id_map in FALLBACK_XMLTV_FEEDS for vid in id_map.values()}
     prev_path = os.path.join("dist", "epg_live.json")
     if os.path.exists(prev_path):
         try:
@@ -340,7 +377,7 @@ def main():
                 prev_channels = (json.load(f) or {}).get("channels") or {}
             carried = []
             for cid_str, prev_shows in prev_channels.items():
-                if cid_str in epg_channels or not isinstance(prev_shows, list):
+                if cid_str not in allowed_ids or cid_str in epg_channels or not isinstance(prev_shows, list):
                     continue
                 fresh = [s for s in prev_shows if (s.get("end") or 0) > now_ms]
                 if fresh:

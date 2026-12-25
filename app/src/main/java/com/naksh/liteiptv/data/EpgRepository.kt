@@ -55,7 +55,7 @@ class EpgRepository(context: Context? = null) {
         private const val EPG_CATALOGUE_URL = "https://vibetv-backend.riyasaksena502.workers.dev/v1/epg/catalogue"
         private const val JIO_EPG_BASE_URL = "https://jiotv.data.cdn.jio.com/apis/v1.3/getepg/get"
         private const val DEFAULT_USER_AGENT = "Mozilla/5.0 (Linux; Android 15; VibeTV Mobile) AppleWebKit/537.36"
-        private const val NETWORK_TIMEOUT_MS = 3500
+        private const val NETWORK_TIMEOUT_MS = 5000
         private const val CACHE_TTL_MS = 15 * 60 * 1000L // 15 minutes
 
         // STRICT REGION-MATCHED ONLY: #506 Travelxp HD is the only active Indian DTH stream.
@@ -188,14 +188,14 @@ class EpgRepository(context: Context? = null) {
             return@withContext true
         }
 
-        // 3. Dynamic linear mock schedule generation aligned to current hour/half-hour
-        val generated = generateDynamicLinearMockSchedules(now)
+        // 3. Honest offline placeholder (zero fake static show titles)
+        val generated = generateHonestOfflineSchedules(now)
         if (generated.isNotEmpty()) {
             dbHelper?.upsertBatch(generated)
             for (record in generated) {
                 memoryCache[record.channelId] = recordToSchedule(record, now)
             }
-            Log.i(TAG, "Generated ${generated.size} dynamic linear schedules for offline mode")
+            Log.i(TAG, "Generated ${generated.size} honest offline placeholder schedules")
             return@withContext true
         }
 
@@ -481,10 +481,10 @@ class EpgRepository(context: Context? = null) {
     }
 
     /**
-     * Generates dynamic linear mock schedules aligned to the current half-hour/hour slot
-     * for channels present in channels.json.
+     * Generates honest offline placeholder schedules ("Live Broadcast") aligned to the current
+     * half-hour slot — never fabricates fake show titles.
      */
-    private fun generateDynamicLinearMockSchedules(now: Long): List<ChannelEpgRecord> {
+    private fun generateHonestOfflineSchedules(now: Long): List<ChannelEpgRecord> {
         val list = mutableListOf<ChannelEpgRecord>()
         val slotDuration = 30 * 60 * 1000L // 30 minutes
         val currentStart = (now / slotDuration) * slotDuration
@@ -494,14 +494,13 @@ class EpgRepository(context: Context? = null) {
 
         val channels = loadChannelsList()
         for (ch in channels) {
-            val (currentTitle, nextTitle) = getCuratedTitles(ch.name, ch.category)
             list.add(
                 ChannelEpgRecord(
                     channelId = ch.id,
-                    currentTitle = currentTitle,
+                    currentTitle = "Live Broadcast",
                     currentStart = currentStart,
                     currentEnd = currentEnd,
-                    nextTitle = nextTitle,
+                    nextTitle = "Upcoming Program",
                     nextStart = nextStart,
                     nextEnd = nextEnd,
                     updatedAt = now
@@ -727,13 +726,7 @@ class EpgRepository(context: Context? = null) {
             return@withContext remoteCatalogue
         }
 
-        // 3. Offline fallback: Calculate from bundled epg_lineups.json
-        val localCatalogue = generateCatalogueFromAsset(channelId, channelName, category, now)
-        if (localCatalogue != null && localCatalogue.shows.isNotEmpty()) {
-            catalogueCache[channelId] = Pair(now, localCatalogue)
-            return@withContext localCatalogue
-        }
-
+        // Never fall back to fake static epg_lineups.json when the Worker is unreachable/times out.
         return@withContext null
     }
 

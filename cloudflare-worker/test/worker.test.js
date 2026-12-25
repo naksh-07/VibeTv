@@ -263,7 +263,7 @@ test("GET /v1/epg/now-next returns 200 with proper JSON structure and covers 21 
   assert.equal(res.status, 200);
   assert.equal(res.headers.get("access-control-allow-origin"), "*");
   assert.ok(res.headers.get("content-type").includes("application/json"));
-  assert.equal(res.headers.get("cache-control"), "public, max-age=900, s-maxage=1800");
+  assert.equal(res.headers.get("cache-control"), "public, max-age=300, s-maxage=600");
 
   const data = await res.json();
   assert.ok(typeof data.updated_at === "number");

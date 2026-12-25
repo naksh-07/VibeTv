@@ -105,7 +105,7 @@ async function handleChannels(request, url, env, ctx) {
   const cache = (typeof caches !== "undefined" && caches.default) ? caches.default : null;
   // Versioned cache key busts legacy cache immediately across all edge locations
   const cacheUrl = new URL(url.toString());
-  cacheUrl.searchParams.set("catalog_rev", "fast_elite_curated_v24");
+  cacheUrl.searchParams.set("catalog_rev", "fast_elite_curated_v25");
   const cacheKey = new Request(cacheUrl.toString(), request);
 
   if (cache) {
@@ -447,23 +447,51 @@ export async function fetchPlutoEpgLive(plutoId, now, timeoutMs = 1200) {
   return null;
 }
 
-export async function fetchGitHubLiveEpg(env, now, timeoutMs = 2500) {
+export async function fetchGitHubLiveEpg(env, now, timeoutMs = 4000) {
+  const cache = (typeof caches !== "undefined" && caches.default) ? caches.default : null;
+  const ghCacheKey = new Request("https://vibetv-internal.local/epg_live.json");
+  let data = null;
+  if (cache) {
+    try {
+      const hit = await cache.match(ghCacheKey);
+      if (hit && hit.ok) {
+        data = await hit.json();
+      }
+    } catch (_) {}
+  }
+
   const epgUrl = env?.UPSTREAM_EPG_LIVE_URL || "https://raw.githubusercontent.com/naksh-07/VibeTv/vibetv-mobile/dist/epg_live.json";
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  if (!data) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const headers = { "User-Agent": DEFAULT_USER_AGENT };
+      if (env?.GITHUB_TOKEN && epgUrl.includes("raw.githubusercontent.com")) {
+        headers["Authorization"] = `Bearer ${env.GITHUB_TOKEN}`;
+      }
+      let resp = await fetch(epgUrl, { headers, signal: controller.signal });
+      if (!resp.ok && headers["Authorization"]) {
+        const noAuth = { "User-Agent": DEFAULT_USER_AGENT };
+        resp = await fetch(epgUrl, { headers: noAuth, signal: controller.signal });
+      }
+      clearTimeout(timeoutId);
+      if (!resp.ok) return null;
+      const text = await resp.text();
+      data = JSON.parse(text);
+      if (cache) {
+        try {
+          await cache.put(ghCacheKey, new Response(text, {
+            headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=300" }
+          }));
+        } catch (_) {}
+      }
+    } catch (_) {
+      clearTimeout(timeoutId);
+      return null;
+    }
+  }
+
   try {
-    const headers = { "User-Agent": DEFAULT_USER_AGENT };
-    if (env?.GITHUB_TOKEN && epgUrl.includes("raw.githubusercontent.com")) {
-      headers["Authorization"] = `Bearer ${env.GITHUB_TOKEN}`;
-    }
-    let resp = await fetch(epgUrl, { headers, signal: controller.signal });
-    if (!resp.ok && headers["Authorization"]) {
-      const noAuth = { "User-Agent": DEFAULT_USER_AGENT };
-      resp = await fetch(epgUrl, { headers: noAuth, signal: controller.signal });
-    }
-    clearTimeout(timeoutId);
-    if (!resp.ok) return null;
-    const data = await resp.json();
     const map = {};
     const chObj = data?.channels || {};
     for (const [cid, shows] of Object.entries(chObj)) {
@@ -731,48 +759,16 @@ export async function handleNowNext(request, url, env, ctx) {
 
   const now = Date.now();
   const channels = fallbackChannels;
-  const forceLive = url.searchParams.get("force_live") === "true";
 
-  // Fast-Path: On edge cache miss, return deterministic instant schedule in < 1ms
-  // and warm live upstream aggregation asynchronously in background via ctx.waitUntil()
-  if (cache && ctx && typeof ctx.waitUntil === "function" && !forceLive) {
-    const instantPayload = generateInstantSchedule(channels, now);
-    const instantResponse = new Response(JSON.stringify(instantPayload), {
-      status: 200,
-      headers: {
-        ...CORS_HEADERS,
-        "Content-Type": "application/json; charset=utf-8",
-        "Cache-Control": "public, max-age=60, s-maxage=120",
-        "X-VibeTV-FastPath": "true"
-      }
-    });
-
-    ctx.waitUntil((async () => {
-      try {
-        const livePayload = await aggregateAllChannels(channels, now, env);
-        const liveResponse = new Response(JSON.stringify(livePayload), {
-          status: 200,
-          headers: {
-            ...CORS_HEADERS,
-            "Content-Type": "application/json; charset=utf-8",
-            "Cache-Control": "public, max-age=900, s-maxage=1800"
-          }
-        });
-        await cache.put(cacheKey, liveResponse);
-      } catch (_) {}
-    })());
-
-    return instantResponse;
-  }
-
+  // Always aggregate real region-matched EPG (dist/epg_live.json + JioTV #506) on cold hit
+  // so clients never flash empty "Live Broadcast" placeholders on cache miss.
   const payload = await aggregateAllChannels(channels, now, env);
-
   const response = new Response(JSON.stringify(payload), {
     status: 200,
     headers: {
       ...CORS_HEADERS,
       "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "public, max-age=900, s-maxage=1800"
+      "Cache-Control": "public, max-age=300, s-maxage=600"
     }
   });
 
@@ -883,7 +879,8 @@ export async function handleCatalogue(request, url, env, ctx) {
       }
     }
 
-    if (shows.length === 0 && jioId) {
+    if ((shows.length === 0 || shows.length < 20) && jioId) {
+      const liveShows = [];
       try {
         let epgItems = await fetchJioEpg(jioId, 0);
         if (epgItems && epgItems.length > 0) {
@@ -909,7 +906,7 @@ export async function handleCatalogue(request, url, env, ctx) {
               ? Math.min(100, Math.max(0, Math.floor(((now - startMs) / durMs) * 100)))
               : (now >= endMs ? 100 : 0);
 
-            shows.push({
+            liveShows.push({
               title: item.showname || "Live Broadcast",
               desc: item.description || item.episode_desc || null,
               duration: durMin,
@@ -923,6 +920,9 @@ export async function handleCatalogue(request, url, env, ctx) {
           }
         }
       } catch (_) {}
+      if (liveShows.length > shows.length) {
+        shows = liveShows;
+      }
     }
 
     if (shows.length === 0) {
