@@ -1,5 +1,5 @@
 {
-  "generated_at": 1798206506498,
+  "generated_at": 1798207032182,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
     {
@@ -25,6 +25,17 @@
       "start_time_str": "7:43 PM"
     },
     {
+      "channel_id": 506,
+      "channel_name": "Travelxp HD",
+      "language": "hin",
+      "title": "Best From the Rest",
+      "desc": "Tranquillity, scenic nature and harmony are the three attributes of sparkling and serene lakes. The host explores five of the most beautiful",
+      "reason": "PBS natural history documentary",
+      "start": 1798209000000,
+      "end": 1798209900000,
+      "start_time_str": "8:00 PM"
+    },
+    {
       "channel_id": 844,
       "channel_name": "Discovery HD",
       "language": "eng",
@@ -45,17 +56,6 @@
       "start": 1798214400000,
       "end": 1798218000000,
       "start_time_str": "9:30 PM"
-    },
-    {
-      "channel_id": 3532,
-      "channel_name": "Love Nature 4K",
-      "language": "eng",
-      "title": "HF_A01059143U",
-      "desc": "Love Nature 4K US",
-      "reason": "PBS natural history documentary",
-      "start": 1798222206000,
-      "end": 1798225837000,
-      "start_time_str": "11:40 PM"
     }
   ]
 }
