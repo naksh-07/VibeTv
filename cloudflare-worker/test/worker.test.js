@@ -268,7 +268,7 @@ test("GET /v1/epg/now-next returns 200 with proper JSON structure and covers 21 
   const data = await res.json();
   assert.ok(typeof data.updated_at === "number");
   assert.ok(data.updated_at > 0);
-  assert.equal(data.total_channels, 21);
+  assert.equal(data.total_channels, 22);
   assert.ok(data.channels && typeof data.channels === "object");
 
   // Verify priority channel exists: Nat Geo Wild HD (127)
@@ -406,7 +406,7 @@ test("GET /v1/epg/now-next merges live JioTV CDN EPG when available and falls ba
     assert.equal(travelxp.current.progress, 25); // 15 mins into 60 mins = 25%
 
     // 2. All 13 channels must still have valid rolling schedules (100% coverage)
-    assert.equal(data.total_channels, 21);
+    assert.equal(data.total_channels, 22);
     const natgeo = data.channels["125"];
     assert.ok(natgeo && natgeo.current && natgeo.current.title);
 
@@ -424,7 +424,7 @@ test("GET /v1/epg/now-next provides rolling schedules with 100% coverage across 
   assert.equal(res.status, 200);
   const data = await res.json();
 
-  assert.equal(data.total_channels, 21);
+  assert.equal(data.total_channels, 22);
   const expectedIds = ["127", "125", "2282", "1506", "480", "506", "1503", "844", "121"];
   for (const id of expectedIds) {
     const ch = data.channels[id];
@@ -504,7 +504,7 @@ test("Curated catalog integrity: 21 channels verified for categories, languages,
   const channelsPath = path.resolve(testDir, "../src/fallback_channels.json");
   const channels = JSON.parse(fs.readFileSync(channelsPath, "utf8"));
 
-  assert.equal(channels.length, 21, "Catalog must contain exactly 21 curated elite live channels");
+  assert.equal(channels.length, 22, "Catalog must contain exactly 22 curated elite live channels");
 
   const allowedPresets = new Set(["dth_satellite", "elite_fast", "relay_managed", "cable_jugaad"]);
   const allowedLanguages = new Set(["hin", "eng", "jpn", "spa"]);

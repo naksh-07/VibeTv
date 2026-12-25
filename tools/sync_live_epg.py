@@ -55,6 +55,7 @@ EXACT_XMLTV_FEEDS = [
             "IN17000109O": 2000,   # Epic TV (ads.service_id=IN17000109O)
             "IN8000186A": 2040,    # DocuBay (ads.service_id=IN8000186A)
             "INBD13000043W": 1276, # Animax (samsungin)
+            "IN460000585": 4610,   # Wild Flix (WBD India FAST, samsungin)
         },
     ),
     (

@@ -517,5 +517,30 @@
     "isPriority": true,
     "isHot": true,
     "stream_preset": "relay_managed"
+  },
+  {
+    "id": 4610,
+    "name": "Wild Flix",
+    "category": "Wildlife & Nature",
+    "description": "Wildlife, zoo life & animal rescue stories in Hindi (Warner Bros. Discovery)",
+    "streamUrl": "https://cc-qgrxgp51645lw.akamaized.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-qgrxgp51645lw/IQJW/WBD/WildFlix_IN/WildFlix_IN.m3u8",
+    "logo": "https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/IN460000585_20250416T020413SQUARE.png",
+    "country": "IN",
+    "language": "hin",
+    "target_lang": "Hindi",
+    "quality": "1080p",
+    "source": "samsung_fast",
+    "channel_id": "WildFlix.in",
+    "tvgId": "IN460000585",
+    "backupUrls": [
+      "https://jmp2.uk/stvp-IN460000585"
+    ],
+    "isHealthy": true,
+    "rank_score": 94,
+    "popularity_tier": "TIER_1_ELITE",
+    "device_target": "mobile",
+    "isPriority": true,
+    "isHot": true,
+    "stream_preset": "elite_fast"
   }
 ]

@@ -1,18 +1,7 @@
 {
-  "generated_at": 1798207032182,
+  "generated_at": 1798207476246,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
-    {
-      "channel_id": 1506,
-      "channel_name": "Bloomberg Originals",
-      "language": "eng",
-      "title": "Quantum Marketing",
-      "desc": "Raja Rajamannar sits down with Qualcomm Chief Marketing Officer Don McGuire to discuss transforming invisible infrastructure into a consumer",
-      "reason": "Frontier physics & reality",
-      "start": 1798207200000,
-      "end": 1798209000000,
-      "start_time_str": "7:30 PM"
-    },
     {
       "channel_id": 2515,
       "channel_name": "Top Gear",
@@ -23,17 +12,6 @@
       "start": 1798208031000,
       "end": 1798209831000,
       "start_time_str": "7:43 PM"
-    },
-    {
-      "channel_id": 506,
-      "channel_name": "Travelxp HD",
-      "language": "hin",
-      "title": "Best From the Rest",
-      "desc": "Tranquillity, scenic nature and harmony are the three attributes of sparkling and serene lakes. The host explores five of the most beautiful",
-      "reason": "PBS natural history documentary",
-      "start": 1798209000000,
-      "end": 1798209900000,
-      "start_time_str": "8:00 PM"
     },
     {
       "channel_id": 844,
@@ -56,6 +34,28 @@
       "start": 1798214400000,
       "end": 1798218000000,
       "start_time_str": "9:30 PM"
+    },
+    {
+      "channel_id": 1506,
+      "channel_name": "Bloomberg Originals",
+      "language": "eng",
+      "title": "An Optimist's Guide to the Planet",
+      "desc": "From transforming concrete into a carbon sink to mining nickel from genetically enhanced plants, we meet the bold inventors preserving and a",
+      "reason": "PBS natural history documentary",
+      "start": 1798216200000,
+      "end": 1798219800000,
+      "start_time_str": "10:00 PM"
+    },
+    {
+      "channel_id": 3532,
+      "channel_name": "Love Nature 4K",
+      "language": "eng",
+      "title": "HF_A01059143U",
+      "desc": "Love Nature 4K US",
+      "reason": "PBS natural history documentary",
+      "start": 1798222206000,
+      "end": 1798225837000,
+      "start_time_str": "11:40 PM"
     }
   ]
 }
