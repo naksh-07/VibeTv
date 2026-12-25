@@ -1,7 +1,40 @@
 {
-  "generated_at": 1798209165914,
+  "generated_at": 1798230714704,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
+    {
+      "channel_id": 1506,
+      "channel_name": "Bloomberg Originals",
+      "language": "eng",
+      "title": "The Future with Hannah Fry",
+      "desc": "With the promise of unimaginable computing power, a global race for quantum supremacy is raging.",
+      "reason": "Frontier physics & reality",
+      "start": 1798234200000,
+      "end": 1798236000000,
+      "start_time_str": "3:00 AM"
+    },
+    {
+      "channel_id": 127,
+      "channel_name": "Nat Geo Wild",
+      "language": "eng",
+      "title": "Secrets Of The Octopus: Social Networkers",
+      "desc": "Octopuses were always thought to be nature's ultimate loners, preferring their own company - but their secret social lives suggest otherwise",
+      "reason": "PBS natural history documentary",
+      "start": 1798241100000,
+      "end": 1798244700000,
+      "start_time_str": "4:55 AM"
+    },
+    {
+      "channel_id": 2000,
+      "channel_name": "Epic TV",
+      "language": "hin",
+      "title": "RAJA RASOI AUR ANDAAZ ANOKHA",
+      "desc": "After the resounding success of the first two seasons, EPIC Channel presents a revamped avatar of its Raja Rasoi series. EPIC Channel's Raja",
+      "reason": "Indian royal culinary history",
+      "start": 1798243212000,
+      "end": 1798245013000,
+      "start_time_str": "5:30 AM"
+    },
     {
       "channel_id": 2515,
       "channel_name": "Top Gear",
@@ -9,53 +42,20 @@
       "title": "Top Gear",
       "desc": "Desde deslizarse por las pistas de carreras en superdeportivos relucientes hasta comprar una vieja chatarra para un plácido viaje por carret",
       "reason": "Classic automotive road trips",
-      "start": 1798209831000,
-      "end": 1798211631000,
-      "start_time_str": "8:13 PM"
+      "start": 1798253031000,
+      "end": 1798254831000,
+      "start_time_str": "8:13 AM"
     },
     {
       "channel_id": 844,
       "channel_name": "Discovery HD",
       "language": "eng",
-      "title": "How It's Made",
-      "desc": "Find out how lighters, fossils, hockey pucks and high-pressure cylinders are made, as more everyday items are put under the microscope.",
-      "reason": "Satisfying engineering deep-dive",
-      "start": 1798210800000,
-      "end": 1798212600000,
-      "start_time_str": "8:30 PM"
-    },
-    {
-      "channel_id": 4611,
-      "channel_name": "Epic Bharat",
-      "language": "hin",
-      "title": "STORIES BY RABINDRANATH TAGORE",
-      "desc": "The Characters Of Tagore'S Stories Spring Into Life Through The Cinematic Imagination Of Acclaimed Filmmaker, Anurag Basu In ‘Stories By Rab",
-      "reason": "Classic Indian literary storytelling",
-      "start": 1798210906000,
-      "end": 1798212701000,
-      "start_time_str": "8:31 PM"
-    },
-    {
-      "channel_id": 127,
-      "channel_name": "Nat Geo Wild",
-      "language": "eng",
-      "title": "Africa Earth's Wild Home: Plains",
-      "desc": "Africa's vast plains are home to some of nature's greatest spectacles. As the environment constantly changes, wildlife must adapt to survive",
+      "title": "Camp Kindig: Two Halves Make A Whole",
+      "desc": "Dave and KevDogg keep the pressure on, as the remaining competitors pair up for a challenge to create a signature Kindig-It build feature.",
       "reason": "PBS natural history documentary",
-      "start": 1798214400000,
-      "end": 1798218000000,
-      "start_time_str": "9:30 PM"
-    },
-    {
-      "channel_id": 4623,
-      "channel_name": "Brave Wilderness",
-      "language": "eng",
-      "title": "Giant Crocodile Found Could You Ou",
-      "desc": "A massive crocodile emerges—can a human really outrun it? Coyote pits human reflexes against one of nature's top aquatic predators.A venom",
-      "reason": "PBS natural history documentary",
-      "start": 1798214404000,
-      "end": 1798216021000,
-      "start_time_str": "9:30 PM"
+      "start": 1798257600000,
+      "end": 1798261200000,
+      "start_time_str": "9:30 AM"
     }
   ]
 }
