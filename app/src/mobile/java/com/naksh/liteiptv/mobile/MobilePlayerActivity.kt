@@ -179,8 +179,12 @@ class MobilePlayerActivity : AppCompatActivity() {
     private lateinit var favoritesManager: com.naksh.liteiptv.data.FavoritesManager
 
     private var sleepTimerMinutes: Int = 0
-
+    private var sleepTimerLabel: String = ""
     private var sleepTimerJob: kotlinx.coroutines.Job? = null
+    private var previousChannelId: Int = -1
+    private var audioOnlyMode: Boolean = false
+    private var autoCcActiveFromMute: Boolean = false
+    private var volumeObserver: android.database.ContentObserver? = null
 
     private lateinit var btnTvGuide: ImageButton
 
@@ -368,7 +372,9 @@ class MobilePlayerActivity : AppCompatActivity() {
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
-
+        // Keep fullscreen video player & video-overlay sheets permanently cinematic OLED dark
+        // even when the user chooses Light Mode for Home/Settings/Guide.
+        delegate.localNightMode = androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
         super.onCreate(savedInstanceState)
 
 
@@ -511,29 +517,36 @@ class MobilePlayerActivity : AppCompatActivity() {
 
 
         btnFavorite.setOnClickListener {
-
+            if (playerEngine.isPlayingRecording) {
+                val rec = playerEngine.activeRecording ?: return@setOnClickListener
+                val posMs = playerEngine.player.currentPosition.coerceAtLeast(0L)
+                val timeStr = formatShortTime(posMs / 1000L)
+                com.naksh.liteiptv.mobile.dvr.DvrBookmarkStore.addBookmark(this, rec.id, posMs, "Moment @ $timeStr")
+                it.performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM)
+                AppleUi.showBanner(this, "Bookmarked moment @ $timeStr", actionLabel = "Moments", durationMs = 2600L) {
+                    showDvrBookmarksSheet(rec)
+                }
+                scheduleHudHide()
+                return@setOnClickListener
+            }
             val channel = channelList.getOrNull(currentIndex) ?: return@setOnClickListener
-
             val isNowFav = favoritesManager.toggleFavorite(channel.id)
-
             updateFavoriteButtonState(isNowFav)
-
             val msg = if (isNowFav) "Added ${channel.name} to Favorites" else "Removed ${channel.name} from Favorites"
-
             AppleUi.showBanner(this, msg)
-
             scheduleHudHide()
-
         }
 
-
+        btnFavorite.setOnLongClickListener {
+            if (playerEngine.isPlayingRecording) {
+                playerEngine.activeRecording?.let { rec -> showDvrBookmarksSheet(rec) }
+                true
+            } else false
+        }
 
         btnSleepTimer.setOnClickListener {
-
-            cycleSleepTimer()
-
+            showSleepTimerSheet()
             scheduleHudHide()
-
         }
 
         btnTvGuide = findViewById(R.id.btnTvGuide)
@@ -802,6 +815,28 @@ class MobilePlayerActivity : AppCompatActivity() {
             sharedDvrManager = com.naksh.liteiptv.mobile.dvr.VibeDvrEngine.getDvrManager(this),
             extraAudioProcessor = captionAudioProcessor
         )
+        // Apply cellular-only data saver cap (Wi-Fi stays full HD; streams stay 100% direct!)
+        playerEngine.applyVideoQualityCap(com.naksh.liteiptv.data.NetworkConfig.getDataSaverHeight(this), meteredOnly = true)
+        com.naksh.liteiptv.mobile.audio.AudioOnlyNotifier.onActionCallback = { action ->
+            runOnUiThread {
+                when (action) {
+                    com.naksh.liteiptv.mobile.audio.AudioOnlyNotifier.ACTION_TOGGLE_PLAY -> {
+                        if (playerEngine.player.isPlaying) {
+                            playerEngine.player.pause()
+                        } else {
+                            playerEngine.player.play()
+                        }
+                        updateAudioOnlyNotification()
+                    }
+                    com.naksh.liteiptv.mobile.audio.AudioOnlyNotifier.ACTION_STOP -> {
+                        setAudioOnlyMode(false)
+                        playerEngine.player.pause()
+                        finish()
+                    }
+                }
+            }
+        }
+        registerVolumeMuteObserver()
 
         if (aiCaptionsActive) {
             if (captionEngine.start(aiCaptionMode)) {
@@ -1053,11 +1088,23 @@ class MobilePlayerActivity : AppCompatActivity() {
 
 
         btnPrevChannel.setOnClickListener {
-
             tuneDelta(-1)
-
             scheduleHudHide()
+        }
 
+        btnPrevChannel.setOnLongClickListener {
+            val prevId = previousChannelId
+            val prevIdx = if (prevId > 0) channelList.indexOfFirst { it.id == prevId } else -1
+            if (prevIdx != -1 && prevIdx != currentIndex) {
+                it.performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM)
+                val targetName = channelList[prevIdx].name
+                tuneToChannel(prevIdx)
+                AppleUi.showBanner(this, "Back to $targetName", durationMs = 1400L)
+                true
+            } else {
+                AppleUi.showBanner(this, "No previous channel yet", durationMs = 1200L)
+                true
+            }
         }
 
 
@@ -1091,6 +1138,17 @@ class MobilePlayerActivity : AppCompatActivity() {
                     playerTuningBackdrop.visibility = View.GONE
                     playerTuningBackdrop.alpha = 1f
                 }.start()
+            }
+
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                if (!playWhenReady && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY) {
+                    isPausedByUser = true
+                    pauseStartEpoch = System.currentTimeMillis()
+                    updatePlayPauseIcon()
+                    showHud()
+                    AppleUi.showBanner(this@MobilePlayerActivity, "Headphones disconnected · paused", durationMs = 2400L)
+                }
+                if (audioOnlyMode) updateAudioOnlyNotification()
             }
 
             override fun onPlaybackStateChanged(playbackState: Int) {
@@ -1334,8 +1392,14 @@ class MobilePlayerActivity : AppCompatActivity() {
 
 
 
+        val oldCh = channelList.getOrNull(currentIndex)
+        if (oldCh != null && currentIndex != index && !playerEngine.isPlayingRecording) {
+            previousChannelId = oldCh.id
+        }
         currentIndex = index
-
+        btnFavorite.visibility = View.VISIBLE
+        btnFavorite.setImageResource(if (favoritesManager.isFavorite(channelList[currentIndex].id)) R.drawable.ic_star_filled else R.drawable.ic_star_outline)
+        btnFavorite.contentDescription = "Favorite"
         val channel = channelList[currentIndex]
 
 
@@ -1844,9 +1908,11 @@ class MobilePlayerActivity : AppCompatActivity() {
 
             btnGoLive.text = "LIVE"
 
-            // Keep DVR playback controls focused & calm
+            // Keep DVR playback controls focused & calm; reuse Star button as 1-tap Bookmark ("Moments")
             btnRecord.visibility = View.GONE
-            btnFavorite.visibility = View.GONE
+            btnFavorite.visibility = View.VISIBLE
+            btnFavorite.setImageResource(R.drawable.ic_star_outline)
+            btnFavorite.contentDescription = "Bookmark moment (long-press for list)"
             btnPrevChannel.visibility = View.GONE
             btnNextChannel.visibility = View.GONE
 
@@ -2045,20 +2111,64 @@ class MobilePlayerActivity : AppCompatActivity() {
     }
 
     private fun showTrackSelectorDialog() {
+        val options = mutableListOf<Pair<String, Boolean>>()
+        val actions = mutableListOf<() -> Unit>()
+
+        // 1. Audio Language tracks
         val audioTracks = playerEngine.getAudioTracks()
-        if (audioTracks.isEmpty()) {
-            AppleUi.showBanner(this, "No alternate audio tracks available")
-            return
+        for (track in audioTracks) {
+            options.add("Audio: ${track.title}" to track.isSelected)
+            actions.add {
+                playerEngine.selectAudioTrack(track)
+                AppleUi.showBanner(this, "Audio: ${track.title}", durationMs = 1300L)
+            }
         }
-        val options = audioTracks.map { it.title to it.isSelected }
+
+        // 2. Hardware DSP Sound Mode (Off / Enhance Dialogue / Night Level)
+        val curDsp = com.naksh.liteiptv.player.audio.AudioDspMaster.DspMode.fromKey(
+            com.naksh.liteiptv.data.NetworkConfig.getAudioDspMode(this)
+        )
+        com.naksh.liteiptv.player.audio.AudioDspMaster.DspMode.values().forEach { mode ->
+            options.add("Sound: ${mode.label}" to (curDsp == mode))
+            actions.add {
+                com.naksh.liteiptv.data.NetworkConfig.setAudioDspMode(this, mode.key)
+                playerEngine.setDspMode(mode)
+                AppleUi.showBanner(this, "Sound: ${mode.label}", durationMs = 1400L)
+            }
+        }
+
+        // 3. Background Audio-Only Mode (Screen Off listen)
+        options.add(
+            (if (audioOnlyMode) "Video: Restore Picture (Exit Audio-Only)" else "Audio Only: Background Listen (~90% data saved)") to audioOnlyMode
+        )
+        actions.add {
+            setAudioOnlyMode(!audioOnlyMode)
+        }
+
+        // 4. Cellular Data Saver cap (applies on mobile data; Wi-Fi stays full HD)
+        val curCap = com.naksh.liteiptv.data.NetworkConfig.getDataSaverHeight(this)
+        val capLabel = when (curCap) {
+            480 -> "480p"
+            720 -> "720p"
+            1080 -> "1080p"
+            else -> "Auto HD"
+        }
+        val netTag = if (playerEngine.isOnMeteredNetwork()) "Mobile Data" else "Wi-Fi"
+        val nextCap = when (curCap) { 0 -> 480; 480 -> 720; 720 -> 1080; else -> 0 }
+        val nextCapLabel = when (nextCap) { 480 -> "480p"; 720 -> "720p"; 1080 -> "1080p"; else -> "Auto HD" }
+        options.add("Data Saver ($netTag): $capLabel → Tap for $nextCapLabel" to (curCap > 0))
+        actions.add {
+            com.naksh.liteiptv.data.NetworkConfig.setDataSaverHeight(this, nextCap)
+            playerEngine.applyVideoQualityCap(nextCap, meteredOnly = true)
+            AppleUi.showBanner(this, "Mobile data cap: $nextCapLabel", durationMs = 1400L)
+        }
+
         showObsidianSelectorSheet(
-            title = "Audio Language",
+            title = "Audio, Sound & Quality",
             subtitle = channelList.getOrNull(currentIndex)?.name,
             options = options
         ) { idx ->
-            val track = audioTracks[idx]
-            playerEngine.selectAudioTrack(track)
-            AppleUi.showBanner(this, "Audio: ${track.title}")
+            actions[idx].invoke()
         }
     }
 
@@ -2101,6 +2211,15 @@ class MobilePlayerActivity : AppCompatActivity() {
                     AppleUi.showBanner(this, "Subtitles: ${track.title}", durationMs = 1300L)
                 }
             }
+        }
+
+        val autoMuteEnabled = com.naksh.liteiptv.data.NetworkConfig.isAutoCcOnMuteEnabled(this)
+        options.add("Auto-CC on Mute: ${if (autoMuteEnabled) "On" else "Off"}" to autoMuteEnabled)
+        actions.add {
+            val next = !autoMuteEnabled
+            com.naksh.liteiptv.data.NetworkConfig.setAutoCcOnMuteEnabled(this, next)
+            AppleUi.showBanner(this, if (next) "Auto-CC on mute enabled" else "Auto-CC on mute off", durationMs = 1400L)
+            if (next) checkVolumeForAutoCc()
         }
 
         options.add("Android Live Caption (System)" to false)
@@ -2540,8 +2659,10 @@ class MobilePlayerActivity : AppCompatActivity() {
         }
         sessionBudgetJob?.cancel()
         playerEngine.pauseWatchdog()
-        // Zero-waste background: pause cleanly without launching rogue background Timeshift downloads!
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N || !isInPictureInPictureMode) {
+        // Zero-waste background: pause cleanly unless PiP or Audio-Only Mode is active!
+        if (audioOnlyMode && playerEngine.player.playWhenReady) {
+            updateAudioOnlyNotification()
+        } else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N || !isInPictureInPictureMode) {
             playerEngine.player.pause()
         }
     }
@@ -2598,46 +2719,148 @@ class MobilePlayerActivity : AppCompatActivity() {
 
 
 
-    private fun cycleSleepTimer() {
-
-        sleepTimerMinutes = when (sleepTimerMinutes) {
-
-            0 -> 15
-
-            15 -> 30
-
-            30 -> 60
-
-            60 -> 90
-
-            else -> 0
-
+    private fun showSleepTimerSheet() {
+        val opts = mutableListOf<Triple<String, Long, Int>>() // label, durationMs, minutesTag
+        opts.add(Triple("Off", 0L, 0))
+        opts.add(Triple("15 minutes", 15 * 60_000L, 15))
+        opts.add(Triple("30 minutes", 30 * 60_000L, 30))
+        opts.add(Triple("60 minutes", 60 * 60_000L, 60))
+        opts.add(Triple("90 minutes", 90 * 60_000L, 90))
+        val curShow = activeSchedule?.current
+        if (curShow != null && curShow.endEpoch > System.currentTimeMillis() + 60_000L) {
+            val remMs = curShow.endEpoch - System.currentTimeMillis()
+            val remMin = (remMs / 60_000L).coerceAtLeast(1L)
+            opts.add(Triple("End of Show (${remMin}m left)", remMs, -1))
         }
+        showObsidianSelectorSheet(
+            title = "Sleep Timer",
+            subtitle = "Fades audio smoothly over the last 15 seconds",
+            options = opts.map { (label, _, tag) -> label to (sleepTimerLabel == label || (tag == 0 && sleepTimerMinutes == 0 && sleepTimerLabel.isEmpty())) }
+        ) { idx ->
+            val (label, durationMs, tag) = opts[idx]
+            startSleepTimer(label, durationMs, tag)
+        }
+    }
 
+    private fun startSleepTimer(label: String, durationMs: Long, minutesTag: Int) {
         sleepTimerJob?.cancel()
-
-        if (sleepTimerMinutes > 0) {
-            btnSleepTimer.setColorFilter(androidx.core.content.ContextCompat.getColor(this, R.color.accent_amber))
-            AppleUi.showBanner(this, "Sleep Timer: ${sleepTimerMinutes}m")
-            sleepTimerJob = lifecycleScope.launch {
-                kotlinx.coroutines.delay(sleepTimerMinutes * 60_000L)
-
-                AppleUi.showBanner(this@MobilePlayerActivity, "Sleep timer finished · Goodnight")
-
-                playerEngine.player.pause()
-
-                finish()
-
-            }
-
-        } else {
-
+        playerEngine.player.volume = 1.0f
+        if (durationMs <= 0L) {
+            sleepTimerMinutes = 0
+            sleepTimerLabel = ""
             btnSleepTimer.clearColorFilter()
-
-            AppleUi.showBanner(this, "Sleep timer off")
-
+            AppleUi.showBanner(this, "Sleep timer off", durationMs = 1200L)
+            return
         }
+        sleepTimerMinutes = minutesTag
+        sleepTimerLabel = label
+        btnSleepTimer.setColorFilter(androidx.core.content.ContextCompat.getColor(this, R.color.accent_amber))
+        AppleUi.showBanner(this, "Sleep timer: $label", durationMs = 1600L)
+        sleepTimerJob = lifecycleScope.launch {
+            val fadeMs = 15_000L.coerceAtMost(durationMs)
+            val waitBeforeFade = (durationMs - fadeMs).coerceAtLeast(0L)
+            if (waitBeforeFade > 0L) kotlinx.coroutines.delay(waitBeforeFade)
+            val steps = 15
+            for (i in steps downTo 1) {
+                playerEngine.player.volume = i.toFloat() / steps.toFloat()
+                kotlinx.coroutines.delay((fadeMs / steps).coerceAtLeast(100L))
+            }
+            playerEngine.player.pause()
+            playerEngine.player.volume = 1.0f
+            sleepTimerMinutes = 0
+            sleepTimerLabel = ""
+            btnSleepTimer.clearColorFilter()
+            setAudioOnlyMode(false)
+            AppleUi.showBanner(this@MobilePlayerActivity, "Sleep timer finished · Goodnight")
+            finish()
+        }
+    }
 
+    private fun setAudioOnlyMode(enabled: Boolean) {
+        audioOnlyMode = enabled
+        playerEngine.setAudioOnlyMode(enabled)
+        if (enabled) {
+            updateAudioOnlyNotification()
+            tvTuningChannelName.text = "${channelList.getOrNull(currentIndex)?.name ?: "VibeTV"}\nAudio Only"
+            playerTuningBackdrop.alpha = 1f
+            playerTuningBackdrop.visibility = View.VISIBLE
+            AppleUi.showBanner(this, "Audio-Only ON · lock screen to keep listening", durationMs = 2200L)
+        } else {
+            com.naksh.liteiptv.mobile.audio.AudioOnlyNotifier.cancel(this)
+            playerTuningBackdrop.visibility = View.GONE
+            AppleUi.showBanner(this, "Video restored", durationMs = 1200L)
+        }
+    }
+
+    private fun updateAudioOnlyNotification() {
+        if (!audioOnlyMode) return
+        val ch = channelList.getOrNull(currentIndex)
+        val showTitle = activeSchedule?.current?.title?.takeIf { it.isNotBlank() } ?: (ch?.category ?: "Live Stream")
+        com.naksh.liteiptv.mobile.audio.AudioOnlyNotifier.show(
+            this,
+            title = ch?.name ?: "VibeTV",
+            subtitle = showTitle,
+            isPlaying = playerEngine.player.playWhenReady
+        )
+    }
+
+    private fun registerVolumeMuteObserver() {
+        unregisterVolumeMuteObserver()
+        val obs = object : android.database.ContentObserver(hudHandler) {
+            override fun onChange(selfChange: Boolean) {
+                checkVolumeForAutoCc()
+            }
+        }
+        volumeObserver = obs
+        runCatching {
+            contentResolver.registerContentObserver(android.provider.Settings.System.CONTENT_URI, true, obs)
+        }
+    }
+
+    private fun unregisterVolumeMuteObserver() {
+        volumeObserver?.let { obs -> runCatching { contentResolver.unregisterContentObserver(obs) } }
+        volumeObserver = null
+    }
+
+    private fun checkVolumeForAutoCc() {
+        if (!com.naksh.liteiptv.data.NetworkConfig.isAutoCcOnMuteEnabled(this)) return
+        val am = getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager ?: return
+        val vol = am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC)
+        if (vol == 0 && !autoCcActiveFromMute) {
+            val embedded = playerEngine.getSubtitleTracks().firstOrNull { it.trackIndex != -1 }
+            if (embedded != null) {
+                playerEngine.selectSubtitleTrack(embedded)
+                autoCcActiveFromMute = true
+                AppleUi.showBanner(this, "Muted · Auto-CC ON", durationMs = 1200L)
+            } else if (!aiCaptionsActive && com.naksh.liteiptv.mobile.captions.CaptionEngine.hasFastModel(this)) {
+                enableAiCaptions(com.naksh.liteiptv.mobile.captions.CaptionMode.FAST)
+                autoCcActiveFromMute = true
+            }
+        } else if (vol > 0 && autoCcActiveFromMute) {
+            autoCcActiveFromMute = false
+            val offTrack = playerEngine.getSubtitleTracks().firstOrNull { it.trackIndex == -1 }
+            if (offTrack != null) playerEngine.selectSubtitleTrack(offTrack)
+            if (aiCaptionsActive) disableAiCaptions()
+            AppleUi.showBanner(this, "Unmuted · Auto-CC OFF", durationMs = 1000L)
+        }
+    }
+
+    private fun showDvrBookmarksSheet(rec: com.naksh.liteiptv.player.timeshift.DvrRecording) {
+        val bms = com.naksh.liteiptv.mobile.dvr.DvrBookmarkStore.getBookmarks(this, rec.id)
+        if (bms.isEmpty()) {
+            AppleUi.showBanner(this, "Tap the ★ button while watching to bookmark a moment", durationMs = 2000L)
+            return
+        }
+        val opts = bms.map { "${formatShortTime(it.positionMs / 1000L)}  ·  ${it.label}" to false }
+        showObsidianSelectorSheet(
+            title = "Saved Moments",
+            subtitle = rec.showTitle ?: rec.channelName,
+            options = opts
+        ) { idx ->
+            val target = bms[idx]
+            playerEngine.player.seekTo(target.positionMs)
+            AppleUi.showBanner(this, "Jumped to ${formatShortTime(target.positionMs / 1000L)}", durationMs = 1200L)
+        }
     }
 
 
@@ -2645,6 +2868,9 @@ class MobilePlayerActivity : AppCompatActivity() {
     override fun onDestroy() {
         sleepTimerJob?.cancel()
         sessionBudgetJob?.cancel()
+        unregisterVolumeMuteObserver()
+        com.naksh.liteiptv.mobile.audio.AudioOnlyNotifier.cancel(this)
+        com.naksh.liteiptv.mobile.audio.AudioOnlyNotifier.onActionCallback = null
         if (::captionAudioProcessor.isInitialized) captionAudioProcessor.enabled = false
         if (::captionEngine.isInitialized) captionEngine.stop()
         super.onDestroy()

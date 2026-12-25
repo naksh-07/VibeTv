@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Base -->
+    <color name="black">#000000</color>
+    <color name="white">#FFFFFF</color>
+    <color name="transparent">#00000000</color>
+
+    <!-- Apple HIG OLED Dark Surfaces (#08080A avoids AMOLED purple smear) -->
+    <color name="bg_canvas">#08080A</color>
+    <color name="surface_raised">#141418</color>
+    <color name="surface_card_top">#1B1B1F</color>
+    <color name="surface_card_bottom">#131316</color>
+    <color name="surface_grouped">#1A1A1E</color>
+    <color name="surface_elevated">#2C2C2E</color>
+    <color name="surface_active_pill">#2E2E35</color>
+    <color name="surface_muted">#222226</color>
+    <color name="sheet_handle">#5A5A60</color>
+    <color name="border_hairline">#1AFFFFFF</color>
+    <color name="border_hairline_subtle">#12FFFFFF</color>
+    <color name="border_specular_top">#2EFFFFFF</color>
+    <color name="border_specular_side">#12FFFFFF</color>
+    <color name="border_chip_selected">#4DFFFFFF</color>
+    <color name="ripple_light">#1FFFFFFF</color>
+    <color name="ripple_dark">#29000000</color>
+
+    <!-- Primary CTA & Segmented Tab Tokens -->
+    <color name="btn_primary_bg">#FFFFFF</color>
+    <color name="btn_primary_text">#000000</color>
+    <color name="tab_track_bg">#1A1A1E</color>
+    <color name="tab_active_bg">#FFFFFF</color>
+    <color name="tab_active_border">#00FFFFFF</color>
+    <color name="tab_active_text">#000000</color>
+    <color name="chip_selected_bg">#2E2E35</color>
+    <color name="chip_selected_text">#FFFFFF</color>
+    <color name="chip_selected_sheen">#14FFFFFF</color>
+
+    <!-- Glass, Sheet, Input & Sheen Tokens -->
+    <color name="sheet_bg">#141418</color>
+    <color name="sheet_blur_bg">#C2141418</color>
+    <color name="sheet_border_top">#30FFFFFF</color>
+    <color name="card_sheen_top">#14FFFFFF</color>
+    <color name="inset_sheen_top">#0CFFFFFF</color>
+    <color name="hero_warm_glow">#16F5B73B</color>
+    <color name="catalogue_live_top">#26262D</color>
+    <color name="catalogue_live_bottom">#1A1A1F</color>
+    <color name="catalogue_live_border">#33FFFFFF</color>
+    <color name="input_bg">#222226</color>
+    <color name="input_focus_bg">#2C2C2E</color>
+    <color name="input_focus_border">#66FFFFFF</color>
+    <color name="circle_btn_top">#24242A</color>
+    <color name="circle_btn_bottom">#151519</color>
+    <color name="circle_btn_border">#22FFFFFF</color>
+    <color name="pill_bg">#2C2C2E</color>
+    <color name="spinner_color">#FFFFFF</color>
+    <color name="radio_tint">#FFFFFF</color>
+
+    <!-- Always-Dark Logo Backing Tile -->
+    <color name="logo_container_bg">#101014</color>
+    <color name="logo_container_border">#1AFFFFFF</color>
+
+    <!-- Progress Bars & Switches -->
+    <color name="live_bar_track">#222226</color>
+    <color name="storage_bar_track">#33FFFFFF</color>
+    <color name="storage_bar_fill">#FFFFFF</color>
+    <color name="switch_track_off">#2C2C2E</color>
+    <color name="switch_track_on">#30D158</color>
+    <color name="switch_thumb_off">#D1D1D6</color>
+    <color name="switch_thumb_on">#FFFFFF</color>
+    <color name="swipe_refresh_fg">#FFFFFF</color>
+    <color name="swipe_refresh_bg">#1A1A1E</color>
+
+    <!-- Floating In-App Banner -->
+    <color name="banner_bg">#CC1A1A1E</color>
+    <color name="banner_sheen_top">#26FFFFFF</color>
+    <color name="banner_border">#40FFFFFF</color>
+    <color name="banner_text">#FFFFFF</color>
+    <color name="banner_action_bg">#FFFFFF</color>
+    <color name="banner_action_text">#000000</color>
+
+    <!-- Typography Hierarchy (WCAG AA on #08080A / #141418 / #1A1A1E) -->
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#AEAEB2</color>
+    <color name="text_tertiary">#8E8E93</color>
+    <color name="text_muted">#8E8E93</color>
+
+    <!-- Semantic Accents (WCAG AA Verified) -->
+    <color name="accent_live">#FF375F</color>
+    <color name="accent_live_bg_solid">#D7003A</color>
+    <color name="accent_live_text_on_dark">#FF6B86</color>
+    <color name="accent_rec_bg">#26FF375F</color>
+    <color name="accent_indigo">#FFFFFF</color>
+    <color name="accent_indigo_light">#1FFFFFFF</color>
+    <color name="accent_apple_amber">#F5B73B</color>
+    <color name="accent_amber">#F5B73B</color>
+    <color name="accent_green">#30D158</color>
+    <color name="accent_green_bg">#2630D158</color>
+
+    <!-- Legacy Glass & Compatibility Aliases -->
+    <color name="glass_white_translucent">#1FFFFFFF</color>
+    <color name="glass_dark_translucent">#CC0D0D0F</color>
+    <color name="glass_dark_hud">#E6111114</color>
+    <color name="glass_banner_bg">#F21C1C1E</color>
+    <color name="glass_border_specular">#2EFFFFFF</color>
+    <color name="apple_bg_translucent">#CC000000</color>
+    <color name="apple_hud_bg">#1C1C1E</color>
+    <color name="apple_card_normal">#141418</color>
+    <color name="apple_card_playing">#26FFFFFF</color>
+    <color name="apple_card_focus">#2C2C2E</color>
+    <color name="apple_hairline">#1AFFFFFF</color>
+    <color name="apple_text_primary">#FFFFFF</color>
+    <color name="apple_text_secondary">#AEAEB2</color>
+    <color name="apple_live_red">#D7003A</color>
+    <color name="apple_blue">#FFFFFF</color>
+    <color name="apple_badge_bg">#2C2C2E</color>
+    <color name="apple_badge_focus_bg">#3A3A3C</color>
+    <color name="apple_number_bg">#2C2C2E</color>
+</resources>

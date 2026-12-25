@@ -291,12 +291,12 @@ class EpgCatalogueBottomSheet(
 
             if (isSelected) {
                 holder.root.setBackgroundResource(R.drawable.bg_chip_selected_light)
-                holder.tvName.setTextColor(0xFFFFFFFF.toInt())
+                holder.tvName.setTextColor(androidx.core.content.ContextCompat.getColor(holder.itemView.context, R.color.chip_selected_text))
                 holder.ivLogo.background = null
                 holder.ivLogo.setPadding(0, 0, 0, 0)
             } else {
                 holder.root.setBackgroundResource(R.drawable.bg_chip_unselected_light)
-                holder.tvName.setTextColor(0xFFA1A1AA.toInt())
+                holder.tvName.setTextColor(androidx.core.content.ContextCompat.getColor(holder.itemView.context, R.color.text_secondary))
                 holder.ivLogo.background = null
                 holder.ivLogo.setPadding(0, 0, 0, 0)
             }

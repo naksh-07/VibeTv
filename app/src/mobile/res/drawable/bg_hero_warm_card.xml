@@ -11,11 +11,10 @@
                         android:endColor="@color/surface_grouped" />
                     <corners android:radius="@dimen/radius_card" />
                     <stroke
-                        android:width="0.5dp"
+                        android:width="0.75dp"
                         android:color="@color/border_hairline_subtle" />
                 </shape>
             </item>
-            <!-- Whisper-soft cozy evening warm-gold ambient corner glow -->
             <item>
                 <shape android:shape="rectangle">
                     <gradient
@@ -23,8 +22,8 @@
                         android:centerX="0.92"
                         android:centerY="0.12"
                         android:gradientRadius="260dp"
-                        android:startColor="#16F5B73B"
-                        android:endColor="#00F5B73B" />
+                        android:startColor="@color/hero_warm_glow"
+                        android:endColor="@color/transparent" />
                     <corners android:radius="@dimen/radius_card" />
                 </shape>
             </item>

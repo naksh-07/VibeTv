@@ -32,12 +32,9 @@ import com.naksh.liteiptv.data.EpgRepository
 import com.naksh.liteiptv.data.FavoritesManager
 import com.naksh.liteiptv.data.NetworkConfig
 import com.naksh.liteiptv.data.model.ChannelSchedule
-import com.naksh.liteiptv.mobile.ai.AiChannelPick
-import com.naksh.liteiptv.mobile.ai.AiTopPick
 import com.naksh.liteiptv.mobile.ai.DailyCurationOrchestrator
 import com.naksh.liteiptv.mobile.ai.DailyCurationWorker
 import com.naksh.liteiptv.mobile.ai.DailyEpgCollector
-import com.naksh.liteiptv.mobile.ai.GeminiRecommendationEngine
 import com.naksh.liteiptv.mobile.ai.IstScheduleCalculator
 import com.naksh.liteiptv.mobile.ai.RecommendationStore
 import com.naksh.liteiptv.mobile.dvr.DvrRecordingService
@@ -128,7 +125,7 @@ class HomeActivity : AppCompatActivity() {
     private var searchQuery: String = ""
     private var searchDebounceJob: Job? = null
     private var epgTickerJob: Job? = null
-    private var cachedFallbackHighlights: List<org.json.JSONObject>? = null
+    private var highlightsSyncInFlight: Boolean = false
     private var latestSchedules: Map<Int, ChannelSchedule> = emptyMap()
     private var pickOneChannelId: Int = 0
     private var pendingDeleteIds = mutableSetOf<String>()
@@ -145,6 +142,7 @@ class HomeActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        applySavedAppearance()
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setContentView(R.layout.activity_home)
@@ -193,8 +191,9 @@ class HomeActivity : AppCompatActivity() {
 
         syncEpgData()
         syncChannelsFromCloud(showBanner = false)
+        NetworkConfig.clearLegacyLocalAiPrefs(this)
         DailyCurationWorker.cancelScheduled(this)
-        runCatchUpAiCurationIfNeeded()
+        refreshDailyDataIfNeeded()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -314,11 +313,12 @@ class HomeActivity : AppCompatActivity() {
         tabDailyTop5.setOnClickListener { AppleUi.hapticTap(it); switchHomeTab(TAB_TODAY) }
         tabLibrary.setOnClickListener { AppleUi.hapticTap(it); switchHomeTab(TAB_LIBRARY) }
 
-        swipeHomeRefresh.setColorSchemeResources(R.color.white, R.color.accent_live)
-        swipeHomeRefresh.setProgressBackgroundColorSchemeResource(R.color.surface_grouped)
+        swipeHomeRefresh.setColorSchemeResources(R.color.swipe_refresh_fg, R.color.accent_live)
+        swipeHomeRefresh.setProgressBackgroundColorSchemeResource(R.color.swipe_refresh_bg)
         swipeHomeRefresh.setOnRefreshListener {
             syncChannelsFromCloud(showBanner = true)
             syncEpgData()
+            if (activeTab == TAB_TODAY) refreshHighlightsFromCloudflare(showBanner = false)
             if (activeTab == TAB_LIBRARY) renderLibraryTab()
         }
 
@@ -328,7 +328,7 @@ class HomeActivity : AppCompatActivity() {
             swipeHomeRefresh.isRefreshing = true
             syncChannelsFromCloud(showBanner = true)
             syncEpgData()
-            if (activeTab == TAB_TODAY) renderTodayPicksTab()
+            if (activeTab == TAB_TODAY) refreshHighlightsFromCloudflare(showBanner = false)
             if (activeTab == TAB_LIBRARY) renderLibraryTab()
         }
 
@@ -363,8 +363,7 @@ class HomeActivity : AppCompatActivity() {
 
         btnAiPicksRefresh.setOnClickListener {
             AppleUi.hapticTap(it)
-            if (NetworkConfig.getGeminiApiKey(this).isBlank()) showSettingsSheet()
-            else triggerManualAiCurationFromTab()
+            refreshHighlightsFromCloudflare(showBanner = true)
         }
         btnOpenFullGuideFromTop5.setOnClickListener { AppleUi.hapticTap(it); showEpgCatalogue() }
 
@@ -449,9 +448,9 @@ class HomeActivity : AppCompatActivity() {
         tabs.forEachIndexed { idx, tv ->
             val selected = idx == tab
             if (selected) {
-                tv.setBackgroundResource(R.drawable.bg_pill_light)
-                tv.backgroundTintList = ColorStateList.valueOf(getColor(R.color.white))
-                tv.setTextColor(getColor(R.color.black))
+                tv.setBackgroundResource(R.drawable.bg_tab_active)
+                tv.backgroundTintList = null
+                tv.setTextColor(getColor(R.color.tab_active_text))
             } else {
                 tv.background = null
                 tv.setTextColor(getColor(R.color.text_secondary))
@@ -647,9 +646,9 @@ class HomeActivity : AppCompatActivity() {
         chipFilterAll.text = "All (${allChannels.size})"
         val favActive = activeFilter == "favorites"
         chipFilterFavorites.setBackgroundResource(if (favActive) R.drawable.bg_chip_selected_light else R.drawable.bg_chip_unselected_light)
-        chipFilterFavorites.setTextColor(getColor(if (favActive) R.color.white else R.color.text_secondary))
+        chipFilterFavorites.setTextColor(getColor(if (favActive) R.color.chip_selected_text else R.color.text_secondary))
         chipFilterAll.setBackgroundResource(if (!favActive) R.drawable.bg_chip_selected_light else R.drawable.bg_chip_unselected_light)
-        chipFilterAll.setTextColor(getColor(if (!favActive) R.color.white else R.color.text_secondary))
+        chipFilterAll.setTextColor(getColor(if (!favActive) R.color.chip_selected_text else R.color.text_secondary))
 
         val lastId = getSharedPreferences("vibetv_mobile_prefs", MODE_PRIVATE).getInt("last_channel_id", -1)
         val lastCh = if (lastId > 0) allChannels.find { it.id == lastId } else null
@@ -675,90 +674,95 @@ class HomeActivity : AppCompatActivity() {
 
     private fun updatePicksFilterChips() {
         chipPicksFavOnly.setBackgroundResource(if (picksFavoritesOnly) R.drawable.bg_chip_selected_light else R.drawable.bg_chip_unselected_light)
-        chipPicksFavOnly.setTextColor(getColor(if (picksFavoritesOnly) R.color.white else R.color.text_secondary))
+        chipPicksFavOnly.setTextColor(getColor(if (picksFavoritesOnly) R.color.chip_selected_text else R.color.text_secondary))
         chipPicksAllChannels.setBackgroundResource(if (!picksFavoritesOnly) R.drawable.bg_chip_selected_light else R.drawable.bg_chip_unselected_light)
-        chipPicksAllChannels.setTextColor(getColor(if (!picksFavoritesOnly) R.color.white else R.color.text_secondary))
+        chipPicksAllChannels.setTextColor(getColor(if (!picksFavoritesOnly) R.color.chip_selected_text else R.color.text_secondary))
     }
 
-    private fun runCatchUpAiCurationIfNeeded() {
+    private fun isCloudflareCurationFresh(curation: com.naksh.liteiptv.mobile.ai.DailyAiCuration?): Boolean {
+        if (curation == null) return false
+        if (!curation.modelUsed.startsWith("cloudflare", ignoreCase = true)) return false
+        val todayIst = IstScheduleCalculator.currentIstDateString()
+        if (curation.istDate != todayIst) return false
+        val nowMs = System.currentTimeMillis()
+        return curation.dailyTop5.any { it.endEpoch == 0L || it.endEpoch > nowMs }
+    }
+
+    private fun refreshDailyDataIfNeeded() {
         lifecycleScope.launch(Dispatchers.IO) {
-            val aiEnabled = NetworkConfig.isAiRecommendationsEnabled(this@HomeActivity)
-            val apiKey = NetworkConfig.getGeminiApiKey(this@HomeActivity)
-            val todayIst = IstScheduleCalculator.currentIstDateString()
             val cached = recommendationStore.loadCuration()
-
-            val needsAiToday = aiEnabled && apiKey.isNotBlank() &&
-                (cached == null || cached.istDate != todayIst)
-
-            if (needsAiToday) {
-                val res = DailyCurationOrchestrator.runOnce(this@HomeActivity, forceAiRequest = false)
-                if (res is GeminiRecommendationEngine.CurationResult.Success) {
+            if (!isCloudflareCurationFresh(cached)) {
+                val synced = DailyCurationOrchestrator.syncCloudflareHighlights(this@HomeActivity)
+                if (synced != null) {
                     withContext(Dispatchers.Main) {
+                        cachedCuration = synced
+                        updatePickOneLiveCard(latestSchedules)
                         if (activeTab == TAB_TODAY) renderTodayPicksTab()
                     }
                 }
-            } else {
-                // Always refresh 24h EPG snapshot once daily even if AI is off so Follow Auto-Record & alarms stay accurate!
-                val snapshot = recommendationStore.loadEpgSnapshot()
-                val stale = snapshot.isEmpty() || snapshot.all { b -> b.slots.none { it.endEpoch > System.currentTimeMillis() } }
-                if (stale) {
-                    DailyCurationOrchestrator.refreshEpgAndSchedulesOnly(this@HomeActivity)
+            }
+            // Refresh 24h EPG snapshot once daily so Follow Auto-Record, alerts, and channel picks stay accurate.
+            val snapshot = recommendationStore.loadEpgSnapshot()
+            val stale = snapshot.isEmpty() || snapshot.all { b -> b.slots.none { it.endEpoch > System.currentTimeMillis() } }
+            if (stale) {
+                DailyCurationOrchestrator.refreshEpgAndSchedulesOnly(this@HomeActivity)
+                withContext(Dispatchers.Main) {
+                    if (activeTab == TAB_TODAY) renderTodayPicksTab()
                 }
             }
         }
     }
 
-    private fun triggerManualAiCurationFromTab() {
-        tvAiPicksBannerText.text = "Curating today's mindful edition..."
+    private fun refreshHighlightsFromCloudflare(showBanner: Boolean) {
+        if (highlightsSyncInFlight) return
+        highlightsSyncInFlight = true
+        tvAiPicksBannerText.text = "Syncing today's picks from Cloudflare..."
         btnAiPicksRefresh.isEnabled = false
         lifecycleScope.launch {
-            val res = DailyCurationOrchestrator.runOnce(this@HomeActivity, forceAiRequest = true)
+            val synced = DailyCurationOrchestrator.syncCloudflareHighlights(this@HomeActivity)
+            highlightsSyncInFlight = false
             btnAiPicksRefresh.isEnabled = true
-            when (res) {
-                is GeminiRecommendationEngine.CurationResult.Success -> {
-                    cachedFallbackHighlights = null
-                    AppleUi.showBanner(this@HomeActivity, "Today's edition updated")
-                    renderTodayPicksTab()
-                }
-                is GeminiRecommendationEngine.CurationResult.Failure -> {
-                    AppleUi.showBanner(this@HomeActivity, res.message, durationMs = 3200L)
-                    renderTodayPicksTab()
-                }
+            if (synced != null) {
+                cachedCuration = synced
+                updatePickOneLiveCard(latestSchedules)
+                if (showBanner) AppleUi.showBanner(this@HomeActivity, "Today's picks updated")
+            } else if (showBanner) {
+                AppleUi.showBanner(this@HomeActivity, "Couldn't refresh picks right now", durationMs = 2800L)
             }
+            renderTodayPicksTab(autoFetchIfMissing = false)
         }
     }
 
-    private fun renderTodayPicksTab() {
+    private fun renderTodayPicksTab(autoFetchIfMissing: Boolean = true) {
         refreshCachedCurationAndSchedules()
-        val curation = cachedCuration
-        val hasKey = NetworkConfig.getGeminiApiKey(this).isNotBlank()
+        val rawCuration = cachedCuration
+        val curation = rawCuration?.takeIf { it.modelUsed.startsWith("cloudflare", ignoreCase = true) }
         val dismissed = NetworkConfig.getDismissedShowKeys(this)
         val nowMs = System.currentTimeMillis()
 
         val windDown = isWindDownTime()
-        tvTodaySubtitle.text = if (windDown) {
-            "Wind-down hours · save shows for tomorrow"
-        } else {
-            "5 intentional shows · zero endless scroll"
-        }
+        btnAiPicksRefresh.text = "Refresh"
 
         if (curation != null && curation.dailyTop5.isNotEmpty()) {
-            val rawStatus = NetworkConfig.getLastAiSyncStatus(context = this).ifBlank {
-                "Curated ${curation.istDate}"
-            }
-            tvAiPicksBannerText.text = AppleUi.cleanAiStatusCopy(rawStatus)
-            btnAiPicksRefresh.text = if (hasKey) "Refresh" else "Setup"
+            val status = NetworkConfig.getLastAiSyncStatus(context = this)
+                .takeIf { it.contains("Cloudflare", ignoreCase = true) }
+                ?: "Cloudflare Edge · ${curation.istDate}"
+            tvAiPicksBannerText.text = AppleUi.cleanAiStatusCopy(status)
 
             llTop5List.removeAllViews()
             val q = searchQuery.lowercase()
             val activePicks = curation.dailyTop5.filter { p ->
-                p.endEpoch > nowMs &&
+                (p.endEpoch == 0L || p.endEpoch > nowMs) &&
                     NotificationPrefsManager.normalizeSeriesKey(p.title) !in dismissed &&
                     (q.isEmpty() || p.title.lowercase().contains(q) || p.channelName.lowercase().contains(q))
             }
-            if (!windDown) {
-                val n = activePicks.size
-                tvTodaySubtitle.text = if (n > 0) "$n intentional show${if (n == 1) "" else "s"} · zero endless scroll" else "All caught up for today"
+            tvTodaySubtitle.text = when {
+                windDown -> "Wind-down hours · save shows for tomorrow"
+                activePicks.isNotEmpty() -> {
+                    val n = activePicks.size
+                    "$n curated show${if (n == 1) "" else "s"} · zero endless scroll"
+                }
+                else -> "All caught up for today"
             }
             if (activePicks.isEmpty()) {
                 llTop5List.addView(buildQuietNote("Check back tomorrow, or pick something from Live."))
@@ -779,16 +783,25 @@ class HomeActivity : AppCompatActivity() {
                     )
                 }
             }
-            renderChannelBestPicks(curation.channelBestPicks, dismissed, nowMs)
+            if (autoFetchIfMissing && !isCloudflareCurationFresh(curation)) {
+                refreshHighlightsFromCloudflare(showBanner = false)
+            }
         } else {
-            tvAiPicksBannerText.text = if (!hasKey) "Add Gemini key in Settings for personalized picks" else "Tap Refresh to curate today"
-            btnAiPicksRefresh.text = if (!hasKey) "Setup" else "Refresh"
-            loadFallbackHighlights()
+            tvTodaySubtitle.text = if (windDown) "Wind-down hours · save shows for tomorrow" else "Curated daily on Cloudflare Edge"
+            llTop5List.removeAllViews()
+            if (autoFetchIfMissing) {
+                tvAiPicksBannerText.text = "Syncing today's picks from Cloudflare..."
+                llTop5List.addView(buildQuietNote("Loading today's edition..."))
+                refreshHighlightsFromCloudflare(showBanner = false)
+            } else {
+                tvAiPicksBannerText.text = "Unable to reach Cloudflare right now"
+                llTop5List.addView(buildQuietNote("Pull to refresh or tap Refresh when back online."))
+            }
         }
+        renderChannelBestPicks(dismissed, nowMs)
     }
 
     private fun renderChannelBestPicks(
-        picksMap: Map<Int, List<AiChannelPick>>,
         dismissed: Set<String>,
         nowMs: Long
     ) {
@@ -802,33 +815,54 @@ class HomeActivity : AppCompatActivity() {
             llChannelPicksList.addView(buildQuietNote("Star 4–6 channels in Live to focus picks here."))
             return
         }
+        val snapshotById = recommendationStore.loadEpgSnapshot().associateBy { it.channelId }
         val q = searchQuery.lowercase()
+        val isReal: (String?) -> Boolean = { t ->
+            !t.isNullOrBlank() &&
+                !t.equals("Live Broadcast", true) &&
+                !t.startsWith("Upcoming Program", true)
+        }
         var shown = 0
         for (ch in targetChannels) {
-            val upcoming = (picksMap[ch.id] ?: emptyList()).filter { p ->
-                p.endEpoch > nowMs &&
-                    NotificationPrefsManager.normalizeSeriesKey(p.title) !in dismissed &&
-                    (q.isEmpty() || ch.name.lowercase().contains(q) || p.title.lowercase().contains(q))
-            }.take(1) // Keep finite & calm: 1 standout pick per channel!
-            for (pick in upcoming) {
+            val live = latestSchedules[ch.id]?.current
+            val pick = if (live != null && isReal(live.title) &&
+                NotificationPrefsManager.normalizeSeriesKey(live.title) !in dismissed &&
+                (q.isEmpty() || ch.name.lowercase().contains(q) || live.title.lowercase().contains(q))
+            ) {
+                val startStr = if (live.startEpoch > 0L) IstScheduleCalculator.formatTimeIst(live.startEpoch) else ""
+                Triple(DailyEpgCollector.sanitizeTitle(live.title), live.description.orEmpty().trim().ifBlank { "On air right now" }, Triple(live.startEpoch, live.endEpoch, startStr))
+            } else {
+                val slot = snapshotById[ch.id]?.slots?.firstOrNull { s ->
+                    s.endEpoch > nowMs &&
+                        isReal(s.title) &&
+                        NotificationPrefsManager.normalizeSeriesKey(s.title) !in dismissed &&
+                        (q.isEmpty() || ch.name.lowercase().contains(q) || s.title.lowercase().contains(q))
+                }
+                if (slot != null) {
+                    Triple(slot.title, slot.description.ifBlank { ch.category }, Triple(slot.startEpoch, slot.endEpoch, slot.startTimeStr))
+                } else null
+            }
+            if (pick != null) {
+                val (title, reason, timing) = pick
                 llChannelPicksList.addView(
                     buildMindfulPickCard(
                         channelId = ch.id,
                         channelName = ch.name,
-                        title = pick.title,
-                        reason = pick.reason,
-                        badge = if (pick.isSignature) "Flagship" else ch.category,
-                        startEpoch = pick.startEpoch,
-                        endEpoch = pick.endEpoch,
-                        timeStr = pick.startTimeStr,
+                        title = title,
+                        reason = reason,
+                        badge = ch.category,
+                        startEpoch = timing.first,
+                        endEpoch = timing.second,
+                        timeStr = timing.third,
                         source = ScheduledRecording.SOURCE_AI
                     )
                 )
                 shown++
+                if (shown >= 8 && !picksFavoritesOnly) break
             }
         }
         if (shown == 0) {
-            llChannelPicksList.addView(buildQuietNote("No upcoming picks left on these channels today."))
+            llChannelPicksList.addView(buildQuietNote("No upcoming shows found on these channels yet."))
         }
     }
 
@@ -1006,7 +1040,7 @@ class HomeActivity : AppCompatActivity() {
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             setBackgroundResource(if (primary) R.drawable.bg_btn_primary else R.drawable.bg_btn_secondary)
             val colorRes = when {
-                primary -> R.color.black
+                primary -> R.color.btn_primary_text
                 activeGreen -> R.color.accent_green
                 activeAmber -> R.color.accent_amber
                 activeDanger -> R.color.accent_live_text_on_dark
@@ -1272,73 +1306,6 @@ class HomeActivity : AppCompatActivity() {
         }
     }
 
-    private fun loadFallbackHighlights() {
-        cachedFallbackHighlights?.let { renderFallbackHighlights(it); return }
-        llTop5List.removeAllViews()
-        llTop5List.addView(buildQuietNote("Loading today's edition..."))
-        lifecycleScope.launch(Dispatchers.IO) {
-            val picks = mutableListOf<org.json.JSONObject>()
-            try {
-                val url = java.net.URL("${NetworkConfig.getWorkerBaseUrl(this@HomeActivity)}/v1/epg/highlights")
-                val conn = (url.openConnection() as java.net.HttpURLConnection).apply {
-                    connectTimeout = 8000; readTimeout = 8000
-                    setRequestProperty("User-Agent", NetworkConfig.USER_AGENT)
-                }
-                try {
-                    if (conn.responseCode == 200) {
-                        val body = conn.inputStream.bufferedReader().use { it.readText() }
-                        val arr = org.json.JSONObject(body).optJSONArray("daily_top_5")
-                        val nowMs = System.currentTimeMillis()
-                        if (arr != null) for (i in 0 until arr.length()) {
-                            val item = arr.getJSONObject(i)
-                            val end = item.optLong("end", 0L)
-                            if (end == 0L || end > nowMs) picks.add(item)
-                        }
-                    }
-                } finally {
-                    conn.disconnect()
-                }
-            } catch (_: Exception) {}
-            withContext(Dispatchers.Main) {
-                if (picks.isNotEmpty()) cachedFallbackHighlights = picks
-                renderFallbackHighlights(picks)
-            }
-        }
-    }
-
-    private fun renderFallbackHighlights(picks: List<org.json.JSONObject>) {
-        llTop5List.removeAllViews()
-        llChannelPicksList.removeAllViews()
-        val q = searchQuery.lowercase()
-        val filtered = if (q.isEmpty()) picks else picks.filter {
-            it.optString("title").lowercase().contains(q) || it.optString("channel_name").lowercase().contains(q)
-        }
-        if (!isWindDownTime()) {
-            val n = filtered.size
-            tvTodaySubtitle.text = if (n > 0) "$n intentional show${if (n == 1) "" else "s"} · zero endless scroll" else "No highlights right now"
-        }
-        if (filtered.isEmpty()) {
-            llTop5List.addView(buildQuietNote("Unable to load picks right now. Add your Gemini key in Settings or open Live."))
-        } else {
-            for (item in filtered) {
-                llTop5List.addView(
-                    buildMindfulPickCard(
-                        channelId = item.optInt("channel_id", 0),
-                        channelName = item.optString("channel_name", "VibeTV"),
-                        title = DailyEpgCollector.sanitizeTitle(item.optString("title", "")),
-                        reason = item.optString("reason", ""),
-                        badge = "Pick",
-                        startEpoch = item.optLong("start", 0L),
-                        endEpoch = item.optLong("end", 0L),
-                        timeStr = item.optString("start_time_str", ""),
-                        source = ScheduledRecording.SOURCE_AI
-                    )
-                )
-            }
-        }
-        llChannelPicksList.addView(buildQuietNote("Connect Gemini API in Settings for personalized channel picks."))
-    }
-
     private fun formatIst(epoch: Long): String {
         return try {
             SimpleDateFormat("dd MMM, h:mm a", Locale.ENGLISH).apply {
@@ -1395,6 +1362,15 @@ class HomeActivity : AppCompatActivity() {
             }
         }
         findViewById<View>(R.id.llHomeRoot)?.let { ViewCompat.setOnApplyWindowInsetsListener(it, null) }
+    }
+
+    private fun applySavedAppearance() {
+        val mode = when (NetworkConfig.getThemeMode(this)) {
+            "light" -> androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
+            "dark" -> androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
+            else -> androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+        }
+        androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(mode)
     }
 
     private fun openPlayer(channelId: Int) {

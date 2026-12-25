@@ -3,7 +3,6 @@
     android:color="@color/ripple_light">
     <item>
         <layer-list>
-            <!-- Vertical overhead micro-gradient: subtle crafted depth on OLED -->
             <item>
                 <shape android:shape="rectangle">
                     <gradient
@@ -16,13 +15,12 @@
                         android:color="@color/border_hairline" />
                 </shape>
             </item>
-            <!-- Soft overhead top-edge specular sheen -->
             <item android:bottom="28dp">
                 <shape android:shape="rectangle">
                     <gradient
                         android:angle="270"
-                        android:startColor="#14FFFFFF"
-                        android:endColor="#00FFFFFF" />
+                        android:startColor="@color/card_sheen_top"
+                        android:endColor="@color/transparent" />
                     <corners
                         android:topLeftRadius="@dimen/radius_card"
                         android:topRightRadius="@dimen/radius_card" />

@@ -6,12 +6,23 @@ import android.util.Log
 
 /**
  * AudioDspMaster: Hardware DSP-accelerated Broadcast Audio Mastering Engine.
- * Utilizes Android's native DynamicsProcessing (API 28+) to execute real-time:
- * 1. 4-Band Pre-EQ dialogue boost (enhances speech clarity at 1kHz - 4kHz, cuts sub-bass rumble).
- * 2. Multi-Band Compressor & EBU R128 Brickwall Peak Limiter (clamps loud ad blasts to -2.0 dBFS).
- * Runs directly on Qualcomm Hexagon DSP / MediaTek Audio DSP silicon with 0.0% CPU overhead.
+ * Supports 3 calm modes on Qualcomm/MediaTek Audio DSP (API 28+, 0% CPU overhead):
+ * - OFF: Unprocessed raw stream audio
+ * - DIALOGUE: 4-band vocal clarity boost + brickwall peak limiter (-2.0 dBFS)
+ * - NIGHT: Gentle compressor + strong sub-bass cut + whisper boost + -8 dBFS limiter
  */
 class AudioDspMaster {
+
+    enum class DspMode(val key: String, val label: String) {
+        OFF("off", "Off"),
+        DIALOGUE("dialogue", "Enhance Dialogue"),
+        NIGHT("night", "Night Level");
+
+        companion object {
+            fun fromKey(key: String?): DspMode =
+                values().firstOrNull { it.key.equals(key, ignoreCase = true) } ?: DIALOGUE
+        }
+    }
 
     companion object {
         private const val TAG = "AudioDspMaster"
@@ -21,93 +32,121 @@ class AudioDspMaster {
     private var currentSessionId: Int = -1
 
     @Volatile
-    var isEnabled: Boolean = true
+    var mode: DspMode = DspMode.DIALOGUE
         set(value) {
+            if (field == value) return
             field = value
-            try {
-                dynamicsProcessing?.enabled = value
-            } catch (t: Throwable) {
-                Log.w(TAG, "Failed to toggle DSP enabled state: ${t.message}")
+            val sid = currentSessionId
+            if (sid > 0) {
+                if (value == DspMode.OFF) {
+                    try {
+                        dynamicsProcessing?.enabled = false
+                    } catch (t: Throwable) {
+                        Log.w(TAG, "Failed to disable DSP: ${t.message}")
+                    }
+                } else {
+                    reconfigure(sid)
+                }
             }
         }
 
-    /**
-     * Attaches DynamicsProcessing to the active AudioTrack session.
-     */
+    var isEnabled: Boolean
+        get() = mode != DspMode.OFF
+        set(value) {
+            mode = if (value) {
+                if (mode == DspMode.OFF) DspMode.DIALOGUE else mode
+            } else {
+                DspMode.OFF
+            }
+        }
+
     fun attach(audioSessionId: Int) {
         if (audioSessionId <= 0 || audioSessionId == currentSessionId) {
             return
         }
+        reconfigure(audioSessionId)
+    }
 
+    private fun reconfigure(audioSessionId: Int) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+            currentSessionId = audioSessionId
             Log.d(TAG, "DynamicsProcessing requires API 28+ (Current: ${Build.VERSION.SDK_INT})")
             return
         }
 
         release()
+        currentSessionId = audioSessionId
+        if (mode == DspMode.OFF) return
 
         try {
-            val channelCount = 2 // Stereo
+            val isNight = mode == DspMode.NIGHT
+            val channelCount = 2
 
-            // Configure Broadcast Dialogue Enhancement & Peak Limiting
             val config = DynamicsProcessing.Config.Builder(
                 /* variant = */ 0,
                 /* channelCount = */ channelCount,
                 /* preEqInUse = */ true,
                 /* preEqBandCount = */ 4,
-                /* mbcInUse = */ false,
-                /* mbcBandCount = */ 0,
+                /* mbcInUse = */ isNight,
+                /* mbcBandCount = */ if (isNight) 1 else 0,
                 /* postEqInUse = */ false,
                 /* postEqBandCount = */ 0,
                 /* limiterInUse = */ true
             ).build()
 
-            // Tune Pre-EQ for Vocal Clarity & Dialogue Presence across both channels
             for (ch in 0 until channelCount) {
-                // Band 0: High-pass / sub-rumble attenuation (80 Hz, -2.5 dB)
-                config.setPreEqBandByChannelIndex(ch, 0, DynamicsProcessing.EqBand(true, 80f, -2.5f))
-
-                // Band 1: Lower warmth (300 Hz, 0.0 dB)
-                config.setPreEqBandByChannelIndex(ch, 1, DynamicsProcessing.EqBand(true, 300f, 0.0f))
-
-                // Band 2: Vocal Presence (2500 Hz, +3.5 dB dialogue boost)
-                config.setPreEqBandByChannelIndex(ch, 2, DynamicsProcessing.EqBand(true, 2500f, 3.5f))
-
-                // Band 3: Air & Consonant Crispness (7000 Hz, +1.5 dB)
-                config.setPreEqBandByChannelIndex(ch, 3, DynamicsProcessing.EqBand(true, 7000f, 1.5f))
-
-                // Limiter: Brickwall clamping at -2.0 dBFS to prevent sudden ad blasts
-                config.setLimiterByChannelIndex(
-                    ch,
-                    DynamicsProcessing.Limiter(
-                        /* inUse = */ true,
-                        /* enabled = */ true,
-                        /* linkGroup = */ 0,
-                        /* attackTime = */ 1.0f,
-                        /* releaseTime = */ 60.0f,
-                        /* ratio = */ 10.0f,
-                        /* threshold = */ -2.0f,
-                        /* postGain = */ 0.0f
+                if (isNight) {
+                    config.setPreEqBandByChannelIndex(ch, 0, DynamicsProcessing.EqBand(true, 90f, -4.5f))
+                    config.setPreEqBandByChannelIndex(ch, 1, DynamicsProcessing.EqBand(true, 320f, 0.5f))
+                    config.setPreEqBandByChannelIndex(ch, 2, DynamicsProcessing.EqBand(true, 2400f, 4.5f))
+                    config.setPreEqBandByChannelIndex(ch, 3, DynamicsProcessing.EqBand(true, 6800f, 0.5f))
+                    config.setMbcBandByChannelIndex(
+                        ch,
+                        0,
+                        DynamicsProcessing.MbcBand(
+                            /* enabled = */ true,
+                            /* cutoffFrequency = */ 20000f,
+                            /* attackTime = */ 5.0f,
+                            /* releaseTime = */ 120.0f,
+                            /* ratio = */ 4.0f,
+                            /* threshold = */ -26.0f,
+                            /* kneeWidth = */ 8.0f,
+                            /* noiseGateThreshold = */ -65.0f,
+                            /* expanderRatio = */ 1.0f,
+                            /* preGain = */ 0.0f,
+                            /* postGain = */ 4.0f
+                        )
                     )
-                )
+                    config.setLimiterByChannelIndex(
+                        ch,
+                        DynamicsProcessing.Limiter(
+                            true, true, 0, 1.0f, 80.0f, 12.0f, -8.0f, 0.0f
+                        )
+                    )
+                } else {
+                    config.setPreEqBandByChannelIndex(ch, 0, DynamicsProcessing.EqBand(true, 80f, -2.5f))
+                    config.setPreEqBandByChannelIndex(ch, 1, DynamicsProcessing.EqBand(true, 300f, 0.0f))
+                    config.setPreEqBandByChannelIndex(ch, 2, DynamicsProcessing.EqBand(true, 2500f, 3.5f))
+                    config.setPreEqBandByChannelIndex(ch, 3, DynamicsProcessing.EqBand(true, 7000f, 1.5f))
+                    config.setLimiterByChannelIndex(
+                        ch,
+                        DynamicsProcessing.Limiter(
+                            true, true, 0, 1.0f, 60.0f, 10.0f, -2.0f, 0.0f
+                        )
+                    )
+                }
             }
 
             val dp = DynamicsProcessing(0, audioSessionId, config)
-            dp.enabled = isEnabled
+            dp.enabled = true
             dynamicsProcessing = dp
-            currentSessionId = audioSessionId
-
-            Log.i(TAG, "AudioDspMaster attached to AudioSession $audioSessionId (Dialogue Boost + Peak Limiter Active)")
+            Log.i(TAG, "AudioDspMaster attached session=$audioSessionId mode=${mode.key}")
         } catch (t: Throwable) {
-            Log.w(TAG, "Failed to initialize DynamicsProcessing on session $audioSessionId: ${t.message}")
+            Log.w(TAG, "Failed to configure DynamicsProcessing on session $audioSessionId: ${t.message}")
             dynamicsProcessing = null
-            currentSessionId = -1
         }
     }
 
-    /**
-     * Releases active DSP resources safely.
-     */
     fun release() {
         try {
             dynamicsProcessing?.enabled = false

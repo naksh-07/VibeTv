@@ -12,26 +12,23 @@ object NetworkConfig {
     private const val KEY_CUSTOM_PLAYLIST_URL = "pref_custom_playlist_url"
     private const val KEY_PROXY_SHIELD_MODE = "pref_proxy_shield_mode"
     private const val KEY_WORKER_API_KEY = "pref_worker_api_key"
-    private const val KEY_AI_ENABLED = "pref_ai_recommendations_enabled"
-    private const val KEY_GEMINI_API_KEY = "pref_gemini_api_key"
-    private const val KEY_GEMINI_MODEL = "pref_gemini_model"
     private const val KEY_LAST_AI_SYNC_DATE = "pref_last_ai_sync_ist_date"
     private const val KEY_LAST_AI_SYNC_STATUS = "pref_last_ai_sync_status"
     private const val KEY_SESSION_BUDGET_MIN = "pref_session_budget_min"
     private const val KEY_WIND_DOWN_HOUR = "pref_wind_down_hour"
     private const val KEY_DVR_BUDGET_MB = "pref_dvr_budget_mb"
+    private const val KEY_THEME_MODE = "pref_theme_mode"
+    private const val KEY_AUDIO_DSP_MODE = "pref_audio_dsp_mode"
+    private const val KEY_DATA_SAVER_HEIGHT = "pref_data_saver_height"
+    private const val KEY_AUTO_CC_ON_MUTE = "pref_auto_cc_on_mute"
+    private const val KEY_SYNC_CODE = "pref_personal_sync_code"
+    private const val KEY_LAST_SYNC_AT = "pref_personal_sync_at"
     private const val KEY_DISMISSED_SHOWS_JSON = "pref_dismissed_shows_json"
     private const val DISMISS_TTL_MS = 7L * 24L * 3600L * 1000L
 
-    const val DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
-
-    private val RETIRED_GEMINI_MODELS = setOf(
-        "gemini-2.5-flash",
-        "gemini-2.0-flash",
-        "gemini-2.0-flash-exp",
-        "gemini-1.5-flash",
-        "gemini-1.5-flash-latest"
-    )
+    private const val LEGACY_KEY_AI_ENABLED = "pref_ai_recommendations_enabled"
+    private const val LEGACY_KEY_GEMINI_API_KEY = "pref_gemini_api_key"
+    private const val LEGACY_KEY_GEMINI_MODEL = "pref_gemini_model"
 
     fun getWorkerBaseUrl(context: Context?): String {
         val raw = context?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -91,45 +88,18 @@ object NetworkConfig {
             .apply()
     }
 
-    fun isAiRecommendationsEnabled(context: Context?): Boolean {
-        return context?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            ?.getBoolean(KEY_AI_ENABLED, false)
-            ?: false
-    }
-
-    fun setAiRecommendationsEnabled(context: Context, enabled: Boolean) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putBoolean(KEY_AI_ENABLED, enabled)
-            .apply()
-    }
-
-    fun getGeminiApiKey(context: Context?): String {
-        return context?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            ?.getString(KEY_GEMINI_API_KEY, "")
-            ?.trim()
-            ?: ""
-    }
-
-    fun setGeminiApiKey(context: Context, apiKey: String) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_GEMINI_API_KEY, apiKey.trim())
-            .apply()
-    }
-
-    fun getGeminiModel(context: Context?): String {
-        val raw = context?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            ?.getString(KEY_GEMINI_MODEL, DEFAULT_GEMINI_MODEL)
-            ?.trim()
-        return if (!raw.isNullOrBlank() && raw !in RETIRED_GEMINI_MODELS) raw else DEFAULT_GEMINI_MODEL
-    }
-
-    fun setGeminiModel(context: Context, model: String) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_GEMINI_MODEL, model.trim().ifBlank { DEFAULT_GEMINI_MODEL })
-            .apply()
+    fun clearLegacyLocalAiPrefs(context: Context) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        if (prefs.contains(LEGACY_KEY_GEMINI_API_KEY) ||
+            prefs.contains(LEGACY_KEY_GEMINI_MODEL) ||
+            prefs.contains(LEGACY_KEY_AI_ENABLED)
+        ) {
+            prefs.edit()
+                .remove(LEGACY_KEY_GEMINI_API_KEY)
+                .remove(LEGACY_KEY_GEMINI_MODEL)
+                .remove(LEGACY_KEY_AI_ENABLED)
+                .apply()
+        }
     }
 
     fun getLastAiSyncDate(context: Context?): String {
@@ -241,6 +211,105 @@ object NetworkConfig {
             .apply()
     }
 
+    fun getThemeMode(context: Context): String {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_THEME_MODE, "system") ?: "system"
+    }
+
+    fun setThemeMode(context: Context, mode: String) {
+        val safe = when (mode) {
+            "light", "dark", "system" -> mode
+            else -> "system"
+        }
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_THEME_MODE, safe)
+            .apply()
+    }
+
+    fun getAudioDspMode(context: Context): String {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_AUDIO_DSP_MODE, "dialogue") ?: "dialogue"
+    }
+
+    fun setAudioDspMode(context: Context, mode: String) {
+        val safe = when (mode) {
+            "off", "dialogue", "night" -> mode
+            else -> "dialogue"
+        }
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_AUDIO_DSP_MODE, safe)
+            .apply()
+    }
+
+    /** Max video height when on cellular/metered networks (0 = Auto/Max HD). */
+    fun getDataSaverHeight(context: Context): Int {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getInt(KEY_DATA_SAVER_HEIGHT, 0)
+    }
+
+    fun setDataSaverHeight(context: Context, maxHeight: Int) {
+        val safe = if (maxHeight in listOf(0, 480, 720, 1080)) maxHeight else 0
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putInt(KEY_DATA_SAVER_HEIGHT, safe)
+            .apply()
+    }
+
+    fun isAutoCcOnMuteEnabled(context: Context): Boolean {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_AUTO_CC_ON_MUTE, false)
+    }
+
+    fun setAutoCcOnMuteEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_AUTO_CC_ON_MUTE, enabled)
+            .apply()
+    }
+
+    fun getSyncCode(context: Context): String {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_SYNC_CODE, "")?.trim()?.uppercase().orEmpty()
+    }
+
+    fun setSyncCode(context: Context, code: String) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_SYNC_CODE, code.trim().uppercase())
+            .apply()
+    }
+
+    fun getLastSyncAt(context: Context): Long {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getLong(KEY_LAST_SYNC_AT, 0L)
+    }
+
+    fun setLastSyncAt(context: Context, epochMs: Long) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putLong(KEY_LAST_SYNC_AT, epochMs)
+            .apply()
+    }
+
+    fun getRawDismissedShowsJson(context: Context): org.json.JSONObject {
+        val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_DISMISSED_SHOWS_JSON, "{}") ?: "{}"
+        return try {
+            org.json.JSONObject(raw)
+        } catch (_: Exception) {
+            org.json.JSONObject()
+        }
+    }
+
+    fun replaceDismissedShowsJson(context: Context, obj: org.json.JSONObject) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_DISMISSED_SHOWS_JSON, obj.toString())
+            .apply()
+    }
+
     fun resetDefaults(context: Context) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
@@ -248,6 +317,9 @@ object NetworkConfig {
             .remove(KEY_CUSTOM_PLAYLIST_URL)
             .remove(KEY_PROXY_SHIELD_MODE)
             .remove(KEY_WORKER_API_KEY)
+            .remove(LEGACY_KEY_GEMINI_API_KEY)
+            .remove(LEGACY_KEY_GEMINI_MODEL)
+            .remove(LEGACY_KEY_AI_ENABLED)
             .apply()
     }
 }

@@ -12,8 +12,7 @@
         <gradient
             android:type="sweep"
             android:useLevel="false"
-            android:startColor="#00FFFFFF"
-            android:centerColor="#66FFFFFF"
-            android:endColor="#FFFFFFFF" />
+            android:startColor="@color/transparent"
+            android:endColor="@color/spinner_color" />
     </shape>
 </rotate>

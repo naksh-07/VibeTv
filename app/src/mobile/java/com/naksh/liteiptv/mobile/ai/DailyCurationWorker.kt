@@ -5,91 +5,162 @@ import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import com.naksh.liteiptv.data.FavoritesManager
 import com.naksh.liteiptv.data.NetworkConfig
 import com.naksh.liteiptv.mobile.dvr.ScheduledRecordStore
-import com.naksh.liteiptv.mobile.notify.NotificationPrefsManager
 import com.naksh.liteiptv.mobile.notify.ShowNotificationScheduler
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
 
 /**
- * Single-flight foreground coordinator:
- * 1) Fetches fresh 24h region-matched EPG snapshot (independent of AI toggle!)
- * 2) Syncs Follow Auto-Record rules & 5-min reminders
- * 3) Runs 1x/day mindful Gemini curation with user's local Favorites/Follows/Dismissals
+ * Single-flight coordinator for Cloudflare-powered daily picks and local 24h EPG snapshot:
+ * 1) Fetches curated Daily Top 5 from Cloudflare Worker (`/v1/epg/highlights`) — zero client API keys
+ * 2) Refreshes 24h region-matched EPG snapshot for Follow Auto-Record & 5-min reminders
  */
 object DailyCurationOrchestrator {
     private const val TAG = "DailyCuration"
-    private val runMutex = Mutex()
+    private const val HIGHLIGHTS_TIMEOUT_MS = 8000
+    private val epgMutex = Mutex()
+    private val highlightsMutex = Mutex()
 
     suspend fun refreshEpgAndSchedulesOnly(context: Context): List<ChannelEpgBundle> {
-        val appCtx = context.applicationContext
-        val bundles = DailyEpgCollector(appCtx).collectAllChannels24h()
-        if (bundles.isNotEmpty()) {
-            RecommendationStore(appCtx).saveEpgSnapshot(bundles)
-            ScheduledRecordStore(appCtx).syncFollowAutoRecords(bundles)
-        }
-        ShowNotificationScheduler.rescheduleAllForToday(appCtx)
-        return bundles
-    }
-
-    suspend fun runOnce(context: Context, forceAiRequest: Boolean = false): GeminiRecommendationEngine.CurationResult {
-        if (!runMutex.tryLock()) {
-            return GeminiRecommendationEngine.CurationResult.Failure("Curation already in progress")
-        }
+        if (!epgMutex.tryLock()) return emptyList()
         try {
             val appCtx = context.applicationContext
-            val bundles = refreshEpgAndSchedulesOnly(appCtx)
-            val store = RecommendationStore(appCtx)
-
-            val aiEnabled = NetworkConfig.isAiRecommendationsEnabled(appCtx)
-            val apiKey = NetworkConfig.getGeminiApiKey(appCtx)
-            if (!aiEnabled && !forceAiRequest) {
-                return GeminiRecommendationEngine.CurationResult.Failure("AI curation is paused")
+            val bundles = DailyEpgCollector(appCtx).collectAllChannels24h()
+            if (bundles.isNotEmpty()) {
+                RecommendationStore(appCtx).saveEpgSnapshot(bundles)
+                ScheduledRecordStore(appCtx).syncFollowAutoRecords(bundles)
             }
-            if (apiKey.isBlank()) {
-                return GeminiRecommendationEngine.CurationResult.Failure("Add Gemini API key to personalize Today")
-            }
-
-            val notifyPrefs = NotificationPrefsManager(appCtx)
-            val tasteProfile = GeminiRecommendationEngine.Companion.UserTasteProfile(
-                favoriteChannelIds = FavoritesManager(appCtx).getFavoriteIds(),
-                followedShowKeys = notifyPrefs.getFollowedShows(),
-                dismissedShowKeys = NetworkConfig.getDismissedShowKeys(appCtx),
-                windDownHourIst = NetworkConfig.getWindDownHour(appCtx)
-            )
-
-            val istDate = IstScheduleCalculator.currentIstDateString()
-            val model = NetworkConfig.getGeminiModel(appCtx)
-            val result = GeminiRecommendationEngine().curateDailyShows(
-                apiKey = apiKey,
-                preferredModel = model,
-                channels = bundles,
-                istDate = istDate,
-                tasteProfile = tasteProfile
-            )
-
-            when (result) {
-                is GeminiRecommendationEngine.CurationResult.Success -> {
-                    store.saveCuration(result.curation)
-                    val timeStr = IstScheduleCalculator.formatTimeIst(result.curation.generatedAtMs)
-                    NetworkConfig.setLastAiSyncInfo(
-                        appCtx,
-                        istDate = istDate,
-                        status = "Updated $timeStr IST · ${result.curation.dailyTop5.size} picks (${result.curation.modelUsed})"
-                    )
-                    ShowNotificationScheduler.rescheduleAllForToday(appCtx)
-                    Log.i(TAG, "AI curation succeeded for $istDate (${result.curation.dailyTop5.size} top5)")
-                }
-                is GeminiRecommendationEngine.CurationResult.Failure -> {
-                    Log.w(TAG, "AI curation failed: ${result.message}")
-                }
-            }
-            return result
+            ShowNotificationScheduler.rescheduleAllForToday(appCtx)
+            return bundles
         } finally {
-            runMutex.unlock()
+            epgMutex.unlock()
         }
     }
+
+    /**
+     * Fetches the daily picks from Cloudflare Worker (`/v1/epg/highlights`), caches them locally
+     * in [RecommendationStore] so Today, EPG Guide badges, and 5-min alerts stay synced offline.
+     */
+    suspend fun syncCloudflareHighlights(
+        context: Context,
+        nowMs: Long = System.currentTimeMillis()
+    ): DailyAiCuration? {
+        if (!highlightsMutex.tryLock()) return null
+        try {
+            val appCtx = context.applicationContext
+            val body = withContext(Dispatchers.IO) {
+                fetchHighlightsBody(NetworkConfig.getWorkerBaseUrl(appCtx))
+            } ?: return null
+
+            val curation = parseCloudflareHighlights(body, nowMs) ?: return null
+            RecommendationStore(appCtx).saveCuration(curation)
+            val timeStr = IstScheduleCalculator.formatTimeIst(curation.generatedAtMs)
+            val count = curation.dailyTop5.size
+            val statusLabel = if (count > 0) {
+                "Cloudflare Edge · $count pick${if (count == 1) "" else "s"} · $timeStr"
+            } else {
+                "Cloudflare Edge · synced $timeStr"
+            }
+            NetworkConfig.setLastAiSyncInfo(appCtx, curation.istDate, statusLabel)
+            ShowNotificationScheduler.rescheduleAllForToday(appCtx, nowMs)
+            Log.i(TAG, "Cloudflare highlights synced: $count picks (${curation.sourceLabel()})")
+            return curation
+        } catch (e: Exception) {
+            Log.w(TAG, "Cloudflare highlights sync failed: ${e.message}")
+            return null
+        } finally {
+            highlightsMutex.unlock()
+        }
+    }
+
+    private fun fetchHighlightsBody(workerBaseUrl: String): String? {
+        val url = URL("${workerBaseUrl.trimEnd('/')}/v1/epg/highlights")
+        val conn = (url.openConnection() as HttpURLConnection).apply {
+            connectTimeout = HIGHLIGHTS_TIMEOUT_MS
+            readTimeout = HIGHLIGHTS_TIMEOUT_MS
+            setRequestProperty("User-Agent", NetworkConfig.USER_AGENT)
+        }
+        return try {
+            if (conn.responseCode == HttpURLConnection.HTTP_OK) {
+                conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+            } else {
+                Log.w(TAG, "Cloudflare highlights HTTP ${conn.responseCode}")
+                null
+            }
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    /**
+     * Parses Cloudflare `/v1/epg/highlights` JSON into [DailyAiCuration].
+     * Filters out shows that have already ended so the Today tab stays actionable.
+     */
+    internal fun parseCloudflareHighlights(
+        rawJson: String,
+        nowMs: Long = System.currentTimeMillis()
+    ): DailyAiCuration? {
+        val root = try {
+            JSONObject(rawJson)
+        } catch (_: Exception) {
+            return null
+        }
+        val arr = root.optJSONArray("daily_top_5") ?: return null
+        val generatedAt = root.optLong("generated_at", nowMs).takeIf { it > 0L } ?: nowMs
+        val istDate = root.optString("ist_date", "").trim()
+            .ifBlank { IstScheduleCalculator.currentIstDateString(generatedAt) }
+        val rawSource = root.optString("source", "").trim().lowercase()
+        val sourceTag = when {
+            rawSource.startsWith("cloudflare") -> rawSource
+            rawSource.isNotBlank() -> "cloudflare-$rawSource"
+            else -> "cloudflare-edge"
+        }
+
+        val picks = mutableListOf<AiTopPick>()
+        for (i in 0 until arr.length()) {
+            val item = arr.optJSONObject(i) ?: continue
+            val end = item.optLong("end", 0L)
+            if (end in 1L..nowMs) continue
+            val title = DailyEpgCollector.sanitizeTitle(item.optString("title", ""))
+            if (title.isBlank() || title.equals("Live Broadcast", ignoreCase = true)) continue
+            val start = item.optLong("start", 0L)
+            val startStr = item.optString("start_time_str", "").trim().ifBlank {
+                if (start > 0L) IstScheduleCalculator.formatTimeIst(start) else ""
+            }
+            val channelName = item.optString("channel_name", "VibeTV").trim().ifBlank { "VibeTV" }
+            val reason = item.optString("reason", "").trim()
+            val badge = if (rawSource.contains("gemini")) "Curated" else "Pick"
+
+            picks.add(
+                AiTopPick(
+                    rank = picks.size + 1,
+                    channelId = item.optInt("channel_id", 0),
+                    channelName = channelName,
+                    title = title,
+                    startEpoch = start,
+                    endEpoch = end,
+                    startTimeStr = startStr,
+                    reason = reason,
+                    badge = badge
+                )
+            )
+        }
+
+        return DailyAiCuration(
+            istDate = istDate,
+            generatedAtMs = generatedAt,
+            modelUsed = sourceTag,
+            dailyTop5 = picks,
+            channelBestPicks = emptyMap()
+        )
+    }
+
+    private fun DailyAiCuration.sourceLabel(): String = modelUsed
 }
 
 class DailyCurationWorker(

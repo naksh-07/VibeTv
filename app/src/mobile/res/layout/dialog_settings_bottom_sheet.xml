@@ -51,6 +51,50 @@
             android:paddingEnd="20dp"
             android:paddingBottom="28dp">
 
+        <!-- SECTION 0: APPEARANCE -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_marginBottom="8dp"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="0.06"
+            android:text="APPEARANCE"
+            android:textColor="@color/text_tertiary"
+            android:textSize="@dimen/text_micro" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="20dp"
+            android:background="@drawable/bg_inset_group"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:text="Theme"
+                android:textColor="@color/text_primary"
+                android:textSize="@dimen/text_body" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Video player always stays dark for cinema contrast."
+                android:textColor="@color/text_secondary"
+                android:textSize="@dimen/text_caption" />
+
+            <LinearLayout
+                android:id="@+id/llAppearanceChips"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal" />
+        </LinearLayout>
+
         <!-- SECTION 1: MINDFUL VIEWING -->
         <TextView
             android:layout_width="wrap_content"
@@ -111,6 +155,36 @@
 
             <LinearLayout
                 android:id="@+id/llWindDownChips"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0.5dp"
+                android:layout_marginTop="14dp"
+                android:layout_marginBottom="14dp"
+                android:background="@color/border_hairline_subtle" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:text="Sound comfort (DSP)"
+                android:textColor="@color/text_primary"
+                android:textSize="@dimen/text_body" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Enhance Dialogue lifts voices; Night Level tames loud peaks."
+                android:textColor="@color/text_secondary"
+                android:textSize="@dimen/text_caption" />
+
+            <LinearLayout
+                android:id="@+id/llAudioDspChips"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
@@ -191,7 +265,7 @@
                 android:textSize="@dimen/text_body" />
         </LinearLayout>
 
-        <!-- SECTION 3: DAILY AI CURATION -->
+        <!-- SECTION 3: ALERTS & NOTIFICATIONS -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -199,7 +273,7 @@
             android:layout_marginBottom="8dp"
             android:fontFamily="sans-serif-medium"
             android:letterSpacing="0.06"
-            android:text="TODAY'S AI CURATOR"
+            android:text="ALERTS &amp; NOTIFICATIONS"
             android:textColor="@color/text_tertiary"
             android:textSize="@dimen/text_micro" />
 
@@ -227,7 +301,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
-                        android:text="Daily curated briefing"
+                        android:text="5-min alerts for Top Picks"
                         android:textColor="@color/text_primary"
                         android:textSize="@dimen/text_body" />
 
@@ -235,146 +309,10 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Runs once per day when you open the app."
+                        android:text="Daily picks sync automatically from Cloudflare."
                         android:textColor="@color/text_secondary"
                         android:textSize="@dimen/text_caption" />
                 </LinearLayout>
-
-                <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/swAiCuratorEnabled"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    app:thumbTint="@color/switch_thumb_obsidian"
-                    app:trackTint="@color/switch_track_obsidian" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="Gemini API Key"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="@dimen/text_caption" />
-
-                <TextView
-                    android:id="@+id/btnToggleGeminiKey"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-medium"
-                    android:padding="6dp"
-                    android:text="Show"
-                    android:textColor="@color/text_primary"
-                    android:textSize="@dimen/text_caption" />
-            </LinearLayout>
-
-            <EditText
-                android:id="@+id/etSettingsGeminiKey"
-                android:layout_width="match_parent"
-                android:layout_height="46dp"
-                android:layout_marginTop="4dp"
-                android:background="@drawable/bg_input_apple"
-                android:hint="Paste Google AI Studio key"
-                android:importantForAutofill="no"
-                android:inputType="textPassword"
-                android:paddingStart="14dp"
-                android:paddingEnd="14dp"
-                android:singleLine="true"
-                android:textColor="@color/text_primary"
-                android:textColorHint="@color/text_muted"
-                android:textSize="@dimen/text_body" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:orientation="horizontal">
-
-                <Button
-                    android:id="@+id/btnSaveGeminiKey"
-                    android:layout_width="0dp"
-                    android:layout_height="44dp"
-                    android:layout_marginEnd="8dp"
-                    android:layout_weight="0.8"
-                    android:background="@drawable/bg_btn_secondary"
-                    android:backgroundTint="@null"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="Save"
-                    android:textAllCaps="false"
-                    android:textColor="@color/text_primary"
-                    android:textSize="@dimen/text_body"
-                    app:backgroundTint="@null" />
-
-                <Button
-                    android:id="@+id/btnTestCurateNow"
-                    android:layout_width="0dp"
-                    android:layout_height="44dp"
-                    android:layout_weight="1.2"
-                    android:background="@drawable/bg_chip_selected_light"
-                    android:backgroundTint="@null"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="Verify &amp; Curate"
-                    android:textAllCaps="false"
-                    android:textColor="@color/white"
-                    android:textSize="@dimen/text_body"
-                    app:backgroundTint="@null" />
-            </LinearLayout>
-
-            <TextView
-                android:id="@+id/tvAiSyncStatus"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:fontFeatureSettings="tnum"
-                android:text="Not synced yet"
-                android:textColor="@color/text_tertiary"
-                android:textSize="@dimen/text_caption" />
-
-            <EditText
-                android:id="@+id/etSettingsGeminiModel"
-                android:layout_width="match_parent"
-                android:layout_height="42dp"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/bg_input_apple"
-                android:hint="Model (auto-selected)"
-                android:importantForAutofill="no"
-                android:inputType="text"
-                android:paddingStart="12dp"
-                android:paddingEnd="12dp"
-                android:singleLine="true"
-                android:textColor="@color/text_secondary"
-                android:textColorHint="@color/text_muted"
-                android:textSize="@dimen/text_caption"
-                android:visibility="gone" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="0.5dp"
-                android:layout_marginTop="14dp"
-                android:layout_marginBottom="12dp"
-                android:background="@color/border_hairline_subtle" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="5-min alerts for Top Picks"
-                    android:textColor="@color/text_primary"
-                    android:textSize="@dimen/text_body" />
 
                 <androidx.appcompat.widget.SwitchCompat
                     android:id="@+id/swNotifyTop5"
@@ -388,7 +326,7 @@
                 android:id="@+id/btnManageChannelAlerts"
                 android:layout_width="match_parent"
                 android:layout_height="44dp"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="12dp"
                 android:background="@drawable/bg_btn_secondary"
                 android:fontFamily="sans-serif-medium"
                 android:text="Manage Followed Shows &amp; Alerts"
@@ -396,6 +334,111 @@
                 android:textColor="@color/text_primary"
                 android:textSize="@dimen/text_body"
                 app:backgroundTint="@null" />
+        </LinearLayout>
+
+        <!-- SECTION 3B: PERSONAL SYNC (PHONE <-> PC) -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_marginBottom="8dp"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="0.06"
+            android:text="PERSONAL SYNC (PHONE &lt;-&gt; PC)"
+            android:textColor="@color/text_tertiary"
+            android:textSize="@dimen/text_micro" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="20dp"
+            android:background="@drawable/bg_inset_group"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Syncs Favorites, Follows &amp; prefs via Cloudflare KV. Zero login, zero video routing."
+                android:textColor="@color/text_secondary"
+                android:textSize="@dimen/text_caption" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <EditText
+                    android:id="@+id/etSettingsSyncCode"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_input_apple"
+                    android:digits="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
+                    android:fontFamily="monospace"
+                    android:hint="6-char code"
+                    android:importantForAutofill="no"
+                    android:inputType="textCapCharacters|textNoSuggestions"
+                    android:maxLength="6"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:singleLine="true"
+                    android:textColor="@color/text_primary"
+                    android:textColorHint="@color/text_muted"
+                    android:textSize="@dimen/text_body" />
+
+                <Button
+                    android:id="@+id/btnSyncNewCode"
+                    android:layout_width="wrap_content"
+                    android:layout_height="44dp"
+                    android:background="@drawable/bg_btn_secondary"
+                    android:fontFamily="sans-serif-medium"
+                    android:minWidth="0dp"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:text="New"
+                    android:textAllCaps="false"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/text_caption"
+                    app:backgroundTint="@null" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnSyncPush"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_btn_secondary"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="Push to Cloud"
+                    android:textAllCaps="false"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/text_caption"
+                    app:backgroundTint="@null" />
+
+                <Button
+                    android:id="@+id/btnSyncPull"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_btn_secondary"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="Pull from Cloud"
+                    android:textAllCaps="false"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/text_caption"
+                    app:backgroundTint="@null" />
+            </LinearLayout>
         </LinearLayout>
 
         <!-- SECTION 4: NETWORK & SOURCES -->
@@ -418,6 +461,36 @@
             android:orientation="vertical"
             android:padding="16dp">
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:text="Mobile data saver"
+                android:textColor="@color/text_primary"
+                android:textSize="@dimen/text_body" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Caps cellular only · Wi-Fi stays full HD · Direct channel streams."
+                android:textColor="@color/text_secondary"
+                android:textSize="@dimen/text_caption" />
+
+            <LinearLayout
+                android:id="@+id/llDataSaverChips"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0.5dp"
+                android:layout_marginTop="14dp"
+                android:layout_marginBottom="10dp"
+                android:background="@color/border_hairline_subtle" />
+
             <RadioGroup
                 android:id="@+id/rgProxyMode"
                 android:layout_width="match_parent"
@@ -428,7 +501,7 @@
                     android:id="@+id/rbProxyAuto"
                     android:layout_width="match_parent"
                     android:layout_height="40dp"
-                    android:buttonTint="@color/white"
+                    android:buttonTint="@color/radio_tint"
                     android:text="Auto (Direct + Edge Failover)"
                     android:textColor="@color/text_primary"
                     android:textSize="@dimen/text_body" />
@@ -437,7 +510,7 @@
                     android:id="@+id/rbProxyDirect"
                     android:layout_width="match_parent"
                     android:layout_height="40dp"
-                    android:buttonTint="@color/white"
+                    android:buttonTint="@color/radio_tint"
                     android:text="Direct Only (Fastest)"
                     android:textColor="@color/text_primary"
                     android:textSize="@dimen/text_body" />
@@ -446,7 +519,7 @@
                     android:id="@+id/rbProxyForce"
                     android:layout_width="match_parent"
                     android:layout_height="40dp"
-                    android:buttonTint="@color/white"
+                    android:buttonTint="@color/radio_tint"
                     android:text="Always Proxy"
                     android:textColor="@color/text_primary"
                     android:textSize="@dimen/text_body" />
@@ -510,7 +583,7 @@
             android:fontFamily="sans-serif-medium"
             android:text="Save &amp; Sync"
             android:textAllCaps="false"
-            android:textColor="@color/black"
+            android:textColor="@color/btn_primary_text"
             android:textSize="@dimen/text_body"
             app:backgroundTint="@null" />
 

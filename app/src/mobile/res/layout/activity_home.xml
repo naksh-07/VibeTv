@@ -91,7 +91,7 @@
         android:layout_marginStart="16dp"
         android:layout_marginEnd="16dp"
         android:layout_marginBottom="10dp"
-        android:background="@drawable/bg_inset_group"
+        android:background="@drawable/bg_segmented_track"
         android:orientation="horizontal"
         android:padding="3dp">
 
@@ -100,14 +100,13 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:background="@drawable/bg_pill_light"
-            android:backgroundTint="@color/white"
+            android:background="@drawable/bg_tab_active"
             android:clickable="true"
             android:focusable="true"
             android:fontFamily="sans-serif-medium"
             android:gravity="center"
             android:text="Live"
-            android:textColor="@color/black"
+            android:textColor="@color/tab_active_text"
             android:textSize="@dimen/text_body" />
 
         <TextView
@@ -225,7 +224,7 @@
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:text="All (21)"
-            android:textColor="@color/white"
+            android:textColor="@color/chip_selected_text"
             android:textSize="@dimen/text_caption" />
 
         <View
@@ -321,7 +320,7 @@
                     android:paddingStart="22dp"
                     android:paddingEnd="22dp"
                     android:text="Browse All Channels"
-                    android:textColor="@color/black"
+                    android:textColor="@color/btn_primary_text"
                     android:textSize="@dimen/text_body"
                     android:visibility="gone" />
             </LinearLayout>
@@ -420,7 +419,7 @@
                             android:paddingStart="16dp"
                             android:paddingEnd="16dp"
                             android:text="Play"
-                            android:textColor="@color/black"
+                            android:textColor="@color/btn_primary_text"
                             android:textSize="@dimen/text_body" />
                     </LinearLayout>
 
@@ -441,7 +440,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:fontFeatureSettings="tnum"
-                            android:text="Add Gemini key in Settings for daily briefing"
+                            android:text="Syncing today's picks from Cloudflare..."
                             android:textColor="@color/text_tertiary"
                             android:textSize="@dimen/text_caption" />
 
@@ -456,7 +455,7 @@
                             android:gravity="center"
                             android:paddingStart="12dp"
                             android:paddingEnd="12dp"
-                            android:text="Setup"
+                            android:text="Refresh"
                             android:textColor="@color/text_primary"
                             android:textSize="@dimen/text_caption" />
                     </LinearLayout>
@@ -516,7 +515,7 @@
                             android:paddingStart="14dp"
                             android:paddingEnd="14dp"
                             android:text="Favs"
-                            android:textColor="@color/white"
+                            android:textColor="@color/chip_selected_text"
                             android:textSize="@dimen/text_micro" />
 
                         <TextView

@@ -71,9 +71,9 @@ class PlayerEngine(
 
     val bufferForPlaybackAfterRebufferMs: Int = 1200,
 
-    maxVideoWidth: Int = 1920,
+    private val maxVideoWidth: Int = 1920,
 
-    maxVideoHeight: Int = 1080,
+    private val maxVideoHeight: Int = 1080,
 
     userAgent: String = com.naksh.liteiptv.data.NetworkConfig.USER_AGENT,
 
@@ -125,8 +125,12 @@ class PlayerEngine(
 
 
     var isTimeshiftingMode: Boolean = false
-
         private set
+
+    var isAudioOnlyMode: Boolean = false
+        private set
+
+    private var savedDataSaverHeight: Int = 0
 
     var isPlayingRecording: Boolean = false
 
@@ -1777,6 +1781,51 @@ class PlayerEngine(
 
 
 
+    fun setDspMode(mode: AudioDspMaster.DspMode) {
+        audioDspMaster.mode = mode
+    }
+
+    /**
+     * Applies a cellular/metered-network resolution cap (e.g. 480 / 720 / 1080)
+     * while keeping full HD on Wi-Fi. Streams remain 100% direct from channels!
+     */
+    fun applyVideoQualityCap(maxHeight: Int, meteredOnly: Boolean = true) {
+        savedDataSaverHeight = maxHeight
+        val ts = player.trackSelector as? DefaultTrackSelector ?: return
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager
+        val isMetered = cm?.isActiveNetworkMetered == true
+        val effectiveHeight = if (maxHeight > 0 && (!meteredOnly || isMetered)) {
+            maxHeight
+        } else {
+            maxVideoHeight
+        }
+        val effectiveWidth = when (effectiveHeight) {
+            480 -> 854
+            720 -> 1280
+            else -> maxVideoWidth
+        }
+        ts.setParameters(
+            ts.buildUponParameters()
+                .setMaxVideoSize(effectiveWidth, effectiveHeight)
+                .setExceedVideoConstraintsIfNecessary(false)
+        )
+    }
+
+    /** Disables video track rendering so only audio streams & plays (saves ~90% battery/data). */
+    fun setAudioOnlyMode(enabled: Boolean) {
+        isAudioOnlyMode = enabled
+        val ts = player.trackSelector as? DefaultTrackSelector ?: return
+        ts.setParameters(
+            ts.buildUponParameters()
+                .setTrackTypeDisabled(androidx.media3.common.C.TRACK_TYPE_VIDEO, enabled)
+        )
+    }
+
+    fun isOnMeteredNetwork(): Boolean {
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager
+        return cm?.isActiveNetworkMetered == true
+    }
+
     fun getBehindLiveOffsetSeconds(): Long {
         if (!isTimeshiftingMode) return 0L
         val bufferedSec = timeshiftRecorder.getTotalBufferedDuration()
@@ -1796,6 +1845,13 @@ class PlayerEngine(
         if (currentChannel != null && !isPlayingRecording) {
             watchdogHandler.postDelayed(watchdogRunnable, 1000L)
         }
+    }
+
+    // Apply saved DSP mode immediately on init
+    init {
+        audioDspMaster.mode = AudioDspMaster.DspMode.fromKey(
+            com.naksh.liteiptv.data.NetworkConfig.getAudioDspMode(context)
+        )
     }
 
     fun release() {

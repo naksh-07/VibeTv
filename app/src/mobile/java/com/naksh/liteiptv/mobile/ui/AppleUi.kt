@@ -130,6 +130,8 @@ object AppleUi {
     ) {
         val ctx = dialog.context
         val realBlur = supportsRealBlur(ctx)
+        val isNight = (ctx.resources.configuration.uiMode and
+            Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 
         dialog.window?.let { win ->
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && realBlur) {
@@ -139,10 +141,10 @@ object AppleUi {
                     lp.blurBehindRadius = dp(ctx, 26)
                     win.attributes = lp
                     win.setBackgroundBlurRadius(dp(ctx, 22))
-                    win.setDimAmount(0.45f)
+                    win.setDimAmount(if (isNight) 0.45f else 0.24f)
                 } catch (_: Exception) {}
             } else {
-                win.setDimAmount(0.62f)
+                win.setDimAmount(if (isNight) 0.58f else 0.34f)
             }
         }
 
@@ -330,7 +332,7 @@ object AppleUi {
 
             val tvMsg = TextView(ctx).apply {
                 text = message
-                setTextColor(Color.WHITE)
+                setTextColor(ContextCompat.getColor(ctx, R.color.banner_text))
                 textSize = 13f
                 typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
                 maxLines = 2
@@ -342,7 +344,7 @@ object AppleUi {
             if (!actionLabel.isNullOrBlank() && onAction != null) {
                 val tvAction = TextView(ctx).apply {
                     text = actionLabel
-                    setTextColor(Color.BLACK)
+                    setTextColor(ContextCompat.getColor(ctx, R.color.banner_action_text))
                     textSize = 12f
                     typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
                     background = ContextCompat.getDrawable(ctx, R.drawable.bg_btn_primary)

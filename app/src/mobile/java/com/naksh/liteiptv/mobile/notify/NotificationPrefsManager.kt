@@ -104,6 +104,10 @@ class NotificationPrefsManager(private val context: Context) {
         return prefs.getStringSet(KEY_FOLLOWED_SHOWS, emptySet())?.toSet() ?: emptySet()
     }
 
+    fun replaceFollowedShows(keys: Set<String>) {
+        prefs.edit().putStringSet(KEY_FOLLOWED_SHOWS, keys).apply()
+    }
+
     fun isShowFollowed(rawTitle: String): Boolean {
         val exact = normalizeShowKey(rawTitle)
         val series = normalizeSeriesKey(rawTitle)

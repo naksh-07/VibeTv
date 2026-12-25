@@ -18,9 +18,6 @@ import androidx.core.content.ContextCompat
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.naksh.liteiptv.R
 import com.naksh.liteiptv.data.NetworkConfig
-import com.naksh.liteiptv.mobile.ai.DailyCurationOrchestrator
-import com.naksh.liteiptv.mobile.ai.DailyCurationWorker
-import com.naksh.liteiptv.mobile.ai.GeminiRecommendationEngine
 import com.naksh.liteiptv.mobile.dvr.ScheduledRecordStore
 import com.naksh.liteiptv.mobile.dvr.VibeDvrEngine
 import com.naksh.liteiptv.mobile.notify.NotificationPrefsManager
@@ -57,8 +54,11 @@ class SettingsBottomSheet(
         val notifyPrefs = NotificationPrefsManager(context)
 
         // Mindful Viewing segmented chips
+        val llAppearance = view.findViewById<LinearLayout>(R.id.llAppearanceChips)
         val llSession = view.findViewById<LinearLayout>(R.id.llSessionBudgetChips)
         val llWindDown = view.findViewById<LinearLayout>(R.id.llWindDownChips)
+        val llAudioDsp = view.findViewById<LinearLayout>(R.id.llAudioDspChips)
+        val llDataSaver = view.findViewById<LinearLayout>(R.id.llDataSaverChips)
         val llDvrBudget = view.findViewById<LinearLayout>(R.id.llDvrBudgetChips)
         val btnExactAlarm = view.findViewById<TextView>(R.id.btnExactAlarmReliability)
         val btnBattery = view.findViewById<TextView>(R.id.btnBatteryReliability)
@@ -78,7 +78,7 @@ class SettingsBottomSheet(
                     textSize = 12.5f
                     gravity = Gravity.CENTER
                     typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
-                    setTextColor(ContextCompat.getColor(context, if (isSel) R.color.white else R.color.text_secondary))
+                    setTextColor(ContextCompat.getColor(context, if (isSel) R.color.chip_selected_text else R.color.text_secondary))
                     setBackgroundResource(if (isSel) R.drawable.bg_chip_selected_light else R.drawable.bg_btn_secondary)
                     layoutParams = LinearLayout.LayoutParams(0, (40 * dp).toInt(), 1f).apply {
                         if (idx < options.lastIndex) marginEnd = (6 * dp).toInt()
@@ -92,6 +92,42 @@ class SettingsBottomSheet(
                 container.addView(chip)
             }
         }
+
+        fun buildAppearanceRow() {
+            llAppearance?.removeAllViews()
+            val cur = NetworkConfig.getThemeMode(context)
+            val dp = context.resources.displayMetrics.density
+            val modes = listOf("system" to "System", "light" to "Light", "dark" to "Dark")
+            modes.forEachIndexed { idx, (key, label) ->
+                val isSel = cur == key
+                val chip = TextView(context).apply {
+                    text = label
+                    textSize = 12.5f
+                    gravity = Gravity.CENTER
+                    typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+                    setTextColor(ContextCompat.getColor(context, if (isSel) R.color.chip_selected_text else R.color.text_secondary))
+                    setBackgroundResource(if (isSel) R.drawable.bg_chip_selected_light else R.drawable.bg_btn_secondary)
+                    layoutParams = LinearLayout.LayoutParams(0, (40 * dp).toInt(), 1f).apply {
+                        if (idx < modes.lastIndex) marginEnd = (6 * dp).toInt()
+                    }
+                    setOnClickListener {
+                        AppleUi.hapticTap(it)
+                        if (cur != key) {
+                            NetworkConfig.setThemeMode(context, key)
+                            dismiss()
+                            val target = when (key) {
+                                "light" -> androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
+                                "dark" -> androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
+                                else -> androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+                            }
+                            androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(target)
+                        }
+                    }
+                }
+                llAppearance?.addView(chip)
+            }
+        }
+        buildAppearanceRow()
 
         buildChipRow(
             llSession,
@@ -121,6 +157,110 @@ class SettingsBottomSheet(
             AppleUi.showBannerInDialog(this, "DVR budget set to ${mb / 1024} GB")
         }
 
+        fun buildStringChipRow(
+            container: LinearLayout,
+            options: List<Pair<String, String>>,
+            selected: String,
+            onPick: (String) -> Unit
+        ) {
+            container.removeAllViews()
+            val dp = context.resources.displayMetrics.density
+            options.forEachIndexed { idx, (value, label) ->
+                val isSel = value == selected
+                val chip = TextView(context).apply {
+                    text = label
+                    textSize = 12.5f
+                    gravity = Gravity.CENTER
+                    typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+                    setTextColor(ContextCompat.getColor(context, if (isSel) R.color.chip_selected_text else R.color.text_secondary))
+                    setBackgroundResource(if (isSel) R.drawable.bg_chip_selected_light else R.drawable.bg_btn_secondary)
+                    layoutParams = LinearLayout.LayoutParams(0, (40 * dp).toInt(), 1f).apply {
+                        if (idx < options.lastIndex) marginEnd = (6 * dp).toInt()
+                    }
+                    setOnClickListener {
+                        AppleUi.hapticTap(it)
+                        onPick(value)
+                        buildStringChipRow(container, options, value, onPick)
+                    }
+                }
+                container.addView(chip)
+            }
+        }
+
+        buildStringChipRow(
+            llAudioDsp,
+            listOf("off" to "Off", "dialogue" to "Dialogue", "night" to "Night Level"),
+            NetworkConfig.getAudioDspMode(context)
+        ) { mode ->
+            NetworkConfig.setAudioDspMode(context, mode)
+            val label = when (mode) { "off" -> "Raw audio"; "night" -> "Night Level DSP"; else -> "Enhance Dialogue DSP" }
+            AppleUi.showBannerInDialog(this, "Sound mode: $label")
+        }
+
+        buildChipRow(
+            llDataSaver,
+            listOf(0 to "Auto HD", 480 to "480p", 720 to "720p", 1080 to "1080p"),
+            NetworkConfig.getDataSaverHeight(context)
+        ) { h ->
+            NetworkConfig.setDataSaverHeight(context, h)
+            AppleUi.showBannerInDialog(this, if (h == 0) "Mobile data: Auto HD" else "Mobile data capped at ${h}p")
+        }
+
+        val etSyncCode = view.findViewById<EditText>(R.id.etSettingsSyncCode)
+        val btnSyncNew = view.findViewById<Button>(R.id.btnSyncNewCode)
+        val btnSyncPush = view.findViewById<Button>(R.id.btnSyncPush)
+        val btnSyncPull = view.findViewById<Button>(R.id.btnSyncPull)
+        etSyncCode.setText(NetworkConfig.getSyncCode(context))
+
+        btnSyncNew.setOnClickListener {
+            AppleUi.hapticTap(it)
+            val code = com.naksh.liteiptv.mobile.sync.CloudSyncManager.generateCode()
+            etSyncCode.setText(code)
+            NetworkConfig.setSyncCode(context, code)
+            AppleUi.showBannerInDialog(this, "Generated code: $code · tap Push to save")
+        }
+        btnSyncPush.setOnClickListener {
+            AppleUi.hapticTap(it)
+            val code = etSyncCode.text.toString()
+            btnSyncPush.isEnabled = false
+            uiScope?.launch {
+                val res = com.naksh.liteiptv.mobile.sync.CloudSyncManager.push(context, code)
+                btnSyncPush.isEnabled = true
+                when (res) {
+                    is com.naksh.liteiptv.mobile.sync.CloudSyncManager.SyncResult.Success ->
+                        AppleUi.showBannerInDialog(this@SettingsBottomSheet, res.message)
+                    is com.naksh.liteiptv.mobile.sync.CloudSyncManager.SyncResult.Failure ->
+                        AppleUi.showBannerInDialog(this@SettingsBottomSheet, res.message, durationMs = 3000L)
+                }
+            }
+        }
+        btnSyncPull.setOnClickListener {
+            AppleUi.hapticTap(it)
+            val code = etSyncCode.text.toString()
+            btnSyncPull.isEnabled = false
+            uiScope?.launch {
+                val res = com.naksh.liteiptv.mobile.sync.CloudSyncManager.pull(context, code)
+                btnSyncPull.isEnabled = true
+                when (res) {
+                    is com.naksh.liteiptv.mobile.sync.CloudSyncManager.SyncResult.Success -> {
+                        AppleUi.showBannerInDialog(this@SettingsBottomSheet, res.message)
+                        onAiCuratedUpdated?.invoke()
+                        if (res.themeChanged) {
+                            dismiss()
+                            val mode = when (NetworkConfig.getThemeMode(context)) {
+                                "light" -> androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
+                                "dark" -> androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
+                                else -> androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+                            }
+                            androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(mode)
+                        }
+                    }
+                    is com.naksh.liteiptv.mobile.sync.CloudSyncManager.SyncResult.Failure ->
+                        AppleUi.showBannerInDialog(this@SettingsBottomSheet, res.message, durationMs = 3000L)
+                }
+            }
+        }
+
         fun updateExactAlarmButton() {
             val ok = ScheduledRecordStore.canScheduleExactAlarms(context)
             btnExactAlarm.text = if (ok) "Exact Auto-Record Alarms: Enabled" else "Allow Exact Auto-Record Alarms"
@@ -147,15 +287,7 @@ class SettingsBottomSheet(
             AppleUi.showBannerInDialog(this, "Set Battery to Unrestricted for scheduled DVR")
         }
 
-        // AI Curator controls
-        val swAiEnabled = view.findViewById<SwitchCompat>(R.id.swAiCuratorEnabled)
-        val etGeminiKey = view.findViewById<EditText>(R.id.etSettingsGeminiKey)
-        val etGeminiModel = view.findViewById<EditText>(R.id.etSettingsGeminiModel)
-        val btnTestCurate = view.findViewById<Button>(R.id.btnTestCurateNow)
-        val btnSaveGeminiKey = view.findViewById<Button>(R.id.btnSaveGeminiKey)
-        val btnToggleGeminiKey = view.findViewById<TextView>(R.id.btnToggleGeminiKey)
-        val tvAiSyncStatus = view.findViewById<TextView>(R.id.tvAiSyncStatus)
-
+        // Alerts & Notifications controls
         val swNotifyTop5 = view.findViewById<SwitchCompat>(R.id.swNotifyTop5)
         val btnManageAlerts = view.findViewById<Button>(R.id.btnManageChannelAlerts)
 
@@ -172,11 +304,6 @@ class SettingsBottomSheet(
         val btnSave = view.findViewById<Button>(R.id.btnSettingsSave)
 
         fun populateFields() {
-            swAiEnabled.isChecked = NetworkConfig.isAiRecommendationsEnabled(context)
-            etGeminiKey.setText(NetworkConfig.getGeminiApiKey(context))
-            etGeminiModel.setText(NetworkConfig.getGeminiModel(context))
-            val status = AppleUi.cleanAiStatusCopy(NetworkConfig.getLastAiSyncStatus(context))
-            tvAiSyncStatus.text = if (status.isNotBlank()) status else "Not curated yet — paste key & tap Verify & Curate"
             swNotifyTop5.isChecked = notifyPrefs.isTop5NotificationsEnabled()
 
             when (NetworkConfig.getProxyShieldModeName(context)) {
@@ -210,88 +337,6 @@ class SettingsBottomSheet(
             }.show()
         }
 
-        var isKeyVisible = false
-        btnToggleGeminiKey.setOnClickListener {
-            isKeyVisible = !isKeyVisible
-            val sel = etGeminiKey.selectionStart.coerceAtLeast(0)
-            etGeminiKey.inputType = if (isKeyVisible) {
-                android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
-            } else {
-                android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
-            }
-            etGeminiKey.setSelection(sel.coerceAtMost(etGeminiKey.text.length))
-            btnToggleGeminiKey.text = if (isKeyVisible) "Hide" else "Show"
-        }
-
-        btnSaveGeminiKey.setOnClickListener {
-            AppleUi.hapticConfirm(it)
-            val cleaned = GeminiRecommendationEngine.sanitizeApiKey(etGeminiKey.text.toString())
-            if (cleaned.isBlank()) {
-                NetworkConfig.setGeminiApiKey(context, "")
-                NetworkConfig.setAiRecommendationsEnabled(context, false)
-                swAiEnabled.isChecked = false
-                tvAiSyncStatus.text = "Key cleared"
-                AppleUi.showBannerInDialog(this, "Gemini key cleared")
-                return@setOnClickListener
-            }
-            etGeminiKey.setText(cleaned)
-            NetworkConfig.setGeminiApiKey(context, cleaned)
-            tvAiSyncStatus.text = "Saved (${cleaned.length} chars) — tap Verify & Curate"
-            AppleUi.showBannerInDialog(this, "Key saved")
-        }
-
-        btnTestCurate.setOnClickListener {
-            AppleUi.hapticTap(it)
-            val rawKey = GeminiRecommendationEngine.sanitizeApiKey(etGeminiKey.text.toString())
-            val rawModel = etGeminiModel.text.toString().trim().ifBlank { NetworkConfig.DEFAULT_GEMINI_MODEL }
-            if (rawKey.isBlank()) {
-                AppleUi.showBannerInDialog(this, "Paste your Gemini API key first")
-                return@setOnClickListener
-            }
-            etGeminiKey.setText(rawKey)
-            NetworkConfig.setGeminiApiKey(context, rawKey)
-            NetworkConfig.setGeminiModel(context, rawModel)
-
-            btnTestCurate.isEnabled = false
-            btnTestCurate.text = "Validating..."
-            tvAiSyncStatus.text = "Checking key..."
-
-            uiScope?.launch {
-                val engine = GeminiRecommendationEngine()
-                when (val keyCheck = engine.validateApiKey(rawKey, rawModel)) {
-                    is GeminiRecommendationEngine.KeyValidationResult.Invalid -> {
-                        btnTestCurate.isEnabled = true
-                        btnTestCurate.text = "Verify & Curate"
-                        tvAiSyncStatus.text = "Error: ${keyCheck.message}"
-                        AppleUi.showBannerInDialog(this@SettingsBottomSheet, "Invalid key: ${keyCheck.message}", durationMs = 3500L)
-                        return@launch
-                    }
-                    is GeminiRecommendationEngine.KeyValidationResult.Valid -> {
-                        swAiEnabled.isChecked = true
-                        NetworkConfig.setAiRecommendationsEnabled(context, true)
-                        NetworkConfig.setGeminiModel(context, keyCheck.resolvedModel)
-                        etGeminiModel.setText(keyCheck.resolvedModel)
-                        DailyCurationWorker.cancelScheduled(context)
-                        btnTestCurate.text = "Curating..."
-                        tvAiSyncStatus.text = "Key valid · curating today's edition..."
-                    }
-                }
-                when (val res = DailyCurationOrchestrator.runOnce(context, forceAiRequest = true)) {
-                    is GeminiRecommendationEngine.CurationResult.Success -> {
-                        tvAiSyncStatus.text = AppleUi.cleanAiStatusCopy(NetworkConfig.getLastAiSyncStatus(context))
-                        AppleUi.showBannerInDialog(this@SettingsBottomSheet, "Curated ${res.curation.dailyTop5.size} mindful picks")
-                        onAiCuratedUpdated?.invoke()
-                    }
-                    is GeminiRecommendationEngine.CurationResult.Failure -> {
-                        tvAiSyncStatus.text = "Failed: ${res.message}"
-                        AppleUi.showBannerInDialog(this@SettingsBottomSheet, res.message, durationMs = 3500L)
-                    }
-                }
-                btnTestCurate.isEnabled = true
-                btnTestCurate.text = "Verify & Curate"
-            }
-        }
-
         btnReset.setOnClickListener {
             AppleUi.hapticTap(it)
             NetworkConfig.resetDefaults(context)
@@ -307,9 +352,6 @@ class SettingsBottomSheet(
 
         btnSave.setOnClickListener {
             AppleUi.hapticConfirm(it)
-            val geminiKey = GeminiRecommendationEngine.sanitizeApiKey(etGeminiKey.text.toString())
-            val geminiModel = etGeminiModel.text.toString().trim().ifBlank { NetworkConfig.DEFAULT_GEMINI_MODEL }
-            val aiEnabled = swAiEnabled.isChecked && geminiKey.isNotBlank()
             val modeName = when (rgProxyMode.checkedRadioButtonId) {
                 R.id.rbProxyForce -> ProxyShieldMode.FORCE_PROXY.name
                 R.id.rbProxyDirect -> ProxyShieldMode.DIRECT_ONLY.name
@@ -326,9 +368,6 @@ class SettingsBottomSheet(
                 return@setOnClickListener
             }
 
-            NetworkConfig.setAiRecommendationsEnabled(context, aiEnabled)
-            NetworkConfig.setGeminiApiKey(context, geminiKey)
-            NetworkConfig.setGeminiModel(context, geminiModel)
             NetworkConfig.setProxyShieldModeName(context, modeName)
             NetworkConfig.setWorkerBaseUrl(context, workerInput.ifBlank { NetworkConfig.DEFAULT_WORKER_URL })
             NetworkConfig.setCustomPlaylistUrl(context, customInput)

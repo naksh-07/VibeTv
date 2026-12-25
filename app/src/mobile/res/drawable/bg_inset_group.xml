@@ -8,17 +8,16 @@
                 android:endColor="@color/surface_grouped" />
             <corners android:radius="@dimen/radius_card" />
             <stroke
-                android:width="0.5dp"
+                android:width="0.75dp"
                 android:color="@color/border_hairline_subtle" />
         </shape>
     </item>
-    <!-- Restrained top inner highlight for tall grouped cards only -->
     <item android:bottom="44dp">
         <shape android:shape="rectangle">
             <gradient
                 android:angle="270"
-                android:startColor="#0CFFFFFF"
-                android:endColor="#00FFFFFF" />
+                android:startColor="@color/inset_sheen_top"
+                android:endColor="@color/transparent" />
             <corners
                 android:topLeftRadius="@dimen/radius_card"
                 android:topRightRadius="@dimen/radius_card" />

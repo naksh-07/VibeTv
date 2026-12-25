@@ -17,10 +17,11 @@ import {
   refreshAiHighlights,
   timingSafeEqualStrings
 } from "./ai_highlights.js";
+import { handleSyncGet, handleSyncPost } from "./sync.js";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, PUT, HEAD, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Range, Authorization, User-Agent, X-Vibe-Key",
   "Access-Control-Max-Age": "86400"
 };
@@ -37,6 +38,16 @@ export default {
         status: 204,
         headers: CORS_HEADERS
       });
+    }
+
+    // Personal Sync Endpoint (metadata only — zero video traffic)
+    if (url.pathname === "/v1/sync") {
+      if (request.method === "GET") {
+        return await handleSyncGet(url, env, CORS_HEADERS);
+      }
+      if (request.method === "POST" || request.method === "PUT") {
+        return await handleSyncPost(request, url, env, CORS_HEADERS);
+      }
     }
 
     if (request.method !== "GET" && request.method !== "HEAD") {

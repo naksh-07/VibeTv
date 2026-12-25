@@ -5,17 +5,17 @@
             <corners android:radius="16dp" />
             <gradient
                 android:angle="270"
-                android:startColor="#26262D"
-                android:endColor="#1A1A1F" />
-            <stroke android:width="0.75dp" android:color="#33FFFFFF" />
+                android:startColor="@color/catalogue_live_top"
+                android:endColor="@color/catalogue_live_bottom" />
+            <stroke android:width="0.75dp" android:color="@color/catalogue_live_border" />
         </shape>
     </item>
     <item android:bottom="28dp">
         <shape android:shape="rectangle">
             <gradient
                 android:angle="270"
-                android:startColor="#18FFFFFF"
-                android:endColor="#00FFFFFF" />
+                android:startColor="@color/card_sheen_top"
+                android:endColor="@color/transparent" />
             <corners
                 android:topLeftRadius="16dp"
                 android:topRightRadius="16dp" />

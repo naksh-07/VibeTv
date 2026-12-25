@@ -7,17 +7,17 @@
                 <shape android:shape="oval">
                     <gradient
                         android:angle="270"
-                        android:startColor="#24242A"
-                        android:endColor="#151519" />
-                    <stroke android:width="0.75dp" android:color="#22FFFFFF" />
+                        android:startColor="@color/circle_btn_top"
+                        android:endColor="@color/circle_btn_bottom" />
+                    <stroke android:width="0.75dp" android:color="@color/circle_btn_border" />
                 </shape>
             </item>
             <item android:bottom="18dp">
                 <shape android:shape="oval">
                     <gradient
                         android:angle="270"
-                        android:startColor="#1AFFFFFF"
-                        android:endColor="#00FFFFFF" />
+                        android:startColor="@color/card_sheen_top"
+                        android:endColor="@color/transparent" />
                 </shape>
             </item>
         </layer-list>
