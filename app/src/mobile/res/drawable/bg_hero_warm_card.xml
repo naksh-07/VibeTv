@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/ripple_light">
+    <item>
+        <layer-list>
+            <item>
+                <shape android:shape="rectangle">
+                    <gradient
+                        android:angle="270"
+                        android:startColor="@color/surface_card_top"
+                        android:endColor="@color/surface_grouped" />
+                    <corners android:radius="@dimen/radius_card" />
+                    <stroke
+                        android:width="0.5dp"
+                        android:color="@color/border_hairline_subtle" />
+                </shape>
+            </item>
+            <!-- Whisper-soft cozy evening warm-gold ambient corner glow -->
+            <item>
+                <shape android:shape="rectangle">
+                    <gradient
+                        android:type="radial"
+                        android:centerX="0.92"
+                        android:centerY="0.12"
+                        android:gradientRadius="260dp"
+                        android:startColor="#16F5B73B"
+                        android:endColor="#00F5B73B" />
+                    <corners android:radius="@dimen/radius_card" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+</ripple>

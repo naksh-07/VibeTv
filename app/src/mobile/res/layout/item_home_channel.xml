@@ -3,126 +3,29 @@
     android:id="@+id/cardChannelRoot"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:minHeight="128dp"
+    android:minHeight="140dp"
     android:orientation="vertical"
     android:background="@drawable/bg_card_light"
-    android:layout_margin="5dp"
-    android:padding="13dp"
-    android:elevation="2dp"
+    android:layout_margin="6dp"
+    android:padding="14dp"
     android:focusable="true"
     android:clickable="true">
 
-    <!-- Top Row: Hidden for Apple Minimal Look (kept for ID compatibility) -->
+    <!-- Header Row: Logo (optically framed) & Favorite Toggle -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:visibility="gone">
-
-        <TextView
-            android:id="@+id/tvHomeChannelId"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minHeight="20dp"
-            android:gravity="center"
-            android:background="@drawable/bg_pill_light"
-            android:text="#1"
-            android:paddingStart="5dp"
-            android:paddingEnd="5dp"
-            android:paddingTop="2dp"
-            android:paddingBottom="2dp"
-            android:textColor="@color/text_secondary"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvHomeChannelCountry"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minHeight="20dp"
-            android:gravity="center"
-            android:background="@drawable/bg_pill_light"
-            android:text="IN"
-            android:paddingStart="4dp"
-            android:paddingEnd="4dp"
-            android:paddingTop="2dp"
-            android:paddingBottom="2dp"
-            android:textColor="@color/text_secondary"
-            android:textSize="9sp"
-            android:textStyle="bold"
-            android:layout_marginStart="3dp" />
-
-        <TextView
-            android:id="@+id/tvHomeSubBadge"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minHeight="20dp"
-            android:gravity="center"
-            android:background="@drawable/bg_pill_light"
-            android:backgroundTint="@color/accent_indigo_light"
-            android:text="SUB"
-            android:textColor="@color/accent_indigo"
-            android:textSize="8sp"
-            android:textStyle="bold"
-            android:paddingStart="4dp"
-            android:paddingEnd="4dp"
-            android:paddingTop="2dp"
-            android:paddingBottom="2dp"
-            android:layout_marginStart="3dp"
-            android:visibility="gone" />
-
-        <View
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
-
-        <TextView
-            android:id="@+id/tvHomeLiveBadge"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minHeight="18dp"
-            android:gravity="center"
-            android:background="@drawable/badge_background"
-            android:backgroundTint="@color/accent_live"
-            android:text="LIVE"
-            android:textColor="@color/white"
-            android:textSize="8sp"
-            android:textStyle="bold"
-            android:paddingStart="5dp"
-            android:paddingEnd="5dp"
-            android:paddingTop="2dp"
-            android:paddingBottom="2dp" />
-
-        <ImageView
-            android:id="@+id/ivHomeFavoriteLegacyHidden"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:padding="8dp"
-            android:layout_marginEnd="-6dp"
-            android:layout_marginTop="-6dp"
-            android:src="@drawable/ic_star_outline"
-            android:contentDescription="Favorite"
-            android:visibility="gone" />
-    </LinearLayout>
-
-    <!-- Channel Logo, Name & Favorite Toggle Header Row -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:layout_marginTop="2dp"
-        android:layout_marginBottom="4dp">
+        android:layout_marginBottom="8dp">
 
         <ImageView
             android:id="@+id/ivHomeChannelLogo"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
             android:scaleType="fitCenter"
-            android:background="@drawable/bg_pill_light"
-            android:padding="4dp"
-            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_logo_container"
+            android:padding="7dp"
             android:contentDescription="Channel Logo" />
 
         <View
@@ -145,33 +48,38 @@
             android:focusable="true" />
     </LinearLayout>
 
-    <!-- Channel Name (Full card width — prevents mid-word breaks like "Bloom berg") -->
+    <!-- Channel Name -->
     <TextView
         android:id="@+id/tvHomeChannelName"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Channel Name"
         android:textColor="@color/text_primary"
-        android:textSize="14sp"
-        android:textStyle="bold"
+        android:textSize="@dimen/text_body"
+        android:fontFamily="sans-serif-medium"
         android:ellipsize="end"
-        android:maxLines="1"
-        android:layout_marginTop="4dp" />
+        android:maxLines="1" />
 
     <!-- Live Show Name (EPG Ticker) -->
     <TextView
         android:id="@+id/tvLiveShowTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Live Broadcast • 1080p"
+        android:text="Live Now · HD"
         android:textColor="@color/text_secondary"
-        android:textSize="12sp"
+        android:textSize="@dimen/text_caption"
         android:ellipsize="end"
         android:maxLines="1"
-        android:layout_marginTop="3dp"
-        android:layout_marginBottom="2dp" />
+        android:layout_marginTop="3dp" />
 
-    <!-- Live Show Progress Bar (Cozy Ambient Red) -->
+    <!-- Flexible spacer keeps bottom row & card height locked even when progress bar is hidden -->
+    <View
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:minHeight="8dp" />
+
+    <!-- Live Show Progress Bar (Cozy Broadcast Crimson) -->
     <ProgressBar
         android:id="@+id/pbLiveProgress"
         style="?android:attr/progressBarStyleHorizontal"
@@ -180,17 +88,15 @@
         android:progressDrawable="@drawable/progress_bar_live_light"
         android:max="100"
         android:progress="0"
-        android:visibility="invisible"
-        android:layout_marginTop="2dp"
-        android:layout_marginBottom="4dp" />
+        android:visibility="gone"
+        android:layout_marginBottom="6dp" />
 
-    <!-- Bottom Row: Category & Play Indicator -->
+    <!-- Bottom Row: Time left / Next show / Category -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:layout_marginTop="3dp">
+        android:gravity="center_vertical">
 
         <TextView
             android:id="@+id/tvHomeChannelCategory"
@@ -198,15 +104,16 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="Entertainment"
-            android:textColor="@color/text_secondary"
-            android:textSize="11sp"
+            android:textColor="@color/text_tertiary"
+            android:textSize="@dimen/text_micro"
+            android:fontFeatureSettings="tnum"
             android:ellipsize="end"
             android:maxLines="1" />
 
         <ImageView
             android:id="@+id/ivHomePlayIcon"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
             android:src="@drawable/ic_play_arrow"
             android:contentDescription="Play"
             android:visibility="gone"

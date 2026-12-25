@@ -224,9 +224,12 @@ class EpgCatalogueBottomSheet(
                 catalogueAdapter.updateShows(catalogue.shows)
                 val liveIndex = catalogueAdapter.getLivePosition()
                 if (liveIndex != -1) {
-                    // Smoothly scroll to the currently live show
+                    // Scroll to live show with crisp 8dp top margin (kills 40px sliver peeking above divider!)
                     rvShows.post {
-                        (rvShows.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(liveIndex, 40)
+                        (rvShows.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(
+                            liveIndex,
+                            com.naksh.liteiptv.mobile.ui.AppleUi.dp(context, 8)
+                        )
                     }
                 }
             }
@@ -288,11 +291,9 @@ class EpgCatalogueBottomSheet(
 
             if (isSelected) {
                 holder.root.setBackgroundResource(R.drawable.bg_chip_selected_light)
-                holder.tvName.setTextColor(0xFF000000.toInt())
-                // Keep white-ink logos visible on the white selected chip via subtle dark pill backing
-                holder.ivLogo.setBackgroundResource(R.drawable.bg_chip_unselected_light)
-                val pad = (2 * holder.itemView.resources.displayMetrics.density).toInt()
-                holder.ivLogo.setPadding(pad, pad, pad, pad)
+                holder.tvName.setTextColor(0xFFFFFFFF.toInt())
+                holder.ivLogo.background = null
+                holder.ivLogo.setPadding(0, 0, 0, 0)
             } else {
                 holder.root.setBackgroundResource(R.drawable.bg_chip_unselected_light)
                 holder.tvName.setTextColor(0xFFA1A1AA.toInt())

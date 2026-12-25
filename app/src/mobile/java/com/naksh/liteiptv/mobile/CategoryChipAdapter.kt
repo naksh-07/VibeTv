@@ -30,7 +30,7 @@ class CategoryChipAdapter(
 
         if (category == selectedCategory) {
             holder.tvChip.background = ContextCompat.getDrawable(holder.itemView.context, R.drawable.bg_chip_selected_light)
-            holder.tvChip.setTextColor(Color.BLACK)
+            holder.tvChip.setTextColor(Color.WHITE)
         } else {
             holder.tvChip.background = ContextCompat.getDrawable(holder.itemView.context, R.drawable.bg_chip_unselected_light)
             holder.tvChip.setTextColor(ContextCompat.getColor(holder.itemView.context, R.color.text_secondary))

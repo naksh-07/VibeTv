@@ -36,9 +36,6 @@ class HomeChannelAdapter(
 
     class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val root: View = view.findViewById(R.id.cardChannelRoot)
-        val tvId: TextView = view.findViewById(R.id.tvHomeChannelId)
-        val tvCountry: TextView = view.findViewById(R.id.tvHomeChannelCountry)
-        val tvSubBadge: TextView = view.findViewById(R.id.tvHomeSubBadge)
         val ivFavorite: ImageView = view.findViewById(R.id.ivHomeFavorite)
         val ivLogo: ImageView = view.findViewById(R.id.ivHomeChannelLogo)
         val tvName: TextView = view.findViewById(R.id.tvHomeChannelName)
@@ -54,15 +51,8 @@ class HomeChannelAdapter(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val channel = channels[position]
-        holder.tvId.text = "#${channel.id}"
         holder.tvName.text = channel.name
         holder.tvCategory.text = channel.category
-
-        val country = channel.country?.uppercase() ?: if (channel.language == "hin" || channel.target_lang == "Hindi") "IN" else "GL"
-        holder.tvCountry.text = country
-        holder.tvCountry.visibility = if (country.isNotBlank()) View.VISIBLE else View.GONE
-
-        holder.tvSubBadge.visibility = if (channel.isSubtitled) View.VISIBLE else View.GONE
 
         val isFav = isFavorite?.invoke(channel.id) ?: false
         holder.ivFavorite.setImageResource(if (isFav) R.drawable.ic_star_filled else R.drawable.ic_star_outline)
@@ -88,14 +78,17 @@ class HomeChannelAdapter(
 
         bindSchedule(holder, channel)
 
-        // Apple TV Tactile Micro-Press Feedback
+        // Apple TV Tactile Micro-Press Feedback (respects system Reduce Motion)
+        val reduceMotion = com.naksh.liteiptv.mobile.ui.AppleUi.shouldReduceMotion(holder.itemView.context)
         holder.root.setOnTouchListener { v, event ->
-            when (event.action) {
-                MotionEvent.ACTION_DOWN -> {
-                    v.animate().scaleX(0.96f).scaleY(0.96f).setDuration(100).start()
-                }
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    v.animate().scaleX(1.0f).scaleY(1.0f).setDuration(140).start()
+            if (!reduceMotion) {
+                when (event.action) {
+                    MotionEvent.ACTION_DOWN -> {
+                        v.animate().scaleX(0.965f).scaleY(0.965f).setDuration(90).start()
+                    }
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                        v.animate().scaleX(1.0f).scaleY(1.0f).setDuration(150).start()
+                    }
                 }
             }
             false
@@ -166,6 +159,7 @@ class HomeChannelAdapter(
             val nextTitle = nextShow?.title?.trim().orEmpty()
             val hasRealNext = nextTitle.isNotBlank() &&
                 !nextTitle.startsWith("Upcoming Program", ignoreCase = true) &&
+                !nextTitle.startsWith("Upcoming Broadcast", ignoreCase = true) &&
                 !nextTitle.equals("Live Broadcast", ignoreCase = true) &&
                 !nextTitle.equals(currentTitle, ignoreCase = true) &&
                 !nextTitle.equals(channel.name, ignoreCase = true)
@@ -181,7 +175,7 @@ class HomeChannelAdapter(
             val fallbackLabel = channel.jioId?.let { liveShowMap[it] }
             holder.tvLiveShowTitle.text = if (!fallbackLabel.isNullOrBlank()) fallbackLabel else "Live Now · ${channel.quality ?: "HD"}"
             holder.tvLiveShowTitle.visibility = View.VISIBLE
-            holder.pbLiveProgress.visibility = View.INVISIBLE
+            holder.pbLiveProgress.visibility = View.GONE
             holder.tvCategory.text = channel.category
         }
     }

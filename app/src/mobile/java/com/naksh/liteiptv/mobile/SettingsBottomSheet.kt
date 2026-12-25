@@ -78,7 +78,7 @@ class SettingsBottomSheet(
                     textSize = 12.5f
                     gravity = Gravity.CENTER
                     typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
-                    setTextColor(ContextCompat.getColor(context, if (isSel) R.color.black else R.color.text_secondary))
+                    setTextColor(ContextCompat.getColor(context, if (isSel) R.color.white else R.color.text_secondary))
                     setBackgroundResource(if (isSel) R.drawable.bg_chip_selected_light else R.drawable.bg_btn_secondary)
                     layoutParams = LinearLayout.LayoutParams(0, (40 * dp).toInt(), 1f).apply {
                         if (idx < options.lastIndex) marginEnd = (6 * dp).toInt()
@@ -175,7 +175,7 @@ class SettingsBottomSheet(
             swAiEnabled.isChecked = NetworkConfig.isAiRecommendationsEnabled(context)
             etGeminiKey.setText(NetworkConfig.getGeminiApiKey(context))
             etGeminiModel.setText(NetworkConfig.getGeminiModel(context))
-            val status = NetworkConfig.getLastAiSyncStatus(context)
+            val status = AppleUi.cleanAiStatusCopy(NetworkConfig.getLastAiSyncStatus(context))
             tvAiSyncStatus.text = if (status.isNotBlank()) status else "Not curated yet — paste key & tap Verify & Curate"
             swNotifyTop5.isChecked = notifyPrefs.isTop5NotificationsEnabled()
 
@@ -278,7 +278,7 @@ class SettingsBottomSheet(
                 }
                 when (val res = DailyCurationOrchestrator.runOnce(context, forceAiRequest = true)) {
                     is GeminiRecommendationEngine.CurationResult.Success -> {
-                        tvAiSyncStatus.text = NetworkConfig.getLastAiSyncStatus(context)
+                        tvAiSyncStatus.text = AppleUi.cleanAiStatusCopy(NetworkConfig.getLastAiSyncStatus(context))
                         AppleUi.showBannerInDialog(this@SettingsBottomSheet, "Curated ${res.curation.dailyTop5.size} mindful picks")
                         onAiCuratedUpdated?.invoke()
                     }
@@ -343,8 +343,8 @@ class SettingsBottomSheet(
         super.onStart()
         AppleUi.configureSheet(
             this,
-            findViewById(R.id.nsvSettingsSheetRoot),
-            portraitHeightRatio = null,
+            findViewById(R.id.llSettingsSheetOuter),
+            portraitHeightRatio = 0.88f,
             landscapeHeightRatio = 0.95f
         )
     }

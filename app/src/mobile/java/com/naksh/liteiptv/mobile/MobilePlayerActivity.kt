@@ -343,9 +343,10 @@ class MobilePlayerActivity : AppCompatActivity() {
     // Layer 3: Psychoacoustic Ghost Debounce UI (800ms debounce on STATE_BUFFERING)
 
     private val showBufferingSpinnerRunnable = Runnable {
-
-        bufferingProgress.visibility = View.VISIBLE
-
+        // Never overlap center buffering ring onto the tuning splash logo
+        if (playerTuningBackdrop.visibility != View.VISIBLE) {
+            bufferingProgress.visibility = View.VISIBLE
+        }
     }
 
     private var channelTuneJob: kotlinx.coroutines.Job? = null
@@ -437,7 +438,7 @@ class MobilePlayerActivity : AppCompatActivity() {
             val fadePx = dpToPx(if (land) 18 else 36)
             topControlsHud.setPadding(
                 maxOf(cutoutInsets.left, dpToPx(16)),
-                maxOf(cutoutInsets.top, dpToPx(if (land) 10 else 14)),
+                maxOf(cutoutInsets.top, dpToPx(if (land) 10 else 28)),
                 maxOf(cutoutInsets.right, dpToPx(16)),
                 fadePx
             )
@@ -1361,6 +1362,7 @@ class MobilePlayerActivity : AppCompatActivity() {
             ivTuningLogo.setImageDrawable(HomeChannelAdapter.createMonogram(resources, channel.name, channel.id))
         }
         tvTuningChannelName.text = channel.name
+        bufferingProgress.visibility = View.GONE
         playerTuningBackdrop.animate().cancel()
         playerTuningBackdrop.alpha = 1f
         playerTuningBackdrop.visibility = View.VISIBLE
@@ -1492,50 +1494,37 @@ class MobilePlayerActivity : AppCompatActivity() {
 
         val current = schedule.current
 
-        if (current != null) {
-
-            val progress = current.calculateProgress()
-
-            tvPlayerCurrentShow.text = "${current.title} (${current.endsInMinutes}m left)"
-
-            tvPlayerCurrentShow.visibility = View.VISIBLE
-
-            pbPlayerShowProgress.progress = progress
-
-            pbPlayerShowProgress.visibility = View.VISIBLE
-
-        } else {
-
-            tvPlayerCurrentShow.visibility = View.GONE
-
-            pbPlayerShowProgress.visibility = View.GONE
-
+        val isGenericTitle: (String?) -> Boolean = { raw ->
+            val t = raw?.trim().orEmpty()
+            t.isBlank() ||
+                t.equals("Live Broadcast", ignoreCase = true) ||
+                t.startsWith("Upcoming Program", ignoreCase = true) ||
+                t.startsWith("Upcoming Broadcast", ignoreCase = true) ||
+                t.equals(channelList.getOrNull(currentIndex)?.name, ignoreCase = true)
         }
 
-
+        if (current != null && !isGenericTitle(current.title)) {
+            val progress = current.calculateProgress()
+            tvPlayerCurrentShow.text = "${current.title} (${current.endsInMinutes}m left)"
+            tvPlayerCurrentShow.visibility = View.VISIBLE
+            pbPlayerShowProgress.progress = progress
+            pbPlayerShowProgress.visibility = View.VISIBLE
+        } else {
+            tvPlayerCurrentShow.visibility = View.GONE
+            pbPlayerShowProgress.visibility = View.GONE
+        }
 
         val next = schedule.next
-
-        if (next != null) {
-
+        if (next != null && !isGenericTitle(next.title)) {
             val startTimeStr = formatTimeIST(next.startEpoch)
-
             tvPlayerNextShow.text = if (startTimeStr.isNotBlank()) {
-
-                "UP NEXT: ${next.title} @ $startTimeStr"
-
+                "Up next: ${next.title} @ $startTimeStr"
             } else {
-
-                "UP NEXT: ${next.title}"
-
+                "Up next: ${next.title}"
             }
-
             tvPlayerNextShow.visibility = View.VISIBLE
-
         } else {
-
             tvPlayerNextShow.visibility = View.GONE
-
         }
 
     }
@@ -1559,55 +1548,39 @@ class MobilePlayerActivity : AppCompatActivity() {
                 }
 
                 if (schedule != null) {
-
                     activeSchedule = schedule
-
-                    val current = schedule.current
-
-                    if (current != null) {
-
-                        tvPlayerCurrentShow.text = "${current.title} (${current.endsInMinutes}m left)"
-
-                        pbPlayerShowProgress.progress = current.calculateProgress()
-
-                        tvPlayerCurrentShow.visibility = View.VISIBLE
-
-                        pbPlayerShowProgress.visibility = View.VISIBLE
-
-                    } else {
-
-                        tvPlayerCurrentShow.visibility = View.GONE
-
-                        pbPlayerShowProgress.visibility = View.GONE
-
+                    val chName = channelList.getOrNull(currentIndex)?.name
+                    val isGeneric: (String?) -> Boolean = { raw ->
+                        val t = raw?.trim().orEmpty()
+                        t.isBlank() ||
+                            t.equals("Live Broadcast", ignoreCase = true) ||
+                            t.startsWith("Upcoming Program", ignoreCase = true) ||
+                            t.startsWith("Upcoming Broadcast", ignoreCase = true) ||
+                            t.equals(chName, ignoreCase = true)
                     }
-
-
+                    val current = schedule.current
+                    if (current != null && !isGeneric(current.title)) {
+                        tvPlayerCurrentShow.text = "${current.title} (${current.endsInMinutes}m left)"
+                        pbPlayerShowProgress.progress = current.calculateProgress()
+                        tvPlayerCurrentShow.visibility = View.VISIBLE
+                        pbPlayerShowProgress.visibility = View.VISIBLE
+                    } else {
+                        tvPlayerCurrentShow.visibility = View.GONE
+                        pbPlayerShowProgress.visibility = View.GONE
+                    }
 
                     val next = schedule.next
-
-                    if (next != null) {
-
+                    if (next != null && !isGeneric(next.title)) {
                         val startTimeStr = formatTimeIST(next.startEpoch)
-
                         tvPlayerNextShow.text = if (startTimeStr.isNotBlank()) {
-
-                            "UP NEXT: ${next.title} @ $startTimeStr"
-
+                            "Up next: ${next.title} @ $startTimeStr"
                         } else {
-
-                            "UP NEXT: ${next.title}"
-
+                            "Up next: ${next.title}"
                         }
-
                         tvPlayerNextShow.visibility = View.VISIBLE
-
                     } else {
-
                         tvPlayerNextShow.visibility = View.GONE
-
                     }
-
                 }
 
             }
@@ -1784,11 +1757,20 @@ class MobilePlayerActivity : AppCompatActivity() {
 
 
 
+        // Make DVR Saved banner swipe/tap dismissible immediately (reset translation/alpha when re-shown)
+        dvrSavedBanner.translationX = 0f
+        dvrSavedBanner.translationY = 0f
+        dvrSavedBanner.alpha = 1f
+        AppleUi.attachSwipeToDismiss(dvrSavedBanner, allowTapToDismiss = true) {
+            hudHandler.removeCallbacks(dvrSavedBannerDismissRunnable)
+            dvrSavedBanner.visibility = View.GONE
+            dvrSavedBanner.translationX = 0f
+            dvrSavedBanner.translationY = 0f
+            dvrSavedBanner.alpha = 1f
+        }
         dvrSavedBanner.visibility = View.VISIBLE
-
         hudHandler.removeCallbacks(dvrSavedBannerDismissRunnable)
-
-        hudHandler.postDelayed(dvrSavedBannerDismissRunnable, 6000L)
+        hudHandler.postDelayed(dvrSavedBannerDismissRunnable, 4500L)
 
     }
 
@@ -2017,24 +1999,41 @@ class MobilePlayerActivity : AppCompatActivity() {
         val container = view.findViewById<LinearLayout>(R.id.llSelectorOptions)
         val dp = resources.displayMetrics.density
         options.forEachIndexed { idx, (label, isSelected) ->
-            val row = TextView(this).apply {
-                text = if (isSelected) "Selected  ·  $label" else label
-                textSize = 14f
-                typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
-                setTextColor(getColor(if (isSelected) R.color.black else R.color.text_primary))
-                setBackgroundResource(if (isSelected) R.drawable.bg_btn_primary else R.drawable.bg_inset_group)
-                setPadding((16 * dp).toInt(), (13 * dp).toInt(), (16 * dp).toInt(), (13 * dp).toInt())
-                minHeight = (48 * dp).toInt()
+            // Night-friendly elevated frosted pill row + crisp right checkmark (no blinding white slab!)
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
                 gravity = android.view.Gravity.CENTER_VERTICAL
+                setBackgroundResource(if (isSelected) R.drawable.bg_selector_active else R.drawable.bg_selector_row)
+                setPadding((16 * dp).toInt(), (13 * dp).toInt(), (16 * dp).toInt(), (13 * dp).toInt())
+                minimumHeight = (48 * dp).toInt()
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
                 ).apply { bottomMargin = (8 * dp).toInt() }
+                isClickable = true
+                isFocusable = true
                 setOnClickListener {
                     com.naksh.liteiptv.mobile.ui.AppleUi.hapticTap(it)
                     sheet.dismiss()
                     onSelect(idx)
                 }
+            }
+            val tvLabel = TextView(this).apply {
+                text = label
+                textSize = 14f
+                typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+                setTextColor(getColor(if (isSelected) R.color.white else R.color.text_secondary))
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            row.addView(tvLabel)
+            if (isSelected) {
+                val ivCheck = ImageView(this).apply {
+                    setImageResource(R.drawable.ic_check)
+                    setColorFilter(getColor(R.color.white))
+                    val sz = (18 * dp).toInt()
+                    layoutParams = LinearLayout.LayoutParams(sz, sz).apply { marginStart = (12 * dp).toInt() }
+                }
+                row.addView(ivCheck)
             }
             container.addView(row)
         }
@@ -2076,7 +2075,7 @@ class MobilePlayerActivity : AppCompatActivity() {
         options.add("AI English: Off" to !aiCaptionsActive)
         actions.add {
             disableAiCaptions()
-            AppleUi.showBanner(this, "AI English Captions Off")
+            AppleUi.showBanner(this, "AI English Captions Off", durationMs = 1200L)
         }
 
         val fastSuffix = if (hasFast) "" else " (Model missing)"
@@ -2099,7 +2098,7 @@ class MobilePlayerActivity : AppCompatActivity() {
                 actions.add {
                     if (track.trackIndex != -1) disableAiCaptions()
                     playerEngine.selectSubtitleTrack(track)
-                    AppleUi.showBanner(this, "Subtitles: ${track.title}")
+                    AppleUi.showBanner(this, "Subtitles: ${track.title}", durationMs = 1300L)
                 }
             }
         }
@@ -2124,7 +2123,7 @@ class MobilePlayerActivity : AppCompatActivity() {
             aiCaptionsActive = true
             captionAudioProcessor.enabled = true
             com.naksh.liteiptv.mobile.captions.CaptionPrefs.setEnabled(this, true)
-            AppleUi.showBanner(this, "AI English Captions ON (${mode.shortLabel})")
+            AppleUi.showBanner(this, "AI English Captions ON (${mode.shortLabel})", durationMs = 1400L)
         } else {
             aiCaptionsActive = false
             captionAudioProcessor.enabled = false
@@ -2325,6 +2324,13 @@ class MobilePlayerActivity : AppCompatActivity() {
         }
         topControlsHud.animate().alpha(1f).setDuration(180L).start()
         bottomControlsHud.animate().alpha(1f).setDuration(180L).start()
+        // Smoothly glide subtitle pill up above the visible bottom HUD controls
+        val subLiftPx = -AppleUi.dp(this, 68).toFloat()
+        if (AppleUi.shouldReduceMotion(this)) {
+            tvSubtitleOverlay.translationY = subLiftPx
+        } else {
+            tvSubtitleOverlay.animate().translationY(subLiftPx).setDuration(180L).start()
+        }
 
         scheduleHudHide(4200L)
     }
@@ -2338,6 +2344,11 @@ class MobilePlayerActivity : AppCompatActivity() {
         if (bottomControlsHud.visibility == View.VISIBLE) {
             bottomControlsHud.animate().alpha(0f).setDuration(180L)
                 .withEndAction { bottomControlsHud.visibility = View.GONE; bottomControlsHud.alpha = 1f }.start()
+        }
+        if (AppleUi.shouldReduceMotion(this)) {
+            tvSubtitleOverlay.translationY = 0f
+        } else {
+            tvSubtitleOverlay.animate().translationY(0f).setDuration(180L).start()
         }
     }
 
@@ -2394,12 +2405,23 @@ class MobilePlayerActivity : AppCompatActivity() {
 
     private fun applyHudLayoutForOrientation(isLandscape: Boolean) {
         val toolButtons = listOf(btnScreenLock, btnAspectRatio, btnSubtitles, btnAudioTracks, btnRecord)
+        val primaryRow = findViewById<LinearLayout>(R.id.llBottomPrimaryRow)
         // Detach from current parent before placing into target row
         toolButtons.forEach { btn -> (btn.parent as? android.view.ViewGroup)?.removeView(btn) }
         if (isLandscape) {
             llPortraitToolsRow.visibility = View.GONE
             llBottomLeftTools.visibility = View.VISIBLE
             llBottomRightTools.visibility = View.VISIBLE
+            primaryRow?.gravity = android.view.Gravity.CENTER_VERTICAL
+            tvChannelCategory.visibility = View.VISIBLE
+            val sz = dpToPx(48)
+            val gap = dpToPx(4)
+            toolButtons.forEachIndexed { idx, btn ->
+                val needsGap = idx == 1 || idx == 3 || idx == 4
+                btn.layoutParams = LinearLayout.LayoutParams(sz, sz).apply {
+                    marginStart = if (needsGap) gap else 0
+                }
+            }
             llBottomLeftTools.addView(btnScreenLock)
             llBottomLeftTools.addView(btnAspectRatio)
             llBottomRightTools.addView(btnSubtitles)
@@ -2409,14 +2431,28 @@ class MobilePlayerActivity : AppCompatActivity() {
             btnPip.visibility = View.VISIBLE
             btnTvGuide.visibility = View.VISIBLE
         } else {
+            // Hide side containers + truly center transport cluster in portrait!
             llBottomLeftTools.visibility = View.GONE
             llBottomRightTools.visibility = View.GONE
+            primaryRow?.gravity = android.view.Gravity.CENTER
+            // Give channel name & show title 100% width in narrow portrait (prevents 0px truncation!)
+            tvChannelCategory.visibility = View.GONE
             llPortraitToolsRow.visibility = View.VISIBLE
-            toolButtons.forEach { llPortraitToolsRow.addView(it) }
+            // Evenly distribute 5 utility icons across full portrait width (zero uneven margin carry-over!)
+            val h = dpToPx(48)
+            toolButtons.forEach { btn ->
+                btn.layoutParams = LinearLayout.LayoutParams(0, h, 1f).apply {
+                    marginStart = 0
+                    marginEnd = 0
+                }
+                llPortraitToolsRow.addView(btn)
+            }
             btnSleepTimer.visibility = View.GONE
             btnPip.visibility = View.GONE
             btnTvGuide.visibility = View.GONE
         }
+        // Reset pinch-zoom scale cleanly on orientation switch so aspect ratio stays honest
+        playerView.resetZoom()
     }
 
 

@@ -68,13 +68,33 @@ class CustomPlayerView @JvmOverloads constructor(
         context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
     }
 
+    init {
+        clipChildren = false
+        clipToPadding = false
+    }
+
     fun resetZoom() {
         videoScale = 1.0f
         applyVideoScale(1.0f)
     }
 
     private fun applyVideoScale(scale: Float) {
-        val target = videoSurfaceView ?: return
+        // Scale Media3's exo_content_frame (NOT inner videoSurfaceView inside a clipped 16:9 box!)
+        // so pinch-zoom expands smoothly edge-to-edge across pillarbox bars on 20:9 displays.
+        val contentFrame = findViewById<android.view.View>(androidx.media3.ui.R.id.exo_content_frame)
+        val target = contentFrame ?: videoSurfaceView ?: return
+        clipChildren = false
+        clipToPadding = false
+        (target.parent as? android.view.ViewGroup)?.let { p ->
+            p.clipChildren = false
+            p.clipToPadding = false
+        }
+        if (target === contentFrame) {
+            videoSurfaceView?.let { surf ->
+                surf.scaleX = 1.0f
+                surf.scaleY = 1.0f
+            }
+        }
         target.scaleX = scale
         target.scaleY = scale
     }

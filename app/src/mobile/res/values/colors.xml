@@ -5,31 +5,38 @@
     <color name="white">#FFFFFF</color>
     <color name="transparent">#00000000</color>
 
-    <!-- Apple HIG OLED Dark Surfaces (Clarity / Deference / Depth) -->
-    <color name="bg_canvas">#000000</color>
-    <color name="surface_raised">#141416</color>
-    <color name="surface_grouped">#1C1C1E</color>
+    <!-- Apple HIG OLED Dark Surfaces (Clarity / Deference / Depth — #08080A avoids AMOLED purple smear) -->
+    <color name="bg_canvas">#08080A</color>
+    <color name="surface_raised">#141418</color>
+    <color name="surface_card_top">#1B1B1F</color>
+    <color name="surface_card_bottom">#131316</color>
+    <color name="surface_grouped">#1A1A1E</color>
     <color name="surface_elevated">#2C2C2E</color>
+    <color name="surface_active_pill">#2E2E35</color>
     <color name="surface_muted">#222226</color>
-    <color name="sheet_handle">#48484A</color>
-    <color name="border_hairline">#1FFFFFFF</color>
-    <color name="border_hairline_subtle">#14FFFFFF</color>
+    <color name="sheet_handle">#5A5A60</color>
+    <color name="border_hairline">#1AFFFFFF</color>
+    <color name="border_hairline_subtle">#12FFFFFF</color>
+    <color name="border_specular_top">#2EFFFFFF</color>
+    <color name="border_specular_side">#12FFFFFF</color>
     <color name="ripple_light">#1FFFFFFF</color>
     <color name="ripple_dark">#29000000</color>
 
-    <!-- Typography Hierarchy (WCAG AA on #000 / #141416 / #1C1C1E) -->
+    <!-- Typography Hierarchy (WCAG AA on #08080A / #141418 / #1A1A1E) -->
     <color name="text_primary">#FFFFFF</color>
     <color name="text_secondary">#AEAEB2</color>
     <color name="text_tertiary">#8E8E93</color>
     <color name="text_muted">#8E8E93</color>
 
-    <!-- Semantic Accents (Restrained Apple Palette) -->
+    <!-- Semantic Accents (Restrained Apple Palette, WCAG AA Verified) -->
     <color name="accent_live">#FF375F</color>
+    <color name="accent_live_bg_solid">#D7003A</color>       <!-- 5.32:1 with #FFFFFF -->
+    <color name="accent_live_text_on_dark">#FF6B86</color>   <!-- 5.11:1 on #2C2C2E, 6.24:1 on #1C1C1E -->
     <color name="accent_rec_bg">#26FF375F</color>
     <color name="accent_indigo">#FFFFFF</color>
     <color name="accent_indigo_light">#1FFFFFFF</color>
-    <color name="accent_apple_amber">#F59E0B</color>
-    <color name="accent_amber">#FFD60A</color>
+    <color name="accent_apple_amber">#F5B73B</color>
+    <color name="accent_amber">#F5B73B</color>               <!-- Cozy warm gold (replaces harsh neon #FFD60A) -->
     <color name="accent_green">#30D158</color>
     <color name="accent_green_bg">#2630D158</color>
 
@@ -38,18 +45,18 @@
     <color name="glass_dark_translucent">#CC0D0D0F</color>
     <color name="glass_dark_hud">#E6111114</color>
     <color name="glass_banner_bg">#F21C1C1E</color>
-    <color name="glass_border_specular">#29FFFFFF</color>
+    <color name="glass_border_specular">#2EFFFFFF</color>
 
     <!-- Compatibility Aliases -->
     <color name="apple_bg_translucent">#CC000000</color>
     <color name="apple_hud_bg">#1C1C1E</color>
-    <color name="apple_card_normal">#141416</color>
+    <color name="apple_card_normal">#141418</color>
     <color name="apple_card_playing">#26FFFFFF</color>
     <color name="apple_card_focus">#2C2C2E</color>
-    <color name="apple_hairline">#1FFFFFFF</color>
+    <color name="apple_hairline">#1AFFFFFF</color>
     <color name="apple_text_primary">#FFFFFF</color>
     <color name="apple_text_secondary">#AEAEB2</color>
-    <color name="apple_live_red">#FF375F</color>
+    <color name="apple_live_red">#D7003A</color>
     <color name="apple_blue">#FFFFFF</color>
     <color name="apple_badge_bg">#2C2C2E</color>
     <color name="apple_badge_focus_bg">#3A3A3C</color>

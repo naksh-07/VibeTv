@@ -31,7 +31,7 @@
             android:layout_weight="1"
             android:text="Live Channels"
             android:textColor="@color/text_primary"
-            android:textSize="20sp"
+            android:textSize="@dimen/text_headline"
             android:textStyle="bold" />
 
         <TextView
@@ -40,7 +40,7 @@
             android:layout_height="wrap_content"
             android:text="21 Channels"
             android:textColor="@color/text_secondary"
-            android:textSize="13sp" />
+            android:textSize="@dimen/text_body" />
     </LinearLayout>
 
     <!-- Search Input Bar -->
@@ -64,12 +64,12 @@
             android:hint="Search channels or categories..."
             android:textColorHint="@color/text_tertiary"
             android:textColor="@color/text_primary"
-            android:textSize="14sp"
+            android:textSize="@dimen/text_body"
             android:singleLine="true"
             android:imeOptions="actionSearch|flagNoExtractUi" />
     </LinearLayout>
 
-    <!-- Category Chips Horizontal List -->
+    <!-- Category Chips Horizontal List (smooth fading edge) -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvCategories"
         android:layout_width="match_parent"
@@ -79,6 +79,9 @@
         android:paddingEnd="16dp"
         android:clipToPadding="false"
         android:nestedScrollingEnabled="false"
+        android:requiresFadingEdge="horizontal"
+        android:fadingEdgeLength="24dp"
+        android:scrollbars="none"
         android:layout_marginBottom="8dp" />
 
     <!-- Channel Vertical List -->
@@ -90,6 +93,7 @@
         android:paddingStart="12dp"
         android:paddingEnd="12dp"
         android:clipToPadding="false"
+        android:scrollbars="none"
         android:nestedScrollingEnabled="true" />
 
 </LinearLayout>

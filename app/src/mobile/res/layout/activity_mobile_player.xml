@@ -16,23 +16,23 @@
         app:use_controller="false"
         xmlns:app="http://schemas.android.com/apk/res-auto" />
 
-    <!-- 1b. Sleek First-Frame Tuning Splash (Fades out smoothly on onRenderedFirstFrame — zero dead black wait!) -->
+    <!-- 1b. Sleek First-Frame Tuning Splash (Spinner BELOW logo — zero collision!) -->
     <LinearLayout
         android:id="@+id/playerTuningBackdrop"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/black"
+        android:background="@color/bg_canvas"
         android:orientation="vertical"
         android:gravity="center"
         android:visibility="gone">
 
         <ImageView
             android:id="@+id/ivTuningLogo"
-            android:layout_width="76dp"
-            android:layout_height="76dp"
+            android:layout_width="84dp"
+            android:layout_height="84dp"
             android:scaleType="fitCenter"
-            android:background="@drawable/bg_pill_light"
-            android:padding="12dp"
+            android:background="@drawable/bg_logo_container"
+            android:padding="16dp"
             android:contentDescription="Channel Logo" />
 
         <TextView
@@ -40,9 +40,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textColor="@color/white"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            android:layout_marginTop="14dp" />
+            android:textSize="@dimen/text_headline"
+            android:fontFamily="sans-serif-medium"
+            android:layout_marginTop="16dp" />
 
         <TextView
             android:id="@+id/tvTuningSub"
@@ -50,18 +50,26 @@
             android:layout_height="wrap_content"
             android:text="Tuning live..."
             android:textColor="@color/text_secondary"
-            android:textSize="12sp"
+            android:textSize="@dimen/text_caption"
             android:layout_marginTop="4dp" />
+
+        <ProgressBar
+            android:id="@+id/pbTuningSpinner"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginTop="20dp"
+            android:indeterminate="true"
+            android:indeterminateDrawable="@drawable/bg_spinner_ring" />
     </LinearLayout>
 
-    <!-- 2. Centered Buffering Progress -->
+    <!-- 2. Centered Buffering Progress (smooth minimal ring, hidden during tuning splash) -->
     <ProgressBar
         android:id="@+id/bufferingProgress"
-        android:layout_width="44dp"
-        android:layout_height="44dp"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
         android:layout_gravity="center"
         android:indeterminate="true"
-        android:indeterminateTint="@color/white"
+        android:indeterminateDrawable="@drawable/bg_spinner_ring"
         android:visibility="gone" />
 
     <!-- 3. Floating Gesture Feedback Overlay -->
@@ -135,7 +143,7 @@
                         android:layout_weight="1"
                         android:text="Channel"
                         android:textColor="@color/white"
-                        android:textSize="17sp"
+                        android:textSize="@dimen/text_headline"
                         android:textStyle="bold"
                         android:ellipsize="end"
                         android:maxLines="1"
@@ -150,7 +158,7 @@
                         android:layout_marginStart="8dp"
                         android:text="LIVE"
                         android:textColor="#E6F5F5F7"
-                        android:textSize="11sp"
+                        android:textSize="@dimen/text_micro"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:shadowColor="#CC000000"
@@ -163,7 +171,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textColor="#F2FFFFFF"
-                    android:textSize="12sp"
+                    android:textSize="@dimen/text_caption"
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:visibility="gone"
@@ -190,7 +198,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textColor="#CCF5F5F7"
-                    android:textSize="10.5sp"
+                    android:textSize="@dimen/text_micro"
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:visibility="gone"
@@ -292,7 +300,7 @@
             android:layout_height="wrap_content"
             android:text="REC 00:00"
             android:textColor="@color/white"
-            android:textSize="11sp"
+            android:textSize="@dimen/text_micro"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -325,32 +333,36 @@
             android:layout_height="wrap_content"
             android:text="Locked • Tap to Unlock"
             android:textColor="@color/white"
-            android:textSize="13sp"
+            android:textSize="@dimen/text_body"
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- 4.5 Subtitle Overlay -->
+    <!-- 4.5 Subtitle Overlay (compact cinematic width — never spans 20:9 black pillarboxes) -->
     <TextView
         android:id="@+id/tvSubtitleOverlay"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="96dp"
-        android:layout_marginStart="24dp"
-        android:layout_marginEnd="24dp"
+        android:layout_marginBottom="40dp"
+        android:layout_marginStart="48dp"
+        android:layout_marginEnd="48dp"
+        android:maxWidth="520dp"
+        android:maxLines="2"
+        android:ellipsize="end"
+        android:lineSpacingExtra="2dp"
         android:background="@drawable/bg_subtitle_pill"
         android:gravity="center"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:paddingTop="8dp"
-        android:paddingBottom="8dp"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp"
         android:textColor="#FFFFFF"
-        android:textSize="16sp"
-        android:textStyle="bold"
-        android:shadowColor="#FF000000"
-        android:shadowDx="1.5"
-        android:shadowDy="1.5"
-        android:shadowRadius="3.0"
+        android:textSize="@dimen/text_body"
+        android:fontFamily="sans-serif-medium"
+        android:shadowColor="#CC000000"
+        android:shadowDx="0"
+        android:shadowDy="1"
+        android:shadowRadius="2.5"
         android:visibility="gone" />
 
     <!-- 4.8 Floating DVR Saved Non-Blocking Banner -->
@@ -378,7 +390,7 @@
             android:layout_height="wrap_content"
             android:text="Saved to Vault"
             android:textColor="@color/white"
-            android:textSize="12sp"
+            android:textSize="@dimen/text_caption"
             android:textStyle="bold"
             android:layout_marginEnd="12dp" />
 
@@ -393,7 +405,7 @@
             android:text="Watch"
             android:textAllCaps="false"
             android:textColor="@color/black"
-            android:textSize="12sp"
+            android:textSize="@dimen/text_caption"
             android:textStyle="bold"
             android:paddingStart="14dp"
             android:paddingEnd="14dp"
@@ -410,7 +422,7 @@
             android:text="Vault"
             android:textAllCaps="false"
             android:textColor="@color/white"
-            android:textSize="12sp"
+            android:textSize="@dimen/text_caption"
             android:textStyle="bold"
             android:paddingStart="14dp"
             android:paddingEnd="14dp" />
@@ -453,7 +465,7 @@
                 android:paddingEnd="12dp"
                 android:text="PAUSED 00:00"
                 android:textColor="@color/white"
-                android:textSize="12sp" />
+                android:textSize="@dimen/text_caption" />
 
             <SeekBar
                 android:id="@+id/sbTimeshiftScrubber"
@@ -479,7 +491,7 @@
                 android:text="LIVE"
                 android:textAllCaps="false"
                 android:textColor="@color/white"
-                android:textSize="12sp"
+                android:textSize="@dimen/text_caption"
                 android:stateListAnimator="@null" />
         </LinearLayout>
 
@@ -637,7 +649,7 @@
             android:layout_width="16dp"
             android:layout_height="16dp"
             android:indeterminate="true"
-            android:indeterminateTint="@color/white"
+            android:indeterminateDrawable="@drawable/bg_spinner_ring"
             android:layout_marginEnd="10dp" />
 
         <TextView
@@ -646,7 +658,7 @@
             android:layout_height="wrap_content"
             android:text="Switching mirror..."
             android:textColor="@color/white"
-            android:textSize="12sp"
+            android:textSize="@dimen/text_caption"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -672,7 +684,7 @@
             android:layout_height="wrap_content"
             android:text="Broadcast Currently Offline"
             android:textColor="@color/white"
-            android:textSize="16sp"
+            android:textSize="@dimen/text_title"
             android:textStyle="bold" />
 
         <TextView
@@ -681,7 +693,7 @@
             android:layout_height="wrap_content"
             android:text="Unable to connect to this channel right now. Try again or switch channels."
             android:textColor="@color/text_secondary"
-            android:textSize="12sp"
+            android:textSize="@dimen/text_caption"
             android:gravity="center"
             android:layout_marginTop="6dp" />
 
@@ -698,7 +710,7 @@
                 android:stateListAnimator="@null"
                 android:text="Retry"
                 android:textAllCaps="false"
-                android:textSize="13sp"
+                android:textSize="@dimen/text_body"
                 android:textColor="@color/white"
                 android:background="@drawable/bg_chip_unselected"
                 android:paddingStart="20dp"
@@ -712,7 +724,7 @@
                 android:stateListAnimator="@null"
                 android:text="Next Channel"
                 android:textAllCaps="false"
-                android:textSize="13sp"
+                android:textSize="@dimen/text_body"
                 android:textStyle="bold"
                 android:textColor="@color/black"
                 android:background="@drawable/bg_btn_primary"

@@ -52,6 +52,23 @@ object AppleUi {
         return context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     }
 
+    fun shouldReduceMotion(context: Context): Boolean {
+        return try {
+            android.provider.Settings.Global.getFloat(
+                context.contentResolver,
+                android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
+                1f
+            ) == 0f
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    /** Strips internal model IDs like "(gemini-3.5-flash-lite)" for calm user-facing status lines. */
+    fun cleanAiStatusCopy(raw: String): String {
+        return raw.replace(Regex("\\s*\\(gemini-[^)]+\\)", RegexOption.IGNORE_CASE), "").trim()
+    }
+
     fun supportsRealBlur(context: Context): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false
         return try {
@@ -177,11 +194,96 @@ object AppleUi {
         ViewCompat.requestApplyInsets(rootView)
     }
 
+    /**
+     * Attaches smooth swipe (up / left / right) and tap-to-dismiss physics to any floating banner view.
+     * Action buttons inside the banner continue receiving normal clicks.
+     */
+    fun attachSwipeToDismiss(
+        banner: View,
+        allowTapToDismiss: Boolean = true,
+        onDismiss: () -> Unit
+    ) {
+        val ctx = banner.context
+        val touchSlop = android.view.ViewConfiguration.get(ctx).scaledTouchSlop
+        val dismissDx = dp(ctx, 56).toFloat()
+        val dismissDy = -dp(ctx, 24).toFloat()
+        var downX = 0f
+        var downY = 0f
+        var dragging = false
+
+        banner.isClickable = true
+        banner.setOnTouchListener { v, event ->
+            when (event.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN -> {
+                    downX = event.rawX
+                    downY = event.rawY
+                    dragging = false
+                    v.animate().cancel()
+                    true
+                }
+                android.view.MotionEvent.ACTION_MOVE -> {
+                    val dx = event.rawX - downX
+                    val dy = event.rawY - downY
+                    if (!dragging && (kotlin.math.abs(dx) > touchSlop || kotlin.math.abs(dy) > touchSlop)) {
+                        dragging = true
+                    }
+                    if (dragging) {
+                        // Slide freely left/right or up (resist downward drag slightly)
+                        v.translationX = dx
+                        v.translationY = if (dy < 0f) dy else dy * 0.25f
+                        val progress = maxOf(
+                            kotlin.math.abs(dx) / (v.width.coerceAtLeast(1) * 0.65f),
+                            (-dy).coerceAtLeast(0f) / dp(ctx, 90).toFloat()
+                        ).coerceIn(0f, 1f)
+                        v.alpha = (1f - progress * 0.85f).coerceIn(0.15f, 1f)
+                    }
+                    true
+                }
+                android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
+                    val dx = event.rawX - downX
+                    val dy = event.rawY - downY
+                    if (!dragging) {
+                        if (allowTapToDismiss && event.actionMasked == android.view.MotionEvent.ACTION_UP) {
+                            onDismiss()
+                        }
+                        return@setOnTouchListener true
+                    }
+                    val shouldDismiss = event.actionMasked == android.view.MotionEvent.ACTION_UP &&
+                        (kotlin.math.abs(dx) > dismissDx || dy < dismissDy)
+                    if (shouldDismiss) {
+                        val targetX = if (kotlin.math.abs(dx) > dismissDx) {
+                            if (dx > 0) v.width.toFloat().coerceAtLeast(dp(ctx, 280).toFloat())
+                            else -v.width.toFloat().coerceAtLeast(dp(ctx, 280).toFloat())
+                        } else dx
+                        val targetY = if (dy < dismissDy) -dp(ctx, 64).toFloat() else v.translationY
+                        v.animate()
+                            .translationX(targetX)
+                            .translationY(targetY)
+                            .alpha(0f)
+                            .setDuration(140L)
+                            .withEndAction { onDismiss() }
+                            .start()
+                    } else {
+                        v.animate()
+                            .translationX(0f)
+                            .translationY(0f)
+                            .alpha(1f)
+                            .setDuration(160L)
+                            .setInterpolator(DecelerateInterpolator())
+                            .start()
+                    }
+                    true
+                }
+                else -> false
+            }
+        }
+    }
+
     fun showBanner(
         activity: Activity?,
         message: String,
         actionLabel: String? = null,
-        durationMs: Long = 2400L,
+        durationMs: Long = if (actionLabel != null) 3500L else 1500L,
         onAction: (() -> Unit)? = null
     ) {
         if (activity == null || activity.isFinishing || activity.isDestroyed) return
@@ -193,7 +295,7 @@ object AppleUi {
         dialog: BottomSheetDialog?,
         message: String,
         actionLabel: String? = null,
-        durationMs: Long = 2400L,
+        durationMs: Long = if (actionLabel != null) 3500L else 1500L,
         onAction: (() -> Unit)? = null
     ) {
         val root = dialog?.window?.decorView as? ViewGroup ?: return
@@ -211,6 +313,7 @@ object AppleUi {
             if (!root.isAttachedToWindow) return@post
             dismissRunnable?.let { mainHandler.removeCallbacks(it) }
             activeBannerRef?.get()?.let { old ->
+                old.animate().cancel()
                 (old.parent as? ViewGroup)?.removeView(old)
             }
 
@@ -250,11 +353,18 @@ object AppleUi {
                     ).apply { marginStart = dp(ctx, 12) }
                     setOnClickListener {
                         hapticTap(it)
+                        dismissRunnable?.let { r -> mainHandler.removeCallbacks(r) }
                         dismissBanner(row)
                         onAction()
                     }
                 }
                 row.addView(tvAction)
+            }
+
+            // Every in-app banner now dismisses immediately on tap OR swipe up/left/right!
+            attachSwipeToDismiss(row, allowTapToDismiss = true) {
+                dismissRunnable?.let { mainHandler.removeCallbacks(it) }
+                removeBannerImmediate(row)
             }
 
             val navTop = ViewCompat.getRootWindowInsets(root)
@@ -278,7 +388,7 @@ object AppleUi {
             row.animate()
                 .alpha(1f)
                 .translationY(0f)
-                .setDuration(200L)
+                .setDuration(if (shouldReduceMotion(ctx)) 0L else 170L)
                 .setInterpolator(DecelerateInterpolator())
                 .start()
 
@@ -288,12 +398,25 @@ object AppleUi {
         }
     }
 
-    private fun dismissBanner(banner: View) {
+    private fun removeBannerImmediate(banner: View) {
         if (!banner.isAttachedToWindow) return
+        banner.animate().cancel()
+        banner.tag = "dismissed"
+        (banner.parent as? ViewGroup)?.removeView(banner)
+    }
+
+    private fun dismissBanner(banner: View) {
+        if (!banner.isAttachedToWindow || banner.tag == "dismissed") return
+        banner.tag = "dismissed"
+        banner.animate().cancel()
+        if (shouldReduceMotion(banner.context)) {
+            (banner.parent as? ViewGroup)?.removeView(banner)
+            return
+        }
         banner.animate()
             .alpha(0f)
-            .translationY(-dp(banner.context, 12).toFloat())
-            .setDuration(180L)
+            .translationY(-dp(banner.context, 14).toFloat())
+            .setDuration(150L)
             .withEndAction { (banner.parent as? ViewGroup)?.removeView(banner) }
             .start()
     }

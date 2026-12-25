@@ -13,28 +13,29 @@
     android:focusable="true"
     android:clickable="true">
 
-    <!-- Channel Number Badge -->
+    <!-- Channel Number Badge (matched 11dp squircle geometry) -->
     <TextView
         android:id="@+id/tvMobileChannelId"
-        android:layout_width="36dp"
-        android:layout_height="28dp"
+        android:layout_width="40dp"
+        android:layout_height="32dp"
         android:gravity="center"
-        android:background="@drawable/bg_pill_light"
+        android:background="@drawable/bg_logo_container"
+        android:fontFeatureSettings="tnum"
         android:text="1"
         android:textColor="@color/text_secondary"
-        android:textSize="12sp"
-        android:textStyle="bold"
+        android:textSize="@dimen/text_caption"
+        android:fontFamily="sans-serif-medium"
         android:layout_marginEnd="10dp" />
 
-    <!-- Channel Logo -->
+    <!-- Channel Logo (matched 11dp squircle geometry) -->
     <ImageView
         android:id="@+id/ivMobileRowLogo"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
         android:scaleType="fitCenter"
-        android:background="@drawable/bg_pill_light"
-        android:padding="3dp"
-        android:layout_marginEnd="10dp"
+        android:background="@drawable/bg_logo_container"
+        android:padding="5dp"
+        android:layout_marginEnd="12dp"
         android:contentDescription="Channel Logo" />
 
     <!-- Channel Name & Category -->
@@ -50,7 +51,7 @@
             android:layout_height="wrap_content"
             android:text="Channel Name"
             android:textColor="@color/text_primary"
-            android:textSize="15sp"
+            android:textSize="@dimen/text_title"
             android:textStyle="bold"
             android:ellipsize="end"
             android:maxLines="1" />
@@ -61,7 +62,7 @@
             android:layout_height="wrap_content"
             android:text="Movies"
             android:textColor="@color/text_secondary"
-            android:textSize="11sp"
+            android:textSize="@dimen/text_micro"
             android:layout_marginTop="1dp" />
     </LinearLayout>
 
@@ -71,10 +72,10 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:background="@drawable/badge_background"
-        android:backgroundTint="@color/accent_live"
+        android:backgroundTint="@color/accent_live_bg_solid"
         android:text="PLAYING"
         android:textColor="@color/white"
-        android:textSize="10sp"
+        android:textSize="@dimen/text_micro"
         android:textStyle="bold"
         android:paddingStart="8dp"
         android:paddingEnd="8dp"

@@ -22,7 +22,7 @@
         android:layout_height="wrap_content"
         android:text="Select Option"
         android:textColor="@color/text_primary"
-        android:textSize="18sp"
+        android:textSize="@dimen/text_headline"
         android:textStyle="bold"
         android:layout_marginBottom="2dp" />
 
@@ -31,7 +31,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:textColor="@color/text_secondary"
-        android:textSize="12sp"
+        android:textSize="@dimen/text_caption"
         android:visibility="gone"
         android:layout_marginBottom="8dp" />
 

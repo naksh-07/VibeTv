@@ -1,8 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <gradient
-        android:angle="90"
-        android:startColor="#F0000000"
-        android:centerColor="#B3000000"
-        android:endColor="#00000000" />
-</shape>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 5-stop eased cinematic scrim -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="90"
+                android:startColor="#F0000000"
+                android:centerColor="#A6000000"
+                android:centerY="0.40"
+                android:endColor="#00000000" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="90"
+                android:startColor="#33000000"
+                android:centerColor="#24000000"
+                android:centerY="0.68"
+                android:endColor="#00000000" />
+        </shape>
+    </item>
+</layer-list>

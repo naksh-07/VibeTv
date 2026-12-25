@@ -71,25 +71,27 @@ class GestureOverlayView @JvmOverloads constructor(
         }
         addView(indicatorContainer, indicatorParams)
 
-        // Build Horizontal Channel Zap Notification Pill
+        // Build compact top-anchored Zap / Zoom Feedback Pill (keeps center video/faces 100% clear!)
         channelPillContainer = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
             background = ContextCompat.getDrawable(context, R.drawable.bg_glass_pill)
-            setPadding(dp(24), dp(12), dp(24), dp(12))
+            setPadding(dp(16), dp(7), dp(16), dp(7))
             visibility = View.GONE
         }
 
         tvChannelPill = TextView(context).apply {
             setTextColor(Color.WHITE)
-            textSize = 16f
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            textSize = 13f
+            fontFeatureSettings = "tnum"
+            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
             gravity = Gravity.CENTER
         }
         channelPillContainer.addView(tvChannelPill)
 
         val pillParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
-            gravity = Gravity.CENTER
+            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            topMargin = dp(28)
         }
         addView(channelPillContainer, pillParams)
     }

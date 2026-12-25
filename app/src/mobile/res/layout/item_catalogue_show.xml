@@ -26,7 +26,7 @@
             android:fontFeatureSettings="tnum"
             android:text="06:00 am – 07:00 am"
             android:textColor="@color/text_secondary"
-            android:textSize="12sp" />
+            android:textSize="@dimen/text_caption" />
 
         <TextView
             android:id="@+id/tvShowDuration"
@@ -41,7 +41,7 @@
             android:paddingBottom="2dp"
             android:text="60m"
             android:textColor="@color/text_tertiary"
-            android:textSize="10sp" />
+            android:textSize="@dimen/text_micro" />
 
         <TextView
             android:id="@+id/tvShowAiBadge"
@@ -56,7 +56,7 @@
             android:paddingBottom="2dp"
             android:text="Top 5"
             android:textColor="@color/accent_amber"
-            android:textSize="10sp"
+            android:textSize="@dimen/text_micro"
             android:visibility="gone" />
 
         <View
@@ -76,7 +76,7 @@
             android:paddingBottom="3dp"
             android:text="LIVE"
             android:textColor="@color/white"
-            android:textSize="10sp"
+            android:textSize="@dimen/text_micro"
             android:visibility="gone" />
 
         <TextView
@@ -86,7 +86,7 @@
             android:fontFamily="sans-serif-medium"
             android:text="UPCOMING"
             android:textColor="@color/text_tertiary"
-            android:textSize="10sp" />
+            android:textSize="@dimen/text_micro" />
     </LinearLayout>
 
     <!-- Show Title -->
@@ -98,7 +98,7 @@
         android:fontFamily="sans-serif-medium"
         android:text="Show Title"
         android:textColor="@color/text_primary"
-        android:textSize="15sp" />
+        android:textSize="@dimen/text_title" />
 
     <!-- Progress Bar (Visible only when LIVE) -->
     <ProgressBar
@@ -124,7 +124,7 @@
         android:maxLines="2"
         android:text="Description of the show"
         android:textColor="@color/text_secondary"
-        android:textSize="12sp" />
+        android:textSize="@dimen/text_caption" />
 
     <!-- Action Row (>=44dp height, clean monochrome pills, zero emojis) -->
     <LinearLayout
@@ -137,34 +137,34 @@
         <TextView
             android:id="@+id/tvShowScheduleBtn"
             android:layout_width="wrap_content"
-            android:layout_height="36dp"
+            android:layout_height="40dp"
             android:layout_marginEnd="8dp"
             android:background="@drawable/bg_btn_secondary"
             android:clickable="true"
             android:focusable="true"
             android:fontFamily="sans-serif-medium"
             android:gravity="center"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
             android:text="Auto-Rec"
             android:textColor="@color/text_secondary"
-            android:textSize="12sp"
+            android:textSize="@dimen/text_caption"
             android:visibility="gone" />
 
         <TextView
             android:id="@+id/tvShowFollowBtn"
             android:layout_width="wrap_content"
-            android:layout_height="36dp"
+            android:layout_height="40dp"
             android:background="@drawable/bg_btn_secondary"
             android:clickable="true"
             android:focusable="true"
             android:fontFamily="sans-serif-medium"
             android:gravity="center"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
             android:text="Follow"
             android:textColor="@color/text_secondary"
-            android:textSize="12sp"
+            android:textSize="@dimen/text_caption"
             android:visibility="gone" />
     </LinearLayout>
 

@@ -3,8 +3,9 @@
     android:color="@color/ripple_light">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="@color/accent_live" />
-            <corners android:radius="16dp" />
+            <!-- #D7003A with #FFFFFF text = 5.32:1 WCAG AA pass -->
+            <solid android:color="@color/accent_live_bg_solid" />
+            <corners android:radius="@dimen/radius_control" />
         </shape>
     </item>
 </ripple>

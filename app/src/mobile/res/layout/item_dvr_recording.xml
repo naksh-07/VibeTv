@@ -23,7 +23,7 @@
             android:maxLines="1"
             android:text="Show Title"
             android:textColor="@color/text_primary"
-            android:textSize="15sp" />
+            android:textSize="@dimen/text_title" />
 
         <TextView
             android:id="@+id/tvDvrItemTtl"
@@ -34,7 +34,7 @@
             android:fontFeatureSettings="tnum"
             android:text="Watch Later · 7d"
             android:textColor="@color/accent_amber"
-            android:textSize="11sp" />
+            android:textSize="@dimen/text_micro" />
     </LinearLayout>
 
     <TextView
@@ -47,7 +47,7 @@
         android:maxLines="1"
         android:text="Channel · 4:00 PM · 2m 15s · 12.4 MB"
         android:textColor="@color/text_secondary"
-        android:textSize="12sp" />
+        android:textSize="@dimen/text_caption" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -69,7 +69,7 @@
             android:paddingEnd="14dp"
             android:text="Delete"
             android:textColor="@color/accent_live"
-            android:textSize="13sp" />
+            android:textSize="@dimen/text_body" />
 
         <TextView
             android:id="@+id/btnDvrItemPin"
@@ -84,7 +84,7 @@
             android:paddingEnd="14dp"
             android:text="Keep"
             android:textColor="@color/text_primary"
-            android:textSize="13sp" />
+            android:textSize="@dimen/text_body" />
 
         <TextView
             android:id="@+id/btnDvrItemPlay"
@@ -98,7 +98,7 @@
             android:paddingEnd="18dp"
             android:text="Play"
             android:textColor="@color/black"
-            android:textSize="13sp" />
+            android:textSize="@dimen/text_body" />
     </LinearLayout>
 
 </LinearLayout>

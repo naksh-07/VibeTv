@@ -4,6 +4,8 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_canvas"
+    android:focusable="true"
+    android:focusableInTouchMode="true"
     android:orientation="vertical">
 
     <!-- Compact Single-Row Apple Glass Landscape Top Bar (~50dp instead of 222dp!) -->
@@ -31,7 +33,7 @@
                 android:letterSpacing="0.06"
                 android:text="VIBE"
                 android:textColor="@color/text_primary"
-                android:textSize="17sp" />
+                android:textSize="@dimen/text_headline" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -40,7 +42,7 @@
                 android:letterSpacing="0.06"
                 android:text="TV"
                 android:textColor="@color/text_tertiary"
-                android:textSize="17sp" />
+                android:textSize="@dimen/text_headline" />
         </LinearLayout>
 
         <TextView
@@ -71,7 +73,7 @@
                 android:gravity="center"
                 android:text="Live"
                 android:textColor="@color/black"
-                android:textSize="12sp" />
+                android:textSize="@dimen/text_caption" />
 
             <TextView
                 android:id="@+id/tabDailyTop5"
@@ -84,7 +86,7 @@
                 android:gravity="center"
                 android:text="Today"
                 android:textColor="@color/text_secondary"
-                android:textSize="12sp" />
+                android:textSize="@dimen/text_caption" />
 
             <TextView
                 android:id="@+id/tabLibrary"
@@ -97,7 +99,7 @@
                 android:gravity="center"
                 android:text="Library"
                 android:textColor="@color/text_secondary"
-                android:textSize="12sp" />
+                android:textSize="@dimen/text_caption" />
         </LinearLayout>
 
         <!-- Slim Search Input -->
@@ -134,7 +136,7 @@
                 android:singleLine="true"
                 android:textColor="@color/text_primary"
                 android:textColorHint="@color/text_muted"
-                android:textSize="12.5sp" />
+                android:textSize="@dimen/text_caption" />
 
             <ImageView
                 android:id="@+id/ivHomeClearSearch"
@@ -153,7 +155,7 @@
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:layout_marginEnd="6dp"
-            android:background="@drawable/bg_chip_unselected_light"
+            android:background="@drawable/bg_circle_glass_btn"
             android:contentDescription="24h TV Guide"
             android:padding="9dp"
             android:src="@drawable/ic_calendar_guide"
@@ -164,7 +166,7 @@
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:layout_marginEnd="6dp"
-            android:background="@drawable/bg_chip_unselected_light"
+            android:background="@drawable/bg_circle_glass_btn"
             android:contentDescription="Sync Channels and EPG"
             android:padding="9dp"
             android:src="@drawable/ic_sync"
@@ -174,7 +176,7 @@
             android:id="@+id/ivHomeSettings"
             android:layout_width="36dp"
             android:layout_height="36dp"
-            android:background="@drawable/bg_chip_unselected_light"
+            android:background="@drawable/bg_circle_glass_btn"
             android:contentDescription="Settings"
             android:padding="9dp"
             android:src="@drawable/ic_settings"
@@ -206,7 +208,7 @@
             android:paddingEnd="12dp"
             android:text="Favorites (0)"
             android:textColor="@color/text_primary"
-            android:textSize="11.5sp" />
+            android:textSize="@dimen/text_caption" />
 
         <TextView
             android:id="@+id/chipFilterAll"
@@ -220,8 +222,8 @@
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:text="All (21)"
-            android:textColor="@color/black"
-            android:textSize="11.5sp" />
+            android:textColor="@color/white"
+            android:textSize="@dimen/text_caption" />
 
         <View
             android:layout_width="0dp"
@@ -234,7 +236,25 @@
             android:layout_height="wrap_content"
             android:text="Star 4–6 channels"
             android:textColor="@color/text_muted"
-            android:textSize="11sp" />
+            android:textSize="@dimen/text_micro" />
+
+        <TextView
+            android:id="@+id/tvResumeLastPill"
+            android:layout_width="wrap_content"
+            android:layout_height="30dp"
+            android:maxWidth="200dp"
+            android:background="@drawable/bg_chip_unselected_light"
+            android:clickable="true"
+            android:ellipsize="end"
+            android:focusable="true"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:maxLines="1"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:textColor="@color/text_primary"
+            android:textSize="@dimen/text_micro"
+            android:visibility="gone" />
     </LinearLayout>
 
     <!-- Main Content Area (Now gets 80%+ of landscape height!) -->
@@ -275,7 +295,7 @@
                     android:fontFamily="sans-serif-medium"
                     android:text="No favorites pinned"
                     android:textColor="@color/text_primary"
-                    android:textSize="15sp" />
+                    android:textSize="@dimen/text_title" />
 
                 <TextView
                     android:id="@+id/tvEmptyStateSub"
@@ -285,7 +305,7 @@
                     android:gravity="center"
                     android:text="Star your go-to channels to keep choices calm and focused."
                     android:textColor="@color/text_secondary"
-                    android:textSize="12sp" />
+                    android:textSize="@dimen/text_caption" />
 
                 <TextView
                     android:id="@+id/btnEmptyBrowseAll"
@@ -299,7 +319,7 @@
                     android:paddingEnd="18dp"
                     android:text="Browse All Channels"
                     android:textColor="@color/black"
-                    android:textSize="12.5sp"
+                    android:textSize="@dimen/text_caption"
                     android:visibility="gone" />
             </LinearLayout>
 
@@ -338,7 +358,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="10dp"
-                        android:background="@drawable/bg_inset_group"
+                        android:background="@drawable/bg_hero_warm_card"
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center_vertical"
@@ -359,7 +379,7 @@
                                 android:letterSpacing="0.06"
                                 android:text="DON'T SCROLL — JUST WATCH"
                                 android:textColor="@color/text_tertiary"
-                                android:textSize="10sp" />
+                                android:textSize="@dimen/text_micro" />
 
                             <TextView
                                 android:id="@+id/tvPickOneTitle"
@@ -371,7 +391,7 @@
                                 android:maxLines="1"
                                 android:text="Play Best Live Show"
                                 android:textColor="@color/text_primary"
-                                android:textSize="15.5sp" />
+                                android:textSize="@dimen/text_title" />
 
                             <TextView
                                 android:id="@+id/tvPickOneSub"
@@ -381,7 +401,7 @@
                                 android:maxLines="1"
                                 android:text="One curated choice, zero decision fatigue."
                                 android:textColor="@color/text_secondary"
-                                android:textSize="11.5sp" />
+                                android:textSize="@dimen/text_caption" />
                         </LinearLayout>
 
                         <TextView
@@ -395,7 +415,7 @@
                             android:paddingEnd="16dp"
                             android:text="Play"
                             android:textColor="@color/black"
-                            android:textSize="12.5sp" />
+                            android:textSize="@dimen/text_caption" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -416,7 +436,7 @@
                             android:fontFeatureSettings="tnum"
                             android:text="Add Gemini key in Settings for daily briefing"
                             android:textColor="@color/text_tertiary"
-                            android:textSize="11.5sp" />
+                            android:textSize="@dimen/text_caption" />
 
                         <TextView
                             android:id="@+id/btnAiPicksRefresh"
@@ -431,7 +451,7 @@
                             android:paddingEnd="12dp"
                             android:text="Setup"
                             android:textColor="@color/text_primary"
-                            android:textSize="11sp" />
+                            android:textSize="@dimen/text_micro" />
                     </LinearLayout>
 
                     <TextView
@@ -440,7 +460,7 @@
                         android:fontFamily="sans-serif-medium"
                         android:text="Today's Edition"
                         android:textColor="@color/text_primary"
-                        android:textSize="16sp" />
+                        android:textSize="@dimen/text_title" />
 
                     <TextView
                         android:id="@+id/tvTodaySubtitle"
@@ -449,7 +469,7 @@
                         android:layout_marginBottom="8dp"
                         android:text="5 curated shows · intentional &amp; finite"
                         android:textColor="@color/text_secondary"
-                        android:textSize="12sp" />
+                        android:textSize="@dimen/text_caption" />
 
                     <LinearLayout
                         android:id="@+id/llTop5List"
@@ -472,7 +492,7 @@
                             android:fontFamily="sans-serif-medium"
                             android:text="From Your Channels"
                             android:textColor="@color/text_primary"
-                            android:textSize="15sp" />
+                            android:textSize="@dimen/text_title" />
 
                         <TextView
                             android:id="@+id/chipPicksFavOnly"
@@ -487,8 +507,8 @@
                             android:paddingStart="12dp"
                             android:paddingEnd="12dp"
                             android:text="Favs"
-                            android:textColor="@color/black"
-                            android:textSize="11sp" />
+                            android:textColor="@color/white"
+                            android:textSize="@dimen/text_micro" />
 
                         <TextView
                             android:id="@+id/chipPicksAllChannels"
@@ -503,7 +523,7 @@
                             android:paddingEnd="12dp"
                             android:text="All"
                             android:textColor="@color/text_secondary"
-                            android:textSize="11sp" />
+                            android:textSize="@dimen/text_micro" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -524,7 +544,7 @@
                         android:gravity="center"
                         android:text="Open 24h Schedule"
                         android:textColor="@color/text_primary"
-                        android:textSize="13sp" />
+                        android:textSize="@dimen/text_body" />
 
                     <TextView
                         android:layout_width="match_parent"
@@ -533,7 +553,7 @@
                         android:gravity="center"
                         android:text="That's all for today · no endless scroll."
                         android:textColor="@color/text_muted"
-                        android:textSize="11.5sp" />
+                        android:textSize="@dimen/text_caption" />
                 </LinearLayout>
             </androidx.core.widget.NestedScrollView>
 
@@ -576,7 +596,7 @@
                                 android:fontFamily="sans-serif-medium"
                                 android:text="Encrypted Vault"
                                 android:textColor="@color/text_primary"
-                                android:textSize="14.5sp" />
+                                android:textSize="@dimen/text_body" />
 
                             <TextView
                                 android:id="@+id/tvLibraryStorageSummary"
@@ -586,7 +606,7 @@
                                 android:fontFeatureSettings="tnum"
                                 android:text="0 MB used of 2 GB · auto-cleans watched"
                                 android:textColor="@color/text_secondary"
-                                android:textSize="11.5sp" />
+                                android:textSize="@dimen/text_caption" />
                         </LinearLayout>
 
                         <TextView
@@ -600,7 +620,7 @@
                             android:paddingEnd="12dp"
                             android:text="Clean"
                             android:textColor="@color/text_primary"
-                            android:textSize="12sp" />
+                            android:textSize="@dimen/text_caption" />
                     </LinearLayout>
 
                     <TextView
@@ -610,7 +630,7 @@
                         android:fontFamily="sans-serif-medium"
                         android:text="Saved to Watch Later"
                         android:textColor="@color/text_primary"
-                        android:textSize="15.5sp" />
+                        android:textSize="@dimen/text_title" />
 
                     <LinearLayout
                         android:id="@+id/llLibraryRecordings"
@@ -626,7 +646,7 @@
                         android:fontFamily="sans-serif-medium"
                         android:text="Scheduled Auto-Records"
                         android:textColor="@color/text_primary"
-                        android:textSize="15.5sp" />
+                        android:textSize="@dimen/text_title" />
 
                     <LinearLayout
                         android:id="@+id/llLibraryScheduled"
@@ -649,7 +669,7 @@
                             android:fontFamily="sans-serif-medium"
                             android:text="Followed Shows"
                             android:textColor="@color/text_primary"
-                            android:textSize="15.5sp" />
+                            android:textSize="@dimen/text_title" />
 
                         <TextView
                             android:id="@+id/btnLibraryManageChannels"
@@ -662,7 +682,7 @@
                             android:paddingEnd="12dp"
                             android:text="Channels"
                             android:textColor="@color/text_primary"
-                            android:textSize="11sp" />
+                            android:textSize="@dimen/text_micro" />
                     </LinearLayout>
 
                     <LinearLayout

@@ -36,7 +36,7 @@
                 android:layout_height="wrap_content"
                 android:text="24h TV Guide"
                 android:textColor="@color/text_primary"
-                android:textSize="20sp"
+                android:textSize="@dimen/text_headline"
                 android:textStyle="bold" />
 
             <TextView
@@ -45,23 +45,23 @@
                 android:layout_height="wrap_content"
                 android:text="Today's Timetable • IST (UTC+5:30)"
                 android:textColor="@color/text_secondary"
-                android:textSize="12sp"
+                android:textSize="@dimen/text_caption"
                 android:layout_marginTop="2dp" />
         </LinearLayout>
 
         <ImageButton
             android:id="@+id/btnCatalogueClose"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:padding="9dp"
-            android:background="@drawable/bg_pill_light"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:padding="10dp"
+            android:background="@drawable/bg_circle_glass_btn"
             android:src="@drawable/ic_close"
             android:tint="@color/text_secondary"
             android:scaleType="centerInside"
             android:contentDescription="Close TV Guide" />
     </LinearLayout>
 
-    <!-- Channel Selector Horizontal Chips -->
+    <!-- Channel Selector Horizontal Chips (smooth fading edge) -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvCatalogueChannels"
         android:layout_width="match_parent"
@@ -71,23 +71,27 @@
         android:paddingEnd="16dp"
         android:clipToPadding="false"
         android:nestedScrollingEnabled="false"
+        android:requiresFadingEdge="horizontal"
+        android:fadingEdgeLength="24dp"
+        android:scrollbars="none"
         android:layout_marginTop="6dp"
         android:layout_marginBottom="10dp" />
 
     <!-- Divider Line -->
     <View
         android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@color/border_hairline"
-        android:layout_marginBottom="8dp" />
+        android:layout_height="0.5dp"
+        android:background="@color/border_hairline_subtle"
+        android:layout_marginBottom="4dp" />
 
     <!-- Loading Indicator -->
     <ProgressBar
         android:id="@+id/pbCatalogueLoading"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
         android:layout_gravity="center_horizontal"
         android:layout_marginTop="24dp"
+        android:indeterminateDrawable="@drawable/bg_spinner_ring"
         android:visibility="gone" />
 
     <!-- Shows Vertical List -->
@@ -97,6 +101,7 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
+        android:scrollbars="none"
         android:nestedScrollingEnabled="true" />
 
 </LinearLayout>

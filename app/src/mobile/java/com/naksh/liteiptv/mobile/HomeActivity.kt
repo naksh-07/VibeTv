@@ -89,6 +89,7 @@ class HomeActivity : AppCompatActivity() {
     private lateinit var chipFilterFavorites: TextView
     private lateinit var chipFilterAll: TextView
     private lateinit var tvFavoritesHint: TextView
+    private var tvResumeLastPill: TextView? = null
 
     // Today tab
     private lateinit var svHomeTop5: NestedScrollView
@@ -108,6 +109,7 @@ class HomeActivity : AppCompatActivity() {
     // Library tab
     private lateinit var svHomeLibrary: NestedScrollView
     private lateinit var tvLibraryStorageSummary: TextView
+    private var pbLibraryStorageBar: android.widget.ProgressBar? = null
     private lateinit var btnLibraryCleanNow: TextView
     private lateinit var llLibraryRecordings: LinearLayout
     private lateinit var llLibraryScheduled: LinearLayout
@@ -236,6 +238,7 @@ class HomeActivity : AppCompatActivity() {
         chipFilterFavorites = findViewById(R.id.chipFilterFavorites)
         chipFilterAll = findViewById(R.id.chipFilterAll)
         tvFavoritesHint = findViewById(R.id.tvFavoritesHint)
+        tvResumeLastPill = findViewById(R.id.tvResumeLastPill)
 
         svHomeTop5 = findViewById(R.id.svHomeTop5)
         cardPickOneLive = findViewById(R.id.cardPickOneLive)
@@ -253,6 +256,7 @@ class HomeActivity : AppCompatActivity() {
 
         svHomeLibrary = findViewById(R.id.svHomeLibrary)
         tvLibraryStorageSummary = findViewById(R.id.tvLibraryStorageSummary)
+        pbLibraryStorageBar = findViewById(R.id.pbLibraryStorageBar)
         btnLibraryCleanNow = findViewById(R.id.btnLibraryCleanNow)
         llLibraryRecordings = findViewById(R.id.llLibraryRecordings)
         llLibraryScheduled = findViewById(R.id.llLibraryScheduled)
@@ -268,9 +272,9 @@ class HomeActivity : AppCompatActivity() {
                     WindowInsetsCompat.Type.displayCutout() or
                     WindowInsetsCompat.Type.ime()
             )
-            // Keep OLED black behind 3-button / gesture nav bar & keyboard so nothing bleeds or hides behind IME.
+            // Keep OLED canvas behind 3-button / gesture nav bar & keyboard so nothing bleeds or hides behind IME.
             rootLayout.setPadding(sys.left, sys.top, sys.right, sys.bottom)
-            val bottomPad = AppleUi.dp(this, 16)
+            val bottomPad = AppleUi.dp(this, 28)
             rvHomeChannels.setPadding(rvHomeChannels.paddingLeft, rvHomeChannels.paddingTop, rvHomeChannels.paddingRight, bottomPad)
             svHomeTop5.setPadding(svHomeTop5.paddingLeft, svHomeTop5.paddingTop, svHomeTop5.paddingRight, bottomPad)
             svHomeLibrary.setPadding(svHomeLibrary.paddingLeft, svHomeLibrary.paddingTop, svHomeLibrary.paddingRight, bottomPad)
@@ -375,13 +379,38 @@ class HomeActivity : AppCompatActivity() {
         btnLibraryCleanNow.setOnClickListener {
             AppleUi.hapticTap(it)
             lifecycleScope.launch(Dispatchers.IO) {
-                val removed = VibeDvrEngine.getDvrManager(this@HomeActivity).cleanNonPinnedNow()
+                val dvr = VibeDvrEngine.getDvrManager(this@HomeActivity)
+                val targets = dvr.getAllRecordings().filter { rec ->
+                    rec.id !in pendingDeleteIds &&
+                        (rec.watched || rec.isExpired() || rec.retentionMode == DvrRecording.RETENTION_QUICK_2H)
+                }
                 withContext(Dispatchers.Main) {
+                    if (targets.isEmpty()) {
+                        AppleUi.showBanner(this@HomeActivity, "Vault is already clean")
+                        return@withContext
+                    }
+                    val ids = targets.map { it.id }
+                    pendingDeleteIds.addAll(ids)
+                    renderLibraryTab()
+                    val count = ids.size
                     AppleUi.showBanner(
                         this@HomeActivity,
-                        if (removed > 0) "Cleaned $removed watched/quick recording${if (removed == 1) "" else "s"}" else "Vault is already clean"
-                    )
-                    renderLibraryTab()
+                        "Cleaned $count watched/quick recording${if (count == 1) "" else "s"}",
+                        "Undo",
+                        3800L
+                    ) {
+                        pendingDeleteIds.removeAll(ids.toSet())
+                        renderLibraryTab()
+                    }
+                    svHomeLibrary.postDelayed({
+                        val toCommit = ids.filter { pendingDeleteIds.remove(it) }
+                        if (toCommit.isNotEmpty()) {
+                            lifecycleScope.launch(Dispatchers.IO) {
+                                toCommit.forEach { id -> dvr.deleteRecording(id) }
+                                withContext(Dispatchers.Main) { renderLibraryTab() }
+                            }
+                        }
+                    }, 4100L)
                 }
             }
         }
@@ -446,9 +475,13 @@ class HomeActivity : AppCompatActivity() {
         }
         if (tab != TAB_LIVE) llHomeEmptyState.visibility = View.GONE
 
-        showView.alpha = 0f
         showView.visibility = View.VISIBLE
-        showView.animate().alpha(1f).setDuration(180L).start()
+        if (AppleUi.shouldReduceMotion(this)) {
+            showView.alpha = 1f
+        } else {
+            showView.alpha = 0f
+            showView.animate().alpha(1f).setDuration(180L).start()
+        }
 
         when (tab) {
             TAB_LIVE -> { updateLiveFilterChips(); filterChannels() }
@@ -614,17 +647,37 @@ class HomeActivity : AppCompatActivity() {
         chipFilterAll.text = "All (${allChannels.size})"
         val favActive = activeFilter == "favorites"
         chipFilterFavorites.setBackgroundResource(if (favActive) R.drawable.bg_chip_selected_light else R.drawable.bg_chip_unselected_light)
-        chipFilterFavorites.setTextColor(getColor(if (favActive) R.color.black else R.color.text_primary))
+        chipFilterFavorites.setTextColor(getColor(if (favActive) R.color.white else R.color.text_secondary))
         chipFilterAll.setBackgroundResource(if (!favActive) R.drawable.bg_chip_selected_light else R.drawable.bg_chip_unselected_light)
-        chipFilterAll.setTextColor(getColor(if (!favActive) R.color.black else R.color.text_primary))
-        tvFavoritesHint.visibility = if (favCount in 1..6) View.GONE else View.VISIBLE
+        chipFilterAll.setTextColor(getColor(if (!favActive) R.color.white else R.color.text_secondary))
+
+        val lastId = getSharedPreferences("vibetv_mobile_prefs", MODE_PRIVATE).getInt("last_channel_id", -1)
+        val lastCh = if (lastId > 0) allChannels.find { it.id == lastId } else null
+        val resumePill = tvResumeLastPill
+        if (lastCh != null && resumePill != null) {
+            val shortName = lastCh.name
+                .replace("National Geographic Wild HD", "Nat Geo Wild")
+                .replace("National Geographic HD", "Nat Geo HD")
+                .replace(" HD", "")
+                .trim()
+            resumePill.text = "Resume · $shortName"
+            resumePill.visibility = View.VISIBLE
+            resumePill.setOnClickListener {
+                AppleUi.hapticTap(it)
+                openPlayer(lastCh.id)
+            }
+            tvFavoritesHint.visibility = View.GONE
+        } else {
+            resumePill?.visibility = View.GONE
+            tvFavoritesHint.visibility = if (favCount in 1..6) View.GONE else View.VISIBLE
+        }
     }
 
     private fun updatePicksFilterChips() {
         chipPicksFavOnly.setBackgroundResource(if (picksFavoritesOnly) R.drawable.bg_chip_selected_light else R.drawable.bg_chip_unselected_light)
-        chipPicksFavOnly.setTextColor(getColor(if (picksFavoritesOnly) R.color.black else R.color.text_secondary))
+        chipPicksFavOnly.setTextColor(getColor(if (picksFavoritesOnly) R.color.white else R.color.text_secondary))
         chipPicksAllChannels.setBackgroundResource(if (!picksFavoritesOnly) R.drawable.bg_chip_selected_light else R.drawable.bg_chip_unselected_light)
-        chipPicksAllChannels.setTextColor(getColor(if (!picksFavoritesOnly) R.color.black else R.color.text_secondary))
+        chipPicksAllChannels.setTextColor(getColor(if (!picksFavoritesOnly) R.color.white else R.color.text_secondary))
     }
 
     private fun runCatchUpAiCurationIfNeeded() {
@@ -690,10 +743,10 @@ class HomeActivity : AppCompatActivity() {
         }
 
         if (curation != null && curation.dailyTop5.isNotEmpty()) {
-            val status = NetworkConfig.getLastAiSyncStatus(this).ifBlank {
-                "Curated ${curation.istDate} · ${curation.modelUsed}"
+            val rawStatus = NetworkConfig.getLastAiSyncStatus(context = this).ifBlank {
+                "Curated ${curation.istDate}"
             }
-            tvAiPicksBannerText.text = status
+            tvAiPicksBannerText.text = AppleUi.cleanAiStatusCopy(rawStatus)
             btnAiPicksRefresh.text = if (hasKey) "Refresh" else "Setup"
 
             llTop5List.removeAllViews()
@@ -705,10 +758,10 @@ class HomeActivity : AppCompatActivity() {
             }
             if (!windDown) {
                 val n = activePicks.size
-                tvTodaySubtitle.text = if (n > 0) "$n intentional show${if (n == 1) "" else "s"} · zero endless scroll" else "Today's curated picks have finished"
+                tvTodaySubtitle.text = if (n > 0) "$n intentional show${if (n == 1) "" else "s"} · zero endless scroll" else "All caught up for today"
             }
             if (activePicks.isEmpty()) {
-                llTop5List.addView(buildQuietNote("All of today's curated picks have finished — check back tomorrow or browse Live."))
+                llTop5List.addView(buildQuietNote("Check back tomorrow, or pick something from Live."))
             } else {
                 activePicks.forEach { pick ->
                     llTop5List.addView(
@@ -943,6 +996,7 @@ class HomeActivity : AppCompatActivity() {
         primary: Boolean,
         activeGreen: Boolean = false,
         activeAmber: Boolean = false,
+        activeDanger: Boolean = false,
         onClick: () -> Unit
     ): TextView {
         return TextView(this).apply {
@@ -955,14 +1009,15 @@ class HomeActivity : AppCompatActivity() {
                 primary -> R.color.black
                 activeGreen -> R.color.accent_green
                 activeAmber -> R.color.accent_amber
+                activeDanger -> R.color.accent_live_text_on_dark
                 else -> R.color.text_primary
             }
             setTextColor(getColor(colorRes))
-            minHeight = AppleUi.dp(this@HomeActivity, 36)
-            setPadding(AppleUi.dp(this@HomeActivity, 12), AppleUi.dp(this@HomeActivity, 6), AppleUi.dp(this@HomeActivity, 12), AppleUi.dp(this@HomeActivity, 6))
+            minHeight = AppleUi.dp(this@HomeActivity, 40)
+            setPadding(AppleUi.dp(this@HomeActivity, 14), AppleUi.dp(this@HomeActivity, 8), AppleUi.dp(this@HomeActivity, 14), AppleUi.dp(this@HomeActivity, 8))
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
-                AppleUi.dp(this@HomeActivity, 36)
+                AppleUi.dp(this@HomeActivity, 40)
             ).apply { marginEnd = AppleUi.dp(this@HomeActivity, 8) }
             setOnClickListener {
                 AppleUi.hapticTap(it)
@@ -984,6 +1039,8 @@ class HomeActivity : AppCompatActivity() {
 
             withContext(Dispatchers.Main) {
                 tvLibraryStorageSummary.text = String.format(Locale.US, "%.0f MB used of %.0f GB · auto-cleans watched", usedMb, budgetGb)
+                val capMb = (budgetGb * 1024.0).coerceAtLeast(1.0)
+                pbLibraryStorageBar?.progress = ((usedMb / capMb) * 100.0).toInt().coerceIn(0, 100)
 
                 // 1. Saved Recordings
                 llLibraryRecordings.removeAllViews()
@@ -1070,7 +1127,10 @@ class HomeActivity : AppCompatActivity() {
             setPadding(0, AppleUi.dp(this@HomeActivity, 3), 0, AppleUi.dp(this@HomeActivity, 10))
         }
 
-        val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val actions = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
         actions.addView(makeActionChip("Play", primary = true) {
             val chId = rec.channelId.toIntOrNull() ?: 0
             val intent = Intent(this@HomeActivity, MobilePlayerActivity::class.java).apply {
@@ -1086,7 +1146,10 @@ class HomeActivity : AppCompatActivity() {
                 withContext(Dispatchers.Main) { renderLibraryTab() }
             }
         })
-        actions.addView(makeActionChip("Delete", primary = false) {
+        actions.addView(View(this).apply {
+            layoutParams = LinearLayout.LayoutParams(0, 0, 1f)
+        })
+        actions.addView(makeActionChip("Delete", primary = false, activeDanger = true) {
             pendingDeleteIds.add(rec.id)
             renderLibraryTab()
             AppleUi.showBanner(this@HomeActivity, "Deleted recording", "Undo", 3500L) {
@@ -1101,6 +1164,8 @@ class HomeActivity : AppCompatActivity() {
                     }
                 }
             }, 3800L)
+        }.apply {
+            (layoutParams as? LinearLayout.LayoutParams)?.marginEnd = 0
         })
 
         card.addView(topRow)
@@ -1296,6 +1361,9 @@ class HomeActivity : AppCompatActivity() {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         (rvHomeChannels.layoutManager as? GridLayoutManager)?.spanCount = calculateGridSpanCount()
+        // Prevent red blinking search cursor after rotating to landscape
+        etHomeSearch.clearFocus()
+        findViewById<View>(R.id.llHomeRoot)?.requestFocus()
     }
 
     override fun onResume() {
