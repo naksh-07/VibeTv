@@ -10,6 +10,13 @@
 
 import fallbackChannels from "./fallback_channels.json" with { type: "json" };
 import { JIO_CHANNEL_MAP, PLUTO_CHANNEL_MAP } from "./epg_lineups.js";
+import {
+  DEFAULT_GEMINI_MODEL,
+  readAiHighlightsFromKv,
+  readAiHighlightsMeta,
+  refreshAiHighlights,
+  timingSafeEqualStrings
+} from "./ai_highlights.js";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -68,9 +75,14 @@ export default {
         return await handleCatalogue(request, url, env, ctx);
       }
 
-      // 4c. Daily Top 5 Picks (/v1/epg/highlights) - zero weekly clutter
+      // 4c. Daily Top 5 Picks (/v1/epg/highlights) - Cloudflare Gemini AI + KV + fallbacks
       if (url.pathname === "/v1/epg/highlights") {
         return await handleHighlights(request, url, env, ctx);
+      }
+
+      // 4d. AI Recommendations Health/Status (/v1/epg/highlights/status)
+      if (url.pathname === "/v1/epg/highlights/status") {
+        return await handleHighlightsStatus(env);
       }
 
       // 5. EPG Endpoint (/v1/epg?channel_id=...)
@@ -94,6 +106,18 @@ export default {
         status: 500,
         headers: { ...CORS_HEADERS, "Content-Type": "application/json" }
       });
+    }
+  },
+
+  async scheduled(event, env = {}, ctx = {}) {
+    const task = refreshAiHighlights(env, fallbackChannels, {
+      nowMs: event?.scheduledTime || Date.now(),
+      respectCooldown: false
+    });
+    if (ctx && typeof ctx.waitUntil === "function") {
+      ctx.waitUntil(task);
+    } else {
+      await task;
     }
   }
 };
@@ -679,16 +703,99 @@ export function generateInstantSchedule(channels, now) {
 /**
  * Handle GET /v1/epg/now-next with Cloudflare Edge Caching (15-30 min SWR)
  */
+export async function handleHighlightsStatus(env = {}) {
+  const nowMs = Date.now();
+  const [meta, kvResult] = await Promise.all([
+    readAiHighlightsMeta(env),
+    readAiHighlightsFromKv(env, nowMs)
+  ]);
+
+  return new Response(JSON.stringify({
+    configured: Boolean(env?.GEMINI_API_KEY),
+    kv_bound: Boolean(env?.HIGHLIGHTS_KV),
+    model: env?.GEMINI_MODEL || DEFAULT_GEMINI_MODEL,
+    cached_total_picks: kvResult?.totalCount || 0,
+    cached_upcoming_picks: kvResult?.upcomingCount || 0,
+    source: kvResult?.payload?.source || null,
+    ist_date: kvResult?.payload?.ist_date || null,
+    generated_at: kvResult?.payload?.generated_at || null,
+    last_run: meta || null
+  }), {
+    status: 200,
+    headers: { ...CORS_HEADERS, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+  });
+}
+
 export async function handleHighlights(request, url, env, ctx) {
   const cache = (typeof caches !== "undefined" && caches.default) ? caches.default : null;
   const cacheKey = new Request(url.toString(), request);
+  const nowMs = Date.now();
+  const wantsRefresh = url.searchParams.get("refresh") === "1";
+
+  // Protected manual refresh (requires VIBE_API_KEY secret configured + matching X-Vibe-Key header)
+  if (wantsRefresh) {
+    if (!env?.VIBE_API_KEY) {
+      return new Response(JSON.stringify({ error: "Manual refresh disabled: VIBE_API_KEY not configured" }), {
+        status: 403,
+        headers: { ...CORS_HEADERS, "Content-Type": "application/json; charset=utf-8" }
+      });
+    }
+    const provided = request.headers.get("X-Vibe-Key") || "";
+    const ok = await timingSafeEqualStrings(provided, env.VIBE_API_KEY);
+    if (!ok) {
+      return new Response(JSON.stringify({ error: "Unauthorized refresh request" }), {
+        status: 401,
+        headers: { ...CORS_HEADERS, "Content-Type": "application/json; charset=utf-8" }
+      });
+    }
+    const refreshed = await refreshAiHighlights(env, fallbackChannels, { nowMs, respectCooldown: false });
+    if (refreshed.ok && refreshed.payload) {
+      const res = new Response(JSON.stringify(refreshed.payload), {
+        status: 200,
+        headers: { ...CORS_HEADERS, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+      });
+      return res;
+    }
+    return new Response(JSON.stringify({ error: "Refresh failed", reason: refreshed.reason, meta: refreshed.meta || null }), {
+      status: 502,
+      headers: { ...CORS_HEADERS, "Content-Type": "application/json; charset=utf-8" }
+    });
+  }
+
   if (cache) {
     const cached = await cache.match(cacheKey);
     if (cached) return cached;
   }
 
+  // 1. Primary: Cloudflare KV (Gemini AI curated Daily Top 5)
+  const kvResult = await readAiHighlightsFromKv(env, nowMs);
+  if (kvResult && kvResult.upcomingCount > 0) {
+    if (kvResult.upcomingCount < 3 && env?.GEMINI_API_KEY && ctx && typeof ctx.waitUntil === "function") {
+      ctx.waitUntil(refreshAiHighlights(env, fallbackChannels, { nowMs, respectCooldown: true }));
+    }
+    const res = new Response(JSON.stringify(kvResult.payload), {
+      status: 200,
+      headers: { ...CORS_HEADERS, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300, s-maxage=600" }
+    });
+    if (cache && ctx?.waitUntil) ctx.waitUntil(cache.put(cacheKey, res.clone()));
+    return res;
+  }
+
+  // 2. Cold-start population: if KV empty/expired and GEMINI_API_KEY is configured, refresh once (cooldown-guarded)
+  if (env?.GEMINI_API_KEY && env?.HIGHLIGHTS_KV) {
+    const generated = await refreshAiHighlights(env, fallbackChannels, { nowMs, respectCooldown: true });
+    if (generated.ok && generated.payload?.daily_top_5?.length > 0) {
+      const res = new Response(JSON.stringify(generated.payload), {
+        status: 200,
+        headers: { ...CORS_HEADERS, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300, s-maxage=600" }
+      });
+      if (cache && ctx?.waitUntil) ctx.waitUntil(cache.put(cacheKey, res.clone()));
+      return res;
+    }
+  }
+
+  // 3. Secondary fallback: GitHub dist/epg_highlights.json
   const highlightsUrl = env?.UPSTREAM_HIGHLIGHTS_URL || "https://raw.githubusercontent.com/naksh-07/VibeTv/vibetv-mobile/dist/epg_highlights.json";
-  const nowMs = Date.now();
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 4000);
   try {
@@ -720,6 +827,7 @@ export async function handleHighlights(request, url, env, ctx) {
     clearTimeout(timeoutId);
   }
 
+  // 4. Final guaranteed fallback: deterministic rolling schedule
   const pickIds = [480, 125, 121, 2000, 2515];
   const top5 = pickIds
     .map(id => fallbackChannels.find(c => c.id === id))
@@ -740,7 +848,7 @@ export async function handleHighlights(request, url, env, ctx) {
       };
     });
 
-  return new Response(JSON.stringify({ generated_at: nowMs, timezone: "Asia/Kolkata", daily_top_5: top5 }), {
+  return new Response(JSON.stringify({ generated_at: nowMs, timezone: "Asia/Kolkata", source: "cloudflare-fallback", daily_top_5: top5 }), {
     status: 200,
     headers: { ...CORS_HEADERS, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=180, s-maxage=300" }
   });
