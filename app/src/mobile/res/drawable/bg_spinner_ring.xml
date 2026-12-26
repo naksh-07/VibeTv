@@ -13,6 +13,6 @@
             android:type="sweep"
             android:useLevel="false"
             android:startColor="@color/transparent"
-            android:endColor="@color/spinner_color" />
+            android:endColor="?attr/vibeSpinnerColor" />
     </shape>
 </rotate>

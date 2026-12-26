@@ -26,7 +26,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Nat Geo Wild"
-        android:textColor="@color/text_primary"
+        android:textColor="?attr/vibeTextPrimary"
         android:textSize="@dimen/text_caption"
         android:textStyle="bold" />
 

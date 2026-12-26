@@ -25,7 +25,7 @@
             android:fontFamily="sans-serif-medium"
             android:fontFeatureSettings="tnum"
             android:text="06:00 am – 07:00 am"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/vibeTextSecondary"
             android:textSize="@dimen/text_caption" />
 
         <TextView
@@ -40,7 +40,7 @@
             android:paddingEnd="7dp"
             android:paddingBottom="2dp"
             android:text="60m"
-            android:textColor="@color/text_tertiary"
+            android:textColor="?attr/vibeTextTertiary"
             android:textSize="@dimen/text_micro" />
 
         <TextView
@@ -55,7 +55,7 @@
             android:paddingEnd="7dp"
             android:paddingBottom="2dp"
             android:text="Top 5"
-            android:textColor="@color/accent_amber"
+            android:textColor="?attr/vibeAccentAmber"
             android:textSize="@dimen/text_micro"
             android:visibility="gone" />
 
@@ -85,7 +85,7 @@
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif-medium"
             android:text="UPCOMING"
-            android:textColor="@color/text_tertiary"
+            android:textColor="?attr/vibeTextTertiary"
             android:textSize="@dimen/text_micro" />
     </LinearLayout>
 
@@ -97,7 +97,7 @@
         android:layout_marginTop="6dp"
         android:fontFamily="sans-serif-medium"
         android:text="Show Title"
-        android:textColor="@color/text_primary"
+        android:textColor="?attr/vibeTextPrimary"
         android:textSize="@dimen/text_title" />
 
     <!-- Progress Bar (Visible only when LIVE) -->
@@ -123,7 +123,7 @@
         android:lineSpacingExtra="2dp"
         android:maxLines="2"
         android:text="Description of the show"
-        android:textColor="@color/text_secondary"
+        android:textColor="?attr/vibeTextSecondary"
         android:textSize="@dimen/text_caption" />
 
     <!-- Action Row (>=44dp height, clean monochrome pills, zero emojis) -->
@@ -147,7 +147,7 @@
             android:paddingStart="14dp"
             android:paddingEnd="14dp"
             android:text="Auto-Rec"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/vibeTextSecondary"
             android:textSize="@dimen/text_caption"
             android:visibility="gone" />
 
@@ -163,7 +163,7 @@
             android:paddingStart="14dp"
             android:paddingEnd="14dp"
             android:text="Follow"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/vibeTextSecondary"
             android:textSize="@dimen/text_caption"
             android:visibility="gone" />
     </LinearLayout>

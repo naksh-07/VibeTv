@@ -3,14 +3,14 @@
     <item android:id="@android:id/background">
         <shape android:shape="rectangle">
             <corners android:radius="3dp" />
-            <solid android:color="@color/live_bar_track" />
+            <solid android:color="?attr/vibeLiveBarTrack" />
         </shape>
     </item>
     <item android:id="@android:id/progress">
         <clip>
             <shape android:shape="rectangle">
                 <corners android:radius="3dp" />
-                <solid android:color="@color/accent_live" />
+                <solid android:color="?attr/vibeAccentLive" />
             </shape>
         </clip>
     </item>

@@ -3,7 +3,7 @@
     android:id="@+id/llHomeRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_canvas"
+    android:background="?attr/vibeCanvas"
     android:focusable="true"
     android:focusableInTouchMode="true"
     android:orientation="vertical">
@@ -32,7 +32,7 @@
                 android:fontFamily="sans-serif-medium"
                 android:letterSpacing="0.06"
                 android:text="VIBE"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/vibeTextPrimary"
                 android:textSize="@dimen/text_display" />
 
             <TextView
@@ -41,7 +41,7 @@
                 android:fontFamily="sans-serif-medium"
                 android:letterSpacing="0.06"
                 android:text="TV"
-                android:textColor="@color/text_tertiary"
+                android:textColor="?attr/vibeTextTertiary"
                 android:textSize="@dimen/text_display" />
         </LinearLayout>
 
@@ -60,7 +60,7 @@
             android:contentDescription="24h TV Guide"
             android:padding="11dp"
             android:src="@drawable/ic_calendar_guide"
-            android:tint="@color/text_primary" />
+            android:tint="?attr/vibeTextPrimary" />
 
         <ImageView
             android:id="@+id/ivHomeSync"
@@ -71,7 +71,7 @@
             android:contentDescription="Sync Channels and EPG"
             android:padding="11dp"
             android:src="@drawable/ic_sync"
-            android:tint="@color/text_primary" />
+            android:tint="?attr/vibeTextPrimary" />
 
         <ImageView
             android:id="@+id/ivHomeSettings"
@@ -81,7 +81,7 @@
             android:contentDescription="Settings"
             android:padding="11dp"
             android:src="@drawable/ic_settings"
-            android:tint="@color/text_primary" />
+            android:tint="?attr/vibeTextPrimary" />
     </LinearLayout>
 
     <!-- 2. Pinned Apple-Style 3-Tab Segmented Control (ZERO vertical jump across tabs!) -->
@@ -106,7 +106,7 @@
             android:fontFamily="sans-serif-medium"
             android:gravity="center"
             android:text="Live"
-            android:textColor="@color/tab_active_text"
+            android:textColor="?attr/vibeTabActiveText"
             android:textSize="@dimen/text_body" />
 
         <TextView
@@ -119,7 +119,7 @@
             android:fontFamily="sans-serif-medium"
             android:gravity="center"
             android:text="Today"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/vibeTextSecondary"
             android:textSize="@dimen/text_body" />
 
         <TextView
@@ -132,7 +132,7 @@
             android:fontFamily="sans-serif-medium"
             android:gravity="center"
             android:text="Library"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/vibeTextSecondary"
             android:textSize="@dimen/text_body" />
     </LinearLayout>
 
@@ -155,7 +155,7 @@
             android:layout_height="18dp"
             android:contentDescription="Search"
             android:src="@drawable/ic_search"
-            android:tint="@color/text_tertiary" />
+            android:tint="?attr/vibeTextTertiary" />
 
         <EditText
             android:id="@+id/etHomeSearch"
@@ -169,8 +169,8 @@
             android:paddingStart="10dp"
             android:paddingEnd="8dp"
             android:singleLine="true"
-            android:textColor="@color/text_primary"
-            android:textColorHint="@color/text_muted"
+            android:textColor="?attr/vibeTextPrimary"
+            android:textColorHint="?attr/vibeTextMuted"
             android:textSize="@dimen/text_body" />
 
         <ImageView
@@ -181,7 +181,7 @@
             android:contentDescription="Clear search"
             android:padding="11dp"
             android:src="@drawable/ic_close"
-            android:tint="@color/text_secondary"
+            android:tint="?attr/vibeTextSecondary"
             android:visibility="gone" />
     </LinearLayout>
 
@@ -209,7 +209,7 @@
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:text="Favorites (0)"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/vibeTextSecondary"
             android:textSize="@dimen/text_caption" />
 
         <TextView
@@ -224,7 +224,7 @@
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:text="All (21)"
-            android:textColor="@color/chip_selected_text"
+            android:textColor="?attr/vibeChipSelectedText"
             android:textSize="@dimen/text_caption" />
 
         <View
@@ -237,7 +237,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Star 4–6 channels"
-            android:textColor="@color/text_muted"
+            android:textColor="?attr/vibeTextMuted"
             android:textSize="@dimen/text_micro" />
 
         <TextView
@@ -254,7 +254,7 @@
             android:maxLines="1"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/vibeTextPrimary"
             android:textSize="@dimen/text_micro"
             android:visibility="gone" />
     </LinearLayout>
@@ -287,7 +287,7 @@
                     android:alpha="0.6"
                     android:contentDescription="Empty"
                     android:src="@drawable/ic_star_outline"
-                    android:tint="@color/text_secondary" />
+                    android:tint="?attr/vibeTextSecondary" />
 
                 <TextView
                     android:id="@+id/tvEmptyStateTitle"
@@ -296,7 +296,7 @@
                     android:layout_marginTop="12dp"
                     android:fontFamily="sans-serif-medium"
                     android:text="No favorites pinned"
-                    android:textColor="@color/text_primary"
+                    android:textColor="?attr/vibeTextPrimary"
                     android:textSize="@dimen/text_title" />
 
                 <TextView
@@ -306,7 +306,7 @@
                     android:layout_marginTop="4dp"
                     android:gravity="center"
                     android:text="Star your go-to channels to keep choices calm and focused."
-                    android:textColor="@color/text_secondary"
+                    android:textColor="?attr/vibeTextSecondary"
                     android:textSize="@dimen/text_body" />
 
                 <TextView
@@ -320,7 +320,7 @@
                     android:paddingStart="22dp"
                     android:paddingEnd="22dp"
                     android:text="Browse All Channels"
-                    android:textColor="@color/btn_primary_text"
+                    android:textColor="?attr/vibeBtnPrimaryText"
                     android:textSize="@dimen/text_body"
                     android:visibility="gone" />
             </LinearLayout>
@@ -382,7 +382,7 @@
                                 android:fontFamily="sans-serif-medium"
                                 android:letterSpacing="0.06"
                                 android:text="DON'T SCROLL — JUST WATCH"
-                                android:textColor="@color/text_tertiary"
+                                android:textColor="?attr/vibeTextTertiary"
                                 android:textSize="@dimen/text_micro" />
 
                             <TextView
@@ -394,7 +394,7 @@
                                 android:fontFamily="sans-serif-medium"
                                 android:maxLines="1"
                                 android:text="Play Best Live Show"
-                                android:textColor="@color/text_primary"
+                                android:textColor="?attr/vibeTextPrimary"
                                 android:textSize="@dimen/text_title" />
 
                             <TextView
@@ -405,7 +405,7 @@
                                 android:ellipsize="end"
                                 android:maxLines="1"
                                 android:text="One curated choice, zero decision fatigue."
-                                android:textColor="@color/text_secondary"
+                                android:textColor="?attr/vibeTextSecondary"
                                 android:textSize="@dimen/text_caption" />
                         </LinearLayout>
 
@@ -419,7 +419,7 @@
                             android:paddingStart="16dp"
                             android:paddingEnd="16dp"
                             android:text="Play"
-                            android:textColor="@color/btn_primary_text"
+                            android:textColor="?attr/vibeBtnPrimaryText"
                             android:textSize="@dimen/text_body" />
                     </LinearLayout>
 
@@ -441,7 +441,7 @@
                             android:layout_weight="1"
                             android:fontFeatureSettings="tnum"
                             android:text="Syncing today's picks from Cloudflare..."
-                            android:textColor="@color/text_tertiary"
+                            android:textColor="?attr/vibeTextTertiary"
                             android:textSize="@dimen/text_caption" />
 
                         <TextView
@@ -456,7 +456,7 @@
                             android:paddingStart="12dp"
                             android:paddingEnd="12dp"
                             android:text="Refresh"
-                            android:textColor="@color/text_primary"
+                            android:textColor="?attr/vibeTextPrimary"
                             android:textSize="@dimen/text_caption" />
                     </LinearLayout>
 
@@ -465,7 +465,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
                         android:text="Today's Edition"
-                        android:textColor="@color/text_primary"
+                        android:textColor="?attr/vibeTextPrimary"
                         android:textSize="@dimen/text_headline" />
 
                     <TextView
@@ -475,7 +475,7 @@
                         android:layout_marginTop="2dp"
                         android:layout_marginBottom="12dp"
                         android:text="5 curated shows · intentional &amp; finite"
-                        android:textColor="@color/text_secondary"
+                        android:textColor="?attr/vibeTextSecondary"
                         android:textSize="@dimen/text_caption" />
 
                     <LinearLayout
@@ -499,7 +499,7 @@
                             android:layout_weight="1"
                             android:fontFamily="sans-serif-medium"
                             android:text="From Your Channels"
-                            android:textColor="@color/text_primary"
+                            android:textColor="?attr/vibeTextPrimary"
                             android:textSize="@dimen/text_title" />
 
                         <TextView
@@ -515,7 +515,7 @@
                             android:paddingStart="14dp"
                             android:paddingEnd="14dp"
                             android:text="Favs"
-                            android:textColor="@color/chip_selected_text"
+                            android:textColor="?attr/vibeChipSelectedText"
                             android:textSize="@dimen/text_micro" />
 
                         <TextView
@@ -530,7 +530,7 @@
                             android:paddingStart="14dp"
                             android:paddingEnd="14dp"
                             android:text="All"
-                            android:textColor="@color/text_secondary"
+                            android:textColor="?attr/vibeTextSecondary"
                             android:textSize="@dimen/text_micro" />
                     </LinearLayout>
 
@@ -551,7 +551,7 @@
                         android:fontFamily="sans-serif-medium"
                         android:gravity="center"
                         android:text="Open 24h Schedule"
-                        android:textColor="@color/text_primary"
+                        android:textColor="?attr/vibeTextPrimary"
                         android:textSize="@dimen/text_body" />
 
                     <!-- Intentional Stopping Cue (Anti-Doomscroll Bottom!) -->
@@ -568,14 +568,14 @@
                             android:layout_width="36dp"
                             android:layout_height="1dp"
                             android:layout_marginBottom="10dp"
-                            android:background="@color/border_hairline" />
+                            android:background="?attr/vibeBorderHairline" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:fontFamily="sans-serif-medium"
                             android:text="That's all for today."
-                            android:textColor="@color/text_secondary"
+                            android:textColor="?attr/vibeTextSecondary"
                             android:textSize="@dimen/text_body" />
 
                         <TextView
@@ -583,7 +583,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
                             android:text="No endless scroll. Save something for later or close the app."
-                            android:textColor="@color/text_muted"
+                            android:textColor="?attr/vibeTextMuted"
                             android:textSize="@dimen/text_caption" />
                     </LinearLayout>
                 </LinearLayout>
@@ -634,7 +634,7 @@
                                     android:layout_height="wrap_content"
                                     android:fontFamily="sans-serif-medium"
                                     android:text="Encrypted Vault"
-                                    android:textColor="@color/text_primary"
+                                    android:textColor="?attr/vibeTextPrimary"
                                     android:textSize="@dimen/text_title" />
 
                                 <TextView
@@ -644,7 +644,7 @@
                                     android:layout_marginTop="2dp"
                                     android:fontFeatureSettings="tnum"
                                     android:text="0 MB used of 2 GB · auto-cleans watched"
-                                    android:textColor="@color/text_secondary"
+                                    android:textColor="?attr/vibeTextSecondary"
                                     android:textSize="@dimen/text_caption" />
                             </LinearLayout>
 
@@ -658,7 +658,7 @@
                                 android:paddingStart="16dp"
                                 android:paddingEnd="16dp"
                                 android:text="Clean"
-                                android:textColor="@color/text_primary"
+                                android:textColor="?attr/vibeTextPrimary"
                                 android:textSize="@dimen/text_caption" />
                         </LinearLayout>
 
@@ -680,7 +680,7 @@
                         android:layout_marginBottom="8dp"
                         android:fontFamily="sans-serif-medium"
                         android:text="Saved to Watch Later"
-                        android:textColor="@color/text_primary"
+                        android:textColor="?attr/vibeTextPrimary"
                         android:textSize="@dimen/text_headline" />
 
                     <LinearLayout
@@ -697,7 +697,7 @@
                         android:layout_marginBottom="8dp"
                         android:fontFamily="sans-serif-medium"
                         android:text="Scheduled Auto-Records"
-                        android:textColor="@color/text_primary"
+                        android:textColor="?attr/vibeTextPrimary"
                         android:textSize="@dimen/text_headline" />
 
                     <LinearLayout
@@ -721,7 +721,7 @@
                             android:layout_weight="1"
                             android:fontFamily="sans-serif-medium"
                             android:text="Followed Shows"
-                            android:textColor="@color/text_primary"
+                            android:textColor="?attr/vibeTextPrimary"
                             android:textSize="@dimen/text_headline" />
 
                         <TextView
@@ -734,7 +734,7 @@
                             android:paddingStart="12dp"
                             android:paddingEnd="12dp"
                             android:text="Channels"
-                            android:textColor="@color/text_primary"
+                            android:textColor="?attr/vibeTextPrimary"
                             android:textSize="@dimen/text_caption" />
                     </LinearLayout>
 

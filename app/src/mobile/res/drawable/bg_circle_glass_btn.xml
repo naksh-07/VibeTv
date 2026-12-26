@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="@color/ripple_light">
+    android:color="?attr/vibeRipple">
     <item>
         <layer-list>
             <item>
                 <shape android:shape="oval">
                     <gradient
                         android:angle="270"
-                        android:startColor="@color/circle_btn_top"
-                        android:endColor="@color/circle_btn_bottom" />
-                    <stroke android:width="0.75dp" android:color="@color/circle_btn_border" />
+                        android:startColor="?attr/vibeCircleBtnTop"
+                        android:endColor="?attr/vibeCircleBtnBottom" />
+                    <stroke android:width="0.75dp" android:color="?attr/vibeCircleBtnBorder" />
                 </shape>
             </item>
             <item android:bottom="18dp">
                 <shape android:shape="oval">
                     <gradient
                         android:angle="270"
-                        android:startColor="@color/card_sheen_top"
+                        android:startColor="?attr/vibeCardSheenTop"
                         android:endColor="@color/transparent" />
                 </shape>
             </item>

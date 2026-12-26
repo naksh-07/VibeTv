@@ -39,13 +39,15 @@ class SettingsBottomSheet(
     private val onSettingsDismissed: (() -> Unit)? = null,
     private val onSaveAndSync: () -> Unit,
     private val onClearCache: () -> Unit
-) : BottomSheetDialog(context, R.style.Theme_VibeTv_Mobile_BottomSheet) {
+) : BottomSheetDialog(context, AppleUi.sheetThemeRes(context)) {
+
+    private val uiCtx: Context by lazy { AppleUi.themedOverlayContext(context) }
 
     private var uiScope: CoroutineScope? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val view = LayoutInflater.from(context).inflate(R.layout.dialog_settings_bottom_sheet, null)
+        val view = LayoutInflater.from(uiCtx).inflate(R.layout.dialog_settings_bottom_sheet, null)
         setContentView(view)
         AppleUi.applySheetInsets(view.findViewById(R.id.llSettingsRoot), 24)
 
@@ -78,7 +80,7 @@ class SettingsBottomSheet(
                     textSize = 12.5f
                     gravity = Gravity.CENTER
                     typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
-                    setTextColor(ContextCompat.getColor(context, if (isSel) R.color.chip_selected_text else R.color.text_secondary))
+                    setTextColor(com.naksh.liteiptv.mobile.ui.AppleUi.resolveColor(context, if (isSel) R.attr.vibeChipSelectedText else R.attr.vibeTextSecondary))
                     setBackgroundResource(if (isSel) R.drawable.bg_chip_selected_light else R.drawable.bg_btn_secondary)
                     layoutParams = LinearLayout.LayoutParams(0, (40 * dp).toInt(), 1f).apply {
                         if (idx < options.lastIndex) marginEnd = (6 * dp).toInt()
@@ -97,15 +99,16 @@ class SettingsBottomSheet(
             llAppearance?.removeAllViews()
             val cur = NetworkConfig.getThemeMode(context)
             val dp = context.resources.displayMetrics.density
-            val modes = listOf("system" to "System", "light" to "Light", "dark" to "Dark")
+            val modes = listOf("system" to "System", "light" to "Light", "dark" to "Dark", "amoled" to "AMOLED")
             modes.forEachIndexed { idx, (key, label) ->
                 val isSel = cur == key
-                val chip = TextView(context).apply {
+                val chip = TextView(uiCtx).apply {
                     text = label
-                    textSize = 12.5f
+                    textSize = 11.5f
                     gravity = Gravity.CENTER
+                    isSingleLine = true
                     typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
-                    setTextColor(ContextCompat.getColor(context, if (isSel) R.color.chip_selected_text else R.color.text_secondary))
+                    setTextColor(AppleUi.resolveColor(uiCtx, if (isSel) R.attr.vibeChipSelectedText else R.attr.vibeTextSecondary))
                     setBackgroundResource(if (isSel) R.drawable.bg_chip_selected_light else R.drawable.bg_btn_secondary)
                     layoutParams = LinearLayout.LayoutParams(0, (40 * dp).toInt(), 1f).apply {
                         if (idx < modes.lastIndex) marginEnd = (6 * dp).toInt()
@@ -117,10 +120,14 @@ class SettingsBottomSheet(
                             dismiss()
                             val target = when (key) {
                                 "light" -> androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
-                                "dark" -> androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
+                                "dark", "amoled" -> androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
                                 else -> androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
                             }
+                            val sameNightMode = androidx.appcompat.app.AppCompatDelegate.getDefaultNightMode() == target
                             androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(target)
+                            if (sameNightMode) {
+                                (context as? android.app.Activity)?.recreate()
+                            }
                         }
                     }
                 }
@@ -172,7 +179,7 @@ class SettingsBottomSheet(
                     textSize = 12.5f
                     gravity = Gravity.CENTER
                     typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
-                    setTextColor(ContextCompat.getColor(context, if (isSel) R.color.chip_selected_text else R.color.text_secondary))
+                    setTextColor(com.naksh.liteiptv.mobile.ui.AppleUi.resolveColor(context, if (isSel) R.attr.vibeChipSelectedText else R.attr.vibeTextSecondary))
                     setBackgroundResource(if (isSel) R.drawable.bg_chip_selected_light else R.drawable.bg_btn_secondary)
                     layoutParams = LinearLayout.LayoutParams(0, (40 * dp).toInt(), 1f).apply {
                         if (idx < options.lastIndex) marginEnd = (6 * dp).toInt()
@@ -249,10 +256,14 @@ class SettingsBottomSheet(
                             dismiss()
                             val mode = when (NetworkConfig.getThemeMode(context)) {
                                 "light" -> androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
-                                "dark" -> androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
+                                "dark", "amoled" -> androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
                                 else -> androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
                             }
+                            val sameNightMode = androidx.appcompat.app.AppCompatDelegate.getDefaultNightMode() == mode
                             androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(mode)
+                            if (sameNightMode) {
+                                (context as? android.app.Activity)?.recreate()
+                            }
                         }
                     }
                     is com.naksh.liteiptv.mobile.sync.CloudSyncManager.SyncResult.Failure ->
@@ -264,7 +275,7 @@ class SettingsBottomSheet(
         fun updateExactAlarmButton() {
             val ok = ScheduledRecordStore.canScheduleExactAlarms(context)
             btnExactAlarm.text = if (ok) "Exact Auto-Record Alarms: Enabled" else "Allow Exact Auto-Record Alarms"
-            btnExactAlarm.setTextColor(ContextCompat.getColor(context, if (ok) R.color.accent_green else R.color.text_primary))
+            btnExactAlarm.setTextColor(AppleUi.resolveColor(uiCtx, if (ok) R.attr.vibeAccentGreen else R.attr.vibeTextPrimary))
         }
         updateExactAlarmButton()
         btnExactAlarm.setOnClickListener {

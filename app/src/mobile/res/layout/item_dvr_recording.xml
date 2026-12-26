@@ -22,7 +22,7 @@
             android:fontFamily="sans-serif-medium"
             android:maxLines="1"
             android:text="Show Title"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/vibeTextPrimary"
             android:textSize="@dimen/text_title" />
 
         <TextView
@@ -33,7 +33,7 @@
             android:fontFamily="sans-serif-medium"
             android:fontFeatureSettings="tnum"
             android:text="Watch Later · 7d"
-            android:textColor="@color/accent_amber"
+            android:textColor="?attr/vibeAccentAmber"
             android:textSize="@dimen/text_micro" />
     </LinearLayout>
 
@@ -46,7 +46,7 @@
         android:fontFeatureSettings="tnum"
         android:maxLines="1"
         android:text="Channel · 4:00 PM · 2m 15s · 12.4 MB"
-        android:textColor="@color/text_secondary"
+        android:textColor="?attr/vibeTextSecondary"
         android:textSize="@dimen/text_caption" />
 
     <LinearLayout
@@ -68,7 +68,7 @@
             android:paddingStart="14dp"
             android:paddingEnd="14dp"
             android:text="Delete"
-            android:textColor="@color/accent_live"
+            android:textColor="?attr/vibeAccentLive"
             android:textSize="@dimen/text_body" />
 
         <TextView
@@ -83,7 +83,7 @@
             android:paddingStart="14dp"
             android:paddingEnd="14dp"
             android:text="Keep"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/vibeTextPrimary"
             android:textSize="@dimen/text_body" />
 
         <TextView
@@ -97,7 +97,7 @@
             android:paddingStart="18dp"
             android:paddingEnd="18dp"
             android:text="Play"
-            android:textColor="@color/btn_primary_text"
+            android:textColor="?attr/vibeBtnPrimaryText"
             android:textSize="@dimen/text_body" />
     </LinearLayout>
 

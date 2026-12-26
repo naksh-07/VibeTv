@@ -30,7 +30,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="Live Channels"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/vibeTextPrimary"
             android:textSize="@dimen/text_headline"
             android:textStyle="bold" />
 
@@ -39,7 +39,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="21 Channels"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/vibeTextSecondary"
             android:textSize="@dimen/text_body" />
     </LinearLayout>
 
@@ -62,27 +62,34 @@
             android:layout_height="match_parent"
             android:background="@null"
             android:hint="Search channels or categories..."
-            android:textColorHint="@color/text_tertiary"
-            android:textColor="@color/text_primary"
+            android:textColorHint="?attr/vibeTextTertiary"
+            android:textColor="?attr/vibeTextPrimary"
             android:textSize="@dimen/text_body"
             android:singleLine="true"
             android:imeOptions="actionSearch|flagNoExtractUi" />
     </LinearLayout>
 
-    <!-- Category Chips Horizontal List (smooth fading edge) -->
+    <!-- Category Chips Horizontal List (clean 20dp rail, zero clipped fading edge) -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvCategories"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
+        android:layout_marginBottom="12dp"
         android:clipToPadding="false"
         android:nestedScrollingEnabled="false"
-        android:requiresFadingEdge="horizontal"
-        android:fadingEdgeLength="24dp"
-        android:scrollbars="none"
-        android:layout_marginBottom="8dp" />
+        android:orientation="horizontal"
+        android:overScrollMode="never"
+        android:paddingStart="20dp"
+        android:paddingEnd="12dp"
+        android:scrollbars="none" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="0.5dp"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp"
+        android:layout_marginBottom="6dp"
+        android:background="?attr/vibeBorderSubtle" />
 
     <!-- Channel Vertical List -->
     <androidx.recyclerview.widget.RecyclerView
@@ -90,10 +97,11 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
         android:clipToPadding="false"
-        android:scrollbars="none"
-        android:nestedScrollingEnabled="true" />
+        android:nestedScrollingEnabled="true"
+        android:overScrollMode="never"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:scrollbars="none" />
 
 </LinearLayout>

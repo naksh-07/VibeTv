@@ -32,7 +32,7 @@
             android:layout_weight="1"
             android:fontFamily="sans-serif-medium"
             android:text="Saved Recordings"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/vibeTextPrimary"
             android:textSize="@dimen/text_headline" />
 
         <TextView
@@ -47,7 +47,7 @@
             android:paddingEnd="10dp"
             android:paddingBottom="5dp"
             android:text="0 saved"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/vibeTextSecondary"
             android:textSize="@dimen/text_caption" />
     </LinearLayout>
 
@@ -69,14 +69,14 @@
             android:alpha="0.55"
             android:src="@drawable/ic_vault"
             android:importantForAccessibility="no"
-            android:tint="@color/text_secondary" />
+            android:tint="?attr/vibeTextSecondary" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif-medium"
             android:text="No Saved Recordings"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/vibeTextPrimary"
             android:textSize="@dimen/text_title" />
 
         <TextView
@@ -85,7 +85,7 @@
             android:layout_marginTop="6dp"
             android:gravity="center"
             android:text="Tap Record on any live show or schedule one from Today to watch later."
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/vibeTextSecondary"
             android:textSize="@dimen/text_body" />
     </LinearLayout>
 

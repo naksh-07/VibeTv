@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="@color/ripple_light">
+    android:color="?attr/vibeRipple">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="@color/surface_grouped" />
+            <solid android:color="?attr/vibeSurfaceGrouped" />
             <corners android:radius="@dimen/radius_card" />
             <stroke
                 android:width="0.5dp"
-                android:color="@color/border_hairline_subtle" />
+                android:color="?attr/vibeBorderSubtle" />
         </shape>
     </item>
 </ripple>

@@ -20,8 +20,19 @@ class ChannelBottomSheet(
     context: Context,
     private val allChannels: List<Channel>,
     private val currentChannelId: Int,
+    private val forceDark: Boolean = false,
     private val onChannelSelected: (Channel) -> Unit
-) : BottomSheetDialog(context, R.style.Theme_VibeTv_Mobile_BottomSheet) {
+) : BottomSheetDialog(
+    context,
+    com.naksh.liteiptv.mobile.ui.AppleUi.sheetThemeRes(
+        context,
+        if (forceDark) "dark" else com.naksh.liteiptv.mobile.ui.AppleUi.resolveThemeMode(context)
+    )
+) {
+    private val uiCtx: Context by lazy {
+        val mode = if (forceDark) "dark" else com.naksh.liteiptv.mobile.ui.AppleUi.resolveThemeMode(context)
+        com.naksh.liteiptv.mobile.ui.AppleUi.themedOverlayContext(context, mode)
+    }
 
     private lateinit var etSearch: EditText
     private lateinit var rvCategories: RecyclerView
@@ -36,7 +47,7 @@ class ChannelBottomSheet(
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val view = LayoutInflater.from(context).inflate(R.layout.dialog_channel_bottom_sheet, null)
+        val view = LayoutInflater.from(uiCtx).inflate(R.layout.dialog_channel_bottom_sheet, null)
         setContentView(view)
         com.naksh.liteiptv.mobile.ui.AppleUi.applySheetInsets(view, 16)
 
@@ -57,6 +68,7 @@ class ChannelBottomSheet(
         rvCategories.layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
         rvCategories.adapter = categoryAdapter
         rvCategories.isNestedScrollingEnabled = false
+        rvCategories.post { rvCategories.scrollToPosition(0) }
 
         // Setup Channels
         channelAdapter = MobileChannelAdapter(allChannels, currentChannelId) { channel ->

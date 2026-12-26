@@ -450,10 +450,10 @@ class HomeActivity : AppCompatActivity() {
             if (selected) {
                 tv.setBackgroundResource(R.drawable.bg_tab_active)
                 tv.backgroundTintList = null
-                tv.setTextColor(getColor(R.color.tab_active_text))
+                tv.setTextColor(com.naksh.liteiptv.mobile.ui.AppleUi.resolveColor(this@HomeActivity, R.attr.vibeTabActiveText))
             } else {
                 tv.background = null
-                tv.setTextColor(getColor(R.color.text_secondary))
+                tv.setTextColor(com.naksh.liteiptv.mobile.ui.AppleUi.resolveColor(this@HomeActivity, R.attr.vibeTextSecondary))
             }
         }
 
@@ -646,9 +646,9 @@ class HomeActivity : AppCompatActivity() {
         chipFilterAll.text = "All (${allChannels.size})"
         val favActive = activeFilter == "favorites"
         chipFilterFavorites.setBackgroundResource(if (favActive) R.drawable.bg_chip_selected_light else R.drawable.bg_chip_unselected_light)
-        chipFilterFavorites.setTextColor(getColor(if (favActive) R.color.chip_selected_text else R.color.text_secondary))
+        chipFilterFavorites.setTextColor(com.naksh.liteiptv.mobile.ui.AppleUi.resolveColor(this@HomeActivity, if (favActive) R.attr.vibeChipSelectedText else R.attr.vibeTextSecondary))
         chipFilterAll.setBackgroundResource(if (!favActive) R.drawable.bg_chip_selected_light else R.drawable.bg_chip_unselected_light)
-        chipFilterAll.setTextColor(getColor(if (!favActive) R.color.chip_selected_text else R.color.text_secondary))
+        chipFilterAll.setTextColor(com.naksh.liteiptv.mobile.ui.AppleUi.resolveColor(this@HomeActivity, if (!favActive) R.attr.vibeChipSelectedText else R.attr.vibeTextSecondary))
 
         val lastId = getSharedPreferences("vibetv_mobile_prefs", MODE_PRIVATE).getInt("last_channel_id", -1)
         val lastCh = if (lastId > 0) allChannels.find { it.id == lastId } else null
@@ -674,9 +674,9 @@ class HomeActivity : AppCompatActivity() {
 
     private fun updatePicksFilterChips() {
         chipPicksFavOnly.setBackgroundResource(if (picksFavoritesOnly) R.drawable.bg_chip_selected_light else R.drawable.bg_chip_unselected_light)
-        chipPicksFavOnly.setTextColor(getColor(if (picksFavoritesOnly) R.color.chip_selected_text else R.color.text_secondary))
+        chipPicksFavOnly.setTextColor(com.naksh.liteiptv.mobile.ui.AppleUi.resolveColor(this@HomeActivity, if (picksFavoritesOnly) R.attr.vibeChipSelectedText else R.attr.vibeTextSecondary))
         chipPicksAllChannels.setBackgroundResource(if (!picksFavoritesOnly) R.drawable.bg_chip_selected_light else R.drawable.bg_chip_unselected_light)
-        chipPicksAllChannels.setTextColor(getColor(if (!picksFavoritesOnly) R.color.chip_selected_text else R.color.text_secondary))
+        chipPicksAllChannels.setTextColor(com.naksh.liteiptv.mobile.ui.AppleUi.resolveColor(this@HomeActivity, if (!picksFavoritesOnly) R.attr.vibeChipSelectedText else R.attr.vibeTextSecondary))
     }
 
     private fun isCloudflareCurationFresh(curation: com.naksh.liteiptv.mobile.ai.DailyAiCuration?): Boolean {
@@ -912,7 +912,7 @@ class HomeActivity : AppCompatActivity() {
         val chTv = TextView(this).apply {
             text = "  ·  $channelName"
             textSize = 11.5f
-            setTextColor(getColor(R.color.text_secondary))
+            setTextColor(com.naksh.liteiptv.mobile.ui.AppleUi.resolveColor(this@HomeActivity, R.attr.vibeTextSecondary))
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             maxLines = 1
             ellipsize = android.text.TextUtils.TruncateAt.END
@@ -920,7 +920,7 @@ class HomeActivity : AppCompatActivity() {
         val skipTv = TextView(this).apply {
             text = "Skip"
             textSize = 11f
-            setTextColor(getColor(R.color.text_muted))
+            setTextColor(com.naksh.liteiptv.mobile.ui.AppleUi.resolveColor(this@HomeActivity, R.attr.vibeTextMuted))
             setPadding(AppleUi.dp(this@HomeActivity, 10), AppleUi.dp(this@HomeActivity, 4), AppleUi.dp(this@HomeActivity, 2), AppleUi.dp(this@HomeActivity, 4))
             setOnClickListener {
                 AppleUi.hapticTap(it)
@@ -937,13 +937,13 @@ class HomeActivity : AppCompatActivity() {
             text = title
             textSize = 15.5f
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-            setTextColor(getColor(R.color.text_primary))
+            setTextColor(com.naksh.liteiptv.mobile.ui.AppleUi.resolveColor(this@HomeActivity, R.attr.vibeTextPrimary))
             setPadding(0, AppleUi.dp(this@HomeActivity, 4), 0, AppleUi.dp(this@HomeActivity, 2))
         }
         val reasonTv = TextView(this).apply {
             text = reason
             textSize = 12.5f
-            setTextColor(getColor(R.color.text_secondary))
+            setTextColor(com.naksh.liteiptv.mobile.ui.AppleUi.resolveColor(this@HomeActivity, R.attr.vibeTextSecondary))
         }
 
         // Intentional action buttons row
@@ -1039,14 +1039,14 @@ class HomeActivity : AppCompatActivity() {
             gravity = Gravity.CENTER
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             setBackgroundResource(if (primary) R.drawable.bg_btn_primary else R.drawable.bg_btn_secondary)
-            val colorRes = when {
-                primary -> R.color.btn_primary_text
-                activeGreen -> R.color.accent_green
-                activeAmber -> R.color.accent_amber
-                activeDanger -> R.color.accent_live_text_on_dark
-                else -> R.color.text_primary
+            val colorAttr = when {
+                primary -> R.attr.vibeBtnPrimaryText
+                activeGreen -> R.attr.vibeAccentGreen
+                activeAmber -> R.attr.vibeAccentAmber
+                activeDanger -> R.attr.vibeAccentLiveText
+                else -> R.attr.vibeTextPrimary
             }
-            setTextColor(getColor(colorRes))
+            setTextColor(AppleUi.resolveColor(this@HomeActivity, colorAttr))
             minHeight = AppleUi.dp(this@HomeActivity, 40)
             setPadding(AppleUi.dp(this@HomeActivity, 14), AppleUi.dp(this@HomeActivity, 8), AppleUi.dp(this@HomeActivity, 14), AppleUi.dp(this@HomeActivity, 8))
             layoutParams = LinearLayout.LayoutParams(
@@ -1127,7 +1127,7 @@ class HomeActivity : AppCompatActivity() {
             text = rec.showTitle?.takeIf { it.isNotBlank() } ?: rec.channelName
             textSize = 15f
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-            setTextColor(getColor(R.color.text_primary))
+            setTextColor(com.naksh.liteiptv.mobile.ui.AppleUi.resolveColor(this@HomeActivity, R.attr.vibeTextPrimary))
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
         }
@@ -1157,7 +1157,7 @@ class HomeActivity : AppCompatActivity() {
             text = metaParts.joinToString(" · ")
             textSize = 12f
             fontFeatureSettings = "tnum"
-            setTextColor(getColor(R.color.text_secondary))
+            setTextColor(com.naksh.liteiptv.mobile.ui.AppleUi.resolveColor(this@HomeActivity, R.attr.vibeTextSecondary))
             setPadding(0, AppleUi.dp(this@HomeActivity, 3), 0, AppleUi.dp(this@HomeActivity, 10))
         }
 
@@ -1228,7 +1228,7 @@ class HomeActivity : AppCompatActivity() {
             text = item.showTitle
             textSize = 14.5f
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-            setTextColor(getColor(R.color.text_primary))
+            setTextColor(com.naksh.liteiptv.mobile.ui.AppleUi.resolveColor(this@HomeActivity, R.attr.vibeTextPrimary))
             maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
         })
         val statusPrefix = if (item.status == ScheduledRecording.STATUS_RECORDING) "RECORDING · " else ""
@@ -1236,7 +1236,7 @@ class HomeActivity : AppCompatActivity() {
             text = "$statusPrefix${item.channelName} · ${formatIst(item.startEpoch)}"
             textSize = 12f
             fontFeatureSettings = "tnum"
-            setTextColor(getColor(if (item.status == ScheduledRecording.STATUS_RECORDING) R.color.accent_live else R.color.text_secondary))
+            setTextColor(AppleUi.resolveColor(this@HomeActivity, if (item.status == ScheduledRecording.STATUS_RECORDING) R.attr.vibeAccentLive else R.attr.vibeTextSecondary))
         })
         card.addView(col)
         card.addView(makeActionChip("Cancel", primary = false) {
@@ -1266,7 +1266,7 @@ class HomeActivity : AppCompatActivity() {
             text = showKey.split(" ").joinToString(" ") { w -> w.replaceFirstChar { it.uppercase() } }
             textSize = 14.5f
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-            setTextColor(getColor(R.color.text_primary))
+            setTextColor(com.naksh.liteiptv.mobile.ui.AppleUi.resolveColor(this@HomeActivity, R.attr.vibeTextPrimary))
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
         }
@@ -1301,7 +1301,7 @@ class HomeActivity : AppCompatActivity() {
         return TextView(this).apply {
             this.text = text
             textSize = 12.5f
-            setTextColor(getColor(R.color.text_tertiary))
+            setTextColor(com.naksh.liteiptv.mobile.ui.AppleUi.resolveColor(this@HomeActivity, R.attr.vibeTextTertiary))
             setPadding(AppleUi.dp(this@HomeActivity, 4), AppleUi.dp(this@HomeActivity, 6), AppleUi.dp(this@HomeActivity, 4), AppleUi.dp(this@HomeActivity, 10))
         }
     }
@@ -1365,12 +1365,23 @@ class HomeActivity : AppCompatActivity() {
     }
 
     private fun applySavedAppearance() {
-        val mode = when (NetworkConfig.getThemeMode(this)) {
+        val raw = NetworkConfig.getThemeMode(this)
+        val nightMode = when (raw) {
             "light" -> androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
-            "dark" -> androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
+            "dark", "amoled" -> androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
             else -> androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
         }
-        androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(mode)
+        androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(nightMode)
+        if (raw == "amoled") {
+            setTheme(R.style.Theme_VibeTv_Mobile_Amoled)
+        } else {
+            setTheme(R.style.Theme_VibeTv_Mobile_Light)
+        }
+        val isDark = AppleUi.isDarkTheme(this)
+        androidx.core.view.WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = !isDark
+            isAppearanceLightNavigationBars = !isDark
+        }
     }
 
     private fun openPlayer(channelId: Int) {

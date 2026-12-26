@@ -106,12 +106,63 @@ object AppleUi {
         view?.performHapticFeedback(flag)
     }
 
+    /** Resolves a semantic ?attr/vibe* color attribute from the given themed Context. */
+    fun resolveColor(context: Context, @androidx.annotation.AttrRes attrRes: Int): Int {
+        val tv = TypedValue()
+        context.theme.resolveAttribute(attrRes, tv, true)
+        return if (tv.resourceId != 0) ContextCompat.getColor(context, tv.resourceId) else tv.data
+    }
+
+    /** Resolves user's effective concrete theme: "light", "dark" (Obsidian), or "amoled" (#000000). */
+    fun resolveThemeMode(context: Context): String {
+        return when (com.naksh.liteiptv.data.NetworkConfig.getThemeMode(context)) {
+            "light" -> "light"
+            "dark" -> "dark"
+            "amoled" -> "amoled"
+            else -> {
+                val sysNight = (context.applicationContext.resources.configuration.uiMode and
+                    Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+                if (sysNight) "dark" else "light"
+            }
+        }
+    }
+
+    fun isDarkTheme(context: Context): Boolean = resolveThemeMode(context) != "light"
+
+    fun sheetThemeRes(context: Context, mode: String = resolveThemeMode(context)): Int {
+        return when (mode) {
+            "amoled" -> R.style.Theme_VibeTv_Mobile_BottomSheet_Amoled
+            "dark" -> R.style.Theme_VibeTv_Mobile_BottomSheet_Dark
+            else -> R.style.Theme_VibeTv_Mobile_BottomSheet_Light
+        }
+    }
+
     /**
-     * Creates a sleek modal BottomSheetDialog with frosted glass blur-behind (API 31+),
-     * expanded state, and landscape max-width constraint.
+     * Wraps an Activity Context with the exact target theme ("light" | "dark" | "amoled") so all
+     * inflated XMLs, semantic attrs, drawables, and RecyclerView adapters resolve cleanly without leaks.
+     * Note: Always pass the raw Activity context to Dialog constructors for the window token;
+     * use this context solely for LayoutInflater / view inflation.
      */
-    fun createSheet(context: Context): BottomSheetDialog {
-        val dialog = BottomSheetDialog(context, R.style.Theme_VibeTv_Mobile_BottomSheet)
+    fun themedOverlayContext(base: Context, mode: String = resolveThemeMode(base)): Context {
+        val isDark = mode != "light"
+        val cfg = Configuration(base.resources.configuration)
+        cfg.uiMode = (cfg.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or
+            if (isDark) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
+        val styleRes = sheetThemeRes(base, mode)
+        return android.view.ContextThemeWrapper(base, styleRes).apply {
+            applyOverrideConfiguration(cfg)
+        }
+    }
+
+    fun darkOverlayContext(base: Context): Context = themedOverlayContext(base, "dark")
+
+    /**
+     * Creates a sleek modal BottomSheetDialog using the user's active theme (Light / Dark / AMOLED).
+     */
+    fun createSheet(context: Context, forceDark: Boolean = false): BottomSheetDialog {
+        val mode = if (forceDark) "dark" else resolveThemeMode(context)
+        val styleRes = sheetThemeRes(context, mode)
+        val dialog = BottomSheetDialog(context, styleRes)
         dialog.setOnShowListener { d ->
             (d as? BottomSheetDialog)?.let { configureSheet(it, null) }
         }
@@ -130,8 +181,8 @@ object AppleUi {
     ) {
         val ctx = dialog.context
         val realBlur = supportsRealBlur(ctx)
-        val isNight = (ctx.resources.configuration.uiMode and
-            Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        val isNight = isDarkTheme(ctx)
+        val isAmoled = resolveThemeMode(ctx) == "amoled"
 
         dialog.window?.let { win ->
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && realBlur) {
@@ -141,10 +192,15 @@ object AppleUi {
                     lp.blurBehindRadius = dp(ctx, 26)
                     win.attributes = lp
                     win.setBackgroundBlurRadius(dp(ctx, 22))
-                    win.setDimAmount(if (isNight) 0.45f else 0.24f)
+                    win.setDimAmount(if (isAmoled) 0.76f else if (isNight) 0.62f else 0.28f)
                 } catch (_: Exception) {}
             } else {
-                win.setDimAmount(if (isNight) 0.58f else 0.34f)
+                win.setDimAmount(if (isAmoled) 0.80f else if (isNight) 0.72f else 0.36f)
+            }
+            win.navigationBarColor = resolveColor(ctx, R.attr.vibeSheetBg)
+            androidx.core.view.WindowInsetsControllerCompat(win, win.decorView).apply {
+                isAppearanceLightStatusBars = !isNight
+                isAppearanceLightNavigationBars = !isNight
             }
         }
 
@@ -158,12 +214,20 @@ object AppleUi {
         val land = isLandscape(ctx)
 
         if (ctx.resources.configuration.screenWidthDp >= 600 || land) {
-            behavior.maxWidth = dp(ctx, 640)
+            behavior.maxWidth = dp(ctx, 680)
+            (sheet.layoutParams as? androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams)?.let { lp ->
+                lp.gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+                sheet.layoutParams = lp
+            } ?: (sheet.layoutParams as? FrameLayout.LayoutParams)?.let { lp ->
+                lp.gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+                sheet.layoutParams = lp
+            }
         }
 
         val ratio = if (land) landscapeHeightRatio else portraitHeightRatio
         if (ratio != null) {
-            val targetH = (ctx.resources.displayMetrics.heightPixels * ratio).toInt()
+            val cappedRatio = if (land) ratio.coerceAtMost(0.90f) else ratio
+            val targetH = (ctx.resources.displayMetrics.heightPixels * cappedRatio).toInt()
             sheet.layoutParams.height = targetH
             behavior.peekHeight = targetH
         } else {
@@ -332,7 +396,7 @@ object AppleUi {
 
             val tvMsg = TextView(ctx).apply {
                 text = message
-                setTextColor(ContextCompat.getColor(ctx, R.color.banner_text))
+                setTextColor(resolveColor(ctx, R.attr.vibeBannerText))
                 textSize = 13f
                 typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
                 maxLines = 2
@@ -344,7 +408,7 @@ object AppleUi {
             if (!actionLabel.isNullOrBlank() && onAction != null) {
                 val tvAction = TextView(ctx).apply {
                     text = actionLabel
-                    setTextColor(ContextCompat.getColor(ctx, R.color.banner_action_text))
+                    setTextColor(resolveColor(ctx, R.attr.vibeBannerActionText))
                     textSize = 12f
                     typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
                     background = ContextCompat.getDrawable(ctx, R.drawable.bg_btn_primary)

@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="@color/ripple_light">
+    android:color="?attr/vibeRipple">
     <item>
         <layer-list>
             <item>
                 <shape android:shape="rectangle">
-                    <solid android:color="@color/chip_selected_bg" />
+                    <solid android:color="?attr/vibeChipSelectedBg" />
                     <corners android:radius="100dp" />
-                    <stroke android:width="1dp" android:color="@color/border_chip_selected" />
+                    <stroke android:width="1dp" android:color="?attr/vibeBorderChipSelected" />
                 </shape>
             </item>
             <item android:bottom="14dp">
                 <shape android:shape="rectangle">
                     <gradient
                         android:angle="270"
-                        android:startColor="@color/chip_selected_sheen"
+                        android:startColor="?attr/vibeChipSelectedSheen"
                         android:endColor="@color/transparent" />
                     <corners android:radius="100dp" />
                 </shape>

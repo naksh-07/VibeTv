@@ -39,8 +39,19 @@ class EpgCatalogueBottomSheet(
     private val allChannels: List<Channel>,
     private var selectedChannelId: Int,
     private val epgRepository: EpgRepository,
+    private val forceDark: Boolean = false,
     private val onChannelTuneRequested: ((Channel) -> Unit)? = null
-) : BottomSheetDialog(context, R.style.Theme_VibeTv_Mobile_BottomSheet) {
+) : BottomSheetDialog(
+    context,
+    com.naksh.liteiptv.mobile.ui.AppleUi.sheetThemeRes(
+        context,
+        if (forceDark) "dark" else com.naksh.liteiptv.mobile.ui.AppleUi.resolveThemeMode(context)
+    )
+) {
+    private val uiCtx: Context by lazy {
+        val mode = if (forceDark) "dark" else com.naksh.liteiptv.mobile.ui.AppleUi.resolveThemeMode(context)
+        com.naksh.liteiptv.mobile.ui.AppleUi.themedOverlayContext(context, mode)
+    }
 
     private lateinit var tvSubtitle: TextView
     private lateinit var btnClose: ImageButton
@@ -66,7 +77,7 @@ class EpgCatalogueBottomSheet(
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val view = LayoutInflater.from(context).inflate(R.layout.dialog_epg_catalogue, null)
+        val view = LayoutInflater.from(uiCtx).inflate(R.layout.dialog_epg_catalogue, null)
         setContentView(view)
 
         tvSubtitle = view.findViewById(R.id.tvCatalogueSubtitle)
@@ -189,7 +200,8 @@ class EpgCatalogueBottomSheet(
         val layoutManager = LinearLayoutManager(context)
         rvShows.layoutManager = layoutManager
         rvShows.adapter = catalogueAdapter
-        rvShows.clipToPadding = false
+        rvShows.clipToPadding = true
+        rvShows.setPadding(0, com.naksh.liteiptv.mobile.ui.AppleUi.dp(context, 4), 0, com.naksh.liteiptv.mobile.ui.AppleUi.dp(context, 12))
 
         val root = findViewById<View>(R.id.tvCatalogueSubtitle)?.parent?.parent?.parent as? View
         com.naksh.liteiptv.mobile.ui.AppleUi.applySheetInsets(root ?: rvShows, 12)
@@ -228,7 +240,7 @@ class EpgCatalogueBottomSheet(
                     rvShows.post {
                         (rvShows.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(
                             liveIndex,
-                            com.naksh.liteiptv.mobile.ui.AppleUi.dp(context, 8)
+                            0
                         )
                     }
                 }
@@ -291,12 +303,12 @@ class EpgCatalogueBottomSheet(
 
             if (isSelected) {
                 holder.root.setBackgroundResource(R.drawable.bg_chip_selected_light)
-                holder.tvName.setTextColor(androidx.core.content.ContextCompat.getColor(holder.itemView.context, R.color.chip_selected_text))
+                holder.tvName.setTextColor(com.naksh.liteiptv.mobile.ui.AppleUi.resolveColor(holder.itemView.context, R.attr.vibeChipSelectedText))
                 holder.ivLogo.background = null
                 holder.ivLogo.setPadding(0, 0, 0, 0)
             } else {
                 holder.root.setBackgroundResource(R.drawable.bg_chip_unselected_light)
-                holder.tvName.setTextColor(androidx.core.content.ContextCompat.getColor(holder.itemView.context, R.color.text_secondary))
+                holder.tvName.setTextColor(com.naksh.liteiptv.mobile.ui.AppleUi.resolveColor(holder.itemView.context, R.attr.vibeTextSecondary))
                 holder.ivLogo.background = null
                 holder.ivLogo.setPadding(0, 0, 0, 0)
             }

@@ -218,7 +218,7 @@ object NetworkConfig {
 
     fun setThemeMode(context: Context, mode: String) {
         val safe = when (mode) {
-            "light", "dark", "system" -> mode
+            "light", "dark", "amoled", "system" -> mode
             else -> "system"
         }
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)

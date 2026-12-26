@@ -19,7 +19,7 @@
     <color name="border_hairline_subtle">#12FFFFFF</color>
     <color name="border_specular_top">#2EFFFFFF</color>
     <color name="border_specular_side">#12FFFFFF</color>
-    <color name="border_chip_selected">#4DFFFFFF</color>
+    <color name="border_chip_selected">#00FFFFFF</color>
     <color name="ripple_light">#1FFFFFFF</color>
     <color name="ripple_dark">#29000000</color>
 
@@ -30,9 +30,9 @@
     <color name="tab_active_bg">#FFFFFF</color>
     <color name="tab_active_border">#00FFFFFF</color>
     <color name="tab_active_text">#000000</color>
-    <color name="chip_selected_bg">#2E2E35</color>
-    <color name="chip_selected_text">#FFFFFF</color>
-    <color name="chip_selected_sheen">#14FFFFFF</color>
+    <color name="chip_selected_bg">#ECECF0</color>
+    <color name="chip_selected_text">#0B0B0D</color>
+    <color name="chip_selected_sheen">#1FFFFFFF</color>
 
     <!-- Glass, Sheet, Input & Sheen Tokens -->
     <color name="sheet_bg">#141418</color>

@@ -23,13 +23,13 @@
         android:layout_marginBottom="12dp"
         android:fontFamily="sans-serif-medium"
         android:text="Settings"
-        android:textColor="@color/text_primary"
+        android:textColor="?attr/vibeTextPrimary"
         android:textSize="@dimen/text_display" />
 
     <View
         android:layout_width="match_parent"
         android:layout_height="0.5dp"
-        android:background="@color/border_hairline_subtle" />
+        android:background="?attr/vibeBorderSubtle" />
 
     <androidx.core.widget.NestedScrollView
         android:id="@+id/nsvSettingsSheetRoot"
@@ -60,7 +60,7 @@
             android:fontFamily="sans-serif-medium"
             android:letterSpacing="0.06"
             android:text="APPEARANCE"
-            android:textColor="@color/text_tertiary"
+            android:textColor="?attr/vibeTextTertiary"
             android:textSize="@dimen/text_micro" />
 
         <LinearLayout
@@ -76,7 +76,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
                 android:text="Theme"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/vibeTextPrimary"
                 android:textSize="@dimen/text_body" />
 
             <TextView
@@ -84,7 +84,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="Video player always stays dark for cinema contrast."
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/vibeTextSecondary"
                 android:textSize="@dimen/text_caption" />
 
             <LinearLayout
@@ -104,7 +104,7 @@
             android:fontFamily="sans-serif-medium"
             android:letterSpacing="0.06"
             android:text="MINDFUL VIEWING"
-            android:textColor="@color/text_tertiary"
+            android:textColor="?attr/vibeTextTertiary"
             android:textSize="@dimen/text_micro" />
 
         <LinearLayout
@@ -120,7 +120,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
                 android:text="Free-time session reminder"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/vibeTextPrimary"
                 android:textSize="@dimen/text_body" />
 
             <TextView
@@ -128,7 +128,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="Gentle pause cue so watching stays intentional."
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/vibeTextSecondary"
                 android:textSize="@dimen/text_caption" />
 
             <LinearLayout
@@ -143,14 +143,14 @@
                 android:layout_height="0.5dp"
                 android:layout_marginTop="14dp"
                 android:layout_marginBottom="14dp"
-                android:background="@color/border_hairline_subtle" />
+                android:background="?attr/vibeBorderSubtle" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
                 android:text="Evening wind-down cue"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/vibeTextPrimary"
                 android:textSize="@dimen/text_body" />
 
             <LinearLayout
@@ -165,14 +165,14 @@
                 android:layout_height="0.5dp"
                 android:layout_marginTop="14dp"
                 android:layout_marginBottom="14dp"
-                android:background="@color/border_hairline_subtle" />
+                android:background="?attr/vibeBorderSubtle" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
                 android:text="Sound comfort (DSP)"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/vibeTextPrimary"
                 android:textSize="@dimen/text_body" />
 
             <TextView
@@ -180,7 +180,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="Enhance Dialogue lifts voices; Night Level tames loud peaks."
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/vibeTextSecondary"
                 android:textSize="@dimen/text_caption" />
 
             <LinearLayout
@@ -200,7 +200,7 @@
             android:fontFamily="sans-serif-medium"
             android:letterSpacing="0.06"
             android:text="DVR &amp; AUTO-MANAGE"
-            android:textColor="@color/text_tertiary"
+            android:textColor="?attr/vibeTextTertiary"
             android:textSize="@dimen/text_micro" />
 
         <LinearLayout
@@ -216,7 +216,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
                 android:text="Recording storage limit"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/vibeTextPrimary"
                 android:textSize="@dimen/text_body" />
 
             <TextView
@@ -224,7 +224,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="Oldest watched items auto-clean beyond this cap."
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/vibeTextSecondary"
                 android:textSize="@dimen/text_caption" />
 
             <LinearLayout
@@ -239,7 +239,7 @@
                 android:layout_height="0.5dp"
                 android:layout_marginTop="14dp"
                 android:layout_marginBottom="10dp"
-                android:background="@color/border_hairline_subtle" />
+                android:background="?attr/vibeBorderSubtle" />
 
             <TextView
                 android:id="@+id/btnExactAlarmReliability"
@@ -249,7 +249,7 @@
                 android:fontFamily="sans-serif-medium"
                 android:gravity="center"
                 android:text="Allow Exact Auto-Record Alarms"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/vibeTextPrimary"
                 android:textSize="@dimen/text_body" />
 
             <TextView
@@ -261,7 +261,7 @@
                 android:fontFamily="sans-serif-medium"
                 android:gravity="center"
                 android:text="Background Recording Battery Setting"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/vibeTextSecondary"
                 android:textSize="@dimen/text_body" />
         </LinearLayout>
 
@@ -274,7 +274,7 @@
             android:fontFamily="sans-serif-medium"
             android:letterSpacing="0.06"
             android:text="ALERTS &amp; NOTIFICATIONS"
-            android:textColor="@color/text_tertiary"
+            android:textColor="?attr/vibeTextTertiary"
             android:textSize="@dimen/text_micro" />
 
         <LinearLayout
@@ -302,7 +302,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
                         android:text="5-min alerts for Top Picks"
-                        android:textColor="@color/text_primary"
+                        android:textColor="?attr/vibeTextPrimary"
                         android:textSize="@dimen/text_body" />
 
                     <TextView
@@ -310,7 +310,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="Daily picks sync automatically from Cloudflare."
-                        android:textColor="@color/text_secondary"
+                        android:textColor="?attr/vibeTextSecondary"
                         android:textSize="@dimen/text_caption" />
                 </LinearLayout>
 
@@ -331,7 +331,7 @@
                 android:fontFamily="sans-serif-medium"
                 android:text="Manage Followed Shows &amp; Alerts"
                 android:textAllCaps="false"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/vibeTextPrimary"
                 android:textSize="@dimen/text_body"
                 app:backgroundTint="@null" />
         </LinearLayout>
@@ -345,7 +345,7 @@
             android:fontFamily="sans-serif-medium"
             android:letterSpacing="0.06"
             android:text="PERSONAL SYNC (PHONE &lt;-&gt; PC)"
-            android:textColor="@color/text_tertiary"
+            android:textColor="?attr/vibeTextTertiary"
             android:textSize="@dimen/text_micro" />
 
         <LinearLayout
@@ -360,7 +360,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Syncs Favorites, Follows &amp; prefs via Cloudflare KV. Zero login, zero video routing."
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/vibeTextSecondary"
                 android:textSize="@dimen/text_caption" />
 
             <LinearLayout
@@ -386,8 +386,8 @@
                     android:paddingStart="12dp"
                     android:paddingEnd="12dp"
                     android:singleLine="true"
-                    android:textColor="@color/text_primary"
-                    android:textColorHint="@color/text_muted"
+                    android:textColor="?attr/vibeTextPrimary"
+                    android:textColorHint="?attr/vibeTextMuted"
                     android:textSize="@dimen/text_body" />
 
                 <Button
@@ -401,7 +401,7 @@
                     android:paddingEnd="14dp"
                     android:text="New"
                     android:textAllCaps="false"
-                    android:textColor="@color/text_primary"
+                    android:textColor="?attr/vibeTextPrimary"
                     android:textSize="@dimen/text_caption"
                     app:backgroundTint="@null" />
             </LinearLayout>
@@ -422,7 +422,7 @@
                     android:fontFamily="sans-serif-medium"
                     android:text="Push to Cloud"
                     android:textAllCaps="false"
-                    android:textColor="@color/text_primary"
+                    android:textColor="?attr/vibeTextPrimary"
                     android:textSize="@dimen/text_caption"
                     app:backgroundTint="@null" />
 
@@ -435,7 +435,7 @@
                     android:fontFamily="sans-serif-medium"
                     android:text="Pull from Cloud"
                     android:textAllCaps="false"
-                    android:textColor="@color/text_primary"
+                    android:textColor="?attr/vibeTextPrimary"
                     android:textSize="@dimen/text_caption"
                     app:backgroundTint="@null" />
             </LinearLayout>
@@ -450,7 +450,7 @@
             android:fontFamily="sans-serif-medium"
             android:letterSpacing="0.06"
             android:text="NETWORK &amp; SOURCES"
-            android:textColor="@color/text_tertiary"
+            android:textColor="?attr/vibeTextTertiary"
             android:textSize="@dimen/text_micro" />
 
         <LinearLayout
@@ -466,7 +466,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
                 android:text="Mobile data saver"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/vibeTextPrimary"
                 android:textSize="@dimen/text_body" />
 
             <TextView
@@ -474,7 +474,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="Caps cellular only · Wi-Fi stays full HD · Direct channel streams."
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/vibeTextSecondary"
                 android:textSize="@dimen/text_caption" />
 
             <LinearLayout
@@ -489,7 +489,7 @@
                 android:layout_height="0.5dp"
                 android:layout_marginTop="14dp"
                 android:layout_marginBottom="10dp"
-                android:background="@color/border_hairline_subtle" />
+                android:background="?attr/vibeBorderSubtle" />
 
             <RadioGroup
                 android:id="@+id/rgProxyMode"
@@ -501,27 +501,27 @@
                     android:id="@+id/rbProxyAuto"
                     android:layout_width="match_parent"
                     android:layout_height="40dp"
-                    android:buttonTint="@color/radio_tint"
+                    android:buttonTint="?attr/vibeRadioTint"
                     android:text="Auto (Direct + Edge Failover)"
-                    android:textColor="@color/text_primary"
+                    android:textColor="?attr/vibeTextPrimary"
                     android:textSize="@dimen/text_body" />
 
                 <RadioButton
                     android:id="@+id/rbProxyDirect"
                     android:layout_width="match_parent"
                     android:layout_height="40dp"
-                    android:buttonTint="@color/radio_tint"
+                    android:buttonTint="?attr/vibeRadioTint"
                     android:text="Direct Only (Fastest)"
-                    android:textColor="@color/text_primary"
+                    android:textColor="?attr/vibeTextPrimary"
                     android:textSize="@dimen/text_body" />
 
                 <RadioButton
                     android:id="@+id/rbProxyForce"
                     android:layout_width="match_parent"
                     android:layout_height="40dp"
-                    android:buttonTint="@color/radio_tint"
+                    android:buttonTint="?attr/vibeRadioTint"
                     android:text="Always Proxy"
-                    android:textColor="@color/text_primary"
+                    android:textColor="?attr/vibeTextPrimary"
                     android:textSize="@dimen/text_body" />
             </RadioGroup>
 
@@ -537,8 +537,8 @@
                 android:paddingStart="12dp"
                 android:paddingEnd="12dp"
                 android:singleLine="true"
-                android:textColor="@color/text_primary"
-                android:textColorHint="@color/text_muted"
+                android:textColor="?attr/vibeTextPrimary"
+                android:textColorHint="?attr/vibeTextMuted"
                 android:textSize="@dimen/text_caption" />
 
             <EditText
@@ -553,8 +553,8 @@
                 android:paddingStart="12dp"
                 android:paddingEnd="12dp"
                 android:singleLine="true"
-                android:textColor="@color/text_primary"
-                android:textColorHint="@color/text_muted"
+                android:textColor="?attr/vibeTextPrimary"
+                android:textColorHint="?attr/vibeTextMuted"
                 android:textSize="@dimen/text_caption" />
 
             <EditText
@@ -569,8 +569,8 @@
                 android:paddingStart="12dp"
                 android:paddingEnd="12dp"
                 android:singleLine="true"
-                android:textColor="@color/text_primary"
-                android:textColorHint="@color/text_muted"
+                android:textColor="?attr/vibeTextPrimary"
+                android:textColorHint="?attr/vibeTextMuted"
                 android:textSize="@dimen/text_caption" />
         </LinearLayout>
 
@@ -583,7 +583,7 @@
             android:fontFamily="sans-serif-medium"
             android:text="Save &amp; Sync"
             android:textAllCaps="false"
-            android:textColor="@color/btn_primary_text"
+            android:textColor="?attr/vibeBtnPrimaryText"
             android:textSize="@dimen/text_body"
             app:backgroundTint="@null" />
 
@@ -603,7 +603,7 @@
                 android:fontFamily="sans-serif-medium"
                 android:text="Reset Network"
                 android:textAllCaps="false"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/vibeTextSecondary"
                 android:textSize="@dimen/text_body"
                 app:backgroundTint="@null" />
 
@@ -616,7 +616,7 @@
                 android:fontFamily="sans-serif-medium"
                 android:text="Clear Cache"
                 android:textAllCaps="false"
-                android:textColor="@color/accent_live_text_on_dark"
+                android:textColor="?attr/vibeAccentLiveText"
                 android:textSize="@dimen/text_body"
                 app:backgroundTint="@null" />
         </LinearLayout>

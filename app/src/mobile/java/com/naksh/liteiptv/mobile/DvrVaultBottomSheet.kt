@@ -30,8 +30,16 @@ import java.util.TimeZone
 class DvrVaultBottomSheet(
     context: Context,
     private val dvrManager: DvrManager,
+    private val forceDark: Boolean = false,
     private val onPlayClicked: (DvrRecording) -> Unit
-) : BottomSheetDialog(context, R.style.Theme_VibeTv_Mobile_BottomSheet) {
+) : BottomSheetDialog(
+    context,
+    AppleUi.sheetThemeRes(context, if (forceDark) "dark" else AppleUi.resolveThemeMode(context))
+) {
+    private val uiCtx: Context by lazy {
+        val mode = if (forceDark) "dark" else AppleUi.resolveThemeMode(context)
+        AppleUi.themedOverlayContext(context, mode)
+    }
 
     private lateinit var tvTitle: TextView
     private lateinit var tvCount: TextView
@@ -45,7 +53,7 @@ class DvrVaultBottomSheet(
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val view = LayoutInflater.from(context).inflate(R.layout.dialog_dvr_vault_bottom_sheet, null)
+        val view = LayoutInflater.from(uiCtx).inflate(R.layout.dialog_dvr_vault_bottom_sheet, null)
         setContentView(view)
         AppleUi.applySheetInsets(view, 20)
 

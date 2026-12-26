@@ -40,8 +40,6 @@ import android.widget.TextView
 
 import com.naksh.liteiptv.mobile.ui.AppleUi
 
-import androidx.appcompat.app.AlertDialog
-
 import androidx.appcompat.app.AppCompatActivity
 
 import androidx.lifecycle.lifecycleScope
@@ -1842,7 +1840,7 @@ class MobilePlayerActivity : AppCompatActivity() {
 
     private fun showDvrVaultBottomSheet() {
 
-        val bottomSheet = DvrVaultBottomSheet(this, playerEngine.dvrManager) { rec ->
+        val bottomSheet = DvrVaultBottomSheet(this, playerEngine.dvrManager, forceDark = false) { rec ->
 
             playDvrRecording(rec)
 
@@ -1980,7 +1978,9 @@ class MobilePlayerActivity : AppCompatActivity() {
 
             allChannels = channelList,
 
-            currentChannelId = channelList[currentIndex].id
+            currentChannelId = channelList[currentIndex].id,
+
+            forceDark = false
 
         ) { selectedChannel ->
 
@@ -2022,6 +2022,8 @@ class MobilePlayerActivity : AppCompatActivity() {
 
             epgRepository = epgRepository,
 
+            forceDark = false,
+
             onChannelTuneRequested = { targetChannel ->
 
                 val targetIndex = channelList.indexOfFirst { it.id == targetChannel.id }
@@ -2052,8 +2054,9 @@ class MobilePlayerActivity : AppCompatActivity() {
         options: List<Pair<String, Boolean>>,
         onSelect: (Int) -> Unit
     ) {
-        val sheet = com.naksh.liteiptv.mobile.ui.AppleUi.createSheet(this)
-        val view = layoutInflater.inflate(R.layout.dialog_selector_sheet, null)
+        val sheet = com.naksh.liteiptv.mobile.ui.AppleUi.createSheet(this, forceDark = false)
+        val themedCtx = com.naksh.liteiptv.mobile.ui.AppleUi.themedOverlayContext(this)
+        val view = android.view.LayoutInflater.from(themedCtx).inflate(R.layout.dialog_selector_sheet, null)
         sheet.setContentView(view)
         com.naksh.liteiptv.mobile.ui.AppleUi.applySheetInsets(view, 20)
         view.findViewById<TextView>(R.id.tvSelectorTitle).text = title
@@ -2065,8 +2068,8 @@ class MobilePlayerActivity : AppCompatActivity() {
         val container = view.findViewById<LinearLayout>(R.id.llSelectorOptions)
         val dp = resources.displayMetrics.density
         options.forEachIndexed { idx, (label, isSelected) ->
-            // Night-friendly elevated frosted pill row + crisp right checkmark (no blinding white slab!)
-            val row = LinearLayout(this).apply {
+            // Theme-aware elevated pill row + crisp right checkmark (Light / Dark / AMOLED)
+            val row = LinearLayout(themedCtx).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = android.view.Gravity.CENTER_VERTICAL
                 setBackgroundResource(if (isSelected) R.drawable.bg_selector_active else R.drawable.bg_selector_row)
@@ -2084,18 +2087,18 @@ class MobilePlayerActivity : AppCompatActivity() {
                     onSelect(idx)
                 }
             }
-            val tvLabel = TextView(this).apply {
+            val tvLabel = TextView(themedCtx).apply {
                 text = label
                 textSize = 14f
                 typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
-                setTextColor(getColor(if (isSelected) R.color.white else R.color.text_secondary))
+                setTextColor(com.naksh.liteiptv.mobile.ui.AppleUi.resolveColor(themedCtx, if (isSelected) R.attr.vibeTextPrimary else R.attr.vibeTextSecondary))
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             }
             row.addView(tvLabel)
             if (isSelected) {
-                val ivCheck = ImageView(this).apply {
+                val ivCheck = ImageView(themedCtx).apply {
                     setImageResource(R.drawable.ic_check)
-                    setColorFilter(getColor(R.color.white))
+                    setColorFilter(com.naksh.liteiptv.mobile.ui.AppleUi.resolveColor(themedCtx, R.attr.vibeTextPrimary))
                     val sz = (18 * dp).toInt()
                     layoutParams = LinearLayout.LayoutParams(sz, sz).apply { marginStart = (12 * dp).toInt() }
                 }

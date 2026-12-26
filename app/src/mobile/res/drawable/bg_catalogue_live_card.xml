@@ -5,16 +5,16 @@
             <corners android:radius="16dp" />
             <gradient
                 android:angle="270"
-                android:startColor="@color/catalogue_live_top"
-                android:endColor="@color/catalogue_live_bottom" />
-            <stroke android:width="0.75dp" android:color="@color/catalogue_live_border" />
+                android:startColor="?attr/vibeCatalogueLiveTop"
+                android:endColor="?attr/vibeCatalogueLiveBottom" />
+            <stroke android:width="0.75dp" android:color="?attr/vibeCatalogueLiveBorder" />
         </shape>
     </item>
     <item android:bottom="28dp">
         <shape android:shape="rectangle">
             <gradient
                 android:angle="270"
-                android:startColor="@color/card_sheen_top"
+                android:startColor="?attr/vibeCardSheenTop"
                 android:endColor="@color/transparent" />
             <corners
                 android:topLeftRadius="16dp"

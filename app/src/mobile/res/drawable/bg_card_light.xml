@@ -1,25 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="@color/ripple_light">
+    android:color="?attr/vibeRipple">
     <item>
         <layer-list>
             <item>
                 <shape android:shape="rectangle">
                     <gradient
                         android:angle="270"
-                        android:startColor="@color/surface_card_top"
-                        android:endColor="@color/surface_card_bottom" />
+                        android:startColor="?attr/vibeSurfaceCardTop"
+                        android:endColor="?attr/vibeSurfaceCardBottom" />
                     <corners android:radius="@dimen/radius_card" />
                     <stroke
                         android:width="0.75dp"
-                        android:color="@color/border_hairline" />
+                        android:color="?attr/vibeBorderHairline" />
                 </shape>
             </item>
             <item android:bottom="28dp">
                 <shape android:shape="rectangle">
                     <gradient
                         android:angle="270"
-                        android:startColor="@color/card_sheen_top"
+                        android:startColor="?attr/vibeCardSheenTop"
                         android:endColor="@color/transparent" />
                     <corners
                         android:topLeftRadius="@dimen/radius_card"

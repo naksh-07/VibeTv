@@ -76,7 +76,7 @@ export async function handleSyncPost(request, url, env, corsHeaders) {
     dismissedShows: parsed.dismissedShows && typeof parsed.dismissedShows === "object"
       ? parsed.dismissedShows
       : {},
-    themeMode: ["system", "light", "dark"].includes(parsed.themeMode) ? parsed.themeMode : "system",
+    themeMode: ["system", "light", "dark", "amoled"].includes(parsed.themeMode) ? parsed.themeMode : "system",
     sessionBudgetMin: Number.isFinite(parsed.sessionBudgetMin) ? Math.max(0, Math.min(240, Math.round(parsed.sessionBudgetMin))) : 45,
     windDownHour: Number.isFinite(parsed.windDownHour) ? Math.round(parsed.windDownHour) : 23,
     lastChannelId: Number.isInteger(parsed.lastChannelId) ? parsed.lastChannelId : -1,

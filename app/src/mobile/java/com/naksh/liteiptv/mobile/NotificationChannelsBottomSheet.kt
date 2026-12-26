@@ -30,7 +30,9 @@ class NotificationChannelsBottomSheet(
     context: Context,
     private val allChannels: List<Channel>,
     private val onAlertsUpdated: () -> Unit
-) : BottomSheetDialog(context, R.style.Theme_VibeTv_Mobile_BottomSheet) {
+) : BottomSheetDialog(context, com.naksh.liteiptv.mobile.ui.AppleUi.sheetThemeRes(context)) {
+
+    private val uiCtx: Context by lazy { com.naksh.liteiptv.mobile.ui.AppleUi.themedOverlayContext(context) }
 
     private lateinit var prefs: NotificationPrefsManager
     private lateinit var favoritesManager: FavoritesManager
@@ -41,7 +43,7 @@ class NotificationChannelsBottomSheet(
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val view = LayoutInflater.from(context).inflate(R.layout.dialog_notification_channels, null)
+        val view = LayoutInflater.from(uiCtx).inflate(R.layout.dialog_notification_channels, null)
         setContentView(view)
         com.naksh.liteiptv.mobile.ui.AppleUi.applySheetInsets(view, 20)
 
@@ -117,7 +119,7 @@ class NotificationChannelsBottomSheet(
             val chip = TextView(context).apply {
                 val text = showKey.split(" ").joinToString(" ") { w -> w.replaceFirstChar { it.uppercase() } }
                 this.text = "$text  ×"
-                setTextColor(context.getColor(R.color.text_primary))
+                setTextColor(com.naksh.liteiptv.mobile.ui.AppleUi.resolveColor(context, R.attr.vibeTextPrimary))
                 textSize = 11.5f
                 setBackgroundResource(R.drawable.bg_pill_light)
                 val hPad = (12 * dp).toInt()
@@ -167,14 +169,14 @@ class NotificationChannelsBottomSheet(
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             }
             val tvName = TextView(ctx).apply {
-                setTextColor(ctx.getColor(R.color.text_primary))
+                setTextColor(com.naksh.liteiptv.mobile.ui.AppleUi.resolveColor(ctx, R.attr.vibeTextPrimary))
                 textSize = 14f
                 setTypeface(null, android.graphics.Typeface.BOLD)
                 maxLines = 1
                 ellipsize = android.text.TextUtils.TruncateAt.END
             }
             val tvCat = TextView(ctx).apply {
-                setTextColor(ctx.getColor(R.color.text_secondary))
+                setTextColor(com.naksh.liteiptv.mobile.ui.AppleUi.resolveColor(ctx, R.attr.vibeTextSecondary))
                 textSize = 11.5f
                 maxLines = 1
             }

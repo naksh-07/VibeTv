@@ -76,8 +76,9 @@ class EpgCatalogueAdapter(
             holder.root.setBackgroundResource(R.drawable.bg_catalogue_live_card)
             holder.tvLiveBadge.visibility = View.VISIBLE
             holder.tvStatus.visibility = View.GONE
+            val showBar = !show.title.equals("Live Broadcast", ignoreCase = true) && show.progress > 0
             holder.pbLiveProgress.progress = show.progress.coerceIn(0, 100)
-            holder.pbLiveProgress.visibility = View.VISIBLE
+            holder.pbLiveProgress.visibility = if (showBar) View.VISIBLE else View.GONE
         } else {
             holder.root.setBackgroundResource(R.drawable.bg_catalogue_card)
             holder.tvLiveBadge.visibility = View.GONE
@@ -85,7 +86,7 @@ class EpgCatalogueAdapter(
             holder.tvStatus.visibility = View.VISIBLE
             holder.tvStatus.text = if (isEnded) "ENDED" else "UPCOMING"
             holder.tvStatus.setTextColor(
-                ContextCompat.getColor(ctx, if (isEnded) R.color.text_muted else R.color.text_secondary)
+                com.naksh.liteiptv.mobile.ui.AppleUi.resolveColor(ctx, if (isEnded) R.attr.vibeTextMuted else R.attr.vibeTextSecondary)
             )
         }
 
@@ -96,7 +97,7 @@ class EpgCatalogueAdapter(
             holder.tvFollowBtn.visibility = View.VISIBLE
             holder.tvFollowBtn.text = if (followed) "Following" else "Follow"
             holder.tvFollowBtn.setTextColor(
-                ContextCompat.getColor(ctx, if (followed) R.color.accent_amber else R.color.text_secondary)
+                com.naksh.liteiptv.mobile.ui.AppleUi.resolveColor(ctx, if (followed) R.attr.vibeAccentAmber else R.attr.vibeTextSecondary)
             )
             holder.tvFollowBtn.setOnClickListener {
                 AppleUi.hapticTap(it)
@@ -112,7 +113,7 @@ class EpgCatalogueAdapter(
             holder.tvScheduleBtn.visibility = View.VISIBLE
             holder.tvScheduleBtn.text = if (scheduled) "Scheduled" else "Auto-Rec"
             holder.tvScheduleBtn.setTextColor(
-                ContextCompat.getColor(ctx, if (scheduled) R.color.accent_green else R.color.text_secondary)
+                com.naksh.liteiptv.mobile.ui.AppleUi.resolveColor(ctx, if (scheduled) R.attr.vibeAccentGreen else R.attr.vibeTextSecondary)
             )
             holder.tvScheduleBtn.setOnClickListener {
                 AppleUi.hapticTap(it)

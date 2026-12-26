@@ -1,52 +1,86 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- VibeTV Mobile Adaptive Theme — Dark Mode (OLED Obsidian) -->
+    <!-- Dark (Obsidian) values-night override for System Dark / Dark Mode -->
     <style name="Theme.VibeTv.Mobile.Light" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowActionBar">false</item>
         <item name="android:windowFullscreen">false</item>
-        <item name="android:windowBackground">@color/bg_canvas</item>
+        <item name="android:windowBackground">?attr/vibeCanvas</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightNavigationBar">false</item>
-        <item name="colorPrimary">@color/btn_primary_bg</item>
-        <item name="colorOnPrimary">@color/btn_primary_text</item>
-        <item name="colorSurface">@color/surface_grouped</item>
-        <item name="colorOnSurface">@color/text_primary</item>
-        <item name="colorAccent">@color/accent_live</item>
+        <item name="colorPrimary">?attr/vibeBtnPrimaryBg</item>
+        <item name="colorOnPrimary">?attr/vibeBtnPrimaryText</item>
+        <item name="colorSurface">?attr/vibeSurfaceGrouped</item>
+        <item name="colorOnSurface">?attr/vibeTextPrimary</item>
+        <item name="colorAccent">?attr/vibeAccentLive</item>
+
+        <item name="vibeIsDark">true</item>
+        <item name="vibeCanvas">#08080A</item>
+        <item name="vibeSurfaceRaised">#141418</item>
+        <item name="vibeSurfaceCardTop">#1B1B1F</item>
+        <item name="vibeSurfaceCardBottom">#131316</item>
+        <item name="vibeSurfaceGrouped">#1A1A1E</item>
+        <item name="vibeSurfaceElevated">#2C2C2E</item>
+        <item name="vibeSurfaceActivePill">#2E2E35</item>
+        <item name="vibeSurfaceMuted">#222226</item>
+        <item name="vibeSheetBg">#141418</item>
+        <item name="vibeSheetBlurBg">#C2141418</item>
+        <item name="vibeSheetBorderTop">#30FFFFFF</item>
+        <item name="vibeSheetHandle">#5A5A60</item>
+        <item name="vibeBorderHairline">#1AFFFFFF</item>
+        <item name="vibeBorderSubtle">#12FFFFFF</item>
+        <item name="vibeBorderSpecularTop">#2EFFFFFF</item>
+        <item name="vibeBorderSpecularSide">#12FFFFFF</item>
+        <item name="vibeBorderChipSelected">#00FFFFFF</item>
+        <item name="vibeCardSheenTop">#14FFFFFF</item>
+        <item name="vibeInsetSheenTop">#0CFFFFFF</item>
+        <item name="vibeTabTrack">#1A1A1E</item>
+        <item name="vibeTabActive">#FFFFFF</item>
+        <item name="vibeTabActiveBorder">#00FFFFFF</item>
+        <item name="vibeTabActiveText">#000000</item>
+        <item name="vibeBtnPrimaryBg">#FFFFFF</item>
+        <item name="vibeBtnPrimaryText">#000000</item>
+        <item name="vibeChipSelectedBg">#ECECF0</item>
+        <item name="vibeChipSelectedText">#0B0B0D</item>
+        <item name="vibeChipSelectedSheen">#1FFFFFFF</item>
+        <item name="vibeInputBg">#222226</item>
+        <item name="vibeInputFocusBg">#2C2C2E</item>
+        <item name="vibeInputFocusBorder">#66FFFFFF</item>
+        <item name="vibeCircleBtnTop">#24242A</item>
+        <item name="vibeCircleBtnBottom">#151519</item>
+        <item name="vibeCircleBtnBorder">#22FFFFFF</item>
+        <item name="vibePillBg">#2C2C2E</item>
+        <item name="vibeLogoTileBg">#101014</item>
+        <item name="vibeLogoTileBorder">#1AFFFFFF</item>
+        <item name="vibeHeroWarmGlow">#16F5B73B</item>
+        <item name="vibeCatalogueLiveTop">#26262D</item>
+        <item name="vibeCatalogueLiveBottom">#1A1A1F</item>
+        <item name="vibeCatalogueLiveBorder">#33FFFFFF</item>
+        <item name="vibeActiveRowBg">#1AFFFFFF</item>
+        <item name="vibeActiveRowBorder">#33FFFFFF</item>
+        <item name="vibeLiveBarTrack">#222226</item>
+        <item name="vibeStorageBarTrack">#222226</item>
+        <item name="vibeStorageBarFill">#FFFFFF</item>
+        <item name="vibeSpinnerColor">#FFFFFF</item>
+        <item name="vibeRadioTint">#FFFFFF</item>
+        <item name="vibeBannerBg">#EB1C1C1E</item>
+        <item name="vibeBannerSheenTop">#14FFFFFF</item>
+        <item name="vibeBannerBorder">#2EFFFFFF</item>
+        <item name="vibeBannerText">#F5F5F7</item>
+        <item name="vibeBannerActionBg">#FFFFFF</item>
+        <item name="vibeBannerActionText">#000000</item>
+        <item name="vibeRipple">#1FFFFFFF</item>
+        <item name="vibeTextPrimary">#F5F5F7</item>
+        <item name="vibeTextSecondary">#AEAEB2</item>
+        <item name="vibeTextTertiary">#8E8E93</item>
+        <item name="vibeTextMuted">#787880</item>
+        <item name="vibeAccentLive">#FF375F</item>
+        <item name="vibeAccentLiveText">#FF5B7F</item>
+        <item name="vibeAccentAmber">#FFD60A</item>
+        <item name="vibeAccentGreen">#30D158</item>
     </style>
 
-    <!-- Video Player Theme: ALWAYS cinematic OLED Dark -->
-    <style name="Theme.VibeTv.Mobile.Player" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="android:windowNoTitle">true</item>
-        <item name="android:windowActionBar">false</item>
-        <item name="android:windowFullscreen">true</item>
-        <item name="android:windowBackground">@color/black</item>
-        <item name="android:statusBarColor">@color/black</item>
-        <item name="android:navigationBarColor">@color/black</item>
-        <item name="colorPrimary">@color/white</item>
-        <item name="colorAccent">@color/accent_live</item>
-    </style>
-
-    <!-- Transparent Rounded BottomSheet Theme — Dark Mode (frosted blur dim) -->
-    <style name="Theme.VibeTv.Mobile.BottomSheet" parent="Theme.Material3.DayNight.BottomSheetDialog">
-        <item name="android:windowIsFloating">false</item>
-        <item name="android:windowBackground">@android:color/transparent</item>
-        <item name="android:backgroundDimAmount">0.58</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@color/sheet_bg</item>
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowLightNavigationBar">false</item>
-        <item name="android:windowSoftInputMode">adjustResize</item>
-        <item name="bottomSheetStyle">@style/Widget.VibeTv.BottomSheet.Modal</item>
-        <item name="colorPrimary">@color/btn_primary_bg</item>
-        <item name="colorAccent">@color/accent_live</item>
-    </style>
-
-    <style name="Widget.VibeTv.BottomSheet.Modal" parent="Widget.Material3.BottomSheet.Modal">
-        <item name="backgroundTint">@android:color/transparent</item>
-        <item name="android:background">@android:color/transparent</item>
-        <item name="android:elevation">0dp</item>
-    </style>
+    <style name="Theme.VibeTv.Mobile.BottomSheet" parent="Theme.VibeTv.Mobile.BottomSheet.Dark" />
 </resources>

@@ -3,7 +3,7 @@
     <!-- Frosted translucent base (paired with Android 12+ FLAG_BLUR_BEHIND) -->
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="@color/sheet_blur_bg" />
+            <solid android:color="?attr/vibeSheetBlurBg" />
             <corners
                 android:topLeftRadius="@dimen/radius_sheet"
                 android:topRightRadius="@dimen/radius_sheet"
@@ -16,7 +16,7 @@
         <shape android:shape="rectangle">
             <gradient
                 android:angle="270"
-                android:startColor="@color/card_sheen_top"
+                android:startColor="?attr/vibeCardSheenTop"
                 android:endColor="@color/transparent" />
             <corners
                 android:topLeftRadius="@dimen/radius_sheet"
@@ -34,7 +34,7 @@
             <solid android:color="@android:color/transparent" />
             <stroke
                 android:width="1dp"
-                android:color="@color/sheet_border_top" />
+                android:color="?attr/vibeSheetBorderTop" />
             <corners
                 android:topLeftRadius="@dimen/radius_sheet"
                 android:topRightRadius="@dimen/radius_sheet" />

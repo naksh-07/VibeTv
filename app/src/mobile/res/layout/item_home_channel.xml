@@ -54,7 +54,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Channel Name"
-        android:textColor="@color/text_primary"
+        android:textColor="?attr/vibeTextPrimary"
         android:textSize="@dimen/text_body"
         android:fontFamily="sans-serif-medium"
         android:ellipsize="end"
@@ -66,7 +66,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Live Now · HD"
-        android:textColor="@color/text_secondary"
+        android:textColor="?attr/vibeTextSecondary"
         android:textSize="@dimen/text_caption"
         android:ellipsize="end"
         android:maxLines="1"
@@ -104,7 +104,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="Entertainment"
-            android:textColor="@color/text_tertiary"
+            android:textColor="?attr/vibeTextTertiary"
             android:textSize="@dimen/text_micro"
             android:fontFeatureSettings="tnum"
             android:ellipsize="end"
@@ -117,7 +117,7 @@
             android:src="@drawable/ic_play_arrow"
             android:contentDescription="Play"
             android:visibility="gone"
-            android:tint="@color/text_secondary" />
+            android:tint="?attr/vibeTextSecondary" />
     </LinearLayout>
 
 </LinearLayout>

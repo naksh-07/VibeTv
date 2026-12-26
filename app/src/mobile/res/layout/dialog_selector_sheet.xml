@@ -21,7 +21,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Select Option"
-        android:textColor="@color/text_primary"
+        android:textColor="?attr/vibeTextPrimary"
         android:textSize="@dimen/text_headline"
         android:textStyle="bold"
         android:layout_marginBottom="2dp" />
@@ -30,7 +30,7 @@
         android:id="@+id/tvSelectorSubtitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="@color/text_secondary"
+        android:textColor="?attr/vibeTextSecondary"
         android:textSize="@dimen/text_caption"
         android:visibility="gone"
         android:layout_marginBottom="8dp" />

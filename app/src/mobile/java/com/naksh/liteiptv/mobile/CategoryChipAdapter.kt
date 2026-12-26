@@ -30,10 +30,10 @@ class CategoryChipAdapter(
 
         if (category == selectedCategory) {
             holder.tvChip.background = ContextCompat.getDrawable(holder.itemView.context, R.drawable.bg_chip_selected_light)
-            holder.tvChip.setTextColor(ContextCompat.getColor(holder.itemView.context, R.color.chip_selected_text))
+            holder.tvChip.setTextColor(com.naksh.liteiptv.mobile.ui.AppleUi.resolveColor(holder.itemView.context, R.attr.vibeChipSelectedText))
         } else {
             holder.tvChip.background = ContextCompat.getDrawable(holder.itemView.context, R.drawable.bg_chip_unselected_light)
-            holder.tvChip.setTextColor(ContextCompat.getColor(holder.itemView.context, R.color.text_secondary))
+            holder.tvChip.setTextColor(com.naksh.liteiptv.mobile.ui.AppleUi.resolveColor(holder.itemView.context, R.attr.vibeTextSecondary))
         }
 
         val clickListener = View.OnClickListener {

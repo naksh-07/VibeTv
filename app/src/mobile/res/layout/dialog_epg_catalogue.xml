@@ -35,7 +35,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="24h TV Guide"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/vibeTextPrimary"
                 android:textSize="@dimen/text_headline"
                 android:textStyle="bold" />
 
@@ -44,7 +44,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Today's Timetable • IST (UTC+5:30)"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/vibeTextSecondary"
                 android:textSize="@dimen/text_caption"
                 android:layout_marginTop="2dp" />
         </LinearLayout>
@@ -56,32 +56,31 @@
             android:padding="10dp"
             android:background="@drawable/bg_circle_glass_btn"
             android:src="@drawable/ic_close"
-            android:tint="@color/text_secondary"
+            android:tint="?attr/vibeTextSecondary"
             android:scaleType="centerInside"
             android:contentDescription="Close TV Guide" />
     </LinearLayout>
 
-    <!-- Channel Selector Horizontal Chips (smooth fading edge) -->
+    <!-- Channel Selector Horizontal Chips (clean 20dp rail, zero clipped fading edge) -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvCatalogueChannels"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="10dp"
         android:clipToPadding="false"
         android:nestedScrollingEnabled="false"
-        android:requiresFadingEdge="horizontal"
-        android:fadingEdgeLength="24dp"
-        android:scrollbars="none"
-        android:layout_marginTop="6dp"
-        android:layout_marginBottom="10dp" />
+        android:orientation="horizontal"
+        android:overScrollMode="never"
+        android:paddingStart="20dp"
+        android:paddingEnd="12dp"
+        android:scrollbars="none" />
 
     <!-- Divider Line -->
     <View
         android:layout_width="match_parent"
         android:layout_height="0.5dp"
-        android:background="@color/border_hairline_subtle"
+        android:background="?attr/vibeBorderSubtle"
         android:layout_marginBottom="4dp" />
 
     <!-- Loading Indicator -->

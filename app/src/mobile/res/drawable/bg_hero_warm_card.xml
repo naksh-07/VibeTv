@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="@color/ripple_light">
+    android:color="?attr/vibeRipple">
     <item>
         <layer-list>
             <item>
                 <shape android:shape="rectangle">
                     <gradient
                         android:angle="270"
-                        android:startColor="@color/surface_card_top"
-                        android:endColor="@color/surface_grouped" />
+                        android:startColor="?attr/vibeSurfaceCardTop"
+                        android:endColor="?attr/vibeSurfaceGrouped" />
                     <corners android:radius="@dimen/radius_card" />
                     <stroke
                         android:width="0.75dp"
-                        android:color="@color/border_hairline_subtle" />
+                        android:color="?attr/vibeBorderSubtle" />
                 </shape>
             </item>
             <item>
@@ -22,7 +22,7 @@
                         android:centerX="0.92"
                         android:centerY="0.12"
                         android:gradientRadius="260dp"
-                        android:startColor="@color/hero_warm_glow"
+                        android:startColor="?attr/vibeHeroWarmGlow"
                         android:endColor="@color/transparent" />
                     <corners android:radius="@dimen/radius_card" />
                 </shape>
