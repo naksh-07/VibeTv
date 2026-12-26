@@ -1,50 +1,39 @@
 {
-  "generated_at": 1798247203406,
+  "generated_at": 1798278475894,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
-    {
-      "channel_id": 4624,
-      "channel_name": "INWONDER",
-      "language": "eng",
-      "title": "Strip The Cosmos: Black Holes",
-      "desc": "Stripping away cosmic layers with CGI, this film reveals how black holes act as both destructive abysses and vital anchors for our galaxy.",
-      "reason": "Space & astrophysics landmark",
-      "start": 1798254599000,
-      "end": 1798257908000,
-      "start_time_str": "8:39 AM"
-    },
-    {
-      "channel_id": 844,
-      "channel_name": "Discovery HD",
-      "language": "eng",
-      "title": "Camp Kindig: Two Halves Make A Whole",
-      "desc": "Dave and KevDogg keep the pressure on, as the remaining competitors pair up for a challenge to create a signature Kindig-It build feature.",
-      "reason": "PBS natural history documentary",
-      "start": 1798257600000,
-      "end": 1798261200000,
-      "start_time_str": "9:30 AM"
-    },
-    {
-      "channel_id": 2000,
-      "channel_name": "Epic TV",
-      "language": "hin",
-      "title": "RAJA RASOI AUR ANDAAZ ANOKHA",
-      "desc": "After the resounding success of the first two seasons, EPIC Channel presents a revamped avatar of its Raja Rasoi series. EPIC Channel's Raja",
-      "reason": "Indian royal culinary history",
-      "start": 1798257613000,
-      "end": 1798259411000,
-      "start_time_str": "9:30 AM"
-    },
     {
       "channel_id": 3565,
       "channel_name": "NOVA / PBS",
       "language": "eng",
-      "title": "The Alps: The High Life",
-      "desc": "Enjoy the Alps in spring and summertime as newborn animals grow up. From NATURE.",
+      "title": "Born in the Rockies: Born in the Rockies: Growing Up",
+      "desc": "Young animals face new challenges as winter envelopes the Rocky Mountains. From Nature.",
       "reason": "PBS natural history documentary",
-      "start": 1798262972000,
-      "end": 1798266639000,
-      "start_time_str": "10:59 AM"
+      "start": 1798277641000,
+      "end": 1798281310000,
+      "start_time_str": "3:04 PM"
+    },
+    {
+      "channel_id": 3533,
+      "channel_name": "WildEarth Live",
+      "language": "eng",
+      "title": "Escape to Nature",
+      "desc": "Slow down and immerse yourself in nature with beautiful wildlife footage and sounds.",
+      "reason": "PBS natural history documentary",
+      "start": 1798282800000,
+      "end": 1798288200000,
+      "start_time_str": "4:30 PM"
+    },
+    {
+      "channel_id": 506,
+      "channel_name": "Travelxp HD",
+      "language": "hin",
+      "title": "Best From the Rest",
+      "desc": "Tranquillity, scenic nature and harmony are the three attributes of sparkling and serene lakes. The host explores five of the most beautiful",
+      "reason": "PBS natural history documentary",
+      "start": 1798286400000,
+      "end": 1798287300000,
+      "start_time_str": "5:30 PM"
     },
     {
       "channel_id": 2515,
@@ -56,6 +45,17 @@
       "start": 1798289031000,
       "end": 1798290831000,
       "start_time_str": "6:13 PM"
+    },
+    {
+      "channel_id": 844,
+      "channel_name": "Discovery HD",
+      "language": "eng",
+      "title": "Gold Rush: Catch Tony if You Can",
+      "desc": "Parker levels up on his richest cut to catch Tony. The Beets counter with the Paradise Hill trommel. Greg and Buzz pivot back to white chann",
+      "reason": "High-stakes mining reality",
+      "start": 1798308000000,
+      "end": 1798311600000,
+      "start_time_str": "11:30 PM"
     }
   ]
 }
