@@ -1,50 +1,17 @@
 {
-  "generated_at": 1798230714704,
+  "generated_at": 1798247203406,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
     {
-      "channel_id": 1506,
-      "channel_name": "Bloomberg Originals",
+      "channel_id": 4624,
+      "channel_name": "INWONDER",
       "language": "eng",
-      "title": "The Future with Hannah Fry",
-      "desc": "With the promise of unimaginable computing power, a global race for quantum supremacy is raging.",
-      "reason": "Frontier physics & reality",
-      "start": 1798234200000,
-      "end": 1798236000000,
-      "start_time_str": "3:00 AM"
-    },
-    {
-      "channel_id": 127,
-      "channel_name": "Nat Geo Wild",
-      "language": "eng",
-      "title": "Secrets Of The Octopus: Social Networkers",
-      "desc": "Octopuses were always thought to be nature's ultimate loners, preferring their own company - but their secret social lives suggest otherwise",
-      "reason": "PBS natural history documentary",
-      "start": 1798241100000,
-      "end": 1798244700000,
-      "start_time_str": "4:55 AM"
-    },
-    {
-      "channel_id": 2000,
-      "channel_name": "Epic TV",
-      "language": "hin",
-      "title": "RAJA RASOI AUR ANDAAZ ANOKHA",
-      "desc": "After the resounding success of the first two seasons, EPIC Channel presents a revamped avatar of its Raja Rasoi series. EPIC Channel's Raja",
-      "reason": "Indian royal culinary history",
-      "start": 1798243212000,
-      "end": 1798245013000,
-      "start_time_str": "5:30 AM"
-    },
-    {
-      "channel_id": 2515,
-      "channel_name": "Top Gear",
-      "language": "eng",
-      "title": "Top Gear",
-      "desc": "Desde deslizarse por las pistas de carreras en superdeportivos relucientes hasta comprar una vieja chatarra para un plácido viaje por carret",
-      "reason": "Classic automotive road trips",
-      "start": 1798253031000,
-      "end": 1798254831000,
-      "start_time_str": "8:13 AM"
+      "title": "Strip The Cosmos: Black Holes",
+      "desc": "Stripping away cosmic layers with CGI, this film reveals how black holes act as both destructive abysses and vital anchors for our galaxy.",
+      "reason": "Space & astrophysics landmark",
+      "start": 1798254599000,
+      "end": 1798257908000,
+      "start_time_str": "8:39 AM"
     },
     {
       "channel_id": 844,
@@ -56,6 +23,39 @@
       "start": 1798257600000,
       "end": 1798261200000,
       "start_time_str": "9:30 AM"
+    },
+    {
+      "channel_id": 2000,
+      "channel_name": "Epic TV",
+      "language": "hin",
+      "title": "RAJA RASOI AUR ANDAAZ ANOKHA",
+      "desc": "After the resounding success of the first two seasons, EPIC Channel presents a revamped avatar of its Raja Rasoi series. EPIC Channel's Raja",
+      "reason": "Indian royal culinary history",
+      "start": 1798257613000,
+      "end": 1798259411000,
+      "start_time_str": "9:30 AM"
+    },
+    {
+      "channel_id": 3565,
+      "channel_name": "NOVA / PBS",
+      "language": "eng",
+      "title": "The Alps: The High Life",
+      "desc": "Enjoy the Alps in spring and summertime as newborn animals grow up. From NATURE.",
+      "reason": "PBS natural history documentary",
+      "start": 1798262972000,
+      "end": 1798266639000,
+      "start_time_str": "10:59 AM"
+    },
+    {
+      "channel_id": 2515,
+      "channel_name": "Top Gear",
+      "language": "eng",
+      "title": "Top Gear",
+      "desc": "Desde deslizarse por las pistas de carreras en superdeportivos relucientes hasta comprar una vieja chatarra para un plácido viaje por carret",
+      "reason": "Classic automotive road trips",
+      "start": 1798289031000,
+      "end": 1798290831000,
+      "start_time_str": "6:13 PM"
     }
   ]
 }
