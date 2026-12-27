@@ -1,9 +1,9 @@
-name: Sync Real Live EPG (21 Channels)
+name: Sync Real Live EPG (34/35 Exact Channels)
 
 on:
   schedule:
-    - cron: '15 */3 * * *' # Every 3 hours (keeps Samsung TV Plus ~6h rolling window fresh with zero gaps)
-  workflow_dispatch:      # Manual trigger anytime from GitHub Actions tab
+    - cron: '15 */2 * * *' # Every 2 hours (keeps Samsung TV Plus ~6h rolling window fresh with >=4h overlap)
+  workflow_dispatch:      # Allows manual trigger anytime from GitHub Actions tab
 
 permissions:
   contents: write

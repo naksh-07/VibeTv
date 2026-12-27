@@ -27,7 +27,7 @@ test("OPTIONS /v1/channels returns 204 with preflight CORS headers", async () =>
 
   assert.equal(res.status, 204);
   assert.equal(res.headers.get("access-control-allow-origin"), "*");
-  assert.equal(res.headers.get("access-control-allow-methods"), "GET, HEAD, OPTIONS");
+  assert.equal(res.headers.get("access-control-allow-methods"), "GET, POST, PUT, HEAD, OPTIONS");
 });
 
 test("GET /v1/channels injects HOT_CHANNELS at the top of playlist and merges upstream", async () => {
@@ -504,7 +504,7 @@ test("Curated catalog integrity: 21 channels verified for categories, languages,
   const channelsPath = path.resolve(testDir, "../src/fallback_channels.json");
   const channels = JSON.parse(fs.readFileSync(channelsPath, "utf8"));
 
-  assert.equal(channels.length, 36, "Catalog must contain exactly 36 curated elite live channels");
+  assert.equal(channels.length, 35, "Catalog must contain exactly 35 curated elite live channels");
 
   const allowedPresets = new Set(["dth_satellite", "elite_fast", "relay_managed", "cable_jugaad"]);
   const allowedLanguages = new Set(["hin", "eng", "jpn", "spa"]);
@@ -752,6 +752,67 @@ test("AI highlights: ?refresh=1 enforces VIBE_API_KEY auth", async () => {
     headers: { "X-Vibe-Key": "wrong" }
   }), { VIBE_API_KEY: "real-secret" }, {});
   assert.equal(resBadKey.status, 401);
+});
+
+test("Canonical catalog parity: fallback_channels.json has 35 channels and excludes #4611", async () => {
+  const { readFileSync } = await import("node:fs");
+  const fb = JSON.parse(readFileSync(new URL("../src/fallback_channels.json", import.meta.url), "utf8"));
+  assert.equal(fb.length, 35);
+  assert.equal(fb.some(c => c.id === 4611), false);
+});
+
+test("GET /v1/epg/now-next and /v1/epg/catalogue use dynamic UPSTREAM_CHANNELS_URL", async () => {
+  const now = Date.now();
+  const mockCatalog = [
+    { id: 7777, name: "Dynamic Test Channel", category: "Science", language: "eng", streamUrl: "https://example.com/live.m3u8" }
+  ];
+  const mockEpgLive = {
+    channels: {
+      "7777": [
+        { title: "Quantum Frontier", desc: "Space physics", start: now - 600000, end: now + 3000000 }
+      ]
+    }
+  };
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    const s = String(url);
+    if (s.includes("dynamic-catalog.test")) {
+      return new Response(JSON.stringify(mockCatalog), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    if (s.includes("epg_live.json")) {
+      return new Response(JSON.stringify(mockEpgLive), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    return new Response("Not Found", { status: 404 });
+  };
+  try {
+    const env = { UPSTREAM_CHANNELS_URL: "https://dynamic-catalog.test/master_catalog.json" };
+    const nnRes = await worker.fetch(new Request("https://worker.local/v1/epg/now-next"), env, {});
+    assert.equal(nnRes.status, 200);
+    const nn = await nnRes.json();
+    assert.equal(nn.total_channels, 1);
+    assert.equal(nn.channels["7777"].current.title, "Quantum Frontier");
+
+    const catRes = await worker.fetch(new Request("https://worker.local/v1/epg/catalogue?channel_id=7777"), env, {});
+    assert.equal(catRes.status, 200);
+    const cat = await catRes.json();
+    assert.equal(cat.catalogues["7777"].name, "Dynamic Test Channel");
+    assert.equal(cat.catalogues["7777"].shows[0].title, "Quantum Frontier");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("loadCanonicalChannels falls back to bundled 35 channels when upstream fails or returns empty", async () => {
+  const { loadCanonicalChannels } = await import("../src/index.js");
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response("[]", { status: 200, headers: { "Content-Type": "application/json" } });
+  try {
+    const fallback = await loadCanonicalChannels({ UPSTREAM_CHANNELS_URL: "https://broken.test/catalog.json" }, {});
+    assert.equal(fallback.length, 35);
+    assert.equal(fallback.some(c => c.id === 4611), false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
 
 

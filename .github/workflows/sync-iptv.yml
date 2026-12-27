@@ -1,9 +1,7 @@
-name: Auto-Sync Curated IPTV Channels
+name: Auto-Sync Curated IPTV Channels (Manual Only)
 
 on:
-  schedule:
-    - cron: '0 */6 * * *' # Runs automatically every 6 hours
-  workflow_dispatch:      # Allows manual trigger anytime from GitHub Actions tab
+  workflow_dispatch:      # Manual trigger only — prevents overwriting curated 35-channel master_catalog.json
 
 permissions:
   contents: write

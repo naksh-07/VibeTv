@@ -121,10 +121,13 @@ export default {
   },
 
   async scheduled(event, env = {}, ctx = {}) {
-    const task = refreshAiHighlights(env, fallbackChannels, {
-      nowMs: event?.scheduledTime || Date.now(),
-      respectCooldown: false
-    });
+    const task = (async () => {
+      const channels = await loadCanonicalChannels(env, ctx);
+      return await refreshAiHighlights(env, channels, {
+        nowMs: event?.scheduledTime || Date.now(),
+        respectCooldown: false
+      });
+    })();
     if (ctx && typeof ctx.waitUntil === "function") {
       ctx.waitUntil(task);
     } else {
@@ -134,13 +137,67 @@ export default {
 };
 
 /**
+ * Loads the canonical channel catalog from UPSTREAM_CHANNELS_URL (edge-cached 30 min)
+ * and falls back cleanly to bundled fallback_channels.json if upstream is unavailable.
+ */
+export async function loadCanonicalChannels(env = {}, ctx = {}) {
+  const upstreamUrl = env.UPSTREAM_CHANNELS_URL || "https://raw.githubusercontent.com/naksh-07/VibeTv/vibetv-mobile/dist/master_catalog.json";
+  const cache = (typeof caches !== "undefined" && caches.default) ? caches.default : null;
+  const cacheKey = new Request(`https://vibetv-internal.local/canonical_channels_v1?src=${encodeURIComponent(upstreamUrl)}`);
+
+  if (cache) {
+    try {
+      const cached = await cache.match(cacheKey);
+      if (cached && cached.ok) {
+        const cachedData = await cached.json();
+        if (Array.isArray(cachedData) && cachedData.length > 0) {
+          return cachedData;
+        }
+      }
+    } catch (_) {}
+  }
+
+  try {
+    const upstreamHeaders = { "User-Agent": DEFAULT_USER_AGENT };
+    if (env.GITHUB_TOKEN && upstreamUrl.includes("raw.githubusercontent.com")) {
+      upstreamHeaders["Authorization"] = `Bearer ${env.GITHUB_TOKEN}`;
+    }
+    let upstreamResp = await fetch(upstreamUrl, { headers: upstreamHeaders });
+    if (!upstreamResp.ok && upstreamHeaders["Authorization"]) {
+      upstreamResp = await fetch(upstreamUrl, { headers: { "User-Agent": DEFAULT_USER_AGENT } });
+    }
+    if (upstreamResp.ok) {
+      const text = await upstreamResp.text();
+      const parsed = JSON.parse(text);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        if (cache) {
+          const putPromise = cache.put(cacheKey, new Response(text, {
+            headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=1800" }
+          })).catch(() => {});
+          if (ctx && typeof ctx.waitUntil === "function") {
+            ctx.waitUntil(putPromise);
+          } else {
+            await putPromise;
+          }
+        }
+        return parsed;
+      }
+    }
+  } catch (_) {
+    // Upstream fetch failed; fall back to bundled curated channels
+  }
+
+  return fallbackChannels;
+}
+
+/**
  * Handle /v1/channels with Edge Caching & Hot Channels Injection
  */
 async function handleChannels(request, url, env, ctx) {
   const cache = (typeof caches !== "undefined" && caches.default) ? caches.default : null;
   // Versioned cache key busts legacy cache immediately across all edge locations
   const cacheUrl = new URL(url.toString());
-  cacheUrl.searchParams.set("catalog_rev", "fast_elite_curated_v25");
+  cacheUrl.searchParams.set("catalog_rev", "fast_elite_curated_v26");
   const cacheKey = new Request(cacheUrl.toString(), request);
 
   if (cache) {
@@ -150,29 +207,7 @@ async function handleChannels(request, url, env, ctx) {
     }
   }
 
-  // Fallback upstream URL
-  const upstreamUrl = env.UPSTREAM_CHANNELS_URL || "https://raw.githubusercontent.com/naksh-07/vibetv-playlist/main/dist/channels.json";
-  let channels = [];
-
-  try {
-    const upstreamHeaders = { "User-Agent": DEFAULT_USER_AGENT };
-    if (env.GITHUB_TOKEN && upstreamUrl.includes("raw.githubusercontent.com")) {
-      upstreamHeaders["Authorization"] = `Bearer ${env.GITHUB_TOKEN}`;
-    }
-    const upstreamResp = await fetch(upstreamUrl, {
-      headers: upstreamHeaders
-    });
-    if (upstreamResp.ok) {
-      channels = await upstreamResp.json();
-    }
-  } catch (e) {
-    // Upstream fetch failed
-  }
-
-  // Fallback to bundled curated channels if upstream is unreachable or empty
-  if (!channels || !Array.isArray(channels) || channels.length === 0) {
-    channels = fallbackChannels;
-  }
+  const channels = await loadCanonicalChannels(env, ctx);
 
   // Parse and prepend HOT_CHANNELS (e.g. Live Sports / Matches)
   let hotChannels = [];
@@ -759,7 +794,8 @@ export async function handleHighlights(request, url, env, ctx) {
         headers: { ...CORS_HEADERS, "Content-Type": "application/json; charset=utf-8" }
       });
     }
-    const refreshed = await refreshAiHighlights(env, fallbackChannels, { nowMs, respectCooldown: false });
+    const channels = await loadCanonicalChannels(env, ctx);
+    const refreshed = await refreshAiHighlights(env, channels, { nowMs, respectCooldown: false });
     if (refreshed.ok && refreshed.payload) {
       const res = new Response(JSON.stringify(refreshed.payload), {
         status: 200,
@@ -782,7 +818,10 @@ export async function handleHighlights(request, url, env, ctx) {
   const kvResult = await readAiHighlightsFromKv(env, nowMs);
   if (kvResult && kvResult.upcomingCount > 0) {
     if (kvResult.upcomingCount < 3 && env?.GEMINI_API_KEY && ctx && typeof ctx.waitUntil === "function") {
-      ctx.waitUntil(refreshAiHighlights(env, fallbackChannels, { nowMs, respectCooldown: true }));
+      ctx.waitUntil((async () => {
+        const channels = await loadCanonicalChannels(env, ctx);
+        return await refreshAiHighlights(env, channels, { nowMs, respectCooldown: true });
+      })());
     }
     const res = new Response(JSON.stringify(kvResult.payload), {
       status: 200,
@@ -794,7 +833,8 @@ export async function handleHighlights(request, url, env, ctx) {
 
   // 2. Cold-start population: if KV empty/expired and GEMINI_API_KEY is configured, refresh once (cooldown-guarded)
   if (env?.GEMINI_API_KEY && env?.HIGHLIGHTS_KV) {
-    const generated = await refreshAiHighlights(env, fallbackChannels, { nowMs, respectCooldown: true });
+    const channels = await loadCanonicalChannels(env, ctx);
+    const generated = await refreshAiHighlights(env, channels, { nowMs, respectCooldown: true });
     if (generated.ok && generated.payload?.daily_top_5?.length > 0) {
       const res = new Response(JSON.stringify(generated.payload), {
         status: 200,
@@ -839,9 +879,10 @@ export async function handleHighlights(request, url, env, ctx) {
   }
 
   // 4. Final guaranteed fallback: deterministic rolling schedule
+  const canonicalChannels = await loadCanonicalChannels(env, ctx);
   const pickIds = [480, 125, 121, 2000, 2515];
   const top5 = pickIds
-    .map(id => fallbackChannels.find(c => c.id === id))
+    .map(id => canonicalChannels.find(c => c.id === id))
     .filter(Boolean)
     .map(ch => {
       const sched = generateRollingSchedule(ch, nowMs);
@@ -877,7 +918,7 @@ export async function handleNowNext(request, url, env, ctx) {
   }
 
   const now = Date.now();
-  const channels = fallbackChannels;
+  const channels = await loadCanonicalChannels(env, ctx);
 
   // Always aggregate real region-matched EPG (dist/epg_live.json + JioTV #506) on cold hit
   // so clients never flash empty "Live Broadcast" placeholders on cache miss.
@@ -912,7 +953,7 @@ export async function handleCatalogue(request, url, env, ctx) {
 
   const now = Date.now();
   const reqChannelId = url.searchParams.get("channel_id") || url.searchParams.get("id");
-  const channels = fallbackChannels;
+  const channels = await loadCanonicalChannels(env, ctx);
 
   const result = {
     updated_at: now,

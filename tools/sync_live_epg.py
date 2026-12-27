@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Syncs STRICT region-matched 24h EPG for VibeTV Mobile's 21 curated channels.
+Syncs STRICT region-matched 24h EPG for VibeTV Mobile's curated 35-channel catalog.
 
 Every single channel is mapped by exact stream origin / service_id (zero wrong-region JioTV/UK swaps,
 zero fake static lineups):
@@ -56,7 +56,6 @@ EXACT_XMLTV_FEEDS = [
             "IN8000186A": 2040,    # DocuBay (ads.service_id=IN8000186A)
             "INBD13000043W": 1276, # Animax (samsungin)
             "IN460000585": 4610,   # Wild Flix (WBD India FAST, samsungin)
-            "IN1700011V7": 4611,   # Epic Bharat (samsungin)
             "IN46000011Q": 4612,   # XXtreme Jobs (WBD India FAST, samsungin)
             "IN4600004HW": 4613,   # House of Crime (WBD India FAST, samsungin)
             "IN460000313": 4614,   # Foodie Hub (WBD India FAST, samsungin)
@@ -125,10 +124,20 @@ EXACT_XMLTV_FEEDS = [
 ]
 
 
-def fetch_bytes(url, timeout=25):
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
-    with urllib.request.urlopen(req, timeout=timeout, context=CTX) as resp:
-        return resp.read()
+def fetch_bytes(url, timeout=30, retries=3):
+    last_err = None
+    for attempt in range(1, retries + 1):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
+            with urllib.request.urlopen(req, timeout=timeout, context=CTX) as resp:
+                return resp.read()
+        except Exception as ex:
+            last_err = ex
+            if attempt < retries:
+                wait_s = 2 ** attempt
+                print(f"[retry {attempt}/{retries}] {url} failed ({ex}); retrying in {wait_s}s...")
+                time.sleep(wait_s)
+    raise last_err
 
 
 def parse_xmltv_time(ts):
@@ -334,27 +343,42 @@ def build_daily_top_5(channels, epg_channels):
     }
 
 
+def load_canonical_channels():
+    for candidate in ("dist/master_catalog.json", "app/src/main/assets/channels.json"):
+        if os.path.exists(candidate):
+            with open(candidate, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, list) and len(data) > 0:
+                print(f"[catalog] Loaded {len(data)} canonical channels from {candidate}")
+                return data
+    raise FileNotFoundError("No canonical channel catalog found")
+
+
 def main():
-    with open("app/src/main/assets/channels.json", "r", encoding="utf-8") as f:
-        channels = json.load(f)
+    channels = load_canonical_channels()
 
     now_ms = int(time.time() * 1000)
     epg_channels = {}
+    feed_status = []
 
     # 1. Exact regional XMLTV feeds (SamsungTVPlus, PlutoTV, UK1, PLEX1)
     for url, id_map in EXACT_XMLTV_FEEDS:
         label = url.replace("https://i.mjh.nz/", "").replace("https://epgshare01.online/epgshare01/", "")
         try:
             res = fetch_exact_xmltv_feed(url, id_map, now_ms)
+            hit_count = 0
             for vid, shows in res.items():
                 if shows:
                     epg_channels[str(vid)] = shows
+                    hit_count += 1
                     live = next((s["title"] for s in shows if s["start"] <= now_ms < s["end"]), shows[0]["title"])
                     print(f"[{label}] #{vid:4d}: {len(shows):2d} shows | LIVE={live}")
+            feed_status.append((label, f"OK {hit_count}/{len(id_map)}"))
             missing_in_feed = [vid for vid in id_map.values() if str(vid) not in epg_channels]
             if missing_in_feed:
                 print(f"[{label}] WARN missing: {missing_in_feed}")
         except Exception as ex:
+            feed_status.append((label, f"FAILED ({ex})"))
             print(f"[{label}] ERR: {ex}")
 
     # 2. JioTV CDN ONLY for genuine Indian DTH stream (#506 Travelxp HD)
@@ -421,6 +445,9 @@ def main():
     with open("dist/epg_highlights.json", "w", encoding="utf-8") as f:
         json.dump(highlights, f, indent=2, ensure_ascii=False)
 
+    print("\n=== Feed Health Summary ===")
+    for label, status in feed_status:
+        print(f"  - {label}: {status}")
     print(f"\nSaved dist/epg_live.json: {len(epg_channels)}/{len(channels)} EXACT region-matched channels.")
     print(f"Saved dist/epg_highlights.json: {len(highlights['daily_top_5'])} Daily Top 5 picks.")
 
