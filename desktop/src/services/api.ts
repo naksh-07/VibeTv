@@ -4,6 +4,7 @@ import type {
   AppSettings,
   Channel,
   ChannelSchedule,
+  DvrBookmark,
   DvrRecording,
   EpgShow,
   ScheduledAlert,
@@ -12,6 +13,7 @@ import type {
 
 export const api = {
   getProxyPort: () => invoke<number>("get_proxy_port"),
+  getProxyToken: () => invoke<string>("get_proxy_token"),
   getSettings: () => invoke<AppSettings>("get_settings"),
   saveSettings: (settings: AppSettings) => invoke<void>("save_settings", { settings }),
   exportSettingsJson: () => invoke<string>("export_settings_json"),
@@ -30,6 +32,13 @@ export const api = {
   deleteDvrRecording: (id: string) => invoke<void>("delete_dvr_recording", { id }),
   updateRecordingMeta: (id: string, retentionMode?: string, watched?: boolean) =>
     invoke<DvrRecording[]>("update_recording_meta", { id, retentionMode, watched }),
+  getAllDvrBookmarks: () => invoke<Record<string, DvrBookmark[]>>("get_all_dvr_bookmarks"),
+  getDvrBookmarks: (recordingId: string) => invoke<DvrBookmark[]>("get_dvr_bookmarks", { recordingId }),
+  addDvrBookmark: (recordingId: string, positionMs: number, label: string) =>
+    invoke<DvrBookmark[]>("add_dvr_bookmark", { recordingId, positionMs, label }),
+  removeDvrBookmark: (recordingId: string, bookmarkId: string) =>
+    invoke<DvrBookmark[]>("remove_dvr_bookmark", { recordingId, bookmarkId }),
+  setWindowTheme: (theme: "light" | "dark") => invoke<void>("set_window_theme", { theme }),
   cleanDvrStorage: () => invoke<number>("clean_dvr_storage"),
   startTimeshift: (streamUrl: string) => invoke<void>("start_timeshift", { streamUrl }),
   stopTimeshift: () => invoke<void>("stop_timeshift"),
@@ -45,6 +54,7 @@ export const api = {
   isCaptionsAvailable: () => invoke<boolean>("is_captions_available"),
   startCaptions: (model?: string) => invoke<string>("start_captions", { model }),
   stopCaptions: () => invoke<void>("stop_captions"),
+  resetCaptions: () => invoke<void>("reset_captions"),
   togglePip: () => invoke<boolean>("toggle_pip"),
   quitApp: () => invoke<void>("quit_app"),
 };
@@ -147,25 +157,109 @@ export function sanitizeEpgTitle(rawTitle?: string): string {
   return ascii || "Live Broadcast";
 }
 
+export function getProxyBase(proxyPort: number, proxyToken = ""): string {
+  if (!proxyPort || proxyPort <= 0) return "";
+  return proxyToken
+    ? `http://127.0.0.1:${proxyPort}/s/${encodeURIComponent(proxyToken)}`
+    : `http://127.0.0.1:${proxyPort}`;
+}
+
+// PC-only catalog exclusions (keeps Mobile/Worker/GitHub untouched)
+export const PC_EXCLUDED_CHANNEL_IDS = new Set([4611]); // Epic Bharat
+
+const MASTER_CATALOG_URL =
+  "https://raw.githubusercontent.com/naksh-07/VibeTv/vibetv-mobile/dist/master_catalog.json";
+
+function isHttpUrl(raw: unknown): raw is string {
+  if (typeof raw !== "string" || !raw.trim()) return false;
+  try {
+    const u = new URL(raw.trim());
+    return u.protocol === "http:" || u.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function parseValidChannels(raw: unknown): Channel[] | null {
+  const list = Array.isArray(raw)
+    ? raw
+    : raw && typeof raw === "object" && Array.isArray((raw as { channels?: unknown }).channels)
+      ? (raw as { channels: unknown[] }).channels
+      : null;
+  if (!list || list.length === 0) return null;
+  const valid = list
+    .filter(
+      (item): item is Channel =>
+        Boolean(item) &&
+        typeof item === "object" &&
+        Number.isInteger((item as Channel).id) &&
+        (item as Channel).id > 0 &&
+        !PC_EXCLUDED_CHANNEL_IDS.has((item as Channel).id) &&
+        isHttpUrl((item as Channel).streamUrl)
+    )
+    .map((ch) => ({
+      ...ch,
+      streamUrl: ch.streamUrl.trim(),
+      backupUrls: Array.isArray(ch.backupUrls) ? ch.backupUrls.filter(isHttpUrl) : undefined,
+      country:
+        typeof ch.country === "string" && /^[A-Za-z]{2}$/.test(ch.country.trim())
+          ? ch.country.trim().toUpperCase()
+          : undefined,
+    }));
+  return valid.length > 0 ? valid : null;
+}
+
+async function fetchJsonWithTimeout(url: string, timeoutMs: number): Promise<unknown | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { signal: controller.signal });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function loadBundledChannels(): Promise<Channel[]> {
   const res = await fetch("/channels.json");
-  const arr = (await res.json()) as Channel[];
-  return arr;
+  if (!res.ok) return [];
+  const raw = await res.json();
+  return parseValidChannels(raw) || [];
+}
+
+export async function loadChannels(workerBaseUrl: string): Promise<Channel[]> {
+  const base = workerBaseUrl.replace(/\/+$/, "");
+  // Race Worker (3.5s) and GitHub (4s) in parallel so offline/stalled Worker never causes a 10s boot stall!
+  const workerPromise = base
+    ? fetchJsonWithTimeout(`${base}/v1/channels`, 3500).then(parseValidChannels)
+    : Promise.resolve(null);
+  const githubPromise = fetchJsonWithTimeout(MASTER_CATALOG_URL, 4000).then(parseValidChannels);
+
+  const fromWorker = await workerPromise;
+  if (fromWorker) return fromWorker;
+
+  const fromGithub = await githubPromise;
+  if (fromGithub) return fromGithub;
+
+  return loadBundledChannels();
 }
 
 const RAW_LIVE_EPG_URL =
   "https://raw.githubusercontent.com/naksh-07/VibeTv/vibetv-mobile/dist/epg_live.json";
-// Live official JioTV 24h EPG mappings for every channel missing from dist/epg_live.json (21/21 coverage!)
-const JIO_EPG_MAP: { channelId: number; jioId: number }[] = [
-  { channelId: 506, jioId: 164 },  // Travelxp HD (49 shows/day)
-  { channelId: 125, jioId: 1335 }, // Nat Geo HD (37 shows/day)
-  { channelId: 127, jioId: 1332 }, // Nat Geo Wild (32 shows/day)
-  { channelId: 1503, jioId: 286 }, // Animal Planet HD (26 shows/day)
-];
+// Live official JioTV 24h EPG mapping strictly for #506 Travelxp HD (missing from dist/epg_live.json)
+export const JIO_EPG_MAP = [{ channelId: 506, jioId: 164 }] as const;
 const jioEpgUrl = (jioId: number) =>
   `https://jiotv.data.cdn.jio.com/apis/v1.3/getepg/get?offset=0&channel_id=${jioId}&langId=6`;
 
-let liveCatalogueCache: { fetchedAt: number; map: Record<number, EpgShow[]> } | null = null;
+let liveCatalogueCache: {
+  fetchedAt: number;
+  istDate: string;
+  usedProxy: boolean;
+  map: Record<number, EpgShow[]>;
+} | null = null;
 
 /**
  * Fetches rich 24h schedules from the EXACT same sources as VibeTV Mobile:
@@ -175,25 +269,45 @@ let liveCatalogueCache: { fetchedAt: number; map: Record<number, EpgShow[]> } | 
  */
 export async function fetchAllLiveCatalogues(
   proxyPort: number,
-  forceRefresh = false
+  forceRefresh = false,
+  proxyToken = ""
 ): Promise<Record<number, EpgShow[]>> {
   const now = Date.now();
-  if (!forceRefresh && liveCatalogueCache && now - liveCatalogueCache.fetchedAt < 10 * 60_000) {
-    return liveCatalogueCache.map;
+  const istDate = getIstDateString(new Date(now));
+  const hasProxy = proxyPort > 0;
+  if (
+    !forceRefresh &&
+    liveCatalogueCache &&
+    now >= liveCatalogueCache.fetchedAt &&
+    now - liveCatalogueCache.fetchedAt < 10 * 60_000 &&
+    liveCatalogueCache.istDate === istDate &&
+    (!hasProxy || liveCatalogueCache.usedProxy)
+  ) {
+    // Recompute isLive dynamically against current wall clock so cached slots never go stale!
+    const refreshed: Record<number, EpgShow[]> = {};
+    for (const [k, shows] of Object.entries(liveCatalogueCache.map)) {
+      refreshed[Number(k)] = shows.map((s) => ({
+        ...s,
+        isLive: s.startEpoch <= now && now < s.endEpoch,
+      }));
+    }
+    return refreshed;
   }
 
   const out: Record<number, EpgShow[]> = {};
+  let mainEpgSucceeded = false;
 
+  const pBase = getProxyBase(proxyPort, proxyToken);
   const viaProxy = (u: string) =>
-    proxyPort > 0 ? `http://127.0.0.1:${proxyPort}/proxy?url=${encodeURIComponent(u)}` : u;
+    pBase ? `${pBase}/proxy?url=${encodeURIComponent(u)}` : u;
 
   await Promise.all([
-    // 1. dist/epg_live.json (17 channels)
-    fetch(RAW_LIVE_EPG_URL)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
+    // 1. dist/epg_live.json (with 6s timeout so hung CDN never blocks UI)
+    fetchJsonWithTimeout(RAW_LIVE_EPG_URL, 6000)
+      .then((data: any) => {
         const chMap = data?.channels;
         if (!chMap || typeof chMap !== "object") return;
+        mainEpgSucceeded = true;
         for (const [k, list] of Object.entries(chMap)) {
           const chId = Number(k);
           if (!Number.isFinite(chId) || !Array.isArray(list)) continue;
@@ -218,11 +332,10 @@ export async function fetchAllLiveCatalogues(
       })
       .catch(() => {}),
 
-    // 2. Official JioTV 24h EPG for #506 Travelxp, #125 Nat Geo, #127 Nat Geo Wild, #1503 Animal Planet (21/21!)
+    // 2. Official JioTV 24h EPG strictly for #506 Travelxp HD (6s timeout)
     ...JIO_EPG_MAP.map(({ channelId, jioId }) =>
-      fetch(viaProxy(jioEpgUrl(jioId)))
-        .then((r) => (r.ok ? r.json() : null))
-        .then((data) => {
+      fetchJsonWithTimeout(viaProxy(jioEpgUrl(jioId)), 6000)
+        .then((data: any) => {
           const list = data?.epg;
           if (!Array.isArray(list)) return;
           const shows: EpgShow[] = [];
@@ -246,8 +359,9 @@ export async function fetchAllLiveCatalogues(
     ),
   ]);
 
-  if (Object.keys(out).length > 0) {
-    liveCatalogueCache = { fetchedAt: now, map: out };
+  // Only cache when the main epg_live.json succeeded so a transient error never poisons cache with 1 channel!
+  if (mainEpgSucceeded && Object.keys(out).length > 0) {
+    liveCatalogueCache = { fetchedAt: now, istDate, usedProxy: hasProxy, map: out };
   }
   return out;
 }
@@ -255,15 +369,19 @@ export async function fetchAllLiveCatalogues(
 export async function fetchNowNextEpg(
   workerBaseUrl: string,
   proxyPort = 0,
-  forceRefresh = false
+  forceRefresh = false,
+  proxyToken = ""
 ): Promise<Record<number, ChannelSchedule>> {
   const now = Date.now();
   const out: Record<number, ChannelSchedule> = {};
 
   // 1. Primary rich source: dist/epg_live.json + JioTV #506
-  const richMap = await fetchAllLiveCatalogues(proxyPort, forceRefresh).catch(() => ({} as Record<number, EpgShow[]>));
-  for (const [k, shows] of Object.entries(richMap)) {
+  const richMap = await fetchAllLiveCatalogues(proxyPort, forceRefresh, proxyToken).catch(
+    () => ({} as Record<number, EpgShow[]>)
+  );
+  for (const [k, rawShows] of Object.entries(richMap)) {
     const chId = Number(k);
+    const shows = [...rawShows].sort((a, b) => a.startEpoch - b.startEpoch);
     const current = shows.find((s) => s.startEpoch <= now && now < s.endEpoch) || null;
     const next = shows.find((s) => s.startEpoch >= (current?.endEpoch || now)) || null;
     if (current || next) {
@@ -271,12 +389,11 @@ export async function fetchNowNextEpg(
     }
   }
 
-  // 2. Backfill any missing channel from Cloudflare Worker /v1/epg/now-next
+  // 2. Backfill any missing channel from Cloudflare Worker /v1/epg/now-next (6s timeout)
   try {
     const base = workerBaseUrl.replace(/\/+$/, "");
-    const res = await fetch(`${base}/v1/epg/now-next`);
-    if (res.ok) {
-      const data = await res.json();
+    const data = base ? ((await fetchJsonWithTimeout(`${base}/v1/epg/now-next`, 6000)) as any) : null;
+    if (data && typeof data === "object") {
       const rawMap: Record<string, any> = data.channels || data.data || {};
       for (const [k, v] of Object.entries(rawMap)) {
         const chId = Number(k);
@@ -313,21 +430,26 @@ export async function fetchNowNextEpg(
 export async function fetchChannelCatalogue(
   workerBaseUrl: string,
   channelId: number,
-  proxyPort = 0
+  proxyPort = 0,
+  proxyToken = ""
 ): Promise<EpgShow[]> {
   const now = Date.now();
 
   // 1. Prefer rich 24h catalogue (dist/epg_live.json + JioTV #506)
-  const rich = await fetchAllLiveCatalogues(proxyPort).catch(() => ({} as Record<number, EpgShow[]>));
+  const rich = await fetchAllLiveCatalogues(proxyPort, false, proxyToken).catch(
+    () => ({} as Record<number, EpgShow[]>)
+  );
   if (rich[channelId]?.length) {
-    return rich[channelId].filter((s) => s.endEpoch > now - 30 * 60_000);
+    return rich[channelId]
+      .filter((s) => s.endEpoch > now - 30 * 60_000)
+      .sort((a, b) => a.startEpoch - b.startEpoch);
   }
 
-  // 2. Fallback to Worker /v1/epg/catalogue (correct nested catalogues[id].shows schema!)
+  // 2. Fallback to Worker /v1/epg/catalogue (correct nested catalogues[id].shows schema + 6s timeout!)
   const base = workerBaseUrl.replace(/\/+$/, "");
-  const res = await fetch(`${base}/v1/epg/catalogue?channel_id=${channelId}`);
-  if (!res.ok) return [];
-  const data = await res.json();
+  if (!base) return [];
+  const data = (await fetchJsonWithTimeout(`${base}/v1/epg/catalogue?channel_id=${channelId}`, 6000)) as any;
+  if (!data || typeof data !== "object") return [];
   const nested = data?.catalogues?.[String(channelId)]?.shows;
   const list: any[] = Array.isArray(nested)
     ? nested
@@ -386,32 +508,42 @@ export function buildFailoverUrls(
   channel: Channel,
   mode: AppSettings["proxyShieldMode"],
   proxyPort: number,
-  workerBaseUrl: string
+  workerBaseUrl: string,
+  proxyToken = ""
 ): { url: string; label: string; isRemux?: boolean; isWorkerProxy?: boolean }[] {
-  const localProxy = (u: string) => `http://127.0.0.1:${proxyPort}/proxy?url=${encodeURIComponent(u)}`;
+  const pBase = getProxyBase(proxyPort, proxyToken);
+  if (!pBase) return [];
+  const localProxy = (u: string) => `${pBase}/proxy?url=${encodeURIComponent(u)}`;
+  const base = workerBaseUrl.replace(/\/+$/, "");
   const workerProxy = (u: string) => {
-    const base = workerBaseUrl.replace(/\/+$/, "");
-    const c = (channel.country || "IN").toUpperCase();
-    return localProxy(`${base}/v1/proxy?url=${encodeURIComponent(u)}&country=${c}`);
+    const rawC = (channel.country || "IN").trim().toUpperCase();
+    const c = /^[A-Z]{2}$/.test(rawC) ? rawC : "IN";
+    return localProxy(`${base}/v1/proxy?url=${encodeURIComponent(u)}&country=${encodeURIComponent(c)}`);
   };
-  const remuxUrl = (u: string) => `http://127.0.0.1:${proxyPort}/remux?url=${encodeURIComponent(u)}`;
+  const remuxUrl = (u: string) => `${pBase}/remux?url=${encodeURIComponent(u)}`;
 
   const primary = channel.streamUrl.trim();
   const backups = (channel.backupUrls || []).map((b) => b.trim()).filter((b) => b && b !== primary);
   const out: { url: string; label: string; isRemux?: boolean; isWorkerProxy?: boolean }[] = [];
 
-  if (mode === "FORCE_PROXY") {
+  if (mode === "FORCE_PROXY" && base) {
     out.push({ url: workerProxy(primary), label: "Cloudflare Edge", isWorkerProxy: true });
     backups.forEach((b, i) => out.push({ url: workerProxy(b), label: `Edge Mirror ${i + 1}`, isWorkerProxy: true }));
     out.push({ url: localProxy(primary), label: "Direct Fallback" });
   } else {
     out.push({ url: localProxy(primary), label: "Direct HD" });
     backups.forEach((b, i) => out.push({ url: localProxy(b), label: `Backup Mirror ${i + 1}` }));
-    if (mode === "AUTO") {
+    if (mode === "AUTO" && base) {
       out.push({ url: workerProxy(primary), label: "Cloudflare Edge", isWorkerProxy: true });
+      backups.forEach((b, i) =>
+        out.push({ url: workerProxy(b), label: `Edge Mirror ${i + 1}`, isWorkerProxy: true })
+      );
     }
   }
   // Last-resort FFmpeg H.264/AAC remux fallback for unsupported HEVC streams
   out.push({ url: remuxUrl(primary), label: "FFmpeg Compat", isRemux: true });
+  backups.forEach((b, i) =>
+    out.push({ url: remuxUrl(b), label: `FFmpeg Mirror ${i + 1}`, isRemux: true })
+  );
   return out;
 }

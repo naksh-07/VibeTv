@@ -17,6 +17,7 @@ Reads raw 16 kHz mono signed 16-bit little-endian PCM from stdin and emits JSON-
 import argparse
 import glob
 import json
+import math
 import os
 import re
 import site
@@ -31,10 +32,6 @@ os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 def register_nvidia_dlls():
     """Make pip-installed nvidia-cublas-cu12 / nvidia-cudnn-cu12 DLLs discoverable on Windows."""
     roots = list(site.getsitepackages())
-    try:
-        roots.append(site.getusersitepackages())
-    except Exception:
-        pass
     seen = set()
     for root in roots:
         for d in glob.glob(os.path.join(root, "nvidia", "*", "bin")):
@@ -49,11 +46,20 @@ def register_nvidia_dlls():
                     pass
 
 
+def emit(obj):
+    sys.stdout.write(json.dumps(obj, ensure_ascii=False) + "\n")
+    sys.stdout.flush()
+
+
 register_nvidia_dlls()
 
-import ctranslate2
-import numpy as np
-from faster_whisper import WhisperModel
+try:
+    import ctranslate2
+    import numpy as np
+    from faster_whisper import WhisperModel
+except Exception as import_exc:
+    emit({"type": "error", "message": f"Caption dependencies unavailable: {import_exc}"})
+    raise SystemExit(1)
 
 SAMPLE_RATE = 16000
 BYTES_PER_SEC = SAMPLE_RATE * 2  # s16le mono
@@ -99,14 +105,13 @@ SUPPORTED_MODELS = {
 }
 
 
-def emit(obj):
-    sys.stdout.write(json.dumps(obj, ensure_ascii=False) + "\n")
-    sys.stdout.flush()
+def strip_word_noise(raw: str) -> str:
+    txt = re.sub(r"\[[^\]]*\]|\([^)]*\)|♪+", "", raw or "")
+    return re.sub(r"\s+", " ", txt).strip()
 
 
 def clean_text(raw: str) -> str:
-    txt = re.sub(r"\[[^\]]*\]|\([^)]*\)|♪+", "", raw or "")
-    txt = re.sub(r"\s+", " ", txt).strip()
+    txt = strip_word_noise(raw)
     if not txt:
         return ""
     low = txt.lower().strip(" .,!?-:")
@@ -165,16 +170,17 @@ def load_model(model_name: str, threads: int):
         t = np.linspace(0, 1.5, int(SAMPLE_RATE * 1.5), endpoint=False, dtype=np.float32)
         warm = (0.04 * np.sin(2 * np.pi * 220 * t)).astype(np.float32)
         list(m.transcribe(warm, language="en", beam_size=1, vad_filter=False, word_timestamps=True)[0])
-        return m, device, ctype
+        return m, model_name, device, ctype
     except Exception as cuda_err:
         if device == "cuda":
+            fallback_model = model_name if model_name in ("tiny.en", "base.en", "small.en") else "small.en"
             m = WhisperModel(
-                model_name if model_name in ("tiny.en", "base.en", "small.en") else "small.en",
+                fallback_model,
                 device="cpu",
                 compute_type="int8",
                 cpu_threads=max(2, min(8, threads)),
             )
-            return m, "cpu", f"int8 (fallback: {str(cuda_err)[:60]})"
+            return m, fallback_model, "cpu", f"int8 (fallback: {str(cuda_err)[:60]})"
         raise
 
 
@@ -193,7 +199,9 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", default="distil-medium.en")
     parser.add_argument("--threads", type=int, default=6)
+    parser.add_argument("--reset-file", default="")
     args = parser.parse_args()
+    reset_file = (args.reset_file or "").strip()
 
     model_name = args.model.strip()
     if model_name not in SUPPORTED_MODELS:
@@ -206,12 +214,12 @@ def main():
 
     emit({"type": "status", "state": "loading", "model": model_name, "device": dev_guess})
     try:
-        model, device, ctype = load_model(model_name, args.threads)
+        model, actual_model, device, ctype = load_model(model_name, args.threads)
     except Exception as exc:
         emit({"type": "error", "message": f"Failed loading {model_name}: {exc}"})
         return 1
 
-    emit({"type": "status", "state": "ready", "model": model_name, "device": device, "compute": ctype})
+    emit({"type": "status", "state": "ready", "model": actual_model, "device": device, "compute": ctype})
 
     is_gpu = device == "cuda"
     # Benchmarked on RTX 4050 float16: base.en=77ms, small.en=125ms, distil-medium.en=172ms!
@@ -240,8 +248,10 @@ def main():
                     buf.extend(chunk)
                     if len(buf) > MAX_BUFFER_BYTES:
                         drop = len(buf) - MAX_BUFFER_BYTES
-                        del buf[:drop]
-                        abs_base_bytes += drop
+                        drop -= drop % 2  # keep s16le 2-byte sample alignment!
+                        if drop > 0:
+                            del buf[:drop]
+                            abs_base_bytes += drop
                     new_bytes += len(chunk)
                 new_ev.set()
         finally:
@@ -265,29 +275,57 @@ def main():
             break
 
         now = time.monotonic()
+
+        # Handle channel-switch reset immediately (never wait for step_sec throttle!)
+        if reset_file and os.path.exists(reset_file):
+            try:
+                os.unlink(reset_file)
+            except OSError:
+                pass
+            with lock:
+                buf.clear()
+                new_bytes = 0
+                abs_base_bytes = 0
+                confirmed_end_abs = 0
+            confirmed_words = []
+            prev_tail_words = []
+            last_emit = ("", "")
+            last_speech_ts = now
+            last_infer_ts = 0.0
+            cleared = True
+            emit({"type": "clear"})
+            continue
+
         if now - last_infer_ts < step_sec:
             continue
 
+        should_clear = False
         with lock:
             if new_bytes < min_new_bytes:
                 if not cleared and (now - last_speech_ts) > SILENCE_CLEAR_SEC:
-                    emit({"type": "clear"})
-                    cleared = True
-                    confirmed_words = []
-                    prev_tail_words = []
-                    last_emit = ("", "")
-                continue
+                    should_clear = True
+                    confirmed_end_abs = abs_base_bytes + len(buf)
+                else:
+                    continue
+            else:
+                # Start inference right at confirmed cursor (tiny 0.04s guard; dedupe_overlap kills repeats)
+                rel_start = max(0, confirmed_end_abs - abs_base_bytes)
+                if rel_start >= len(buf):
+                    rel_start = max(0, len(buf) - int(BYTES_PER_SEC * 1.0))
+                rel_start -= rel_start % 2
+                snap = bytes(buf[rel_start:])
+                snap_abs_start = abs_base_bytes + rel_start
+                if len(snap) % 2 == 1:
+                    snap = snap[:-1]
+                new_bytes = 0
 
-            # Start inference right at confirmed cursor (tiny 0.04s guard; dedupe_overlap kills repeats)
-            rel_start = max(0, confirmed_end_abs - abs_base_bytes)
-            if rel_start >= len(buf):
-                rel_start = max(0, len(buf) - int(BYTES_PER_SEC * 1.0))
-            rel_start -= rel_start % 2
-            snap = bytes(buf[rel_start:])
-            snap_abs_start = abs_base_bytes + rel_start
-            if len(snap) % 2 == 1:
-                snap = snap[:-1]
-            new_bytes = 0
+        if should_clear:
+            emit({"type": "clear"})
+            cleared = True
+            confirmed_words = []
+            prev_tail_words = []
+            last_emit = ("", "")
+            continue
 
         if len(snap) < int(BYTES_PER_SEC * MIN_INFER_SEC):
             continue
@@ -297,12 +335,12 @@ def main():
         last_infer_ts = now
 
         if rms < RMS_SILENCE_THRESHOLD:
+            confirmed_end_abs = max(confirmed_end_abs, snap_abs_start + len(snap))
             if not cleared and (now - last_speech_ts) > SILENCE_CLEAR_SEC:
                 emit({"type": "clear"})
                 cleared = True
                 confirmed_words = []
                 prev_tail_words = []
-                confirmed_end_abs = snap_abs_start + len(snap)
                 last_emit = ("", "")
             continue
 
@@ -331,7 +369,8 @@ def main():
             continue
         infer_ms = int((time.monotonic() - t0) * 1000)
 
-        # Extract valid words + end timestamps
+        # Extract valid words + sanitized finite end timestamps
+        snap_dur_sec = len(snap) / float(BYTES_PER_SEC)
         words_with_ts = []
         for seg in seg_list:
             if (seg.no_speech_prob or 0.0) >= 0.72:
@@ -339,16 +378,23 @@ def main():
             seg_clean = clean_text(seg.text)
             if not seg_clean:
                 continue
+            seg_end = float(seg.end) if (seg.end is not None and math.isfinite(seg.end) and seg.end >= 0.0) else snap_dur_sec
+            seg_end = min(seg_end, snap_dur_sec)
             if seg.words:
                 for w in seg.words:
-                    wt = clean_text(w.word)
+                    # Only strip brackets/whitespace on individual words so "you", "oh", "um", "bye" are preserved!
+                    wt = strip_word_noise(w.word)
                     if wt:
-                        words_with_ts.append((wt, float(w.end or seg.end)))
+                        raw_end = w.end if w.end is not None else seg_end
+                        w_end = float(raw_end) if (raw_end is not None and math.isfinite(raw_end) and raw_end >= 0.0) else seg_end
+                        w_end = min(w_end, snap_dur_sec)
+                        words_with_ts.append((wt, w_end))
             else:
                 for wt in seg_clean.split():
-                    words_with_ts.append((wt, float(seg.end)))
+                    words_with_ts.append((wt, seg_end))
 
         if not words_with_ts:
+            confirmed_end_abs = max(confirmed_end_abs, snap_abs_start + len(snap))
             if not cleared and (now - last_speech_ts) > SILENCE_CLEAR_SEC:
                 emit({"type": "clear"})
                 cleared = True
@@ -372,10 +418,12 @@ def main():
             # Keep only recent display context in RAM
             if len(confirmed_words) > 40:
                 confirmed_words = confirmed_words[-40:]
-            last_locked_sec = words_with_ts[lock_count - 1][1]
+            last_locked_sec = max(0.0, min(words_with_ts[lock_count - 1][1], snap_dur_sec))
+            delta_bytes = int(last_locked_sec * BYTES_PER_SEC)
+            delta_bytes -= delta_bytes % 2
             confirmed_end_abs = max(
                 confirmed_end_abs,
-                snap_abs_start + int(last_locked_sec * BYTES_PER_SEC),
+                snap_abs_start + delta_bytes,
             )
             prev_tail_words = cur_words[lock_count:]
             live_words = dedupe_overlap(confirmed_words, prev_tail_words)

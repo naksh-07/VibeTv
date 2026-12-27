@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 use tokio::io::AsyncWriteExt;
@@ -12,7 +13,7 @@ use tokio::sync::Mutex;
 use tauri::{AppHandle, Emitter};
 use tauri_plugin_notification::NotificationExt;
 
-use crate::store::{AppStore, DvrRecording, USER_AGENT};
+use crate::store::{is_safe_dvr_file_path, AppStore, DvrRecording, USER_AGENT};
 
 pub fn resolve_ffmpeg_path() -> String {
     let win_default = PathBuf::from(r"C:\ffmpeg\bin\ffmpeg.exe");
@@ -63,6 +64,16 @@ pub struct ActiveDvrStatus {
     pub file_path: Option<String>,
 }
 
+pub struct StartRecordingParams {
+    pub channel_id: i32,
+    pub channel_name: String,
+    pub stream_url: String,
+    pub show_title: String,
+    pub retention_mode: String,
+    pub max_duration_sec: u64,
+    pub schedule_id: Option<String>,
+}
+
 struct RunningRecording {
     meta: DvrRecording,
     started_at_ms: i64,
@@ -78,6 +89,8 @@ pub struct DvrManager {
     active: Mutex<Option<RunningRecording>>,
     timeshift: Mutex<Option<Child>>,
     app_handle: std::sync::Mutex<Option<AppHandle>>,
+    proxy_endpoint: std::sync::Mutex<Option<(u16, String)>>,
+    quitting: std::sync::Mutex<Option<Arc<AtomicBool>>>,
 }
 
 fn now_ms() -> i64 {
@@ -97,12 +110,45 @@ impl DvrManager {
             active: Mutex::new(None),
             timeshift: Mutex::new(None),
             app_handle: std::sync::Mutex::new(None),
+            proxy_endpoint: std::sync::Mutex::new(None),
+            quitting: std::sync::Mutex::new(None),
         }
     }
 
     pub fn set_app_handle(&self, app: AppHandle) {
         if let Ok(mut g) = self.app_handle.lock() {
             *g = Some(app);
+        }
+    }
+
+    pub fn set_proxy_endpoint(&self, port: u16, token: String) {
+        if let Ok(mut g) = self.proxy_endpoint.lock() {
+            *g = Some((port, token));
+        }
+    }
+
+    pub fn set_quitting(&self, quitting: Arc<AtomicBool>) {
+        if let Ok(mut g) = self.quitting.lock() {
+            *g = Some(quitting);
+        }
+    }
+
+    fn is_quitting(&self) -> bool {
+        self.quitting
+            .lock()
+            .ok()
+            .and_then(|g| g.as_ref().map(|a| a.load(Ordering::SeqCst)))
+            .unwrap_or(false)
+    }
+
+    fn proxied_input_url(&self, raw_url: &str) -> Result<String, String> {
+        if !crate::proxy::is_safe_remote_url(raw_url) {
+            return Err("Blocked or invalid stream URL".to_string());
+        }
+        let ep = self.proxy_endpoint.lock().ok().and_then(|g| g.clone());
+        match ep {
+            Some((port, token)) => Ok(crate::proxy::proxy_url_for(port, &token, raw_url)),
+            None => Err("Local proxy not ready".to_string()),
         }
     }
 
@@ -156,16 +202,17 @@ impl DvrManager {
                 None
             }
         };
-        let Some(r) = exited else {
-            return None;
-        };
+        let r = exited?;
         let show_title = r.meta.show_title.clone();
         let ch_name = r.meta.channel_name.clone();
         let saved = self.finalize_record_meta(r.meta, r.started_at_ms, r.schedule_id);
         let app_opt = self.app_handle.lock().ok().and_then(|g| g.clone());
         if let Some(app) = app_opt {
-            crate::update_tray_dvr_state(&app, false, None);
-            let _ = app.emit("vibetv://dvr-changed", false);
+            // Re-check active recording under lock so we never clobber a newly started recording's tray/UI state
+            if self.active.lock().await.is_none() {
+                crate::update_tray_dvr_state(&app, false, None);
+                let _ = app.emit("vibetv://dvr-changed", false);
+            }
             if let Some(rec) = &saved {
                 let _ = app
                     .notification()
@@ -218,21 +265,45 @@ impl DvrManager {
     }
 
     /// Serialized via lifecycle_mu + kill_on_drop(true) so concurrent UI/Scheduler starts never leak zombie FFmpeg processes.
-    pub async fn start_recording(
+    pub async fn start_recording_if_idle(&self, req: StartRecordingParams) -> Result<ActiveDvrStatus, String> {
+        self.start_recording_impl(req, false).await
+    }
+
+    pub async fn start_recording(&self, req: StartRecordingParams) -> Result<ActiveDvrStatus, String> {
+        self.start_recording_impl(req, true).await
+    }
+
+    async fn start_recording_impl(
         &self,
-        channel_id: i32,
-        channel_name: String,
-        stream_url: String,
-        show_title: String,
-        retention_mode: String,
-        max_duration_sec: u64,
-        schedule_id: Option<String>,
+        req: StartRecordingParams,
+        allow_replace: bool,
     ) -> Result<ActiveDvrStatus, String> {
+        let StartRecordingParams {
+            channel_id,
+            channel_name,
+            stream_url,
+            show_title,
+            retention_mode,
+            max_duration_sec,
+            schedule_id,
+        } = req;
         let _lg = self.lifecycle_mu.lock().await;
-        let _ = self.stop_recording_inner().await;
+        if self.is_quitting() {
+            return Err("App is shutting down".to_string());
+        }
+        if !allow_replace {
+            let _ = self.reap_if_exited().await;
+            if self.active.lock().await.is_some() {
+                return Err("BUSY".to_string());
+            }
+        }
+        let safe_input_url = self.proxied_input_url(&stream_url)?;
+        if allow_replace {
+            let _ = self.stop_recording_inner().await;
+        }
 
         let settings = self.store.load_settings();
-        let dir = self.store.resolve_dvr_dir(&settings);
+        let dir = self.store.ensure_dvr_dir_writable(&settings)?;
         let stamp = Local::now().format("%Y-%m-%d %H-%M").to_string();
         let safe_title = sanitize_filename(&show_title);
         // Use fragmented MP4 so even sudden power loss / crashes keep playable video up to the last keyframe!
@@ -261,8 +332,10 @@ impl DvrManager {
                 "1",
                 "-reconnect_delay_max",
                 "5",
+                "-protocol_whitelist",
+                "http,https,tcp,tls,crypto",
                 "-i",
-                &stream_url,
+                &safe_input_url,
                 "-t",
                 &dur.to_string(),
                 "-c",
@@ -293,6 +366,16 @@ impl DvrManager {
             watched: false,
         };
 
+        let status = ActiveDvrStatus {
+            is_recording: true,
+            id: Some(meta.id.clone()),
+            channel_id: Some(meta.channel_id),
+            channel_name: Some(meta.channel_name.clone()),
+            show_title: Some(meta.show_title.clone()),
+            elapsed_sec: 0,
+            file_path: Some(meta.file_path.clone()),
+        };
+
         *self.active.lock().await = Some(RunningRecording {
             meta,
             started_at_ms: started,
@@ -300,8 +383,7 @@ impl DvrManager {
             schedule_id,
         });
 
-        drop(_lg);
-        Ok(self.status().await)
+        Ok(status)
     }
 
     async fn stop_recording_inner(&self) -> Result<Option<DvrRecording>, String> {
@@ -313,6 +395,7 @@ impl DvrManager {
         if let Some(mut stdin) = r.child.stdin.take() {
             let _ = stdin.write_all(b"q\n").await;
             let _ = stdin.flush().await;
+            drop(stdin);
         }
         let waited = tokio::time::timeout(std::time::Duration::from_secs(6), r.child.wait()).await;
         if waited.is_err() {
@@ -343,6 +426,10 @@ impl DvrManager {
 
     pub async fn start_timeshift(&self, stream_url: &str) -> Result<(), String> {
         let _tg = self.timeshift_mu.lock().await;
+        if self.is_quitting() {
+            return Err("App is shutting down".to_string());
+        }
+        let safe_input_url = self.proxied_input_url(stream_url)?;
         self.stop_timeshift_inner().await;
         let dir = self.store.timeshift_dir();
         let playlist = dir.join("live.m3u8");
@@ -362,8 +449,10 @@ impl DvrManager {
                 "1",
                 "-reconnect_streamed",
                 "1",
+                "-protocol_whitelist",
+                "http,https,tcp,tls,crypto",
                 "-i",
-                stream_url,
+                &safe_input_url,
                 "-c",
                 "copy",
                 "-f",
@@ -373,12 +462,12 @@ impl DvrManager {
                 "-hls_list_size",
                 "450",
                 "-hls_flags",
-                "delete_segments+omit_endlist",
+                "delete_segments+omit_endlist+temp_file",
                 "-hls_segment_filename",
                 seg_pattern.to_string_lossy().as_ref(),
                 playlist.to_string_lossy().as_ref(),
             ])
-            .stdin(Stdio::piped())
+            .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null())
             .kill_on_drop(true)
@@ -403,82 +492,143 @@ impl DvrManager {
     }
 
     pub fn delete_recording(&self, id: &str) -> Result<(), String> {
-        self.store.update_recordings(|list| {
-            if let Some(rec) = list.iter().find(|r| r.id == id) {
-                if let Err(e) = fs::remove_file(Path::new(&rec.file_path)) {
+        // Look up path first, verify containment inside dvr_dir, remove file OUTSIDE store.lock
+        let settings = self.store.load_settings();
+        let dvr_dir = self.store.resolve_dvr_dir(&settings);
+        let file_path = self
+            .store
+            .load_recordings()
+            .into_iter()
+            .find(|r| r.id == id)
+            .map(|r| r.file_path);
+        if let Some(fp) = file_path {
+            let p = Path::new(&fp);
+            if is_safe_dvr_file_path(p, &dvr_dir) {
+                if let Err(e) = fs::remove_file(p) {
                     if e.kind() != std::io::ErrorKind::NotFound {
                         return Err(format!("Cannot delete recording (file may be in use): {e}"));
                     }
                 }
             }
+        }
+        self.store.update_recordings(|list| {
             list.retain(|r| r.id != id);
-            Ok::<(), String>(())
-        })?
+        })?;
+        self.store.remove_dvr_bookmarks_for_ids(&[id.to_string()]);
+        Ok(())
     }
 
     pub fn run_storage_janitor(&self) -> u64 {
         let settings = self.store.load_settings();
+        let dvr_dir = self.store.resolve_dvr_dir(&settings);
         let now = now_ms();
         let mut freed: u64 = 0;
+        let mut removed_ids: std::collections::HashSet<String> = std::collections::HashSet::new();
+        let mut updated_sizes: std::collections::HashMap<String, u64> = std::collections::HashMap::new();
 
-        let _ = self.store.update_recordings(|list| {
-            list.retain_mut(|rec| {
-                let p = Path::new(&rec.file_path);
-                let Ok(meta) = fs::metadata(p) else {
-                    // Only prune metadata when the parent directory is actually mounted/reachable!
-                    let parent_reachable = p.parent().map(|d| d.exists()).unwrap_or(false);
-                    return !parent_reachable;
-                };
-                rec.size_bytes = meta.len();
-                if rec.retention_mode == "PINNED" {
-                    return true;
+        // Snapshot recordings and do ALL filesystem metadata/delete work OUTSIDE store.lock!
+        let snapshot = self.store.load_recordings();
+        let mut survivors: Vec<DvrRecording> = Vec::new();
+        for mut rec in snapshot {
+            let p = Path::new(&rec.file_path);
+            if !is_safe_dvr_file_path(p, &dvr_dir) {
+                let parent_reachable = p.parent().map(|d| d.exists()).unwrap_or(false);
+                if !p.exists() && parent_reachable {
+                    removed_ids.insert(rec.id.clone());
                 }
-                let age_ms = (now - rec.created_at).max(0);
-                let max_age_ms = if rec.retention_mode == "TEMP_2H" {
-                    2 * 3600 * 1000
-                } else {
-                    7 * 24 * 3600 * 1000
-                };
-                if age_ms > max_age_ms {
-                    freed += rec.size_bytes;
-                    let _ = fs::remove_file(p);
-                    false
-                } else {
-                    true
+                continue;
+            }
+            let Ok(meta) = fs::metadata(p) else {
+                let parent_reachable = p.parent().map(|d| d.exists()).unwrap_or(false);
+                if parent_reachable {
+                    removed_ids.insert(rec.id.clone());
                 }
-            });
-
-            if settings.dvr_budget_gb > 0 {
-                let cap_bytes = (settings.dvr_budget_gb as u64) * 1024 * 1024 * 1024;
-                let mut total: u64 = list.iter().map(|r| r.size_bytes).sum();
-                if total > cap_bytes {
-                    let mut indices: Vec<usize> = list
-                        .iter()
-                        .enumerate()
-                        .filter(|(_, r)| r.retention_mode != "PINNED")
-                        .map(|(i, _)| i)
-                        .collect();
-                    indices.sort_by_key(|&i| (!list[i].watched, list[i].created_at));
-
-                    let mut to_remove = std::collections::HashSet::new();
-                    for i in indices {
-                        if total <= cap_bytes {
-                            break;
-                        }
-                        let _ = fs::remove_file(Path::new(&list[i].file_path));
-                        total = total.saturating_sub(list[i].size_bytes);
-                        freed += list[i].size_bytes;
-                        to_remove.insert(i);
+                continue;
+            };
+            rec.size_bytes = meta.len();
+            updated_sizes.insert(rec.id.clone(), rec.size_bytes);
+            if rec.retention_mode == "PINNED" {
+                survivors.push(rec);
+                continue;
+            }
+            let age_ms = (now - rec.created_at).max(0);
+            let max_age_ms = if rec.retention_mode == "TEMP_2H" {
+                2 * 3600 * 1000
+            } else {
+                7 * 24 * 3600 * 1000
+            };
+            if age_ms > max_age_ms {
+                match fs::remove_file(p) {
+                    Ok(()) => {
+                        freed = freed.saturating_add(rec.size_bytes);
+                        removed_ids.insert(rec.id.clone());
                     }
-                    let mut idx = 0;
-                    list.retain(|_| {
-                        let keep = !to_remove.contains(&idx);
-                        idx += 1;
-                        keep
-                    });
+                    Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                        removed_ids.insert(rec.id.clone());
+                    }
+                    Err(_) => {
+                        // Keep metadata when file is locked/in-use so user doesn't lose track of it
+                        survivors.push(rec);
+                    }
+                }
+            } else {
+                survivors.push(rec);
+            }
+        }
+
+        if settings.dvr_budget_gb > 0 {
+            let cap_bytes = (settings.dvr_budget_gb as u64) * 1024 * 1024 * 1024;
+            let mut total: u64 = survivors.iter().map(|r| r.size_bytes).sum();
+            if total > cap_bytes {
+                let mut candidates: Vec<(bool, i64, String, String, u64)> = survivors
+                    .iter()
+                    .filter(|r| r.retention_mode != "PINNED")
+                    .map(|r| (!r.watched, r.created_at, r.id.clone(), r.file_path.clone(), r.size_bytes))
+                    .collect();
+                candidates.sort_by_key(|c| (c.0, c.1));
+                for (_, _, id, fp, sz) in candidates {
+                    if total <= cap_bytes {
+                        break;
+                    }
+                    let p = Path::new(&fp);
+                    if !is_safe_dvr_file_path(p, &dvr_dir) {
+                        continue;
+                    }
+                    match fs::remove_file(p) {
+                        Ok(()) => {
+                            total = total.saturating_sub(sz);
+                            freed = freed.saturating_add(sz);
+                            removed_ids.insert(id);
+                        }
+                        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                            total = total.saturating_sub(sz);
+                            removed_ids.insert(id);
+                        }
+                        Err(_) => {
+                            // Keep locked file's metadata intact
+                        }
+                    }
                 }
             }
-        });
+        }
+
+        if !removed_ids.is_empty() || !updated_sizes.is_empty() {
+            let _ = self.store.update_recordings(|list| {
+                list.retain(|r| !removed_ids.contains(&r.id));
+                for r in list.iter_mut() {
+                    if let Some(sz) = updated_sizes.get(&r.id) {
+                        r.size_bytes = *sz;
+                    }
+                }
+            });
+        }
+        if !removed_ids.is_empty() {
+            let ids: Vec<String> = removed_ids.into_iter().collect();
+            self.store.remove_dvr_bookmarks_for_ids(&ids);
+        }
+        let valid_ids: std::collections::HashSet<String> =
+            self.store.load_recordings().into_iter().map(|r| r.id).collect();
+        self.store.prune_orphan_dvr_bookmarks(&valid_ids);
         freed
     }
 }
@@ -493,5 +643,74 @@ mod tests {
         assert_eq!(sanitize_filename("CON"), "_CON");
         assert_eq!(sanitize_filename("nul.mp4"), "_nul.mp4");
         assert_eq!(sanitize_filename("   \r\n  "), "VibeTV Recording");
+    }
+
+    #[test]
+    fn janitor_purges_temp_2h_keeps_pinned_and_cleans_orphan_bookmarks() {
+        let base = std::env::temp_dir().join(format!("vibetv_dvr_test_{}", uuid::Uuid::new_v4()));
+        let rec_dir = base.join("recs");
+        fs::create_dir_all(&rec_dir).unwrap();
+        let store = Arc::new(AppStore {
+            data_dir: base.clone(),
+            lock: std::sync::Mutex::new(()),
+        });
+        let settings = crate::store::AppSettings {
+            dvr_dir: rec_dir.to_string_lossy().to_string(),
+            dvr_budget_gb: 0,
+            ..Default::default()
+        };
+        store.save_settings(&settings).unwrap();
+
+        let expired_path = rec_dir.join("expired.mp4");
+        let pinned_path = rec_dir.join("pinned.mp4");
+        fs::write(&expired_path, vec![0u8; 4096]).unwrap();
+        fs::write(&pinned_path, vec![0u8; 4096]).unwrap();
+
+        let old_ts = now_ms() - 3 * 3600 * 1000;
+        store
+            .update_recordings(|list| {
+                list.push(DvrRecording {
+                    id: "rec_exp".to_string(),
+                    channel_id: 506,
+                    channel_name: "Travelxp HD".to_string(),
+                    show_title: "Temp".to_string(),
+                    file_path: expired_path.to_string_lossy().to_string(),
+                    size_bytes: 4096,
+                    duration_sec: 10,
+                    created_at: old_ts,
+                    retention_mode: "TEMP_2H".to_string(),
+                    watched: false,
+                });
+                list.push(DvrRecording {
+                    id: "rec_pin".to_string(),
+                    channel_id: 480,
+                    channel_name: "Sony BBC Earth HD".to_string(),
+                    show_title: "Pinned".to_string(),
+                    file_path: pinned_path.to_string_lossy().to_string(),
+                    size_bytes: 4096,
+                    duration_sec: 10,
+                    created_at: old_ts,
+                    retention_mode: "PINNED".to_string(),
+                    watched: false,
+                });
+            })
+            .unwrap();
+
+        store.add_dvr_bookmark("rec_exp", 5_000, "Gone").unwrap();
+        store.add_dvr_bookmark("rec_pin", 5_000, "Saved").unwrap();
+        store.add_dvr_bookmark("rec_preexisting_orphan", 5_000, "Orphan").unwrap();
+
+        let dvr = DvrManager::new(store.clone(), "ffmpeg".to_string());
+        let freed = dvr.run_storage_janitor();
+        assert_eq!(freed, 4096);
+        assert!(!expired_path.exists());
+        assert!(pinned_path.exists());
+        assert_eq!(store.load_recordings().len(), 1);
+        assert_eq!(store.load_recordings()[0].id, "rec_pin");
+        assert!(store.get_dvr_bookmarks("rec_exp").is_empty());
+        assert!(store.get_dvr_bookmarks("rec_preexisting_orphan").is_empty());
+        assert_eq!(store.get_dvr_bookmarks("rec_pin").len(), 1);
+
+        let _ = fs::remove_dir_all(&base);
     }
 }

@@ -5,9 +5,9 @@ pub mod scheduler;
 pub mod store;
 
 use captions::{CaptionManager, SharedCaptionManager};
-use dvr::{resolve_ffmpeg_path, ActiveDvrStatus, DvrManager};
+use dvr::{resolve_ffmpeg_path, ActiveDvrStatus, DvrManager, StartRecordingParams};
 use scheduler::SchedulerHandle;
-use store::{AppSettings, AppStore, DvrRecording, ScheduledAlert, ScheduledRecording};
+use store::{AppSettings, AppStore, DvrBookmark, DvrRecording, ScheduledAlert, ScheduledRecording};
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -33,8 +33,10 @@ pub struct AppState {
     pub dvr: Arc<DvrManager>,
     pub captions: SharedCaptionManager,
     pub proxy_port: u16,
+    pub proxy_token: String,
+    pub proxy_shutdown: tokio::sync::watch::Sender<bool>,
     pub scheduler: SchedulerHandle,
-    pub quitting: AtomicBool,
+    pub quitting: Arc<AtomicBool>,
     pip_active: AtomicBool,
     saved_bounds: Mutex<Option<SavedBounds>>,
     stop_menu_item: Mutex<Option<tauri::menu::MenuItem<tauri::Wry>>>,
@@ -66,6 +68,16 @@ pub(crate) fn update_tray_dvr_state(app: &AppHandle, recording: bool, label: Opt
 #[tauri::command]
 fn get_proxy_port(state: State<'_, AppState>) -> u16 {
     state.proxy_port
+}
+
+#[tauri::command]
+fn get_proxy_token(state: State<'_, AppState>) -> String {
+    state.proxy_token.clone()
+}
+
+#[tauri::command]
+fn reset_captions(state: State<'_, AppState>) {
+    state.captions.signal_reset();
 }
 
 #[tauri::command]
@@ -127,6 +139,7 @@ async fn get_dvr_status(state: State<'_, AppState>) -> Result<ActiveDvrStatus, S
     Ok(state.dvr.status().await)
 }
 
+#[allow(clippy::too_many_arguments)]
 #[tauri::command]
 async fn start_dvr_recording(
     app: AppHandle,
@@ -141,15 +154,15 @@ async fn start_dvr_recording(
     let title_for_tray = show_title.clone();
     let res = state
         .dvr
-        .start_recording(
+        .start_recording(StartRecordingParams {
             channel_id,
             channel_name,
             stream_url,
             show_title,
-            retention_mode.unwrap_or_else(|| "WATCH_LATER".to_string()),
-            max_duration_sec.unwrap_or(7200),
-            None,
-        )
+            retention_mode: retention_mode.unwrap_or_else(|| "WATCH_LATER".to_string()),
+            max_duration_sec: max_duration_sec.unwrap_or(7200),
+            schedule_id: None,
+        })
         .await?;
     update_tray_dvr_state(&app, true, Some(&title_for_tray));
     let _ = app.emit("vibetv://dvr-changed", true);
@@ -223,29 +236,54 @@ fn open_dvr_folder(state: State<'_, AppState>, file_path: Option<String>) -> Res
     let dvr_dir = state.store.resolve_dvr_dir(&state.store.load_settings());
     if let Some(fp) = file_path {
         let p = std::path::PathBuf::from(&fp);
-        let norm = |s: &str| s.replace('/', "\\").to_lowercase();
-        let fp_norm = norm(&fp);
-        let in_dvr_dir = fp_norm.starts_with(&norm(&dvr_dir.to_string_lossy()));
-        let is_known_rec = state
-            .store
-            .load_recordings()
-            .iter()
-            .any(|r| norm(&r.file_path) == fp_norm);
-        if p.exists() && (in_dvr_dir || is_known_rec) {
-            #[cfg(target_os = "windows")]
-            {
-                std::process::Command::new("explorer")
-                    .args(["/select,", &fp])
-                    .spawn()
-                    .map_err(|e| e.to_string())?;
-                return Ok(());
+        if let (Ok(canon_p), Ok(canon_dir)) = (std::fs::canonicalize(&p), std::fs::canonicalize(&dvr_dir)) {
+            let in_dvr_dir = canon_p.starts_with(&canon_dir);
+            let is_known_rec = state
+                .store
+                .load_recordings()
+                .iter()
+                .any(|r| std::fs::canonicalize(&r.file_path).ok().as_ref() == Some(&canon_p));
+            if in_dvr_dir || is_known_rec {
+                #[cfg(target_os = "windows")]
+                {
+                    use std::os::windows::process::CommandExt;
+                    let raw = canon_p.to_string_lossy();
+                    let clean = if let Some(local) = raw.strip_prefix(r"\\?\") {
+                        local.to_string()
+                    } else {
+                        raw.to_string()
+                    };
+                    if crate::store::is_unc_path(&clean)
+                        || clean.contains('"')
+                        || clean.chars().any(|c| c.is_control())
+                    {
+                        return Err("Unsafe recording path".to_string());
+                    }
+                    let explorer = std::env::var_os("SystemRoot")
+                        .map(|r| std::path::PathBuf::from(r).join("explorer.exe"))
+                        .filter(|p| p.exists())
+                        .unwrap_or_else(|| std::path::PathBuf::from(r"C:\Windows\explorer.exe"));
+                    std::process::Command::new(explorer)
+                        .raw_arg(format!(r#"/select,"{clean}""#))
+                        .spawn()
+                        .map_err(|e| e.to_string())?;
+                    return Ok(());
+                }
             }
         }
     }
     #[cfg(target_os = "windows")]
     {
-        std::process::Command::new("explorer")
-            .arg(dvr_dir.to_string_lossy().as_ref())
+        let dir_str = dvr_dir.to_string_lossy();
+        if crate::store::is_unc_path(&dir_str) {
+            return Err("Unsafe DVR directory".to_string());
+        }
+        let explorer = std::env::var_os("SystemRoot")
+            .map(|r| std::path::PathBuf::from(r).join("explorer.exe"))
+            .filter(|p| p.exists())
+            .unwrap_or_else(|| std::path::PathBuf::from(r"C:\Windows\explorer.exe"));
+        std::process::Command::new(explorer)
+            .arg(dir_str.as_ref())
             .spawn()
             .map_err(|e| e.to_string())?;
     }
@@ -296,6 +334,56 @@ fn save_alerts(state: State<'_, AppState>, alerts: Vec<ScheduledAlert>) -> Resul
         *list = alerts;
     })?;
     state.scheduler.wake.notify_one();
+    Ok(())
+}
+
+#[tauri::command]
+fn get_all_dvr_bookmarks(
+    state: State<'_, AppState>,
+) -> std::collections::HashMap<String, Vec<DvrBookmark>> {
+    state.store.load_all_dvr_bookmarks()
+}
+
+#[tauri::command]
+fn get_dvr_bookmarks(state: State<'_, AppState>, recording_id: String) -> Vec<DvrBookmark> {
+    state.store.get_dvr_bookmarks(&recording_id)
+}
+
+#[tauri::command]
+fn add_dvr_bookmark(
+    state: State<'_, AppState>,
+    recording_id: String,
+    position_ms: u64,
+    label: String,
+) -> Result<Vec<DvrBookmark>, String> {
+    state.store.add_dvr_bookmark(&recording_id, position_ms, &label)
+}
+
+#[tauri::command]
+fn remove_dvr_bookmark(
+    state: State<'_, AppState>,
+    recording_id: String,
+    bookmark_id: String,
+) -> Result<Vec<DvrBookmark>, String> {
+    state.store.remove_dvr_bookmark(&recording_id, &bookmark_id)
+}
+
+#[tauri::command]
+fn set_window_theme(app: AppHandle, theme: String) -> Result<(), String> {
+    let win = app.get_webview_window("main").ok_or("No main window")?;
+    #[cfg(target_os = "windows")]
+    {
+        let _ = window_vibrancy::clear_acrylic(&win);
+        let _ = window_vibrancy::clear_blur(&win);
+        let tint = match theme.trim().to_lowercase().as_str() {
+            "light" => Some((236, 230, 220, 235)),
+            _ => Some((10, 10, 14, 175)),
+        };
+        if window_vibrancy::apply_acrylic(&win, tint).is_err() {
+            let _ = window_vibrancy::apply_blur(&win, tint);
+        }
+    }
+    let _ = theme;
     Ok(())
 }
 
@@ -418,6 +506,8 @@ fn toggle_pip(app: AppHandle, state: State<'_, AppState>) -> Result<bool, String
 #[tauri::command]
 async fn quit_app(app: AppHandle, state: State<'_, AppState>) -> Result<(), String> {
     state.quitting.store(true, Ordering::SeqCst);
+    state.scheduler.wake.notify_one();
+    let _ = state.proxy_shutdown.send(true);
     state.captions.stop(None).await;
     let dvr = state.dvr.clone();
     dvr.stop_timeshift().await;
@@ -433,15 +523,29 @@ pub fn run() {
     let ffmpeg_path = resolve_ffmpeg_path();
     let dvr = Arc::new(DvrManager::new(store.clone(), ffmpeg_path.clone()));
     let captions: SharedCaptionManager = Arc::new(CaptionManager::new());
+    let quitting = Arc::new(AtomicBool::new(false));
+    dvr.set_quitting(quitting.clone());
     dvr.clear_timeshift_dir();
     dvr.run_storage_janitor();
+    // Clear any stale RECORDING schedule rows left over from an unclean exit/crash
+    let _ = store.update_scheduled(|list| {
+        for s in list.iter_mut() {
+            if s.status == "RECORDING" {
+                s.status = "FAILED".to_string();
+            }
+        }
+    });
 
-    let proxy_port = tauri::async_runtime::block_on(proxy::start_proxy_server(
+    let proxy_handle = tauri::async_runtime::block_on(proxy::start_proxy_server(
         store.clone(),
         captions.clone(),
         ffmpeg_path,
     ))
     .expect("Failed to start VibeTV localhost proxy");
+    let proxy_port = proxy_handle.port;
+    let proxy_token = proxy_handle.token.clone();
+    let proxy_shutdown = proxy_handle.shutdown.clone();
+    dvr.set_proxy_endpoint(proxy_port, proxy_token.clone());
 
     let channels_val: Vec<serde_json::Value> =
         serde_json::from_str(include_str!("../../public/channels.json")).unwrap_or_default();
@@ -479,6 +583,7 @@ pub fn run() {
                 store.clone(),
                 dvr.clone(),
                 channels_arc.clone(),
+                quitting.clone(),
             );
 
             app.manage(AppState {
@@ -486,8 +591,10 @@ pub fn run() {
                 dvr: dvr.clone(),
                 captions: captions.clone(),
                 proxy_port,
+                proxy_token,
+                proxy_shutdown,
                 scheduler: sched,
-                quitting: AtomicBool::new(false),
+                quitting: quitting.clone(),
                 pip_active: AtomicBool::new(false),
                 saved_bounds: Mutex::new(None),
                 stop_menu_item: Mutex::new(Some(stop_item)),
@@ -496,7 +603,17 @@ pub fn run() {
             if let Some(win) = app.get_webview_window("main") {
                 #[cfg(target_os = "windows")]
                 {
-                    let _ = window_vibrancy::apply_acrylic(&win, Some((10, 10, 14, 175)));
+                    let init_theme = store.load_settings().theme_mode;
+                    let use_light = init_theme == "light"
+                        || (init_theme == "system" && matches!(win.theme(), Ok(tauri::Theme::Light)));
+                    let tint = if use_light {
+                        Some((236, 230, 220, 235))
+                    } else {
+                        Some((10, 10, 14, 175))
+                    };
+                    if window_vibrancy::apply_acrylic(&win, tint).is_err() {
+                        let _ = window_vibrancy::apply_blur(&win, tint);
+                    }
                 }
                 if std::env::args().any(|a| a == "--minimized") {
                     let _ = win.hide();
@@ -521,21 +638,24 @@ pub fn run() {
                         let dvr = st.dvr.clone();
                         let app_c = app.clone();
                         tauri::async_runtime::spawn(async move {
-                            if let Ok(Some(r)) = dvr.stop_recording().await {
-                                update_tray_dvr_state(&app_c, false, None);
+                            let res = dvr.stop_recording().await;
+                            update_tray_dvr_state(&app_c, false, None);
+                            let _ = app_c.emit("vibetv://dvr-changed", false);
+                            if let Ok(Some(r)) = res {
                                 let _ = app_c
                                     .notification()
                                     .builder()
                                     .title(format!("Saved: {}", r.show_title))
                                     .body(format!("{} · Saved to DVR folder", r.channel_name))
                                     .show();
-                                let _ = app_c.emit("vibetv://dvr-changed", false);
                             }
                         });
                     }
                     "quit" => {
                         let st = app.state::<AppState>();
                         st.quitting.store(true, Ordering::SeqCst);
+                        st.scheduler.wake.notify_one();
+                        let _ = st.proxy_shutdown.send(true);
                         let dvr = st.dvr.clone();
                         let caps = st.captions.clone();
                         let app_c = app.clone();
@@ -579,6 +699,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             get_proxy_port,
+            get_proxy_token,
             get_settings,
             save_settings,
             export_settings_json,
@@ -598,12 +719,18 @@ pub fn run() {
             cancel_scheduled,
             get_alerts,
             save_alerts,
+            get_all_dvr_bookmarks,
+            get_dvr_bookmarks,
+            add_dvr_bookmark,
+            remove_dvr_bookmark,
+            set_window_theme,
             get_ai_cache,
             save_ai_cache,
             send_toast,
             is_captions_available,
             start_captions,
             stop_captions,
+            reset_captions,
             toggle_pip,
             quit_app
         ])

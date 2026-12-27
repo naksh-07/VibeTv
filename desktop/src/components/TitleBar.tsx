@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { ActiveTab } from "../types";
 import { Icon } from "./Icon";
@@ -11,6 +11,7 @@ interface TitleBarProps {
   searchRef: React.RefObject<HTMLInputElement>;
   syncing: boolean;
   isRecording: boolean;
+  syncCode?: string;
   onSync: () => void;
   onOpenGuide: () => void;
   onOpenSettings: () => void;
@@ -25,35 +26,71 @@ export const TitleBar: React.FC<TitleBarProps> = ({
   searchRef,
   syncing,
   isRecording,
+  syncCode,
   onSync,
   onOpenGuide,
   onOpenSettings,
   onOpenShortcuts,
 }) => {
   const win = getCurrentWindow();
+  const trimmedCode = syncCode?.trim();
+  const [focused, setFocused] = useState(
+    () => (typeof document !== "undefined" ? document.hasFocus() : true)
+  );
+
+  useEffect(() => {
+    const onFocus = () => setFocused(true);
+    const onBlur = () => setFocused(false);
+    window.addEventListener("focus", onFocus);
+    window.addEventListener("blur", onBlur);
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      window.removeEventListener("blur", onBlur);
+    };
+  }, []);
 
   return (
     <header
-      className="h-16 px-3 lg:px-5 flex items-center gap-2 lg:gap-3.5 border-b border-white/[0.08] bg-black/35 backdrop-blur-2xl shrink-0 z-30 select-none"
+      className={`h-16 px-4 lg:px-6 flex items-center gap-2.5 lg:gap-4 backdrop-blur-2xl shrink-0 z-30 select-none transition-[background-color,opacity] duration-150 ${
+        focused ? "opacity-100" : "opacity-85"
+      }`}
+      style={{
+        background: "var(--header-bg)",
+        borderBottom: "1px solid var(--border-hairline)",
+        color: "var(--text-primary)",
+      }}
       data-tauri-drag-region
     >
       {/* Brand mark */}
       <div className="flex items-center gap-2.5 shrink-0 pointer-events-none">
-        <img src="/vibetv-icon.png" alt="VibeTV" className="w-7 h-7 rounded-lg shadow-md" />
-        <div className="text-[17px] font-bold tracking-[0.06em] leading-none">
-          <span className="text-white">VIBE</span>
-          <span className="text-white/55 font-medium">TV</span>
+        <img src="/vibetv-icon.png" alt="VibeTV" className="w-7 h-7 rounded-[9px] shadow-sm" />
+        <div className="text-[16px] font-bold tracking-[0.07em] leading-none">
+          <span className="text-vibe-primary">VIBE</span>
+          <span className="text-vibe-tertiary font-medium">TV</span>
         </div>
         {isRecording && (
-          <span className="ml-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-accent-live/20 border border-accent-live/40 text-[11px] font-semibold text-accent-live">
-            <span className="w-1.5 h-1.5 rounded-full bg-accent-live animate-pulse" />
+          <span
+            className="ml-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold"
+            style={{
+              background: "var(--accent-live-bg)",
+              border: "1px solid var(--accent-live-border)",
+              color: "var(--accent-live)",
+            }}
+          >
+            <span
+              className="w-1.5 h-1.5 rounded-full animate-pulse"
+              style={{ background: "var(--accent-live)" }}
+            />
             REC
           </span>
         )}
       </div>
 
-      {/* Centered Segmented Pill (1 / 2 / 3) */}
-      <nav className="flex items-center p-1 rounded-full bg-white/[0.07] border border-white/[0.09] ml-0.5 lg:ml-1 shrink-0" aria-label="Main sections">
+      {/* Apple / VibeTV v2.5.1 Recessed Segmented Control (lifted warm pill in Light mode!) */}
+      <nav
+        className="vibe-tab-track flex items-center p-[3px] rounded-[14px] ml-0.5 shrink-0"
+        aria-label="Main sections"
+      >
         {(
           [
             ["live", "Live", "1"],
@@ -69,10 +106,10 @@ export const TitleBar: React.FC<TitleBarProps> = ({
               title={`${label} (${key})`}
               aria-current={active ? "page" : undefined}
               onClick={() => onTabChange(id)}
-              className={`px-3 lg:px-4 py-1.5 rounded-full text-[13px] font-semibold transition-all duration-150 ${
+              className={`px-3.5 lg:px-4 h-8 rounded-[11px] text-[13px] font-semibold transition-all duration-150 ${
                 active
-                  ? "bg-white text-black shadow-sm"
-                  : "text-white/70 hover:text-white"
+                  ? "vibe-tab-active"
+                  : "border border-transparent text-vibe-secondary hover:text-vibe-primary"
               }`}
             >
               {label}
@@ -84,9 +121,9 @@ export const TitleBar: React.FC<TitleBarProps> = ({
       {/* Drag spacer */}
       <div className="flex-1 h-full min-w-[8px]" data-tauri-drag-region />
 
-      {/* Search pill (Ctrl+K) */}
-      <div className="relative flex items-center w-36 lg:w-64 h-9 px-3 rounded-full bg-white/[0.07] border border-white/[0.1] focus-within:border-white/35 focus-within:bg-white/[0.11] transition-colors shrink-0">
-        <Icon name="ic_search" size={15} className="text-white/55 mr-2" />
+      {/* Focus-elevated search input (Ctrl+K) */}
+      <div className="vibe-input-wrap relative flex items-center w-40 lg:w-64 h-9 px-3 rounded-[12px] shrink-0">
+        <Icon name="ic_search" size={15} className="vibe-icon-muted mr-2" />
         <input
           ref={searchRef}
           type="text"
@@ -96,14 +133,25 @@ export const TitleBar: React.FC<TitleBarProps> = ({
             onSearchChange(e.target.value);
             if (activeTab !== "live") onTabChange("live");
           }}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              e.stopPropagation();
+              if (searchQuery) {
+                onSearchChange("");
+              } else {
+                e.currentTarget.blur();
+              }
+            }
+          }}
           placeholder="Search... (Ctrl+K)"
-          className="w-full bg-transparent text-[13px] text-white placeholder:text-white/55 outline-none"
+          className="w-full bg-transparent text-[13px] text-vibe-primary placeholder:text-vibe-tertiary outline-none"
         />
         {searchQuery && (
           <button
             type="button"
             onClick={() => onSearchChange("")}
-            className="ml-1 p-0.5 rounded-full hover:bg-white/15 text-white/60 hover:text-white transition-colors"
+            className="ml-1 p-0.5 rounded-full text-vibe-secondary hover:text-vibe-primary transition-colors"
+            style={{ background: "transparent" }}
             title="Clear search"
             aria-label="Clear search"
           >
@@ -112,14 +160,14 @@ export const TitleBar: React.FC<TitleBarProps> = ({
         )}
       </div>
 
-      {/* Header Action Buttons */}
-      <div className="flex items-center gap-1 lg:gap-1.5 shrink-0">
+      {/* Tactile Glass Circle Buttons (matching bg_circle_glass_btn.xml) */}
+      <div className="flex items-center gap-1.5 shrink-0">
         <button
           type="button"
           onClick={onOpenShortcuts}
           title="Keyboard Shortcuts (?)"
           aria-label="Keyboard Shortcuts"
-          className="w-9 h-9 rounded-full bg-white/[0.07] hover:bg-white/[0.14] active:scale-95 border border-white/[0.09] flex items-center justify-center text-[13px] font-bold text-white/80 hover:text-white transition-all"
+          className="vibe-circle-btn w-9 h-9 rounded-full active:scale-95 flex items-center justify-center text-[13px] font-bold"
         >
           ?
         </button>
@@ -128,40 +176,50 @@ export const TitleBar: React.FC<TitleBarProps> = ({
           onClick={onOpenGuide}
           title="24h TV Guide (G)"
           aria-label="24h TV Guide"
-          className="w-9 h-9 rounded-full bg-white/[0.07] hover:bg-white/[0.14] active:scale-95 border border-white/[0.09] flex items-center justify-center transition-all"
+          className="vibe-circle-btn w-9 h-9 rounded-full active:scale-95 flex items-center justify-center"
         >
-          <Icon name="ic_calendar_guide" size={17} />
+          <Icon name="ic_calendar_guide" size={16} className="vibe-icon-primary" />
         </button>
         <button
           type="button"
           onClick={onSync}
-          title="Sync EPG & Library (R)"
+          title={trimmedCode ? `Sync EPG & Library (R) · Sync Code ${trimmedCode}` : "Sync EPG & Library (R)"}
           aria-label="Sync EPG and Library"
-          className={`w-9 h-9 rounded-full bg-white/[0.07] hover:bg-white/[0.14] active:scale-95 border border-white/[0.09] flex items-center justify-center transition-all ${
+          className={`vibe-circle-btn relative w-9 h-9 rounded-full active:scale-95 flex items-center justify-center ${
             syncing ? "animate-spin" : ""
           }`}
         >
-          <Icon name="ic_sync" size={17} />
+          <Icon name="ic_sync" size={16} className="vibe-icon-primary" />
+          {trimmedCode && (
+            <span
+              className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full ring-2 ring-[var(--bg-canvas)]"
+              style={{ background: "var(--accent-green)" }}
+              aria-hidden="true"
+            />
+          )}
         </button>
         <button
           type="button"
           onClick={onOpenSettings}
-          title="Settings (S)"
+          title={trimmedCode ? `Settings (S) · Sync Code ${trimmedCode}` : "Settings (S)"}
           aria-label="Settings"
-          className="w-9 h-9 rounded-full bg-white/[0.07] hover:bg-white/[0.14] active:scale-95 border border-white/[0.09] flex items-center justify-center transition-all"
+          className="vibe-circle-btn w-9 h-9 rounded-full active:scale-95 flex items-center justify-center"
         >
-          <Icon name="ic_settings" size={17} />
+          <Icon name="ic_settings" size={16} className="vibe-icon-primary" />
         </button>
       </div>
 
       {/* Window Controls */}
-      <div className="flex items-center gap-1 pl-2 ml-1 border-l border-white/[0.1] shrink-0">
+      <div
+        className="flex items-center gap-0.5 pl-2.5 ml-0.5 shrink-0"
+        style={{ borderLeft: "1px solid var(--border-hairline)" }}
+      >
         <button
           type="button"
           onClick={() => win.minimize()}
           title="Minimize"
           aria-label="Minimize window"
-          className="w-8 h-8 rounded-full hover:bg-white/[0.12] flex items-center justify-center text-white/75 hover:text-white transition-colors"
+          className="w-8 h-8 rounded-full flex items-center justify-center text-vibe-secondary hover:text-vibe-primary hover:bg-[var(--chip-hover)] transition-colors"
         >
           <span className="w-3 h-[1.5px] bg-current rounded-full" />
         </button>
@@ -170,7 +228,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
           onClick={() => win.toggleMaximize()}
           title="Maximize"
           aria-label="Maximize window"
-          className="w-8 h-8 rounded-full hover:bg-white/[0.12] flex items-center justify-center text-white/75 hover:text-white transition-colors"
+          className="w-8 h-8 rounded-full flex items-center justify-center text-vibe-secondary hover:text-vibe-primary hover:bg-[var(--chip-hover)] transition-colors"
         >
           <span className="w-2.5 h-2.5 border-[1.5px] border-current rounded-[2px]" />
         </button>
@@ -179,7 +237,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
           onClick={() => win.close()}
           title="Hide to System Tray (keeps Auto-Record active)"
           aria-label="Hide to System Tray"
-          className="w-8 h-8 rounded-full hover:bg-accent-live/85 flex items-center justify-center text-white/75 hover:text-white transition-colors"
+          className="w-8 h-8 rounded-full flex items-center justify-center text-vibe-secondary hover:text-white hover:bg-[var(--accent-live)] transition-colors"
         >
           <Icon name="ic_close" size={14} className="[&>svg>path]:stroke-current" />
         </button>

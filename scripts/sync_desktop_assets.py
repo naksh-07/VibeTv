@@ -1,15 +1,18 @@
-"""Sync exact VibeTV Mobile v2.3.0 assets into desktop/ with zero redrawing:
-1. Convert all 34 app/src/mobile/res/drawable/ic_*.xml vector drawables -> desktop/src/assets/icons/ic_*.svg
-2. Copy app/src/main/assets/channels.json -> desktop/public/channels.json
-3. Copy all 21 app/src/mobile/assets/logos/*.png -> desktop/public/logos/
+"""Sync exact VibeTV Mobile v2.5.1 assets into desktop/ with zero redrawing:
+1. Convert all app/src/mobile/res/drawable/ic_*.xml vector drawables -> desktop/src/assets/icons/ic_*.svg
+2. Copy all channels from app/src/main/assets/channels.json -> desktop/public/channels.json
+3. Copy all app/src/mobile/assets/logos/*.png -> desktop/public/logos/
 4. Render Concept A Broadcast V multi-size icon.ico (16/24/32/48/64/128/256), icon.png (512), and tray.png (64)
 """
+import json
 import os
 import shutil
 import xml.etree.ElementTree as ET
+from xml.sax.saxutils import quoteattr
 from PIL import Image, ImageDraw
 
-ROOT = r"c:\Users\Suraj\Documents\Antigravity\vibeTv"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PC_EXCLUDED_CHANNEL_IDS = {4611}  # Epic Bharat (PC-only exclusion)
 SRC_DRAW = os.path.join(ROOT, "app", "src", "mobile", "res", "drawable")
 SRC_LOGOS = os.path.join(ROOT, "app", "src", "mobile", "assets", "logos")
 SRC_CHANNELS = os.path.join(ROOT, "app", "src", "main", "assets", "channels.json")
@@ -55,18 +58,18 @@ def convert_vector_to_svg(xml_path: str, svg_path: str):
             sw = elem.attrib.get(f"{ANDROID_NS}strokeWidth", "")
             cap = elem.attrib.get(f"{ANDROID_NS}strokeLineCap", "")
             join = elem.attrib.get(f"{ANDROID_NS}strokeLineJoin", "")
-            attrs = [f'd="{d}"', f'fill="{fill}"']
+            attrs = [f"d={quoteattr(d)}", f"fill={quoteattr(fill)}"]
             if stroke and stroke != "none":
-                attrs.append(f'stroke="{stroke}"')
+                attrs.append(f"stroke={quoteattr(stroke)}")
             if sw:
-                attrs.append(f'stroke-width="{sw}"')
+                attrs.append(f"stroke-width={quoteattr(sw)}")
             if cap:
-                attrs.append(f'stroke-linecap="{cap}"')
+                attrs.append(f"stroke-linecap={quoteattr(cap)}")
             if join:
-                attrs.append(f'stroke-linejoin="{join}"')
+                attrs.append(f"stroke-linejoin={quoteattr(join)}")
             svg_paths.append(f'  <path {" ".join(attrs)} />')
     svg = (
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {vw} {vh}" width="{vw}" height="{vh}">\n'
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox={quoteattr(f"0 0 {vw} {vh}")} width={quoteattr(vw)} height={quoteattr(vh)}>\n'
         + "\n".join(svg_paths)
         + "\n</svg>\n"
     )
@@ -143,7 +146,18 @@ def main():
     print(f"Converted {count} vector icons -> {OUT_ICONS}")
 
     # 2. Copy channels.json & 21 bundled PNG logos
-    shutil.copy2(SRC_CHANNELS, os.path.join(OUT_PUBLIC, "channels.json"))
+    with open(SRC_CHANNELS, "r", encoding="utf-8") as f:
+        raw_channels = json.load(f)
+    desktop_channels = [
+        ch for ch in raw_channels
+        if isinstance(ch, dict)
+        and ch.get("id") not in PC_EXCLUDED_CHANNEL_IDS
+        and str(ch.get("streamUrl", "")).startswith(("http://", "https://"))
+    ]
+    with open(os.path.join(OUT_PUBLIC, "channels.json"), "w", encoding="utf-8") as f:
+        json.dump(desktop_channels, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+    print(f"Synced {len(desktop_channels)} channels (excluded {len(raw_channels) - len(desktop_channels)}).")
     lcount = 0
     for fn in sorted(os.listdir(SRC_LOGOS)):
         if fn.endswith(".png"):

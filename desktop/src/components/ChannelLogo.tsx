@@ -7,8 +7,6 @@ interface ChannelLogoProps {
   className?: string;
 }
 
-const PALETTE = ["#27272A", "#334155", "#3F3F46", "#1F2937"];
-
 export const ChannelLogo: React.FC<ChannelLogoProps> = ({ channel, size = 48, className = "" }) => {
   const [stage, setStage] = useState<0 | 1 | 2>(0);
 
@@ -26,17 +24,29 @@ export const ChannelLogo: React.FC<ChannelLogoProps> = ({ channel, size = 48, cl
       .map((w) => w[0].toUpperCase())
       .join("") || "TV";
 
-  const src = stage === 0 ? `/logos/ch_${channel.id}.png` : stage === 1 ? channel.logo : null;
+  const safeRemoteLogo =
+    channel.logo && channel.logo.trim().toLowerCase().startsWith("https://")
+      ? channel.logo.trim()
+      : null;
+  const src = stage === 0 ? `/logos/ch_${channel.id}.png` : stage === 1 ? safeRemoteLogo : null;
 
+  // Concentric radius scale matching VibeTV Mobile v2.5.1
+  const radius = size >= 72 ? 20 : size >= 46 ? 14 : 11;
+  const pad = Math.max(5, Math.round(size * 0.14));
+
+  // Always render channel logos and initials on warm charcoal / obsidian backing tile
   if (!src) {
     return (
       <div
-        className={`rounded-2xl flex items-center justify-center font-bold text-white shrink-0 border border-white/[0.08] select-none ${className}`}
+        className={`flex items-center justify-center font-bold text-white shrink-0 select-none ${className}`}
         style={{
           width: size,
           height: size,
-          fontSize: Math.round(size * 0.34),
-          background: PALETTE[Math.abs(channel.id) % PALETTE.length],
+          borderRadius: radius,
+          fontSize: Math.round(size * 0.33),
+          background: "var(--logo-tile-bg)",
+          border: "1px solid var(--logo-tile-border)",
+          boxShadow: "inset 0 1px 0 rgba(255,255,255,0.08)",
         }}
       >
         {initials}
@@ -46,8 +56,16 @@ export const ChannelLogo: React.FC<ChannelLogoProps> = ({ channel, size = 48, cl
 
   return (
     <div
-      className={`rounded-2xl bg-black/50 border border-white/[0.08] flex items-center justify-center overflow-hidden p-1.5 shrink-0 select-none ${className}`}
-      style={{ width: size, height: size }}
+      className={`flex items-center justify-center overflow-hidden shrink-0 select-none ${className}`}
+      style={{
+        width: size,
+        height: size,
+        borderRadius: radius,
+        padding: pad,
+        background: "var(--logo-tile-bg)",
+        border: "1px solid var(--logo-tile-border)",
+        boxShadow: "inset 0 1px 0 rgba(255,255,255,0.08)",
+      }}
     >
       <img
         src={src}

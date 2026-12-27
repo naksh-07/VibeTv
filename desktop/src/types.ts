@@ -36,13 +36,21 @@ export interface ChannelSchedule {
   slots: EpgShow[];
 }
 
+export type ThemeMode = "system" | "light" | "dark";
+export type ResolvedTheme = "light" | "dark";
+export type AudioDspMode = "off" | "dialogue" | "night";
+export type DataSaverHeight = 0 | 480 | 720 | 1080;
+
 export interface AppSettings {
   workerBaseUrl: string;
   proxyShieldMode: "AUTO" | "FORCE_PROXY" | "DIRECT_ONLY";
   workerApiKey: string;
-  aiEnabled: boolean;
-  geminiApiKey: string;
-  geminiModel: string;
+  themeMode: ThemeMode;
+  audioDspMode: AudioDspMode;
+  dataSaverHeight: DataSaverHeight;
+  autoCcOnMute: boolean;
+  syncCode: string;
+  lastSyncAt: number;
   lastAiSyncDate: string;
   lastAiSyncStatus: string;
   sessionBudgetMin: number;
@@ -59,6 +67,26 @@ export interface AppSettings {
   volume: number;
   aiCaptionsEnabled?: boolean;
   captionModel?: "distil-medium.en" | "small.en" | "base.en";
+}
+
+export interface PersonalSyncPayload {
+  favorites: number[];
+  followedShows: string[];
+  dismissedShows: Record<string, number>;
+  themeMode: ThemeMode | "amoled";
+  sessionBudgetMin: number;
+  windDownHour: number;
+  lastChannelId: number;
+  audioDspMode: AudioDspMode;
+  dataSaverHeight: DataSaverHeight;
+  autoCcOnMute: boolean;
+}
+
+export interface DvrBookmark {
+  id: string;
+  positionMs: number;
+  label: string;
+  createdAtMs: number;
 }
 
 export interface DvrRecording {
@@ -117,12 +145,14 @@ export interface AiPick {
   endEpoch: number;
   startTimeStr: string;
   isFollowed?: boolean;
+  source?: string;
 }
 
 export interface DailyAiCuration {
   istDate: string;
   updatedAtMs: number;
   model: string;
+  source?: string;
   topPicks: AiPick[];
 }
 

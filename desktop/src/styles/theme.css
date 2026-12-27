@@ -2,17 +2,162 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
+:root,
+:root[data-theme="dark"],
+.dark-hud-scope {
   color-scheme: dark;
-  --bg-canvas: #000000;
-  --surface-raised: #141416;
-  --surface-grouped: #1c1c1e;
+  --bg-canvas: #08080a;
+  --surface-raised: #141418;
+  --surface-card-top: #1b1b1f;
+  --surface-card-bottom: #131316;
+  --surface-grouped: #1a1a1e;
   --surface-elevated: #2c2c2e;
-  --border-hairline: rgba(255, 255, 255, 0.12);
+  --surface-input: #1e1e23;
+  --surface-input-focus: #27272d;
+  --input-focus-border: rgba(255, 255, 255, 0.38);
+  --border-hairline: rgba(255, 255, 255, 0.09);
+  --border-subtle: rgba(255, 255, 255, 0.06);
   --border-specular: rgba(255, 255, 255, 0.16);
-  --accent-live: #ff375f;
-  --accent-amber: #ffd60a;
+  --border-strong: rgba(255, 255, 255, 0.2);
+  --text-primary: #f5f5f7;
+  --text-secondary: #aeaeb2;
+  --text-tertiary: #8e8e93;
+  --cta-bg: #ffffff;
+  --cta-fg: #0b0b0d;
+  --cta-hover: #ececf0;
+  --tab-track-bg: #18181c;
+  --tab-track-border: rgba(255, 255, 255, 0.08);
+  --tab-active-bg: #2e2e35;
+  --tab-active-fg: #ffffff;
+  --tab-active-border: rgba(255, 255, 255, 0.14);
+  --tab-active-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --circle-btn-bg: linear-gradient(180deg, #26262c 0%, #17171b 100%);
+  --circle-btn-hover: linear-gradient(180deg, #32323a 0%, #1e1e24 100%);
+  --circle-btn-border: rgba(255, 255, 255, 0.13);
+  --accent-live: #ff5c7c;
+  --accent-live-bg: rgba(255, 55, 95, 0.16);
+  --accent-live-border: rgba(255, 92, 124, 0.36);
+  --accent-amber: #f5b73b;
+  --accent-amber-bg: rgba(245, 183, 59, 0.14);
+  --accent-amber-border: rgba(245, 183, 59, 0.32);
   --accent-green: #30d158;
+  --accent-green-bg: rgba(48, 209, 88, 0.14);
+  --accent-green-border: rgba(48, 209, 88, 0.32);
+  --logo-tile-bg: #121216;
+  --logo-tile-border: rgba(255, 255, 255, 0.1);
+  --root-bg: rgba(8, 8, 12, 0.6);
+  --header-bg: rgba(12, 12, 16, 0.72);
+  --chip-bg: rgba(255, 255, 255, 0.06);
+  --chip-hover: rgba(255, 255, 255, 0.12);
+  --chip-border: rgba(255, 255, 255, 0.1);
+  --track-bg: rgba(255, 255, 255, 0.14);
+  --range-track: rgba(255, 255, 255, 0.24);
+  --range-thumb: #ffffff;
+  --focus-ring: rgba(255, 255, 255, 0.82);
+  --modal-backdrop: rgba(0, 0, 0, 0.6);
+  --glass-panel-bg: linear-gradient(180deg, rgba(27, 27, 32, 0.92) 0%, rgba(20, 20, 24, 0.94) 100%);
+  --glass-panel-border: rgba(255, 255, 255, 0.14);
+  --glass-panel-inset: rgba(255, 255, 255, 0.12);
+  --glass-panel-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+  --glass-pill-bg: linear-gradient(180deg, rgba(36, 36, 42, 0.85) 0%, rgba(24, 24, 29, 0.85) 100%);
+  --glass-pill-hover: linear-gradient(180deg, rgba(46, 46, 54, 0.92) 0%, rgba(32, 32, 38, 0.92) 100%);
+  --glass-pill-border: rgba(255, 255, 255, 0.13);
+  --glass-card-sheen: rgba(255, 255, 255, 0.08);
+  --glass-card-bg: linear-gradient(180deg, rgba(29, 29, 34, 0.9) 0%, rgba(20, 20, 24, 0.92) 100%);
+  --glass-card-hover-bg: linear-gradient(180deg, rgba(38, 38, 45, 0.95) 0%, rgba(27, 27, 33, 0.96) 100%);
+  --glass-card-border: rgba(255, 255, 255, 0.09);
+  --glass-card-hover-border: rgba(255, 255, 255, 0.18);
+  --glass-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 4px 16px rgba(0, 0, 0, 0.28);
+  --glass-card-hover-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 14px 36px rgba(0, 0, 0, 0.45);
+  --live-card-bg: linear-gradient(180deg, #26262d 0%, #1a1a1f 100%);
+  --live-card-border: rgba(245, 183, 59, 0.34);
+  --hero-bg: linear-gradient(180deg, #1b1b20 0%, #131317 100%);
+  --hero-warm-glow: rgba(245, 183, 59, 0.14);
+  --scrollbar-thumb: rgba(255, 255, 255, 0.18);
+  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.32);
+  --kbd-fg: rgba(255, 255, 255, 0.92);
+  --kbd-bg: rgba(255, 255, 255, 0.1);
+  --kbd-border: rgba(255, 255, 255, 0.18);
+  --kbd-shadow: rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-canvas: #ece6dc;
+  --surface-raised: #f5f1e9;
+  --surface-card-top: #f7f3eb;
+  --surface-card-bottom: #eee8dd;
+  --surface-grouped: #f5f1e9;
+  --surface-elevated: #e2dbd0;
+  --surface-input: #e3dcd0;
+  --surface-input-focus: #f7f3eb;
+  --input-focus-border: rgba(31, 28, 24, 0.38);
+  --border-hairline: rgba(28, 26, 23, 0.09);
+  --border-subtle: rgba(28, 26, 23, 0.06);
+  --border-specular: rgba(255, 255, 255, 0.85);
+  --border-strong: rgba(28, 26, 23, 0.18);
+  --text-primary: #1c1a17;
+  --text-secondary: #544e45;
+  --text-tertiary: #5d564c;
+  --cta-bg: #1f1c18;
+  --cta-fg: #f7f3eb;
+  --cta-hover: #332e28;
+  --tab-track-bg: #dfd8cc;
+  --tab-track-border: rgba(28, 26, 23, 0.07);
+  --tab-active-bg: #f7f3eb;
+  --tab-active-fg: #1c1a17;
+  --tab-active-border: rgba(28, 26, 23, 0.09);
+  --tab-active-shadow: 0 2px 6px rgba(45, 36, 24, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --circle-btn-bg: linear-gradient(180deg, #f8f4ed 0%, #ebe5da 100%);
+  --circle-btn-hover: linear-gradient(180deg, #fcf9f4 0%, #e4ddd0 100%);
+  --circle-btn-border: rgba(28, 26, 23, 0.11);
+  --accent-live: #b3193b;
+  --accent-live-bg: rgba(179, 25, 59, 0.1);
+  --accent-live-border: rgba(179, 25, 59, 0.28);
+  --accent-amber: #8f5200;
+  --accent-amber-bg: rgba(230, 168, 50, 0.14);
+  --accent-amber-border: rgba(143, 82, 0, 0.24);
+  --accent-green: #186a32;
+  --accent-green-bg: rgba(24, 106, 50, 0.09);
+  --accent-green-border: rgba(24, 106, 50, 0.24);
+  /* Warm charcoal backing tile from VibeTV Mobile v2.5.1 (softer than harsh #000 on Warm Paper!) */
+  --logo-tile-bg: #2b2825;
+  --logo-tile-border: rgba(28, 26, 23, 0.14);
+  --root-bg: #ece6dc;
+  --header-bg: rgba(241, 236, 227, 0.88);
+  --chip-bg: #f5f1e9;
+  --chip-hover: #e7e0d4;
+  --chip-border: rgba(28, 26, 23, 0.09);
+  --track-bg: rgba(28, 26, 23, 0.11);
+  --range-track: rgba(28, 26, 23, 0.2);
+  --range-thumb: #1f1c18;
+  --focus-ring: rgba(31, 28, 24, 0.68);
+  --modal-backdrop: rgba(28, 26, 23, 0.34);
+  --glass-panel-bg: linear-gradient(180deg, #f6f2ea 0%, #ede7dc 100%);
+  --glass-panel-border: rgba(28, 26, 23, 0.11);
+  --glass-panel-inset: rgba(255, 255, 255, 0.85);
+  --glass-panel-shadow: 0 22px 54px rgba(45, 36, 24, 0.16);
+  --glass-pill-bg: linear-gradient(180deg, #f8f4ed 0%, #eae3d7 100%);
+  --glass-pill-hover: linear-gradient(180deg, #fcf9f4 0%, #e1d9ca 100%);
+  --glass-pill-border: rgba(28, 26, 23, 0.11);
+  --glass-card-sheen: rgba(250, 246, 239, 0.62);
+  --glass-card-bg: linear-gradient(180deg, #f7f3eb 0%, #efe9de 100%);
+  --glass-card-hover-bg: linear-gradient(180deg, #fcf9f3 0%, #f3ede2 100%);
+  --glass-card-border: rgba(28, 26, 23, 0.09);
+  --glass-card-hover-border: rgba(28, 26, 23, 0.2);
+  --glass-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), 0 3px 12px rgba(45, 36, 24, 0.06);
+  --glass-card-hover-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 12px 28px rgba(45, 36, 24, 0.12);
+  --live-card-bg: linear-gradient(180deg, #f8f3e8 0%, #f0e8d9 100%);
+  --live-card-border: rgba(154, 99, 0, 0.28);
+  --hero-bg: linear-gradient(180deg, #f7f3eb 0%, #f1ebe0 100%);
+  /* Phone v2.5.1 calm warm amber spotlight glow (replaces bruised pinkish red!) */
+  --hero-warm-glow: rgba(230, 168, 50, 0.24);
+  --scrollbar-thumb: rgba(28, 26, 23, 0.2);
+  --scrollbar-thumb-hover: rgba(28, 26, 23, 0.34);
+  --kbd-fg: #1c1a17;
+  --kbd-bg: #e3dcd0;
+  --kbd-border: rgba(28, 26, 23, 0.14);
+  --kbd-shadow: rgba(28, 26, 23, 0.08);
 }
 
 * {
@@ -26,6 +171,7 @@ body {
   margin: 0;
   padding: 0;
   background: transparent;
+  color: var(--text-primary);
   font-family: "SF Pro Display", "Segoe UI Variable Display", "Segoe UI Variable", system-ui, sans-serif;
 }
 
@@ -34,13 +180,14 @@ body {
   height: 100%;
   margin: 0;
   padding: 0;
-  /* Single translucent obsidian layer so Windows 11 DWM acrylic blur stays crisp */
-  background: rgba(8, 8, 12, 0.52);
+  background: var(--root-bg);
+  color: var(--text-primary);
+  transition: background-color 180ms ease, color 180ms ease;
 }
 
 /* Crisp keyboard accessibility focus ring across the entire PC app */
 :focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.82);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -50,44 +197,226 @@ textarea:focus-visible {
 }
 
 input[type="range"].vibe-range:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.85);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 4px;
 }
 
-/* True Apple Liquid Glass surfaces */
+/* Adaptive icon tint helpers for raw SVG icons with hardcoded hex strokes/fills */
+.vibe-icon-primary svg [stroke="#FFFFFF"],
+.vibe-icon-primary svg [stroke="#ffffff"] {
+  stroke: var(--text-primary);
+}
+.vibe-icon-primary svg [fill="#FFFFFF"],
+.vibe-icon-primary svg [fill="#ffffff"] {
+  fill: var(--text-primary);
+}
+
+.vibe-icon-cta svg [stroke="#FFFFFF"],
+.vibe-icon-cta svg [stroke="#ffffff"] {
+  stroke: var(--cta-fg);
+}
+.vibe-icon-cta svg [fill="#FFFFFF"],
+.vibe-icon-cta svg [fill="#ffffff"] {
+  fill: var(--cta-fg);
+}
+
+.vibe-icon-muted svg [stroke="#8E8E93"],
+.vibe-icon-muted svg [stroke="#8e8e93"] {
+  stroke: var(--text-tertiary);
+}
+.vibe-icon-muted svg [fill="#8E8E93"],
+.vibe-icon-muted svg [fill="#8e8e93"] {
+  fill: var(--text-tertiary);
+}
+
+.vibe-icon-amber svg [fill="#FFD60A"],
+.vibe-icon-amber svg [fill="#ffd60a"] {
+  fill: var(--accent-amber);
+}
+
+/* Layered Apple Liquid Glass (Dark) & Warm Paper (Light) surfaces */
 .glass-panel {
-  background: rgba(22, 22, 26, 0.78);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--glass-panel-bg);
+  backdrop-filter: blur(28px) saturate(175%);
+  -webkit-backdrop-filter: blur(28px) saturate(175%);
+  border: 1px solid var(--glass-panel-border);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 24px 64px rgba(0, 0, 0, 0.55);
+    inset 0 1px 0 var(--glass-panel-inset),
+    var(--glass-panel-shadow);
 }
 
 .glass-pill {
-  background: rgba(28, 28, 34, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--glass-pill-bg);
+  border: 1px solid var(--glass-pill-border);
+  box-shadow: inset 0 1px 0 var(--glass-card-sheen);
+  transition: background 140ms ease, border-color 140ms ease, transform 120ms ease;
+}
+
+.glass-pill:hover {
+  background: var(--glass-pill-hover);
+  border-color: var(--border-strong);
+}
+
+.vibe-circle-btn {
+  background: var(--circle-btn-bg);
+  border: 1px solid var(--circle-btn-border);
+  color: var(--text-primary);
+  box-shadow: inset 0 1px 0 var(--glass-card-sheen), 0 1px 3px rgba(0, 0, 0, 0.08);
+  transition: background 140ms ease, border-color 140ms ease, transform 120ms ease;
+}
+
+.vibe-circle-btn:hover {
+  background: var(--circle-btn-hover);
+  border-color: var(--border-strong);
 }
 
 .glass-card {
-  background: rgba(20, 20, 24, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  position: relative;
+  background: var(--glass-card-bg);
+  border: 1px solid var(--glass-card-border);
+  box-shadow: var(--glass-card-shadow);
   transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
     background 160ms ease,
     border-color 160ms ease,
     box-shadow 180ms ease;
 }
 
+.glass-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, var(--glass-card-sheen) 0%, transparent 42%);
+  pointer-events: none;
+}
+
 .glass-card:hover {
-  background: rgba(32, 32, 38, 0.86);
-  border-color: rgba(255, 255, 255, 0.18);
+  background: var(--glass-card-hover-bg);
+  border-color: var(--glass-card-hover-border);
   transform: translateY(-2px);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--glass-card-hover-shadow);
 }
 
 .glass-card:active {
-  transform: scale(0.985);
+  transform: scale(0.988);
+}
+
+.live-highlight-card {
+  position: relative;
+  background: var(--live-card-bg);
+  border: 1px solid var(--live-card-border);
+  box-shadow: var(--glass-card-shadow);
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 160ms ease,
+    box-shadow 180ms ease;
+}
+
+.live-highlight-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--glass-card-hover-shadow);
+}
+
+.hero-surface {
+  position: relative;
+  overflow: hidden;
+  background: var(--hero-bg);
+  border: 1px solid var(--glass-panel-border);
+  box-shadow: var(--glass-card-shadow);
+}
+
+/* Signature VibeTV v2.5.1 warm golden radial spotlight glow (top-right) */
+.hero-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    ellipse 55% 110% at 92% 10%,
+    var(--hero-warm-glow) 0%,
+    transparent 68%
+  );
+  pointer-events: none;
+}
+
+.vibe-tab-track {
+  background: var(--tab-track-bg);
+  border: 1px solid var(--tab-track-border);
+}
+
+.vibe-tab-active {
+  background: var(--tab-active-bg);
+  color: var(--tab-active-fg);
+  border: 1px solid var(--tab-active-border);
+  box-shadow: var(--tab-active-shadow);
+}
+
+.vibe-cta {
+  background: var(--cta-bg);
+  color: var(--cta-fg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.vibe-cta:hover {
+  background: var(--cta-hover);
+}
+
+.vibe-chip {
+  background: var(--chip-bg);
+  color: var(--text-primary);
+  border: 1px solid var(--chip-border);
+  box-shadow: inset 0 1px 0 var(--glass-card-sheen);
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease, transform 120ms ease;
+}
+
+.vibe-chip:hover {
+  background: var(--chip-hover);
+  border-color: var(--border-strong);
+}
+
+.vibe-chip.is-active {
+  background: var(--cta-bg);
+  color: var(--cta-fg);
+  border-color: transparent;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.vibe-chip.is-active:hover {
+  background: var(--cta-hover);
+}
+
+.vibe-input-wrap {
+  background: var(--surface-input);
+  border: 1px solid var(--border-hairline);
+  transition: background 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.vibe-input-wrap:focus-within {
+  background: var(--surface-input-focus);
+  border-color: var(--input-focus-border);
+  box-shadow: 0 0 0 3px var(--chip-hover);
+}
+
+.vibe-input {
+  background: var(--surface-input);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-primary);
+  transition: background 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.vibe-input:focus {
+  background: var(--surface-input-focus);
+  border-color: var(--input-focus-border);
+  box-shadow: 0 0 0 3px var(--chip-hover);
+}
+
+/* Fade right edge on horizontal chip strips so overflow feels intentional */
+.scroll-fade-x {
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 36px), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 36px), transparent 100%);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 .scroll-stable {
@@ -105,12 +434,12 @@ input[type="range"].vibe-range:focus-visible {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.18);
+  background: var(--scrollbar-thumb);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.32);
+  background: var(--scrollbar-thumb-hover);
 }
 
 /* Smooth range scrubber for Live TV Pause & DVR */
@@ -119,7 +448,7 @@ input[type="range"].vibe-range {
   appearance: none;
   height: 4px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.24);
+  background: var(--range-track);
   cursor: pointer;
 }
 
@@ -129,8 +458,8 @@ input[type="range"].vibe-range::-webkit-slider-thumb {
   width: 14px;
   height: 14px;
   border-radius: 999px;
-  background: #ffffff;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  background: var(--range-thumb);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
   transition: transform 120ms ease;
 }
 
@@ -148,11 +477,11 @@ kbd.vibe-kbd {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 11px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.92);
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: var(--kbd-fg);
+  background: var(--kbd-bg);
+  border: 1px solid var(--kbd-border);
   border-radius: 6px;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12);
+  box-shadow: 0 1px 0 var(--kbd-shadow);
 }
 
 @keyframes fadeInUp {
@@ -168,4 +497,51 @@ kbd.vibe-kbd {
 
 .animate-sheet {
   animation: fadeInUp 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Suppress ugly native Chromium/WebView2 black-box cues — VibeTV renders unified Apple TV+ Cinema pills in React */
+video::cue {
+  opacity: 0 !important;
+  color: transparent !important;
+  background: transparent !important;
+  text-shadow: none !important;
+  visibility: hidden !important;
+}
+
+video::-webkit-media-text-track-container,
+video::-webkit-media-text-track-display,
+video::-webkit-media-text-track-display-backdrop {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+/* Windows 11 Accessibility: solid opaque fallback when transparency effects are disabled */
+@media (prefers-reduced-transparency: reduce) {
+  #root {
+    background: var(--bg-canvas);
+  }
+  .glass-panel,
+  .glass-pill,
+  header {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .glass-panel {
+    background: var(--surface-raised);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-sheet,
+  .animate-pulse {
+    animation: none !important;
+  }
+  .glass-card,
+  .live-highlight-card,
+  .glass-pill,
+  .vibe-circle-btn,
+  .vibe-chip {
+    transition-duration: 0.01ms !important;
+  }
 }
