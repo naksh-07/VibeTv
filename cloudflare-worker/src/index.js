@@ -10,10 +10,18 @@
 
 import fallbackChannels from "./fallback_channels.json" with { type: "json" };
 import { JIO_CHANNEL_MAP, PLUTO_CHANNEL_MAP } from "./epg_lineups.js";
+import {
+  DEFAULT_GEMINI_MODEL,
+  readAiHighlightsFromKv,
+  readAiHighlightsMeta,
+  refreshAiHighlights,
+  timingSafeEqualStrings
+} from "./ai_highlights.js";
+import { handleSyncGet, handleSyncPost } from "./sync.js";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, PUT, HEAD, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Range, Authorization, User-Agent, X-Vibe-Key",
   "Access-Control-Max-Age": "86400"
 };
@@ -30,6 +38,16 @@ export default {
         status: 204,
         headers: CORS_HEADERS
       });
+    }
+
+    // Personal Sync Endpoint (metadata only — zero video traffic)
+    if (url.pathname === "/v1/sync") {
+      if (request.method === "GET") {
+        return await handleSyncGet(url, env, CORS_HEADERS);
+      }
+      if (request.method === "POST" || request.method === "PUT") {
+        return await handleSyncPost(request, url, env, CORS_HEADERS);
+      }
     }
 
     if (request.method !== "GET" && request.method !== "HEAD") {
@@ -68,9 +86,14 @@ export default {
         return await handleCatalogue(request, url, env, ctx);
       }
 
-      // 4c. Daily Top 5 Picks (/v1/epg/highlights) - zero weekly clutter
+      // 4c. Daily Top 5 Picks (/v1/epg/highlights) - Cloudflare Gemini AI + KV + fallbacks
       if (url.pathname === "/v1/epg/highlights") {
         return await handleHighlights(request, url, env, ctx);
+      }
+
+      // 4d. AI Recommendations Health/Status (/v1/epg/highlights/status)
+      if (url.pathname === "/v1/epg/highlights/status") {
+        return await handleHighlightsStatus(env);
       }
 
       // 5. EPG Endpoint (/v1/epg?channel_id=...)
@@ -95,6 +118,18 @@ export default {
         headers: { ...CORS_HEADERS, "Content-Type": "application/json" }
       });
     }
+  },
+
+  async scheduled(event, env = {}, ctx = {}) {
+    const task = refreshAiHighlights(env, fallbackChannels, {
+      nowMs: event?.scheduledTime || Date.now(),
+      respectCooldown: false
+    });
+    if (ctx && typeof ctx.waitUntil === "function") {
+      ctx.waitUntil(task);
+    } else {
+      await task;
+    }
   }
 };
 
@@ -105,7 +140,7 @@ async function handleChannels(request, url, env, ctx) {
   const cache = (typeof caches !== "undefined" && caches.default) ? caches.default : null;
   // Versioned cache key busts legacy cache immediately across all edge locations
   const cacheUrl = new URL(url.toString());
-  cacheUrl.searchParams.set("catalog_rev", "fast_elite_curated_v24");
+  cacheUrl.searchParams.set("catalog_rev", "fast_elite_curated_v25");
   const cacheKey = new Request(cacheUrl.toString(), request);
 
   if (cache) {
@@ -447,23 +482,51 @@ export async function fetchPlutoEpgLive(plutoId, now, timeoutMs = 1200) {
   return null;
 }
 
-export async function fetchGitHubLiveEpg(env, now, timeoutMs = 2500) {
+export async function fetchGitHubLiveEpg(env, now, timeoutMs = 4000) {
+  const cache = (typeof caches !== "undefined" && caches.default) ? caches.default : null;
+  const ghCacheKey = new Request("https://vibetv-internal.local/epg_live.json");
+  let data = null;
+  if (cache) {
+    try {
+      const hit = await cache.match(ghCacheKey);
+      if (hit && hit.ok) {
+        data = await hit.json();
+      }
+    } catch (_) {}
+  }
+
   const epgUrl = env?.UPSTREAM_EPG_LIVE_URL || "https://raw.githubusercontent.com/naksh-07/VibeTv/vibetv-mobile/dist/epg_live.json";
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  if (!data) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const headers = { "User-Agent": DEFAULT_USER_AGENT };
+      if (env?.GITHUB_TOKEN && epgUrl.includes("raw.githubusercontent.com")) {
+        headers["Authorization"] = `Bearer ${env.GITHUB_TOKEN}`;
+      }
+      let resp = await fetch(epgUrl, { headers, signal: controller.signal });
+      if (!resp.ok && headers["Authorization"]) {
+        const noAuth = { "User-Agent": DEFAULT_USER_AGENT };
+        resp = await fetch(epgUrl, { headers: noAuth, signal: controller.signal });
+      }
+      clearTimeout(timeoutId);
+      if (!resp.ok) return null;
+      const text = await resp.text();
+      data = JSON.parse(text);
+      if (cache) {
+        try {
+          await cache.put(ghCacheKey, new Response(text, {
+            headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=300" }
+          }));
+        } catch (_) {}
+      }
+    } catch (_) {
+      clearTimeout(timeoutId);
+      return null;
+    }
+  }
+
   try {
-    const headers = { "User-Agent": DEFAULT_USER_AGENT };
-    if (env?.GITHUB_TOKEN && epgUrl.includes("raw.githubusercontent.com")) {
-      headers["Authorization"] = `Bearer ${env.GITHUB_TOKEN}`;
-    }
-    let resp = await fetch(epgUrl, { headers, signal: controller.signal });
-    if (!resp.ok && headers["Authorization"]) {
-      const noAuth = { "User-Agent": DEFAULT_USER_AGENT };
-      resp = await fetch(epgUrl, { headers: noAuth, signal: controller.signal });
-    }
-    clearTimeout(timeoutId);
-    if (!resp.ok) return null;
-    const data = await resp.json();
     const map = {};
     const chObj = data?.channels || {};
     for (const [cid, shows] of Object.entries(chObj)) {
@@ -651,16 +714,99 @@ export function generateInstantSchedule(channels, now) {
 /**
  * Handle GET /v1/epg/now-next with Cloudflare Edge Caching (15-30 min SWR)
  */
+export async function handleHighlightsStatus(env = {}) {
+  const nowMs = Date.now();
+  const [meta, kvResult] = await Promise.all([
+    readAiHighlightsMeta(env),
+    readAiHighlightsFromKv(env, nowMs)
+  ]);
+
+  return new Response(JSON.stringify({
+    configured: Boolean(env?.GEMINI_API_KEY),
+    kv_bound: Boolean(env?.HIGHLIGHTS_KV),
+    model: env?.GEMINI_MODEL || DEFAULT_GEMINI_MODEL,
+    cached_total_picks: kvResult?.totalCount || 0,
+    cached_upcoming_picks: kvResult?.upcomingCount || 0,
+    source: kvResult?.payload?.source || null,
+    ist_date: kvResult?.payload?.ist_date || null,
+    generated_at: kvResult?.payload?.generated_at || null,
+    last_run: meta || null
+  }), {
+    status: 200,
+    headers: { ...CORS_HEADERS, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+  });
+}
+
 export async function handleHighlights(request, url, env, ctx) {
   const cache = (typeof caches !== "undefined" && caches.default) ? caches.default : null;
   const cacheKey = new Request(url.toString(), request);
+  const nowMs = Date.now();
+  const wantsRefresh = url.searchParams.get("refresh") === "1";
+
+  // Protected manual refresh (requires VIBE_API_KEY secret configured + matching X-Vibe-Key header)
+  if (wantsRefresh) {
+    if (!env?.VIBE_API_KEY) {
+      return new Response(JSON.stringify({ error: "Manual refresh disabled: VIBE_API_KEY not configured" }), {
+        status: 403,
+        headers: { ...CORS_HEADERS, "Content-Type": "application/json; charset=utf-8" }
+      });
+    }
+    const provided = request.headers.get("X-Vibe-Key") || "";
+    const ok = await timingSafeEqualStrings(provided, env.VIBE_API_KEY);
+    if (!ok) {
+      return new Response(JSON.stringify({ error: "Unauthorized refresh request" }), {
+        status: 401,
+        headers: { ...CORS_HEADERS, "Content-Type": "application/json; charset=utf-8" }
+      });
+    }
+    const refreshed = await refreshAiHighlights(env, fallbackChannels, { nowMs, respectCooldown: false });
+    if (refreshed.ok && refreshed.payload) {
+      const res = new Response(JSON.stringify(refreshed.payload), {
+        status: 200,
+        headers: { ...CORS_HEADERS, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+      });
+      return res;
+    }
+    return new Response(JSON.stringify({ error: "Refresh failed", reason: refreshed.reason, meta: refreshed.meta || null }), {
+      status: 502,
+      headers: { ...CORS_HEADERS, "Content-Type": "application/json; charset=utf-8" }
+    });
+  }
+
   if (cache) {
     const cached = await cache.match(cacheKey);
     if (cached) return cached;
   }
 
+  // 1. Primary: Cloudflare KV (Gemini AI curated Daily Top 5)
+  const kvResult = await readAiHighlightsFromKv(env, nowMs);
+  if (kvResult && kvResult.upcomingCount > 0) {
+    if (kvResult.upcomingCount < 3 && env?.GEMINI_API_KEY && ctx && typeof ctx.waitUntil === "function") {
+      ctx.waitUntil(refreshAiHighlights(env, fallbackChannels, { nowMs, respectCooldown: true }));
+    }
+    const res = new Response(JSON.stringify(kvResult.payload), {
+      status: 200,
+      headers: { ...CORS_HEADERS, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300, s-maxage=600" }
+    });
+    if (cache && ctx?.waitUntil) ctx.waitUntil(cache.put(cacheKey, res.clone()));
+    return res;
+  }
+
+  // 2. Cold-start population: if KV empty/expired and GEMINI_API_KEY is configured, refresh once (cooldown-guarded)
+  if (env?.GEMINI_API_KEY && env?.HIGHLIGHTS_KV) {
+    const generated = await refreshAiHighlights(env, fallbackChannels, { nowMs, respectCooldown: true });
+    if (generated.ok && generated.payload?.daily_top_5?.length > 0) {
+      const res = new Response(JSON.stringify(generated.payload), {
+        status: 200,
+        headers: { ...CORS_HEADERS, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300, s-maxage=600" }
+      });
+      if (cache && ctx?.waitUntil) ctx.waitUntil(cache.put(cacheKey, res.clone()));
+      return res;
+    }
+  }
+
+  // 3. Secondary fallback: GitHub dist/epg_highlights.json
   const highlightsUrl = env?.UPSTREAM_HIGHLIGHTS_URL || "https://raw.githubusercontent.com/naksh-07/VibeTv/vibetv-mobile/dist/epg_highlights.json";
-  const nowMs = Date.now();
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 4000);
   try {
@@ -692,6 +838,7 @@ export async function handleHighlights(request, url, env, ctx) {
     clearTimeout(timeoutId);
   }
 
+  // 4. Final guaranteed fallback: deterministic rolling schedule
   const pickIds = [480, 125, 121, 2000, 2515];
   const top5 = pickIds
     .map(id => fallbackChannels.find(c => c.id === id))
@@ -712,7 +859,7 @@ export async function handleHighlights(request, url, env, ctx) {
       };
     });
 
-  return new Response(JSON.stringify({ generated_at: nowMs, timezone: "Asia/Kolkata", daily_top_5: top5 }), {
+  return new Response(JSON.stringify({ generated_at: nowMs, timezone: "Asia/Kolkata", source: "cloudflare-fallback", daily_top_5: top5 }), {
     status: 200,
     headers: { ...CORS_HEADERS, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=180, s-maxage=300" }
   });
@@ -731,48 +878,16 @@ export async function handleNowNext(request, url, env, ctx) {
 
   const now = Date.now();
   const channels = fallbackChannels;
-  const forceLive = url.searchParams.get("force_live") === "true";
 
-  // Fast-Path: On edge cache miss, return deterministic instant schedule in < 1ms
-  // and warm live upstream aggregation asynchronously in background via ctx.waitUntil()
-  if (cache && ctx && typeof ctx.waitUntil === "function" && !forceLive) {
-    const instantPayload = generateInstantSchedule(channels, now);
-    const instantResponse = new Response(JSON.stringify(instantPayload), {
-      status: 200,
-      headers: {
-        ...CORS_HEADERS,
-        "Content-Type": "application/json; charset=utf-8",
-        "Cache-Control": "public, max-age=60, s-maxage=120",
-        "X-VibeTV-FastPath": "true"
-      }
-    });
-
-    ctx.waitUntil((async () => {
-      try {
-        const livePayload = await aggregateAllChannels(channels, now, env);
-        const liveResponse = new Response(JSON.stringify(livePayload), {
-          status: 200,
-          headers: {
-            ...CORS_HEADERS,
-            "Content-Type": "application/json; charset=utf-8",
-            "Cache-Control": "public, max-age=900, s-maxage=1800"
-          }
-        });
-        await cache.put(cacheKey, liveResponse);
-      } catch (_) {}
-    })());
-
-    return instantResponse;
-  }
-
+  // Always aggregate real region-matched EPG (dist/epg_live.json + JioTV #506) on cold hit
+  // so clients never flash empty "Live Broadcast" placeholders on cache miss.
   const payload = await aggregateAllChannels(channels, now, env);
-
   const response = new Response(JSON.stringify(payload), {
     status: 200,
     headers: {
       ...CORS_HEADERS,
       "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "public, max-age=900, s-maxage=1800"
+      "Cache-Control": "public, max-age=300, s-maxage=600"
     }
   });
 
@@ -883,7 +998,8 @@ export async function handleCatalogue(request, url, env, ctx) {
       }
     }
 
-    if (shows.length === 0 && jioId) {
+    if ((shows.length === 0 || shows.length < 20) && jioId) {
+      const liveShows = [];
       try {
         let epgItems = await fetchJioEpg(jioId, 0);
         if (epgItems && epgItems.length > 0) {
@@ -909,7 +1025,7 @@ export async function handleCatalogue(request, url, env, ctx) {
               ? Math.min(100, Math.max(0, Math.floor(((now - startMs) / durMs) * 100)))
               : (now >= endMs ? 100 : 0);
 
-            shows.push({
+            liveShows.push({
               title: item.showname || "Live Broadcast",
               desc: item.description || item.episode_desc || null,
               duration: durMin,
@@ -923,6 +1039,9 @@ export async function handleCatalogue(request, url, env, ctx) {
           }
         }
       } catch (_) {}
+      if (liveShows.length > shows.length) {
+        shows = liveShows;
+      }
     }
 
     if (shows.length === 0) {

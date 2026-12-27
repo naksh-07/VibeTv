@@ -6,3 +6,17 @@ compatibility_flags = ["nodejs_compat"]
 [vars]
 UPSTREAM_CHANNELS_URL = "https://raw.githubusercontent.com/naksh-07/VibeTv/vibetv-mobile/dist/master_catalog.json"
 HOT_CHANNELS = "[]"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+
+[[kv_namespaces]]
+binding = "HIGHLIGHTS_KV"
+id = "9cb788e74607469bb59d65693bc32106"
+
+[triggers]
+crons = ["0 */4 * * *"]
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true

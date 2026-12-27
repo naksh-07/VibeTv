@@ -5,11 +5,9 @@
  */
 
 export const JIO_CHANNEL_MAP = {
-  // Official JioTV 24h EPG mappings (21/21 coverage alongside dist/epg_live.json)
-  506: 164,   // Travelxp HD
-  125: 1335,  // National Geographic HD
-  127: 1332,  // Nat Geo Wild HD
-  1503: 286   // Animal Planet HD
+  // STRICT region-matched Indian DTH stream ONLY (#506 Travelxp HD).
+  // #127/#1503 (UK Sky) come from UK1 via dist/epg_live.json; #125 (beIN QA) stays honestly unmapped.
+  506: 164    // Travelxp HD
 };
 
 export const PLUTO_CHANNEL_MAP = {

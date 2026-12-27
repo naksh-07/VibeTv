@@ -1,17 +1,39 @@
 {
-  "generated_at": 1798143542199,
+  "generated_at": 1798278475894,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
+    {
+      "channel_id": 3565,
+      "channel_name": "NOVA / PBS",
+      "language": "eng",
+      "title": "Born in the Rockies: Born in the Rockies: Growing Up",
+      "desc": "Young animals face new challenges as winter envelopes the Rocky Mountains. From Nature.",
+      "reason": "PBS natural history documentary",
+      "start": 1798277641000,
+      "end": 1798281310000,
+      "start_time_str": "3:04 PM"
+    },
+    {
+      "channel_id": 3533,
+      "channel_name": "WildEarth Live",
+      "language": "eng",
+      "title": "Escape to Nature",
+      "desc": "Slow down and immerse yourself in nature with beautiful wildlife footage and sounds.",
+      "reason": "PBS natural history documentary",
+      "start": 1798282800000,
+      "end": 1798288200000,
+      "start_time_str": "4:30 PM"
+    },
     {
       "channel_id": 506,
       "channel_name": "Travelxp HD",
       "language": "hin",
-      "title": "Backpack Indonesia",
-      "desc": "From spirituality and nature to food and adventure, Hannah Jackson explores all that Bali has to offer travelers.",
+      "title": "Best From the Rest",
+      "desc": "Tranquillity, scenic nature and harmony are the three attributes of sparkling and serene lakes. The host explores five of the most beautiful",
       "reason": "PBS natural history documentary",
-      "start": 1798165800000,
-      "end": 1798167600000,
-      "start_time_str": "8:00 AM"
+      "start": 1798286400000,
+      "end": 1798287300000,
+      "start_time_str": "5:30 PM"
     },
     {
       "channel_id": 2515,
@@ -20,42 +42,20 @@
       "title": "Top Gear",
       "desc": "Desde deslizarse por las pistas de carreras en superdeportivos relucientes hasta comprar una vieja chatarra para un plácido viaje por carret",
       "reason": "Classic automotive road trips",
-      "start": 1798166631000,
-      "end": 1798168431000,
-      "start_time_str": "8:13 AM"
-    },
-    {
-      "channel_id": 127,
-      "channel_name": "Nat Geo Wild",
-      "language": "eng",
-      "title": "Strangest Nature",
-      "desc": "Bringing the best in television.",
-      "reason": "PBS natural history documentary",
-      "start": 1798172640000,
-      "end": 1798175400000,
-      "start_time_str": "9:54 AM"
+      "start": 1798289031000,
+      "end": 1798290831000,
+      "start_time_str": "6:13 PM"
     },
     {
       "channel_id": 844,
       "channel_name": "Discovery HD",
       "language": "eng",
-      "title": "Wheeler Dealers World Tour",
-      "desc": "Citroen CX. In rural France, Mike and Elvis find an iconic Citroen CX that's lost its signature 'magic-carpet-ride' suspension and needs a t",
-      "reason": "PBS natural history documentary",
-      "start": 1798178400000,
-      "end": 1798182000000,
-      "start_time_str": "11:30 AM"
-    },
-    {
-      "channel_id": 1506,
-      "channel_name": "Bloomberg Originals",
-      "language": "eng",
-      "title": "Quantum Marketing",
-      "desc": "Airbnb Chief Experience Officer Hiroki Asai explains how the company seeks to drive deeper brand engagement through real-world experiences.",
-      "reason": "Frontier physics & reality",
-      "start": 1798201800000,
-      "end": 1798203600000,
-      "start_time_str": "6:00 PM"
+      "title": "Gold Rush: Catch Tony if You Can",
+      "desc": "Parker levels up on his richest cut to catch Tony. The Beets counter with the Paradise Hill trommel. Greg and Buzz pivot back to white chann",
+      "reason": "High-stakes mining reality",
+      "start": 1798308000000,
+      "end": 1798311600000,
+      "start_time_str": "11:30 PM"
     }
   ]
 }
