@@ -1,17 +1,39 @@
 {
-  "generated_at": 1798415466918,
+  "generated_at": 1798439071224,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
     {
-      "channel_id": 4502,
-      "channel_name": "WaterBear",
-      "language": "eng",
-      "title": "Escape to Nature S01E15",
-      "desc": "Short Description",
+      "channel_id": 121,
+      "channel_name": "History TV18 HD",
+      "language": "hin",
+      "title": "A Taste of Travel",
+      "desc": "While Alana explores a market in Vienna, Scotty tastes one of Broome's signature dishes.",
       "reason": "PBS natural history documentary",
-      "start": 1798425077000,
-      "end": 1798426057000,
-      "start_time_str": "8:01 AM"
+      "start": 1798439400000,
+      "end": 1798440840000,
+      "start_time_str": "12:00 PM"
+    },
+    {
+      "channel_id": 1050,
+      "channel_name": "Pluto TV Action",
+      "language": "eng",
+      "title": "The Equalizer 2",
+      "desc": "Denzel Washington returns to one of his signature roles in the first sequel of his career. Robert McCall serves unflinching justice for the ",
+      "reason": "PBS natural history documentary",
+      "start": 1798441200000,
+      "end": 1798451100000,
+      "start_time_str": "12:30 PM"
+    },
+    {
+      "channel_id": 3533,
+      "channel_name": "WildEarth Live",
+      "language": "eng",
+      "title": "Escape to Nature",
+      "desc": "Slow down and immerse yourself in nature with beautiful wildlife footage and sounds.",
+      "reason": "PBS natural history documentary",
+      "start": 1798443000000,
+      "end": 1798448400000,
+      "start_time_str": "1:00 PM"
     },
     {
       "channel_id": 2515,
@@ -20,42 +42,20 @@
       "title": "Top Gear",
       "desc": "Desde deslizarse por las pistas de carreras en superdeportivos relucientes hasta comprar una vieja chatarra para un plácido viaje por carret",
       "reason": "Classic automotive road trips",
-      "start": 1798425831000,
-      "end": 1798427631000,
-      "start_time_str": "8:13 AM"
+      "start": 1798461831000,
+      "end": 1798463631000,
+      "start_time_str": "6:13 PM"
     },
     {
-      "channel_id": 2000,
-      "channel_name": "Epic TV",
-      "language": "hin",
-      "title": "RAJA RASOI AUR ANDAAZ ANOKHA",
-      "desc": "After the resounding success of the first two seasons, EPIC Channel presents a revamped avatar of its Raja Rasoi series. EPIC Channel's Raja",
-      "reason": "Indian royal culinary history",
-      "start": 1798426810000,
-      "end": 1798428584000,
-      "start_time_str": "8:30 AM"
-    },
-    {
-      "channel_id": 3565,
-      "channel_name": "NOVA / PBS",
+      "channel_id": 844,
+      "channel_name": "Discovery HD",
       "language": "eng",
-      "title": "Wild Way of the Vikings",
-      "desc": "Experience the natural world through the eyes of the Vikings. From NATURE.",
-      "reason": "PBS natural history documentary",
-      "start": 1798427643000,
-      "end": 1798431317000,
-      "start_time_str": "8:44 AM"
-    },
-    {
-      "channel_id": 4623,
-      "channel_name": "Brave Wilderness",
-      "language": "eng",
-      "title": "Mantis Shrimp Punch Test!",
-      "desc": "The mantis shrimp packs the fastest punch in nature. Coyote shows how its explosive strike can shatter shells—and maybe more.Maggots vs fe",
-      "reason": "PBS natural history documentary",
-      "start": 1798431810000,
-      "end": 1798433405000,
-      "start_time_str": "9:53 AM"
+      "title": "How It's Made",
+      "desc": "Find out how inflatable safety devices, braille typewriters, and carbon fibre cellos are made, as more items are put under the microscope.",
+      "reason": "Satisfying engineering deep-dive",
+      "start": 1798470000000,
+      "end": 1798471800000,
+      "start_time_str": "8:30 PM"
     }
   ]
 }
