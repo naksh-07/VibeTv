@@ -1,39 +1,17 @@
 {
-  "generated_at": 1798484398158,
+  "generated_at": 1798513068072,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
     {
-      "channel_id": 1050,
-      "channel_name": "Pluto TV Action",
-      "language": "eng",
-      "title": "The Equalizer 2",
-      "desc": "Denzel Washington returns to one of his signature roles in the first sequel of his career. Robert McCall serves unflinching justice for the ",
-      "reason": "PBS natural history documentary",
-      "start": 1798485300000,
-      "end": 1798495200000,
-      "start_time_str": "12:45 AM"
-    },
-    {
-      "channel_id": 4624,
-      "channel_name": "INWONDER",
-      "language": "eng",
-      "title": "Facing Forces of Nature: Melting Ice",
-      "desc": "Do we still have a chance to stop the ice from melting?",
-      "reason": "PBS natural history documentary",
-      "start": 1798488000000,
-      "end": 1798491677000,
-      "start_time_str": "1:30 AM"
-    },
-    {
-      "channel_id": 3565,
-      "channel_name": "NOVA / PBS",
-      "language": "eng",
-      "title": "Is That Skunk?",
-      "desc": "What do we really know about these infamous black and white creatures? From Nature.",
-      "reason": "PBS natural history documentary",
-      "start": 1798491158000,
-      "end": 1798494826000,
-      "start_time_str": "2:22 AM"
+      "channel_id": 121,
+      "channel_name": "History TV18 HD",
+      "language": "hin",
+      "title": "Forged in Fire",
+      "desc": "Discover which skilled smith passes all the challenges in order to win a grand prize.",
+      "reason": "Master bladesmith competition",
+      "start": 1798523100000,
+      "end": 1798525800000,
+      "start_time_str": "11:15 AM"
     },
     {
       "channel_id": 2515,
@@ -42,20 +20,42 @@
       "title": "Top Gear",
       "desc": "Desde deslizarse por las pistas de carreras en superdeportivos relucientes hasta comprar una vieja chatarra para un plácido viaje por carret",
       "reason": "Classic automotive road trips",
-      "start": 1798512231000,
-      "end": 1798514031000,
-      "start_time_str": "8:13 AM"
+      "start": 1798548231000,
+      "end": 1798550031000,
+      "start_time_str": "6:13 PM"
     },
     {
-      "channel_id": 844,
-      "channel_name": "Discovery HD",
+      "channel_id": 480,
+      "channel_name": "Sony BBC Earth HD",
       "language": "eng",
-      "title": "How It's Made",
-      "desc": "Find out how to tan fur, create photographs, make welding electrodes and produce electric violins, as more items are put under the microscop",
-      "reason": "Satisfying engineering deep-dive",
-      "start": 1798556400000,
-      "end": 1798558200000,
-      "start_time_str": "8:30 PM"
+      "title": "A Winter's Tale - A Winter's Tale",
+      "desc": "This program explores nature's resilience on the shortest day, showcasing wildlife and human insulation.",
+      "reason": "PBS natural history documentary",
+      "start": 1798549844000,
+      "end": 1798553263000,
+      "start_time_str": "6:40 PM"
+    },
+    {
+      "channel_id": 2000,
+      "channel_name": "Epic TV",
+      "language": "hin",
+      "title": "RAJA RASOI AUR ANDAAZ ANOKHA",
+      "desc": "After the resounding success of the first two seasons, EPIC Channel presents a revamped avatar of its Raja Rasoi series. EPIC Channel’s Raja",
+      "reason": "Indian royal culinary history",
+      "start": 1798552780000,
+      "end": 1798554614000,
+      "start_time_str": "7:29 PM"
+    },
+    {
+      "channel_id": 3532,
+      "channel_name": "Love Nature 4K",
+      "language": "eng",
+      "title": "Webs & Wings: Nature's Tiny Ballet - A Flys Tale",
+      "desc": "Learn why nature’s garbage collectors are actually helpers, not nuisances.",
+      "reason": "PBS natural history documentary",
+      "start": 1798552945000,
+      "end": 1798556773000,
+      "start_time_str": "7:32 PM"
     }
   ]
 }
