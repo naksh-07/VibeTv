@@ -27,8 +27,16 @@ object VibeDvrEngine {
     fun getDvrManager(context: Context): DvrManager {
         val appCtx = context.applicationContext
         val mgr = dvrInstance ?: synchronized(this) {
-            dvrInstance ?: DvrManager(appCtx, getCipher(appCtx)).also {
-                dvrInstance = it
+            dvrInstance ?: DvrManager(appCtx, getCipher(appCtx)).also { created ->
+                created.onRecordingsRemoved = { removedIds ->
+                    removedIds.forEach { DvrBookmarkStore.removeBookmarksForRecording(appCtx, it) }
+                }
+                created.onRegistrySynced = { activeIds ->
+                    DvrBookmarkStore.pruneOrphanBookmarks(appCtx, activeIds)
+                }
+                // Prune any bookmarks orphaned during an earlier app session before listener attachment
+                DvrBookmarkStore.pruneOrphanBookmarks(appCtx, created.getAllRecordings().map { it.id }.toSet())
+                dvrInstance = created
             }
         }
         mgr.storageBudgetBytes = NetworkConfig.getDvrStorageBudgetMb(appCtx).toLong() * 1024L * 1024L

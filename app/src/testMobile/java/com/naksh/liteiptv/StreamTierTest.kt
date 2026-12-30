@@ -29,6 +29,7 @@ class StreamTierTest {
         assertEquals(250, StreamTier.ELITE_FAST.startBufferMs)
         assertEquals(15000, StreamTier.ELITE_FAST.minBufferMs)
         assertEquals(30000, StreamTier.ELITE_FAST.maxBufferMs)
+        assertEquals(1500, StreamTier.ELITE_FAST.rebufferMs)
         assertFalse("Elite FAST should not waste Cloudflare proxy quota", StreamTier.ELITE_FAST.allowProxyShield)
         assertEquals(6, StreamTier.ELITE_FAST.watchdogToleranceTicks) // 3.0s
     }
@@ -42,9 +43,10 @@ class StreamTierTest {
         assertEquals(StreamTier.RELAY_MANAGED, StreamTier.resolve(plutoRelay))
 
         // Invariants
-        assertEquals(400, StreamTier.RELAY_MANAGED.startBufferMs)
+        assertEquals(350, StreamTier.RELAY_MANAGED.startBufferMs)
         assertEquals(15000, StreamTier.RELAY_MANAGED.minBufferMs)
         assertEquals(30000, StreamTier.RELAY_MANAGED.maxBufferMs)
+        assertEquals(1800, StreamTier.RELAY_MANAGED.rebufferMs)
         assertFalse("Managed relays are 100% direct-only for India target", StreamTier.RELAY_MANAGED.allowProxyShield)
         assertEquals(8, StreamTier.RELAY_MANAGED.watchdogToleranceTicks) // 4.0s
     }
@@ -60,11 +62,12 @@ class StreamTierTest {
         assertEquals(StreamTier.RAW_JUGAAD, StreamTier.resolve(balajiBroadband))
 
         // Invariants
-        assertEquals(700, StreamTier.RAW_JUGAAD.startBufferMs)
-        assertEquals(10000, StreamTier.RAW_JUGAAD.minBufferMs)
-        assertEquals(25000, StreamTier.RAW_JUGAAD.maxBufferMs)
+        assertEquals(800, StreamTier.RAW_JUGAAD.startBufferMs)
+        assertEquals(20000, StreamTier.RAW_JUGAAD.minBufferMs)
+        assertEquals(45000, StreamTier.RAW_JUGAAD.maxBufferMs)
+        assertEquals(4000, StreamTier.RAW_JUGAAD.rebufferMs)
         assertFalse("Raw IP / custom ports cannot be proxied by Cloudflare free tier", StreamTier.RAW_JUGAAD.allowProxyShield)
-        assertEquals(10, StreamTier.RAW_JUGAAD.watchdogToleranceTicks) // 5.0s
+        assertEquals(12, StreamTier.RAW_JUGAAD.watchdogToleranceTicks) // 6.0s
     }
 
     @Test
@@ -77,13 +80,13 @@ class StreamTierTest {
         assertEquals(StreamTier.DTH_SATELLITE, StreamTier.resolve(tataPlayGeneric))
         assertEquals(StreamTier.DTH_SATELLITE, StreamTier.resolve(hashPlay))
 
-        // Invariants: Instant zapping, deep 15-30s buffer moat, 6s watchdog
-        assertEquals(1500, StreamTier.DTH_SATELLITE.startBufferMs)
-        assertEquals(15000, StreamTier.DTH_SATELLITE.minBufferMs)
-        assertEquals(30000, StreamTier.DTH_SATELLITE.maxBufferMs)
-        assertEquals(2500, StreamTier.DTH_SATELLITE.rebufferMs)
+        // Invariants: Fast start, 20-45s buffer moat, 7s watchdog
+        assertEquals(800, StreamTier.DTH_SATELLITE.startBufferMs)
+        assertEquals(20000, StreamTier.DTH_SATELLITE.minBufferMs)
+        assertEquals(45000, StreamTier.DTH_SATELLITE.maxBufferMs)
+        assertEquals(4000, StreamTier.DTH_SATELLITE.rebufferMs)
         assertFalse("Satellite feeds stream directly without proxy", StreamTier.DTH_SATELLITE.allowProxyShield)
-        assertEquals(12, StreamTier.DTH_SATELLITE.watchdogToleranceTicks) // 6.0s
+        assertEquals(14, StreamTier.DTH_SATELLITE.watchdogToleranceTicks) // 7.0s
     }
 
     @Test

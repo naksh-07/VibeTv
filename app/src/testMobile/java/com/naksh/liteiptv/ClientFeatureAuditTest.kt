@@ -199,7 +199,8 @@ class ClientFeatureAuditTest {
         val TATA_PLAY_17_IDS = (8001..8017).toSet()
 
         val NEW_EXPANSION_10_IDS = setOf(845, 1504, 8018, 8019, 8021, 8022, 8023, 8024, 8025, 8026)
-        val ALL_54_IDS = INITIAL_13_IDS + EXPANDED_24_IDS + TATA_PLAY_17_IDS + NEW_EXPANSION_10_IDS
+        val SAMSUNG_IN_FAST_14_IDS = setOf(4610, 4612, 4613, 4614, 4615, 4616, 4617, 4618, 4619, 4620, 4621, 4622, 4623, 4624)
+        val ALL_54_IDS = INITIAL_13_IDS + EXPANDED_24_IDS + TATA_PLAY_17_IDS + NEW_EXPANSION_10_IDS + SAMSUNG_IN_FAST_14_IDS
 
         val VALID_CATEGORIES = setOf(
             "Wildlife & Nature",
@@ -228,7 +229,7 @@ class ClientFeatureAuditTest {
         val content = assetFile.readText()
         val jsonArray = JSONArray(content)
 
-        assertEquals("Total curated channels in channels.json must be exactly 21", 21, jsonArray.length())
+        assertEquals("Total curated channels in channels.json must be exactly 35", 35, jsonArray.length())
 
         val encounteredIds = mutableSetOf<Int>()
 
@@ -282,7 +283,8 @@ class ClientFeatureAuditTest {
             }
         }
 
-        assertEquals("Exactly 21 unique channel IDs must be processed", 21, encounteredIds.size)
+        assertEquals("Exactly 35 unique channel IDs must be processed", 35, encounteredIds.size)
+        assertFalse("Removed channel Epic Bharat (4611) must not be in catalog", encounteredIds.contains(4611))
     }
 
     @Test
@@ -329,10 +331,11 @@ class ClientFeatureAuditTest {
 
         // Verify curated Movie channels
         val movieTitles = channelMap.values.filter { it.category == "Movies" }.map { it.name }.toSet()
-        assertEquals("Curated catalog must have 3 movie channels", 3, movieTitles.size)
+        assertEquals("Curated catalog must have 4 movie channels", 4, movieTitles.size)
         assertTrue(movieTitles.contains("DUST"))
         assertTrue(movieTitles.contains("Paramount Movies"))
         assertTrue(movieTitles.contains("Pluto TV Action"))
+        assertTrue(movieTitles.contains("Hollywood Desi"))
     }
 
     @Test
@@ -362,7 +365,7 @@ class ClientFeatureAuditTest {
             if (isSub) subtitledCount++
         }
 
-        assertEquals("Total channels in curated catalog", 21, jsonArray.length())
+        assertEquals("Total channels in curated catalog", 35, jsonArray.length())
         assertTrue("Hindi channels must be present (>= 4)", hindiCount >= 4)
         assertTrue("English channels must have strong presence (>= 14)", englishCount >= 14)
         assertTrue("Subtitled channels should have at least 8 channels", subtitledCount >= 8)
@@ -380,7 +383,7 @@ class ClientFeatureAuditTest {
             }
         }
 
-        assertEquals("All 21 curated channels are accepted by the repository dynamically", 21, loadedIds.size)
+        assertEquals("All 35 curated channels are accepted by the repository dynamically", 35, loadedIds.size)
     }
 
     @Test

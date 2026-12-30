@@ -87,32 +87,32 @@ class AdaptiveStreamLoadControlTest {
         assertEquals(250, fast.startBufferMs)
         assertEquals(15000, fast.minBufferMs)
         assertEquals(30000, fast.maxBufferMs)
-        assertEquals(1000, fast.rebufferMs)
+        assertEquals(1500, fast.rebufferMs)
         assertEquals(6, fast.watchdogToleranceTicks) // 3.0s
         assertFalse(fast.allowProxyShield)
 
         val relay = StreamTier.RELAY_MANAGED
-        assertEquals(400, relay.startBufferMs)
+        assertEquals(350, relay.startBufferMs)
         assertEquals(15000, relay.minBufferMs)
         assertEquals(30000, relay.maxBufferMs)
-        assertEquals(1200, relay.rebufferMs)
+        assertEquals(1800, relay.rebufferMs)
         assertEquals(8, relay.watchdogToleranceTicks) // 4.0s
         assertFalse(relay.allowProxyShield)
 
         val jugaad = StreamTier.RAW_JUGAAD
-        assertEquals(700, jugaad.startBufferMs)
-        assertEquals(10000, jugaad.minBufferMs)
-        assertEquals(25000, jugaad.maxBufferMs)
-        assertEquals(1500, jugaad.rebufferMs)
-        assertEquals(10, jugaad.watchdogToleranceTicks) // 5.0s
+        assertEquals(800, jugaad.startBufferMs)
+        assertEquals(20000, jugaad.minBufferMs)
+        assertEquals(45000, jugaad.maxBufferMs)
+        assertEquals(4000, jugaad.rebufferMs)
+        assertEquals(12, jugaad.watchdogToleranceTicks) // 6.0s
         assertFalse(jugaad.allowProxyShield)
 
         val satellite = StreamTier.DTH_SATELLITE
-        assertEquals(1500, satellite.startBufferMs)
-        assertEquals(15000, satellite.minBufferMs)
-        assertEquals(30000, satellite.maxBufferMs)
-        assertEquals(2500, satellite.rebufferMs)
-        assertEquals(12, satellite.watchdogToleranceTicks) // 6.0s
+        assertEquals(800, satellite.startBufferMs)
+        assertEquals(20000, satellite.minBufferMs)
+        assertEquals(45000, satellite.maxBufferMs)
+        assertEquals(4000, satellite.rebufferMs)
+        assertEquals(14, satellite.watchdogToleranceTicks) // 7.0s
         assertFalse(satellite.allowProxyShield)
     }
 

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/cardChannelRoot"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -117,7 +118,7 @@
             android:src="@drawable/ic_play_arrow"
             android:contentDescription="Play"
             android:visibility="gone"
-            android:tint="?attr/vibeTextSecondary" />
+            app:tint="?attr/vibeTextSecondary" />
     </LinearLayout>
 
 </LinearLayout>

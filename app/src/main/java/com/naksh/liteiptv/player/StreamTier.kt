@@ -23,7 +23,7 @@ enum class StreamTier(
     ELITE_FAST(
         minBufferMs = 15000,
         maxBufferMs = 30000,
-        startBufferMs = 600,
+        startBufferMs = 250,
         rebufferMs = 1500,
         watchdogToleranceTicks = 6, // 3.0s
         allowProxyShield = false,  // Direct-only from India
@@ -33,12 +33,12 @@ enum class StreamTier(
     /**
      * Tier 2: Managed Relays & Token Redirectors (jmp2.uk, Samsung TV Plus, Pluto TV)
      * 302/307 redirects, dynamic JWT tokens, global CDN edges.
-     * Needs: Quick redirect resolution, lean 400ms start buffer, direct-only.
+     * Needs: Quick redirect resolution, lean 350ms start buffer, direct-only.
      */
     RELAY_MANAGED(
         minBufferMs = 15000,
         maxBufferMs = 30000,
-        startBufferMs = 800,
+        startBufferMs = 350,
         rebufferMs = 1800,
         watchdogToleranceTicks = 8, // 4.0s
         allowProxyShield = false,   // 100% direct-only for India target
@@ -48,12 +48,12 @@ enum class StreamTier(
     /**
      * Tier 3: Raw IP / Local Cable Server Feeds (:3500, :8080, balajibroadband)
      * Broadpeak origin packagers, ISP relays, high-packet-loss domestic streams.
-     * Needs: 700ms start buffer, 10s-25s safe shock absorber, direct connection.
+     * Needs: 800ms start buffer, 20s-45s safe shock absorber, direct connection.
      */
     RAW_JUGAAD(
         minBufferMs = 20000,
         maxBufferMs = 45000,
-        startBufferMs = 2000,  // Safe shock-absorber so single-bitrate IP feeds never stutter on start
+        startBufferMs = 800,   // Fast start; steady-state 20-45s moat & 4s rebuffer prevent stutter
         rebufferMs = 4000,
         watchdogToleranceTicks = 12, // 6.0s
         allowProxyShield = false,   // Direct-only (CF free tier drops custom streaming ports)
@@ -63,12 +63,12 @@ enum class StreamTier(
     /**
      * Tier 4: Direct DTH Satellite MPEG-TS Relay (:2122, raw satellite transport feeds)
      * Continuous unchunked MPEG-TS socket over HTTP, Open-GOP transponders, MP2/AC3 multi-audio.
-     * Needs: 350ms instant zapping, 15s-30s elastic buffer moat in RAM, 3.0s watchdog, direct connection.
+     * Needs: 800ms quick start, 20s-45s elastic buffer moat in RAM, 7.0s watchdog, direct connection.
      */
     DTH_SATELLITE(
         minBufferMs = 20000,
         maxBufferMs = 45000,
-        startBufferMs = 2000,  // 2.0s cushion stops single-bitrate 4Mbps overseas feeds from stuttering
+        startBufferMs = 800,   // Fast start; 4s recovery cushion stops rebuffer loops
         rebufferMs = 4000,     // 4.0s recovery cushion eliminates rebuffer-loop "atak atak ke"
         watchdogToleranceTicks = 14, // 7.0s tolerance for transponder PTS jumps & GOP alignment
         allowProxyShield = false,   // Direct-only

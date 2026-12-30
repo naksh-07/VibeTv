@@ -183,7 +183,7 @@ class DvrManagerTest {
 
         // Test hexToBytes
         val hex = "0x000102030405060708090a0b0c0d0e0f"
-        val bytes = dvrManager.hexToBytes(hex)
+        val bytes = dvrManager.hexToBytes(hex)!!
         assertEquals(16, bytes.size)
         assertEquals(0x00.toByte(), bytes[0])
         assertEquals(0x0F.toByte(), bytes[15])

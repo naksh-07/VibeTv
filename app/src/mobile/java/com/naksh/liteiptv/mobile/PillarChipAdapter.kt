@@ -47,8 +47,11 @@ class PillarChipAdapter(
 
         val clickListener = View.OnClickListener {
             if (selectedKey != pillar.key) {
+                val prevIdx = pillars.indexOfFirst { it.key == selectedKey }
+                val newIdx = holder.bindingAdapterPosition
                 selectedKey = pillar.key
-                notifyDataSetChanged()
+                if (prevIdx >= 0) notifyItemChanged(prevIdx)
+                if (newIdx >= 0) notifyItemChanged(newIdx)
                 onPillarClick(pillar)
             }
         }
@@ -62,16 +65,28 @@ class PillarChipAdapter(
 
     fun setSelectedKey(key: String) {
         if (selectedKey != key) {
+            val prevIdx = pillars.indexOfFirst { it.key == selectedKey }
+            val newIdx = pillars.indexOfFirst { it.key == key }
             selectedKey = key
-            notifyDataSetChanged()
+            if (prevIdx >= 0) notifyItemChanged(prevIdx)
+            if (newIdx >= 0) notifyItemChanged(newIdx)
         }
     }
 
     fun updatePillars(newPillars: List<PillarItem>, newSelectedKey: String? = null) {
+        val oldPillars = pillars
+        val oldKey = selectedKey
         pillars = newPillars
         if (newSelectedKey != null) {
             selectedKey = newSelectedKey
         }
-        notifyDataSetChanged()
+        val diff = androidx.recyclerview.widget.DiffUtil.calculateDiff(object : androidx.recyclerview.widget.DiffUtil.Callback() {
+            override fun getOldListSize() = oldPillars.size
+            override fun getNewListSize() = newPillars.size
+            override fun areItemsTheSame(o: Int, n: Int) = oldPillars[o].key == newPillars[n].key
+            override fun areContentsTheSame(o: Int, n: Int) =
+                oldPillars[o] == newPillars[n] && (oldPillars[o].key == oldKey) == (newPillars[n].key == selectedKey)
+        })
+        diff.dispatchUpdatesTo(this)
     }
 }

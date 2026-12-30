@@ -1,7 +1,29 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
+
+val keystoreProperties = Properties().apply {
+    val file = rootProject.file("keystore.properties")
+    if (file.isFile) {
+        file.inputStream().use { load(it) }
+    }
+}
+
+fun releaseSigningProp(propKey: String, envKey: String): String? =
+    keystoreProperties.getProperty(propKey)?.takeIf { it.isNotBlank() }
+        ?: System.getenv(envKey)?.takeIf { it.isNotBlank() }
+
+val releaseStoreFile = releaseSigningProp("storeFile", "RELEASE_STORE_FILE")
+val releaseStorePassword = releaseSigningProp("storePassword", "RELEASE_STORE_PASSWORD")
+val releaseKeyAlias = releaseSigningProp("keyAlias", "RELEASE_KEY_ALIAS")
+val releaseKeyPassword = releaseSigningProp("keyPassword", "RELEASE_KEY_PASSWORD")
+val hasReleaseSigning = !releaseStoreFile.isNullOrBlank() &&
+    !releaseStorePassword.isNullOrBlank() &&
+    !releaseKeyAlias.isNullOrBlank() &&
+    !releaseKeyPassword.isNullOrBlank()
 
 android {
     namespace = "com.naksh.liteiptv"
@@ -11,8 +33,8 @@ android {
         applicationId = "com.naksh.liteiptv"
         minSdk = 26
         targetSdk = 35
-        versionCode = 28
-        versionName = "2.5.1"
+        versionCode = 29
+        versionName = "2.5.2"
     }
 
     flavorDimensions += "device"
@@ -37,12 +59,25 @@ android {
     }
 
     lint {
-        checkReleaseBuilds = false
-        abortOnError = false
+        checkReleaseBuilds = true
+        abortOnError = true
+        // All 233 pre-existing errors are Media3 @UnstableApi opt-in annotations; keep all real lint checks strict.
+        disable += "UnsafeOptInUsageError"
     }
 
     testOptions {
         unitTests.isReturnDefaultValues = true
+    }
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = rootProject.file(releaseStoreFile!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
     }
 
     buildTypes {
@@ -53,10 +88,26 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("debug")
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
         debug {
             isMinifyEnabled = false
+        }
+    }
+
+    gradle.taskGraph.whenReady {
+        val runsReleaseArtifact = allTasks.any {
+            val n = it.name.lowercase()
+            (n.startsWith("assemble") || n.startsWith("bundle") || n.startsWith("package")) &&
+                n.contains("release")
+        }
+        if (runsReleaseArtifact && !hasReleaseSigning) {
+            throw org.gradle.api.GradleException(
+                "Missing release signing credentials. Configure gitignored keystore.properties " +
+                    "(storeFile, storePassword, keyAlias, keyPassword) or RELEASE_* env vars."
+            )
         }
     }
 

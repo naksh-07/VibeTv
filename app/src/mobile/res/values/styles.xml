@@ -9,7 +9,6 @@
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowLightNavigationBar">true</item>
         <item name="colorPrimary">?attr/vibeBtnPrimaryBg</item>
         <item name="colorOnPrimary">?attr/vibeBtnPrimaryText</item>
         <item name="colorSurface">?attr/vibeSurfaceGrouped</item>
@@ -91,7 +90,6 @@
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowLightNavigationBar">false</item>
         <item name="colorPrimary">#FFFFFF</item>
         <item name="colorOnPrimary">#000000</item>
         <item name="colorSurface">#050506</item>
@@ -164,8 +162,8 @@
         <item name="vibeAccentGreen">#30D158</item>
     </style>
 
-    <!-- Video Player Activity Theme: video viewport stays pure black -->
-    <style name="Theme.VibeTv.Mobile.Player" parent="Theme.Material3.Dark.NoActionBar">
+    <!-- Video Player Activity Theme: inherits AMOLED semantic tokens so drawables/banners resolve cleanly -->
+    <style name="Theme.VibeTv.Mobile.Player" parent="Theme.VibeTv.Mobile.Amoled">
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowActionBar">false</item>
         <item name="android:windowFullscreen">true</item>
@@ -186,7 +184,6 @@
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">#ECE6DC</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="android:windowLightNavigationBar">true</item>
         <item name="android:windowSoftInputMode">adjustResize</item>
         <item name="bottomSheetStyle">@style/Widget.VibeTv.BottomSheet.Modal</item>
         <item name="colorPrimary">#1F1C18</item>
@@ -265,7 +262,6 @@
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">#141418</item>
         <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowLightNavigationBar">false</item>
         <item name="android:windowSoftInputMode">adjustResize</item>
         <item name="bottomSheetStyle">@style/Widget.VibeTv.BottomSheet.Modal</item>
         <item name="colorPrimary">#FFFFFF</item>
@@ -344,7 +340,6 @@
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">#000000</item>
         <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowLightNavigationBar">false</item>
         <item name="android:windowSoftInputMode">adjustResize</item>
         <item name="bottomSheetStyle">@style/Widget.VibeTv.BottomSheet.Modal</item>
         <item name="colorPrimary">#FFFFFF</item>

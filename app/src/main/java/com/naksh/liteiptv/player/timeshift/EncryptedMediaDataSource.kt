@@ -123,25 +123,33 @@ class EncryptedMediaDataSource(
                 isEncryptedLocalFile = false
                 isPlainLocalFile = true
 
-                val fis = FileInputStream(file)
-                plainFileInputStream = fis
-
-                if (dataSpec.position > 0) {
-                    var remainingToSkip = dataSpec.position
-                    while (remainingToSkip > 0) {
-                        val skipped = fis.skip(remainingToSkip)
-                        if (skipped <= 0) break
-                        remainingToSkip -= skipped
-                    }
-                }
-
                 val fileLength = file.length()
-                bytesRemaining = if (dataSpec.length != C.LENGTH_UNSET.toLong()) {
-                    dataSpec.length
-                } else {
-                    fileLength - dataSpec.position
+                val position = dataSpec.position
+                if (position < 0L || position > fileLength) {
+                    throw java.io.EOFException("Invalid position $position for file length $fileLength")
                 }
-                return bytesRemaining
+
+                val fis = FileInputStream(file)
+                try {
+                    if (position > 0L) {
+                        var remainingToSkip = position
+                        while (remainingToSkip > 0L) {
+                            val skipped = fis.skip(remainingToSkip)
+                            if (skipped <= 0L) break
+                            remainingToSkip -= skipped
+                        }
+                    }
+                    plainFileInputStream = fis
+                    bytesRemaining = if (dataSpec.length != C.LENGTH_UNSET.toLong()) {
+                        minOf(dataSpec.length, fileLength - position)
+                    } else {
+                        fileLength - position
+                    }
+                    return bytesRemaining
+                } catch (e: Exception) {
+                    try { fis.close() } catch (_: Exception) {}
+                    throw e
+                }
             }
         }
 

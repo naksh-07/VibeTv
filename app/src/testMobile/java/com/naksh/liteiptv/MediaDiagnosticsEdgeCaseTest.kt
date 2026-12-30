@@ -59,8 +59,8 @@ class MediaDiagnosticsEdgeCaseTest {
         assertFalse(file1.exists())
         assertTrue(file2.exists())
 
-        // The orphan .tmp file is completely ignored by pruneRollingBuffer
-        assertTrue("Vulnerability confirmed: pruneRollingBuffer ignores .tmp files leaving them orphaned on disk", orphanTmp.exists())
+        // Orphan .tmp file is now cleaned up by pruneRollingBuffer() (VTV-050 fix)
+        assertFalse("pruneRollingBuffer must remove orphaned .tmp files", orphanTmp.exists())
     }
 
     @Test
@@ -68,22 +68,20 @@ class MediaDiagnosticsEdgeCaseTest {
         val tempVault = Files.createTempDirectory("dvr_ghost_test").toFile()
         tempVault.deleteOnExit()
 
-        // Create an un-indexed recording folder directly on disk (e.g. from crash or deleted recordings.json)
+        // Backdate ghost directory past TTL before DvrManager init reconciles vault directories
         val ghostDir = File(tempVault, "rec_ghost123").apply { mkdirs() }
         File(ghostDir, "dvr_0.enc").writeText("ghost_video_data")
+        ghostDir.setLastModified(System.currentTimeMillis() - 5_000L)
 
-        // Initialize DvrManager with empty or missing registry
-        val dvrManager = DvrManager(
+        // Initialize DvrManager with empty or missing registry (triggers ghost dir pruning)
+        DvrManager(
             cipherEngine = cipherEngine,
             defaultTtlMillis = 1000L,
             customVaultDir = tempVault
         )
 
-        // Run Janitor
-        dvrManager.purgeExpiredRecordings()
-
-        // The ghost directory is never tracked by loadRegistry, so it is never purged
-        assertTrue("Vulnerability confirmed: Ghost directories without JSON entry are never cleaned up by Janitor", ghostDir.exists())
+        // Ghost directory older than TTL must be removed by init/Janitor reconciliation
+        assertFalse("Expired ghost directory without JSON entry must be cleaned by Janitor", ghostDir.exists())
     }
 
     @Test

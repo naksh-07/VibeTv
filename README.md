@@ -3,27 +3,22 @@
 > **Next-Gen, Zero-Bloat Native IPTV Player Built for Android 15 Smartphones**
 
 [![Android 15](https://img.shields.io/badge/Android-15%20(API%2035)-34A853?style=flat&logo=android&logoColor=white)](https://developer.android.com/about/versions/15)
-[![Status](https://img.shields.io/badge/Status-v1.10.4%20Production%20Stable-success?style=flat&logo=checkmarx&logoColor=white)](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/release/VibeTv-Mobile-v1.10.4.apk)
-[![Media3](https://img.shields.io/badge/Media3-1.3.1%20%2B%20NextLib%201.7.1-4285F4?style=flat&logo=google&logoColor=white)](https://developer.android.com/media/media3)
-[![Kotlin](https://img.shields.io/badge/Kotlin-1.9.22-7F52FF?style=flat&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
+[![Status](https://img.shields.io/badge/Status-v2.5.2%20Audit%20Hardened-success?style=flat&logo=checkmarx&logoColor=white)](docs/AUDIT_REMEDIATION_V2_5_3.md)
+[![Media3](https://img.shields.io/badge/Media3-1.7.1%20%2B%20NextLib%201.7.1-4285F4?style=flat&logo=google&logoColor=white)](https://developer.android.com/media/media3)
+[![Kotlin](https://img.shields.io/badge/Kotlin-1.9.23-7F52FF?style=flat&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
 [![Cloudflare Edge](https://img.shields.io/badge/Cloudflare-Workers%20Edge%20SSoT-F38020?style=flat&logo=cloudflare&logoColor=white)](https://workers.cloudflare.com/)
-[![Channels](https://img.shields.io/badge/Channels-64%20Elite%20(100%25%20Playable)-FF6F00?style=flat)](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/app/src/main/assets/channels.json)
-[![Memory Profiling](https://img.shields.io/badge/Memory-0%20View%20Leaks%20(Dumpsys)-00C853?style=flat)](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/V1_10_3_FORENSIC_REMEDIATION_AND_HARDWARE_AUDIT.md)
+[![Channels](https://img.shields.io/badge/Channels-35%20Curated%20Canonical-FF6F00?style=flat)](app/src/main/assets/channels.json)
+[![Tests](https://img.shields.io/badge/Tests-79%20Android%20%7C%2029%20Worker%20Pass-00C853?style=flat)](docs/AUDIT_REMEDIATION_V2_5_3.md)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 ---
 
-### 📥 Downloads
+### 📋 Current Release & Audit Docs
 
-- 📱 **[VibeTv Mobile v1.10.4 (release/VibeTv-Mobile-v1.10.4.apk)](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/release/VibeTv-Mobile-v1.10.4.apk)** — **91.2 MB** (`versionCode = 17`, R8 minified & shrink-wrapped)
-  *(Latest Production Release: Android 8.0 to Android 15, Broadpeak Transponder Audio Inversion Normalization & Auto-Selection [ADR 021], Hindi Linguistic Pillar Purity, Zero View Leaks [ADR 017], HLS 404 Live-Edge Re-Sync & SampleQueue Delay Defense [ADR 018], Catalog Truncation Defense [ADR 019], Cryptographic Salted IV Derivation [ADR 020], 64 Curated Universal Elite Channels with Dual Hindi/English DTH Feeds, NextLib FFmpeg In-App MP2/AC3 Audio Decoding [ADR 015], 5-Tier Origin Calibration [ADR 016], Sub-400ms Zapping, 2-Tier Touch HUD, Seamless PiP, Encrypted DVR Vault, JioTV 24h EPG)*
-- 📺 **[VibeTv TV v1.0 (release/VibeTv-TV-v1.0.apk)](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/release/VibeTv-TV-v1.0.apk)** — **18.5 MB**
-  *(Android TV 9+ / 1GB RAM DTH Remote Edition — Complete & permanently frozen)*
-
-> [!IMPORTANT]
-> **Platform Status**:
-> - 📱 **VibeTV Mobile Edition**: 100% complete, rock-solid, and permanently stabilized as the Latest Production Release (`release/VibeTv-Mobile-v1.10.4.apk`).
-> - 📺 **Android TV Edition**: Complete and permanently frozen (`release/VibeTv-TV-v1.0.apk`).
+- 📱 **VibeTV Mobile `v2.5.2` (`versionCode = 29`, `targetSdk = 35`)** — APKs are kept locally in `release/` (gitignored to keep the GitHub repository well under 100 MB).
+- 🛠️ **[docs/AUDIT_REMEDIATION_V2_5_3.md](docs/AUDIT_REMEDIATION_V2_5_3.md)** — Full verification & Wave 1–4 remediation log for all 57 audit findings (`79/79` Android unit tests, `29/29` Worker tests, `0` `lintMobileDebug` errors).
+- 🛡️ **[docs/ANDROID_PLAYBACK_AND_RELEASE_GUARDRAILS.md](docs/ANDROID_PLAYBACK_AND_RELEASE_GUARDRAILS.md)** — Hard-won playback, theme, R8, JNI, and workstation guardrails.
+- 📺 **Android TV Edition (`v1.0`)**: Complete and permanently frozen (25 TV-only classes/resources isolated under `app/src/tv/`).
 
 ---
 
@@ -42,10 +37,10 @@
 | **Perception Engine** | Zero-Buffer Perception Engine ([ADR 010](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/ZERO_BUFFER_PERCEPTION_ENGINE.md)): Asymmetric Elastic Buffer (`bufferForPlaybackMs = 400ms`), Sonic WSOLA micro-rate time-warping ($0.95\times - 1.05\times$), 800ms debounced ghost-frame hold |
 | **Edge Proxy Shield** | Best-in-Breed Edge Proxy ([ADR 011](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/BEST_IN_BREED_EDGE_PROXY_ARCHITECTURE.md)): Manifest-Only HLS Smart Passthrough (99% bandwidth offload), raw TCP socket client (`cloudflare:sockets`) for custom raw IP origins (Nat Geo HD `:8080`), 301/302 Location rewriting |
 | **Catalog Protection** | **Catalog Truncation Defense** ([ADR 019](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/V1_10_3_FORENSIC_REMEDIATION_AND_HARDWARE_AUDIT.md#adr-019-catalog-truncation-defense-parsedsize--35-threshold-invariant)): Invariant assertion $\ge 35$ channels prevents remote payloads from downgrading or wiping curated channel cache |
-| **Encrypted DVR Vault** | AES-128/CTR on-the-fly private re-encryption with **SHA-256 Domain-Separated IV** ([ADR 020](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/V1_10_3_FORENSIC_REMEDIATION_AND_HARDWARE_AUDIT.md#adr-020-cryptographic-iv-domain-separation-sha-256--salt-and-async-timeshift-io)), origin AES-128-CBC decryption, 20-min rolling buffer, 2-hour hard auto-purge, and asynchronous segment deletion |
+| **Encrypted DVR Vault** | AES-128/CTR on-the-fly private re-encryption with **Android Keystore AES-GCM key wrapping**, **SHA-256 Domain-Separated IV** ([ADR 020](file:///c:/Users/Suraj/Documents/antigravity/valiant-bell/docs/V1_10_3_FORENSIC_REMEDIATION_AND_HARDWARE_AUDIT.md#adr-020-cryptographic-iv-domain-separation-sha-256--salt-and-async-timeshift-io)), origin AES-128-CBC decryption, 15-min rolling buffer, 2-hour hard auto-purge, and asynchronous segment deletion |
 | **Player HUD** | 2-Tier Ergonomic Touch HUD with haptic feedback, 4s auto-hide, TV Guide, Subtitle, Audio, Aspect Ratio, and DVR Record controls |
 | **Micro-EPG & 24h Guide**| Ultra-lightweight JSON (~35KB) from Cloudflare Edge (`/v1/epg/now-next`), live progress bar, and interactive 24-hour programme timetable bottom sheet (`EpgCatalogueBottomSheet`) |
-| **Subtitles & Translation** | In-stream WebVTT/CEA-608 with Android `CaptioningManager` integration + Universal Volume Key Live Caption guide + On-Device Google ML Kit translation |
+| **Subtitles & Captions** | In-stream WebVTT/CEA-608 with Android `CaptioningManager` integration + Universal Volume Key auto-CC + On-Device `sherpa-onnx` offline AI captions (Zipformer `FAST` + RAM/ABI-gated Parakeet `ACCENTS`) |
 | **Multitasking** | Seamless Picture-in-Picture (PiP) on home navigation with automated HUD & DVR indicator suppression |
 
 ---

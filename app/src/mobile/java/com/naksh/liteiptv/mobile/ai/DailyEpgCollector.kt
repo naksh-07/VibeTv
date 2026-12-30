@@ -66,7 +66,7 @@ class DailyEpgCollector(
         val channels = channelsInput ?: ChannelRepository(context).loadChannels()
         if (channels.isEmpty()) return@withContext emptyList()
 
-        val liveMap = fetchGitHubLiveEpgMap()
+        val liveMap = fetchWorkerCatalogueEpgMap().ifEmpty { fetchGitHubLiveEpgMap() }
         val windowStart = nowMs - PAST_GRACE_MS
         val windowEnd = nowMs + HORIZON_MS
 
@@ -138,6 +138,65 @@ class DailyEpgCollector(
 
     private data class RawSlot(val title: String, val description: String, val startEpoch: Long, val endEpoch: Long)
 
+    /**
+     * Primary Worker-first source: fetches 24h schedules from `/v1/epg/catalogue`.
+     * Returns empty map on failure so caller can fall back to raw GitHub `epg_live.json`.
+     */
+    private fun fetchWorkerCatalogueEpgMap(): Map<Int, List<RawSlot>> {
+        val result = mutableMapOf<Int, List<RawSlot>>()
+        var conn: HttpURLConnection? = null
+        try {
+            val base = NetworkConfig.getWorkerBaseUrl(context).trimEnd('/')
+            val url = URL("$base/v1/epg/catalogue")
+            conn = (url.openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = 8000
+                readTimeout = 8000
+                setRequestProperty("User-Agent", NetworkConfig.USER_AGENT)
+                setRequestProperty("Accept", "application/json")
+            }
+            if (conn.responseCode == 200) {
+                val body = com.naksh.liteiptv.player.timeshift.HlsManifestUtils.stripBom(
+                    conn.inputStream.bufferedReader().use { it.readText() }
+                )
+                val root = JSONObject(body)
+                val catalogues = root.optJSONObject("catalogues") ?: return emptyMap()
+                val keys = catalogues.keys()
+                while (keys.hasNext()) {
+                    val key = keys.next()
+                    val cid = key.toIntOrNull() ?: continue
+                    val catObj = catalogues.optJSONObject(key) ?: continue
+                    val arr = catObj.optJSONArray("shows") ?: continue
+                    val list = mutableListOf<RawSlot>()
+                    for (i in 0 until arr.length()) {
+                        val obj = arr.optJSONObject(i) ?: continue
+                        val s = obj.optLong("start", 0L)
+                        val e = obj.optLong("end", 0L)
+                        if (s > 0L && e > s) {
+                            list.add(
+                                RawSlot(
+                                    title = obj.optString("title", ""),
+                                    description = obj.optString("desc", ""),
+                                    startEpoch = s,
+                                    endEpoch = e
+                                )
+                            )
+                        }
+                    }
+                    list.sortBy { it.startEpoch }
+                    if (list.isNotEmpty()) {
+                        result[cid] = list
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Worker /v1/epg/catalogue fetch skipped: ${e.message}")
+        } finally {
+            conn?.disconnect()
+        }
+        return result
+    }
+
     private fun fetchGitHubLiveEpgMap(): Map<Int, List<RawSlot>> {
         val result = mutableMapOf<Int, List<RawSlot>>()
         var conn: HttpURLConnection? = null
@@ -151,7 +210,9 @@ class DailyEpgCollector(
                 setRequestProperty("Accept", "application/json")
             }
             if (conn.responseCode == 200) {
-                val body = conn.inputStream.bufferedReader().use { it.readText() }
+                val body = com.naksh.liteiptv.player.timeshift.HlsManifestUtils.stripBom(
+                    conn.inputStream.bufferedReader().use { it.readText() }
+                )
                 val root = JSONObject(body)
                 val channelsObj = root.optJSONObject("channels") ?: return emptyMap()
                 val keys = channelsObj.keys()

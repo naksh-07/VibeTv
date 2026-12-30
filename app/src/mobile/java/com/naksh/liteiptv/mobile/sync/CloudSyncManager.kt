@@ -18,8 +18,9 @@ import java.security.SecureRandom
  */
 object CloudSyncManager {
     private const val TIMEOUT_MS = 8000
+    internal const val MAX_PAYLOAD_BYTES = 16 * 1024
     private const val CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789" // no ambiguous 0/O/1/I
-    private val CODE_REGEX = Regex("^[A-Z0-9]{6}$")
+    private val CODE_REGEX = Regex("^[A-Z0-9]{6,16}$")
 
     sealed class SyncResult {
         data class Success(val message: String, val themeChanged: Boolean = false) : SyncResult()
@@ -28,8 +29,8 @@ object CloudSyncManager {
 
     fun generateCode(): String {
         val rng = SecureRandom()
-        return buildString(6) {
-            repeat(6) { append(CODE_ALPHABET[rng.nextInt(CODE_ALPHABET.length)]) }
+        return buildString(12) {
+            repeat(12) { append(CODE_ALPHABET[rng.nextInt(CODE_ALPHABET.length)]) }
         }
     }
 
@@ -40,7 +41,7 @@ object CloudSyncManager {
 
     suspend fun push(context: Context, rawCode: String): SyncResult = withContext(Dispatchers.IO) {
         val code = normalizeCode(rawCode)
-        if (code.isBlank()) return@withContext SyncResult.Failure("Use a 6-character code (A-Z, 0-9)")
+        if (code.isBlank()) return@withContext SyncResult.Failure("Use a 6-16 character code (A-Z, 0-9)")
 
         val appCtx = context.applicationContext
         val favs = FavoritesManager(appCtx).getFavoriteIds()
@@ -61,7 +62,15 @@ object CloudSyncManager {
             put("autoCcOnMute", NetworkConfig.isAutoCcOnMuteEnabled(appCtx))
         }
 
-        val url = URL("${NetworkConfig.getWorkerBaseUrl(appCtx)}/v1/sync?code=$code")
+        val bodyBytes = payload.toString().toByteArray(Charsets.UTF_8)
+        if (bodyBytes.size > MAX_PAYLOAD_BYTES) {
+            return@withContext SyncResult.Failure("Sync profile exceeds 16 KB limit")
+        }
+
+        val workerBase = NetworkConfig.getWorkerBaseUrl(appCtx)
+        val syncUrl = "$workerBase/v1/sync?code=$code"
+        val apiKey = NetworkConfig.getWorkerApiKey(appCtx)
+        val url = URL(syncUrl)
         val conn = (url.openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
             doOutput = true
@@ -69,15 +78,19 @@ object CloudSyncManager {
             readTimeout = TIMEOUT_MS
             setRequestProperty("Content-Type", "application/json; charset=UTF-8")
             setRequestProperty("User-Agent", NetworkConfig.USER_AGENT)
+            if (apiKey.isNotBlank() && NetworkConfig.isSameOrigin(syncUrl, workerBase)) {
+                setRequestProperty("X-Vibe-Key", apiKey)
+            }
         }
         try {
-            conn.outputStream.use { it.write(payload.toString().toByteArray(Charsets.UTF_8)) }
+            conn.outputStream.use { it.write(bodyBytes) }
             val respCode = conn.responseCode
             if (respCode == HttpURLConnection.HTTP_OK) {
                 NetworkConfig.setSyncCode(appCtx, code)
                 NetworkConfig.setLastSyncAt(appCtx, System.currentTimeMillis())
                 SyncResult.Success("Synced to cloud · $code")
             } else {
+                conn.errorStream?.use { it.readBytes() }
                 SyncResult.Failure("Sync failed (HTTP $respCode)")
             }
         } catch (e: Exception) {
@@ -89,15 +102,21 @@ object CloudSyncManager {
 
     suspend fun pull(context: Context, rawCode: String): SyncResult = withContext(Dispatchers.IO) {
         val code = normalizeCode(rawCode)
-        if (code.isBlank()) return@withContext SyncResult.Failure("Enter a valid 6-character code")
+        if (code.isBlank()) return@withContext SyncResult.Failure("Enter a valid 6-16 character code")
 
         val appCtx = context.applicationContext
-        val url = URL("${NetworkConfig.getWorkerBaseUrl(appCtx)}/v1/sync?code=$code")
+        val workerBase = NetworkConfig.getWorkerBaseUrl(appCtx)
+        val syncUrl = "$workerBase/v1/sync?code=$code"
+        val apiKey = NetworkConfig.getWorkerApiKey(appCtx)
+        val url = URL(syncUrl)
         val conn = (url.openConnection() as HttpURLConnection).apply {
             requestMethod = "GET"
             connectTimeout = TIMEOUT_MS
             readTimeout = TIMEOUT_MS
             setRequestProperty("User-Agent", NetworkConfig.USER_AGENT)
+            if (apiKey.isNotBlank() && NetworkConfig.isSameOrigin(syncUrl, workerBase)) {
+                setRequestProperty("X-Vibe-Key", apiKey)
+            }
         }
         try {
             val respCode = conn.responseCode
@@ -107,17 +126,35 @@ object CloudSyncManager {
             if (respCode != HttpURLConnection.HTTP_OK) {
                 return@withContext SyncResult.Failure("Pull failed (HTTP $respCode)")
             }
-            val body = conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+            val rawBytes = conn.inputStream.use { ins ->
+                val baos = java.io.ByteArrayOutputStream()
+                val buf = ByteArray(4096)
+                var total = 0
+                val maxResponseBytes = MAX_PAYLOAD_BYTES * 4 // 64 KB ceiling
+                while (true) {
+                    val read = ins.read(buf)
+                    if (read <= 0) break
+                    total += read
+                    if (total > maxResponseBytes) {
+                        return@withContext SyncResult.Failure("Sync profile response too large")
+                    }
+                    baos.write(buf, 0, read)
+                }
+                baos.toByteArray()
+            }
+            val body = com.naksh.liteiptv.player.timeshift.HlsManifestUtils.stripBom(
+                String(rawBytes, Charsets.UTF_8)
+            )
             val obj = JSONObject(body)
 
-            // Favorites
+            // Favorites (MUST match FavoritesManager prefs name "vibetv_favorites_prefs")
             obj.optJSONArray("favorites")?.let { arr ->
                 val ids = mutableSetOf<Int>()
                 for (i in 0 until arr.length()) {
                     val id = arr.optInt(i, -1)
                     if (id > 0) ids.add(id)
                 }
-                val favPrefs = appCtx.getSharedPreferences("vibetv_favorites", Context.MODE_PRIVATE)
+                val favPrefs = appCtx.getSharedPreferences("vibetv_favorites_prefs", Context.MODE_PRIVATE)
                 favPrefs.edit().putStringSet("favorite_channel_ids", ids.map { it.toString() }.toSet()).apply()
             }
 

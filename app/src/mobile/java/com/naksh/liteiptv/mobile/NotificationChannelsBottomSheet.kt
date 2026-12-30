@@ -68,7 +68,7 @@ class NotificationChannelsBottomSheet(
             com.naksh.liteiptv.mobile.ui.AppleUi.hapticTap(it)
             val favIds = favoritesManager.getFavoriteIds()
             prefs.setNotifyChannelIds(favIds)
-            adapter.notifyDataSetChanged()
+            adapter.notifyItemRangeChanged(0, adapter.itemCount)
             com.naksh.liteiptv.mobile.ui.AppleUi.showBannerInDialog(
                 this,
                 if (favIds.isEmpty()) "No favorite channels starred yet" else "Alerts set to ${favIds.size} favorites"
@@ -78,17 +78,26 @@ class NotificationChannelsBottomSheet(
         btnClearAll.setOnClickListener {
             com.naksh.liteiptv.mobile.ui.AppleUi.hapticTap(it)
             prefs.setNotifyChannelIds(emptySet())
-            adapter.notifyDataSetChanged()
+            adapter.notifyItemRangeChanged(0, adapter.itemCount)
             com.naksh.liteiptv.mobile.ui.AppleUi.showBannerInDialog(this, "Cleared per-channel alerts")
         }
 
         btnDone.setOnClickListener {
             com.naksh.liteiptv.mobile.ui.AppleUi.hapticConfirm(it)
-            val scheduledCount = ShowNotificationScheduler.rescheduleAllForToday(context)
-            onAlertsUpdated()
-            (context as? android.app.Activity)?.let { act ->
-                com.naksh.liteiptv.mobile.ui.AppleUi.showBanner(act, "Scheduled $scheduledCount upcoming alert${if (scheduledCount == 1) "" else "s"}")
-            }
+            val appCtx = context.applicationContext
+            val hostAct = context as? android.app.Activity
+            Thread {
+                val scheduledCount = ShowNotificationScheduler.rescheduleAllForToday(appCtx)
+                hostAct?.runOnUiThread {
+                    if (!hostAct.isFinishing && !hostAct.isDestroyed) {
+                        onAlertsUpdated()
+                        com.naksh.liteiptv.mobile.ui.AppleUi.showBanner(
+                            hostAct,
+                            "Scheduled $scheduledCount upcoming alert${if (scheduledCount == 1) "" else "s"}"
+                        )
+                    }
+                }
+            }.apply { name = "VibeTV-NotifResched"; isDaemon = true; start() }
             dismiss()
         }
     }

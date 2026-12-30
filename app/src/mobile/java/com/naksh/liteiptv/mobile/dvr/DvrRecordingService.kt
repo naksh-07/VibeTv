@@ -43,6 +43,8 @@ class DvrRecordingService : Service() {
     private var myErrorCb: ((DvrRecording, String) -> Unit)? = null
     @Volatile
     private var isStoppingForReplacement = false
+    @Volatile
+    private var startGeneration = 0L
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -54,10 +56,12 @@ class DvrRecordingService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_STOP -> {
+                startGeneration++
                 stopActiveAndSelf()
                 return START_NOT_STICKY
             }
             ACTION_START -> {
+                val myGen = ++startGeneration
                 val channelId = intent.getIntExtra(EXTRA_CHANNEL_ID, -1)
                 val overrideUrl = intent.getStringExtra(EXTRA_STREAM_URL)
                 val showTitle = intent.getStringExtra(EXTRA_SHOW_TITLE)
@@ -81,7 +85,9 @@ class DvrRecordingService : Service() {
 
                 autoStopRunnable?.let { handler.removeCallbacks(it) }
                 ioExecutor.execute {
+                    if (myGen != startGeneration) return@execute
                     val channel = ChannelRepository(applicationContext).loadChannels().find { it.id == channelId }
+                    if (myGen != startGeneration) return@execute
                     if (channel == null) {
                         Log.w(TAG, "Cannot start DVR: unknown channel $channelId")
                         handler.post { stopForegroundAndSelf() }
@@ -156,6 +162,16 @@ class DvrRecordingService : Service() {
                     }
                 }
             }
+            else -> {
+                // Satisfy startForegroundService() contract on null/unknown actions before stopping
+                val fallbackNotif = buildRecordingNotification("VibeTV", "Stopping...", System.currentTimeMillis())
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    startForeground(NOTIF_ID_RECORDING, fallbackNotif, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+                } else {
+                    startForeground(NOTIF_ID_RECORDING, fallbackNotif)
+                }
+                stopForegroundAndSelf()
+            }
         }
         return START_NOT_STICKY
     }
@@ -163,6 +179,8 @@ class DvrRecordingService : Service() {
     override fun onTimeout(startId: Int, fgsType: Int) {
         Log.w(TAG, "Android 15 FGS dataSync timeout reached — finalizing recording gracefully")
         showFailedNotification(activeTitle, "Recording stopped at Android time limit; saved progress kept.")
+        // Guarantee stopSelf() runs well inside Android 15's short onTimeout grace period
+        handler.postDelayed({ stopForegroundAndSelf() }, 2_000L)
         stopActiveAndSelf()
     }
 
@@ -170,7 +188,13 @@ class DvrRecordingService : Service() {
         autoStopRunnable?.let { handler.removeCallbacks(it) }
         val dvr = VibeDvrEngine.getDvrManager(this)
         if (dvr.isRecordingActive()) {
-            ioExecutor.execute { dvr.stopRecording() }
+            val cbStillAttached = dvr.onRecordingFinished === myFinishedCb && myFinishedCb != null
+            ioExecutor.execute {
+                dvr.stopRecording()
+                if (!cbStillAttached) {
+                    handler.post { stopForegroundAndSelf() }
+                }
+            }
         } else {
             stopForegroundAndSelf()
         }
@@ -235,7 +259,14 @@ class DvrRecordingService : Service() {
             )
             .build()
 
+    private fun canPostNotifications(): Boolean {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+    }
+
     private fun showSavedNotification(rec: DvrRecording) {
+        if (!canPostNotifications()) return
         val label = rec.showTitle?.takeIf { it.isNotBlank() } ?: rec.channelName
         val retentionText = when (rec.retentionMode) {
             DvrRecording.RETENTION_PINNED -> "Pinned in Library"
@@ -278,6 +309,7 @@ class DvrRecordingService : Service() {
     }
 
     private fun showFailedNotification(label: String, reason: String) {
+        if (!canPostNotifications()) return
         val libIntent = Intent(this, HomeActivity::class.java).apply {
             putExtra(HomeActivity.EXTRA_OPEN_TAB, HomeActivity.TAB_LIBRARY)
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP

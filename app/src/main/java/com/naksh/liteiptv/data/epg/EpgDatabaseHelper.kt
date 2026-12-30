@@ -164,7 +164,7 @@ class EpgDatabaseHelper(context: Context) : SQLiteOpenHelper(
     /**
      * Purges all cached EPG records.
      */
-    fun clearAll() {
+    fun clearAll() = synchronized(writeLock) {
         val db = writableDatabase
         db.delete(TABLE_NAME, null, null)
     }

@@ -50,30 +50,48 @@ class CaptionEngine(
 
         fun hasFastModel(context: Context): Boolean {
             val d = File(baseDir(context), "zipformer")
+            val tok = File(d, "tokens.txt")
             return findFile(d, "encoder", ".onnx") != null &&
                 findFile(d, "decoder", ".onnx") != null &&
                 findFile(d, "joiner", ".onnx") != null &&
-                File(d, "tokens.txt").exists()
+                tok.isFile && tok.length() > 0L
+        }
+
+        fun canLoadAccentsModel(context: Context): Boolean {
+            val is64Bit = android.os.Build.SUPPORTED_64_BIT_ABIS.isNotEmpty()
+            val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager
+            val lowRam = am?.isLowRamDevice ?: false
+            val memInfo = android.app.ActivityManager.MemoryInfo()
+            val availOk = if (am != null) {
+                am.getMemoryInfo(memInfo)
+                memInfo.availMem >= 1_200L * 1024L * 1024L
+            } else {
+                true
+            }
+            return is64Bit && !lowRam && availOk
         }
 
         fun hasAccentsModel(context: Context): Boolean {
             val d = File(baseDir(context), "parakeet")
             val vad = File(baseDir(context), "silero_vad.onnx")
-            return vad.exists() &&
+            val tok = File(d, "tokens.txt")
+            return vad.isFile && vad.length() > 0L &&
                 findFile(d, "encoder", ".onnx") != null &&
                 findFile(d, "decoder", ".onnx") != null &&
                 findFile(d, "joiner", ".onnx") != null &&
-                File(d, "tokens.txt").exists()
+                tok.isFile && tok.length() > 0L
         }
 
         private fun findFile(dir: File, prefix: String, suffix: String): File? {
             if (!dir.isDirectory) return null
             val list = dir.listFiles() ?: return null
-            // Prefer int8 quantized models for mobile speed & memory efficiency
+            // Prefer int8 quantized models for mobile speed & memory efficiency; skip zero-byte corrupt files
             return list.firstOrNull {
-                it.name.startsWith(prefix) && it.name.contains("int8") && it.name.endsWith(suffix)
+                it.isFile && it.length() > 0L &&
+                    it.name.startsWith(prefix) && it.name.contains("int8") && it.name.endsWith(suffix)
             } ?: list.firstOrNull {
-                it.name.startsWith(prefix) && it.name.endsWith(suffix)
+                it.isFile && it.length() > 0L &&
+                    it.name.startsWith(prefix) && it.name.endsWith(suffix)
             }
         }
     }
@@ -85,6 +103,9 @@ class CaptionEngine(
 
     @Volatile
     private var activeMode: CaptionMode? = null
+
+    @Volatile
+    private var resetRequested = false
 
     private var workerThread: Thread? = null
     private var onlineRecognizer: OnlineRecognizer? = null
@@ -108,16 +129,35 @@ class CaptionEngine(
         onClear()
     }
 
+    /**
+     * Immediately drops queued PCM and flags the active decoder loop to reset its
+     * streaming state so previous-channel speech never leaks across a channel zap.
+     */
+    fun resetForChannelChange() {
+        queue.clear()
+        resetRequested = true
+        onClear()
+    }
+
     @Synchronized
     fun start(mode: CaptionMode): Boolean {
         if (running && activeMode == mode) return true
         stop()
 
+        val accentsAllowed = canLoadAccentsModel(context)
         val targetMode = when {
-            mode == CaptionMode.ACCENTS && hasAccentsModel(context) -> CaptionMode.ACCENTS
+            mode == CaptionMode.ACCENTS && hasAccentsModel(context) && accentsAllowed -> CaptionMode.ACCENTS
+            mode == CaptionMode.ACCENTS && hasAccentsModel(context) && !accentsAllowed && hasFastModel(context) -> {
+                onStatus("Low RAM / 32-bit device — using Fast captions")
+                CaptionMode.FAST
+            }
             mode == CaptionMode.FAST && hasFastModel(context) -> CaptionMode.FAST
             hasFastModel(context) -> CaptionMode.FAST
-            hasAccentsModel(context) -> CaptionMode.ACCENTS
+            hasAccentsModel(context) && accentsAllowed -> CaptionMode.ACCENTS
+            mode == CaptionMode.ACCENTS && hasAccentsModel(context) && !accentsAllowed -> {
+                onStatus("Accents model needs 64-bit & ≥1.2 GB free RAM")
+                return false
+            }
             else -> {
                 onStatus("Offline caption models not found in ${baseDir(context).absolutePath}")
                 return false
@@ -126,6 +166,7 @@ class CaptionEngine(
 
         activeMode = targetMode
         running = true
+        resetRequested = false
         queue.clear()
         onStatus("Loading ${targetMode.shortLabel} captions…")
 
@@ -159,19 +200,34 @@ class CaptionEngine(
             try {
                 t.join(1200)
             } catch (_: InterruptedException) {
+                Thread.currentThread().interrupt()
             }
+            // Only release native handles if the worker has actually exited;
+            // otherwise its finally block owns releaseNative() (prevents native SIGSEGV use-after-free).
+            if (!t.isAlive) {
+                releaseNative()
+            }
+        } else {
+            releaseNative()
         }
-        releaseNative()
         onStatus(null)
         onClear()
     }
 
     private fun runZipformerLoop() {
         val d = File(baseDir(context), "zipformer")
-        val enc = findFile(d, "encoder", ".onnx")!!.absolutePath
-        val dec = findFile(d, "decoder", ".onnx")!!.absolutePath
-        val joi = findFile(d, "joiner", ".onnx")!!.absolutePath
-        val tok = File(d, "tokens.txt").absolutePath
+        val encFile = findFile(d, "encoder", ".onnx")
+        val decFile = findFile(d, "decoder", ".onnx")
+        val joiFile = findFile(d, "joiner", ".onnx")
+        val tokFile = File(d, "tokens.txt")
+        if (encFile == null || decFile == null || joiFile == null || !tokFile.isFile || tokFile.length() == 0L) {
+            onStatus("Zipformer caption model files missing or empty")
+            return
+        }
+        val enc = encFile.absolutePath
+        val dec = decFile.absolutePath
+        val joi = joiFile.absolutePath
+        val tok = tokFile.absolutePath
 
         val cfg = OnlineRecognizerConfig(
             featConfig = FeatureConfig(sampleRate = SAMPLE_RATE, featureDim = 80),
@@ -205,6 +261,15 @@ class CaptionEngine(
         var cleared = true
 
         while (running) {
+            if (resetRequested) {
+                resetRequested = false
+                queue.clear()
+                rec.reset(stream)
+                confirmedPrefix = ""
+                lastEmitted = ""
+                cleared = true
+                onClear()
+            }
             val chunk = try {
                 queue.poll(200, TimeUnit.MILLISECONDS)
             } catch (_: InterruptedException) {
@@ -247,11 +312,20 @@ class CaptionEngine(
 
     private fun runParakeetLoop() {
         val d = File(baseDir(context), "parakeet")
-        val vadPath = File(baseDir(context), "silero_vad.onnx").absolutePath
-        val enc = findFile(d, "encoder", ".onnx")!!.absolutePath
-        val dec = findFile(d, "decoder", ".onnx")!!.absolutePath
-        val joi = findFile(d, "joiner", ".onnx")!!.absolutePath
-        val tok = File(d, "tokens.txt").absolutePath
+        val vadFile = File(baseDir(context), "silero_vad.onnx")
+        val encFile = findFile(d, "encoder", ".onnx")
+        val decFile = findFile(d, "decoder", ".onnx")
+        val joiFile = findFile(d, "joiner", ".onnx")
+        val tokFile = File(d, "tokens.txt")
+        if (!vadFile.isFile || vadFile.length() == 0L || encFile == null || decFile == null || joiFile == null || !tokFile.isFile || tokFile.length() == 0L) {
+            onStatus("Parakeet caption model files missing or empty")
+            return
+        }
+        val vadPath = vadFile.absolutePath
+        val enc = encFile.absolutePath
+        val dec = decFile.absolutePath
+        val joi = joiFile.absolutePath
+        val tok = tokFile.absolutePath
 
         val t0 = SystemClock.elapsedRealtime()
         val recCfg = OfflineRecognizerConfig(
@@ -287,13 +361,24 @@ class CaptionEngine(
         Log.i(TAG, "Parakeet TDT 0.6B v2 + Silero VAD ready in ${SystemClock.elapsedRealtime() - t0}ms")
         onStatus(null)
 
-        // Low-latency rolling buffer for partial preview + clean VAD utterance commits!
-        val partialBuf = ArrayList<Float>(SAMPLE_RATE * 5)
+        // Primitive FloatArray rolling buffer avoids ~16k Float boxing allocations/sec
+        val partialCap = SAMPLE_RATE * 5
+        val partialKeep = SAMPLE_RATE * 4
+        val partialBuf = FloatArray(partialCap)
+        var partialLen = 0
         var lastPartialMs = SystemClock.elapsedRealtime()
         var lastSpeechMs = SystemClock.elapsedRealtime()
         var cleared = true
 
         while (running) {
+            if (resetRequested) {
+                resetRequested = false
+                queue.clear()
+                partialLen = 0
+                v.reset()
+                cleared = true
+                onClear()
+            }
             val chunk = try {
                 queue.poll(180, TimeUnit.MILLISECONDS)
             } catch (_: InterruptedException) {
@@ -304,7 +389,7 @@ class CaptionEngine(
             if (chunk == null) {
                 if (!cleared && now - lastSpeechMs > SILENCE_CLEAR_MS) {
                     onClear()
-                    partialBuf.clear()
+                    partialLen = 0
                     cleared = true
                 }
                 continue
@@ -314,9 +399,17 @@ class CaptionEngine(
             v.acceptWaveform(chunk)
             val chunkRms = rms(chunk)
             if (chunkRms > 0.008f || v.isSpeechDetected()) {
-                for (s in chunk) partialBuf.add(s)
-                if (partialBuf.size > SAMPLE_RATE * 5) {
-                    partialBuf.subList(0, partialBuf.size - SAMPLE_RATE * 4).clear()
+                if (partialLen + chunk.size > partialCap) {
+                    val retain = (partialKeep - chunk.size).coerceAtLeast(0).coerceAtMost(partialLen)
+                    if (retain > 0) {
+                        System.arraycopy(partialBuf, partialLen - retain, partialBuf, 0, retain)
+                    }
+                    partialLen = retain
+                }
+                val copyLen = chunk.size.coerceAtMost(partialCap - partialLen)
+                if (copyLen > 0) {
+                    System.arraycopy(chunk, chunk.size - copyLen, partialBuf, partialLen, copyLen)
+                    partialLen += copyLen
                 }
                 lastSpeechMs = now
             }
@@ -330,10 +423,13 @@ class CaptionEngine(
                 if (samples.size < SAMPLE_RATE / 4) continue
                 val tDec = SystemClock.elapsedRealtime()
                 val st = rec.createStream()
-                st.acceptWaveform(samples, SAMPLE_RATE)
-                rec.decode(st)
-                val txt = rec.getResult(st).text.trim().replace(Regex("\\s+"), " ")
-                st.release()
+                val txt = try {
+                    st.acceptWaveform(samples, SAMPLE_RATE)
+                    rec.decode(st)
+                    rec.getResult(st).text.trim().replace(Regex("\\s+"), " ")
+                } finally {
+                    st.release()
+                }
                 val decMs = SystemClock.elapsedRealtime() - tDec
                 if (txt.isNotEmpty()) {
                     Log.d(TAG, "Parakeet commit (${samples.size / 16}ms audio in ${decMs}ms): $txt")
@@ -342,19 +438,22 @@ class CaptionEngine(
                     cleared = false
                     committed = true
                 }
-                partialBuf.clear()
+                partialLen = 0
             }
 
             // 2. Fast live tail preview every ~950ms while user is still speaking (feels truly live!)
-            if (!committed && partialBuf.size >= SAMPLE_RATE && now - lastPartialMs > 950L) {
+            if (!committed && partialLen >= SAMPLE_RATE && now - lastPartialMs > 950L) {
                 lastPartialMs = now
-                val snap = partialBuf.toFloatArray()
+                val snap = partialBuf.copyOf(partialLen)
                 val tDec = SystemClock.elapsedRealtime()
                 val st = rec.createStream()
-                st.acceptWaveform(snap, SAMPLE_RATE)
-                rec.decode(st)
-                val live = rec.getResult(st).text.trim().replace(Regex("\\s+"), " ")
-                st.release()
+                val live = try {
+                    st.acceptWaveform(snap, SAMPLE_RATE)
+                    rec.decode(st)
+                    rec.getResult(st).text.trim().replace(Regex("\\s+"), " ")
+                } finally {
+                    st.release()
+                }
                 val decMs = SystemClock.elapsedRealtime() - tDec
                 if (live.isNotEmpty()) {
                     Log.d(TAG, "Parakeet live (${snap.size / 16}ms audio in ${decMs}ms): $live")

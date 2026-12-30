@@ -168,6 +168,7 @@ class DvrManager(
 
 
 
+    @Volatile
     private var currentActiveRecording: DvrRecording? = null
 
     @Volatile
@@ -179,6 +180,8 @@ class DvrManager(
     var onRecordingProgress: ((recording: DvrRecording, elapsedSeconds: Long) -> Unit)? = null
     var onRecordingFinished: ((recording: DvrRecording) -> Unit)? = null
     var onRecordingError: ((recording: DvrRecording, reason: String) -> Unit)? = null
+    var onRecordingsRemoved: ((removedIds: List<String>) -> Unit)? = null
+    var onRegistrySynced: ((activeIds: Set<String>) -> Unit)? = null
 
 
 
@@ -200,60 +203,37 @@ class DvrManager(
 
     private fun loadRegistry() {
 
-        recordingsList.clear()
-
-        if (registryFile.exists()) {
-
-            try {
-
-                val jsonStr = registryFile.readText(Charsets.UTF_8)
-
-                val jsonArr = JSONArray(jsonStr)
-
-                for (i in 0 until jsonArr.length()) {
-
-                    val obj = jsonArr.getJSONObject(i)
-
-                    val rec = DvrRecording(
-
-                        id = obj.getString("id"),
-
-                        channelId = obj.getString("channelId"),
-
-                        channelName = obj.getString("channelName"),
-
-                        startTimestampMs = obj.getLong("startTimestampMs"),
-
-                        durationSeconds = obj.getLong("durationSeconds"),
-
-                        fileSizeBytes = obj.getLong("fileSizeBytes"),
-
-                        expiryTimestampMs = obj.getLong("expiryTimestampMs"),
-
-                        directoryPath = obj.getString("directoryPath"),
-
-                        showTitle = obj.optString("showTitle", "").ifBlank { null },
-
-                        retentionMode = obj.optString("retentionMode", DvrRecording.RETENTION_QUICK_2H),
-
-                        watched = obj.optBoolean("watched", false)
-
-                    )
-
-                    if (File(rec.directoryPath).exists()) {
-
-                        recordingsList.add(rec)
-
+        synchronized(recordingsList) {
+            recordingsList.clear()
+            if (registryFile.exists()) {
+                try {
+                    val vaultCanonical = vaultDir.canonicalPath + File.separator
+                    val jsonStr = registryFile.readText(Charsets.UTF_8)
+                    val jsonArr = JSONArray(jsonStr)
+                    for (i in 0 until jsonArr.length()) {
+                        val obj = jsonArr.getJSONObject(i)
+                        val rec = DvrRecording(
+                            id = obj.getString("id"),
+                            channelId = obj.getString("channelId"),
+                            channelName = obj.getString("channelName"),
+                            startTimestampMs = obj.getLong("startTimestampMs"),
+                            durationSeconds = obj.getLong("durationSeconds"),
+                            fileSizeBytes = obj.getLong("fileSizeBytes"),
+                            expiryTimestampMs = obj.getLong("expiryTimestampMs"),
+                            directoryPath = obj.getString("directoryPath"),
+                            showTitle = obj.optString("showTitle", "").ifBlank { null },
+                            retentionMode = obj.optString("retentionMode", DvrRecording.RETENTION_QUICK_2H),
+                            watched = obj.optBoolean("watched", false)
+                        )
+                        val dir = File(rec.directoryPath)
+                        if (dir.exists() && dir.canonicalPath.startsWith(vaultCanonical)) {
+                            recordingsList.add(rec)
+                        }
                     }
-
+                } catch (e: Exception) {
+                    Log.e(TAG, "Error reading recordings registry: ${e.message}")
                 }
-
-            } catch (e: Exception) {
-
-                Log.e(TAG, "Error reading recordings registry: ${e.message}")
-
             }
-
         }
 
         // P1-6: Reconcile physical vault directories to prune orphaned ghost recordings if registry was lost/corrupted
@@ -283,6 +263,8 @@ class DvrManager(
         } catch (_: Exception) {}
 
         purgeExpiredRecordings()
+        val activeIds = synchronized(recordingsList) { recordingsList.map { it.id }.toSet() }
+        onRegistrySynced?.invoke(activeIds)
 
     }
 
@@ -376,6 +358,7 @@ class DvrManager(
      */
 
     fun purgeExpiredRecordings() {
+        val removedIds = mutableListOf<String>()
 
         synchronized(recordingsList) {
 
@@ -397,6 +380,7 @@ class DvrManager(
                     Log.d(TAG, "Purging expired DVR recording ${rec.id} (${rec.channelName})")
 
                     deleteRecordingFiles(rec)
+                    removedIds.add(rec.id)
 
                     iterator.remove()
 
@@ -424,6 +408,7 @@ class DvrManager(
                 for (oldest in evictCandidates) {
                     if (!overBudget()) break
                     deleteRecordingFiles(oldest)
+                    removedIds.add(oldest.id)
                     recordingsList.remove(oldest)
                     modified = true
                 }
@@ -437,6 +422,10 @@ class DvrManager(
 
             }
 
+        }
+
+        if (removedIds.isNotEmpty()) {
+            onRecordingsRemoved?.invoke(removedIds)
         }
 
     }
@@ -488,6 +477,7 @@ class DvrManager(
         val recId = UUID.randomUUID().toString().substring(0, 8)
         val now = System.currentTimeMillis()
         val recDir = File(vaultDir, "rec_$recId").apply { mkdirs() }
+        val vaultReady = vaultDir.isDirectory && vaultDir.canWrite() && vaultDir.usableSpace >= 500L * 1024L * 1024L
         val targetUrl = overrideStreamUrl?.takeIf { it.startsWith("http", true) } ?: channel.streamUrl
         val ttlMs = when (retentionMode) {
             DvrRecording.RETENTION_WATCH_LATER -> DvrRecording.WATCH_LATER_TTL_MS
@@ -508,6 +498,13 @@ class DvrManager(
             retentionMode = retentionMode,
             watched = false
         )
+
+        if (!vaultReady) {
+            Log.e(TAG, "DVR vault is not writable or low on space: ${vaultDir.absolutePath}")
+            recDir.deleteRecursively()
+            onRecordingError?.invoke(recording, "Storage unavailable or low space for recording")
+            return recording
+        }
 
         currentActiveRecording = recording
         synchronized(recordingsList) {
@@ -554,7 +551,7 @@ class DvrManager(
     }
 
     fun cleanNonPinnedNow(): Int {
-        var removed = 0
+        val removedIds = mutableListOf<String>()
         synchronized(recordingsList) {
             val toDelete = recordingsList.filter {
                 it.id != activePlaybackRecordingId &&
@@ -563,12 +560,15 @@ class DvrManager(
             }
             for (rec in toDelete) {
                 deleteRecordingFiles(rec)
+                removedIds.add(rec.id)
                 recordingsList.remove(rec)
-                removed++
             }
-            if (removed > 0) saveRegistry()
+            if (removedIds.isNotEmpty()) saveRegistry()
         }
-        return removed
+        if (removedIds.isNotEmpty()) {
+            onRecordingsRemoved?.invoke(removedIds)
+        }
+        return removedIds.size
     }
 
 
@@ -592,16 +592,34 @@ class DvrManager(
     }
 
     fun stopRecording(): DvrRecording? {
-
-        val rec = currentActiveRecording ?: return null
-        currentActiveRecording = null
-        activeRecordingJob?.cancel()
-        activeRecordingJob = null
-
-        // Finalize playlist(s) with #EXT-X-ENDLIST atomically (handles master + demuxed video/audio playlists)
-        val dir = File(rec.directoryPath)
-        val playlistFile = File(dir, "playlist.m3u8")
+        val rec: DvrRecording
+        val jobToJoin: Job?
         synchronized(recordingsList) {
+            rec = currentActiveRecording ?: return null
+            currentActiveRecording = null
+            jobToJoin = activeRecordingJob
+            activeRecordingJob = null
+        }
+
+        // Wait briefly for any in-flight segment write to finish cleanly (only off the Main thread)
+        if (jobToJoin != null) {
+            jobToJoin.cancel()
+            val onMainThread = runCatching {
+                android.os.Looper.myLooper() == android.os.Looper.getMainLooper()
+            }.getOrDefault(false)
+            if (!onMainThread) {
+                runCatching {
+                    kotlinx.coroutines.runBlocking {
+                        kotlinx.coroutines.withTimeoutOrNull(1_500L) { jobToJoin.join() }
+                    }
+                }
+            }
+        }
+
+        synchronized(recordingsList) {
+            // Reconcile fileSizeBytes with finalized on-disk segments & append #EXT-X-ENDLIST atomically
+            val dir = File(rec.directoryPath)
+            val playlistFile = File(dir, "playlist.m3u8")
             if (playlistFile.exists()) {
                 val head = playlistFile.readText(Charsets.UTF_8)
                 if (head.contains("#EXT-X-STREAM-INF")) {
@@ -611,6 +629,10 @@ class DvrManager(
                     appendEndListAtomic(playlistFile)
                 }
             }
+            if (dir.isDirectory) {
+                val totalBytes = dir.listFiles()?.filter { it.isFile && it.name.endsWith(".enc") }?.sumOf { it.length() } ?: 0L
+                if (totalBytes > 0L) rec.fileSizeBytes = totalBytes
+            }
         }
 
         saveRegistry()
@@ -619,7 +641,6 @@ class DvrManager(
         Log.d(TAG, "Finalized recording ${rec.id} (${rec.durationSeconds}s, ${rec.fileSizeBytes} bytes)")
 
         return rec
-
     }
 
 
@@ -643,8 +664,16 @@ class DvrManager(
 
 
     fun deleteRecording(recordingId: String): Boolean {
+        if (recordingId == activePlaybackRecordingId) {
+            Log.w(TAG, "Refusing to delete recording $recordingId while it is actively playing")
+            return false
+        }
+        if (recordingId == currentActiveRecording?.id) {
+            Log.w(TAG, "Refusing to delete recording $recordingId while capture is active")
+            return false
+        }
 
-        synchronized(recordingsList) {
+        val removed = synchronized(recordingsList) {
 
             val rec = recordingsList.find { it.id == recordingId } ?: return false
 
@@ -654,9 +683,13 @@ class DvrManager(
 
             saveRegistry()
 
-            return true
+            true
 
         }
+        if (removed) {
+            onRecordingsRemoved?.invoke(listOf(recordingId))
+        }
+        return removed
 
     }
 
@@ -678,20 +711,23 @@ class DvrManager(
         if (method.equals("NONE", ignoreCase = true)) {
             return HlsKeyInfo("NONE", null, null)
         }
-        val uriMatch = Regex("""URI="([^"]+)"""").find(params)
-        val rawUri = uriMatch?.groupValues?.get(1) ?: return null
+        val rawUri = HlsManifestUtils.extractQuotedAttr(params, "URI") ?: return null
         val fullUri = resolveUrl(baseUrl, rawUri)
         val ivMatch = Regex("""IV=([^,]+)""").find(params)
         val ivHex = ivMatch?.groupValues?.get(1)?.trim()
         return HlsKeyInfo(method, fullUri, ivHex)
     }
 
-    internal fun hexToBytes(hex: String): ByteArray {
+    internal fun hexToBytes(hex: String): ByteArray? {
         val cleanHex = if (hex.startsWith("0x", true) || hex.startsWith("0X", true)) hex.substring(2) else hex
+        if (cleanHex.isEmpty() || cleanHex.length > 32) return null
         val padded = cleanHex.padStart(32, '0')
         val bytes = ByteArray(16)
         for (i in 0 until 16) {
-            bytes[i] = ((Character.digit(padded[i * 2], 16) shl 4) + Character.digit(padded[i * 2 + 1], 16)).toByte()
+            val hi = Character.digit(padded[i * 2], 16)
+            val lo = Character.digit(padded[i * 2 + 1], 16)
+            if (hi == -1 || lo == -1) return null
+            bytes[i] = ((hi shl 4) + lo).toByte()
         }
         return bytes
     }
@@ -718,7 +754,7 @@ class DvrManager(
                 conn.setRequestProperty("User-Agent", userAgent)
                 val workerBase = NetworkConfig.getWorkerBaseUrl(appContext).trimEnd('/')
                 val apiKey = NetworkConfig.getWorkerApiKey(appContext)
-                if (apiKey.isNotBlank() && workerBase.isNotBlank() && currentUrl.startsWith(workerBase)) {
+                if (apiKey.isNotBlank() && workerBase.isNotBlank() && NetworkConfig.isSameOrigin(currentUrl, workerBase)) {
                     conn.setRequestProperty("X-Vibe-Key", apiKey)
                 }
                 conn.instanceFollowRedirects = false
@@ -742,7 +778,7 @@ class DvrManager(
             }
             null
         } catch (e: Exception) {
-            Log.w(TAG, "Failed fetching HLS key from $keyUrl: ${e.message}")
+            Log.w(TAG, "Failed fetching HLS key from ${keyUrl.substringBefore('?')}: ${e.message}")
             null
         } finally {
             conn?.disconnect()
@@ -775,7 +811,12 @@ class DvrManager(
 
         while (kotlinx.coroutines.currentCoroutineContext()[Job]?.isActive != false && currentActiveRecording?.id == recording.id) {
             try {
-                val manifestText = fetchHttp(resolvedUrl)
+                val manifestResp = fetchHttpWithFinalUrl(resolvedUrl)
+                val manifestText = manifestResp?.body
+                if (manifestResp != null) {
+                    // Preserve post-redirect URL so relative segment paths resolve on the final CDN host
+                    resolvedUrl = manifestResp.finalUrl
+                }
                 if (manifestText == null || !manifestText.contains("#EXTM3U")) {
                     consecutiveNullManifests++
                     if (consecutiveNullManifests >= 6 && segments.isEmpty()) {
@@ -847,8 +888,10 @@ class DvrManager(
                             if (downloadAndEncrypt(segUrl, segFile, cdnKeyBytes, cdnIvBytes)) {
                                 downloadedSegments.add(segUrl)
                                 segments.add(Pair(currentExtinf, segFile))
-                                recording.durationSeconds = segments.sumOf { it.first }.toLong()
-                                recording.fileSizeBytes += segFile.length()
+                                synchronized(recordingsList) {
+                                    recording.durationSeconds = segments.sumOf { it.first }.toLong()
+                                    recording.fileSizeBytes += segFile.length()
+                                }
                             }
                         }
                     }
@@ -886,7 +929,9 @@ class DvrManager(
                                         if (downloadAndEncrypt(segUrl, segFile, kBytes, ivBytes)) {
                                             downloadedAudioSegments.add(segUrl)
                                             audioSegments.add(Pair(aExtinf, segFile))
-                                            recording.fileSizeBytes += segFile.length()
+                                            synchronized(recordingsList) {
+                                                recording.fileSizeBytes += segFile.length()
+                                            }
                                         }
                                     }
                                 }
@@ -922,6 +967,8 @@ class DvrManager(
                 }
 
                 delay((targetDuration * 500L).coerceIn(1500L, 4000L))
+            } catch (ce: kotlinx.coroutines.CancellationException) {
+                throw ce
             } catch (e: Exception) {
                 Log.w(TAG, "DVR recording exception: ${e.message}")
                 delay(2500)
@@ -953,10 +1000,12 @@ class DvrManager(
     }
 
     private fun writeDvrMasterPlaylist(file: File, videoName: String, audioName: String, lang: String, name: String) {
+        val safeName = HlsManifestUtils.sanitizeAttributeValue(name).ifBlank { "Audio" }
+        val safeLang = HlsManifestUtils.sanitizeAttributeValue(lang).ifBlank { "eng" }
         val sb = StringBuilder()
         sb.append("#EXTM3U\n#EXT-X-VERSION:3\n")
-        sb.append("#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"aud\",NAME=\"").append(name)
-        sb.append("\",LANGUAGE=\"").append(lang)
+        sb.append("#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"aud\",NAME=\"").append(safeName)
+        sb.append("\",LANGUAGE=\"").append(safeLang)
         sb.append("\",DEFAULT=YES,AUTOSELECT=YES,URI=\"").append(audioName).append("\"\n")
         sb.append("#EXT-X-STREAM-INF:BANDWIDTH=4500000,AUDIO=\"aud\"\n")
         sb.append(videoName).append("\n")
@@ -990,7 +1039,7 @@ class DvrManager(
                 conn.setRequestProperty("User-Agent", userAgent)
                 val workerBase = NetworkConfig.getWorkerBaseUrl(appContext).trimEnd('/')
                 val apiKey = NetworkConfig.getWorkerApiKey(appContext)
-                if (apiKey.isNotBlank() && workerBase.isNotBlank() && currentUrl.startsWith(workerBase)) {
+                if (apiKey.isNotBlank() && workerBase.isNotBlank() && NetworkConfig.isSameOrigin(currentUrl, workerBase)) {
                     conn.setRequestProperty("X-Vibe-Key", apiKey)
                 }
                 conn.instanceFollowRedirects = false
@@ -1034,7 +1083,7 @@ class DvrManager(
             }
             false
         } catch (e: Exception) {
-            Log.e(TAG, "downloadAndEncrypt failed for $urlStr: ${e.message}")
+            Log.e(TAG, "downloadAndEncrypt failed for ${urlStr.substringBefore('?')}: ${e.message}")
             try { File(destFile.parentFile, "${destFile.name}.tmp").delete() } catch (_: Exception) {}
             false
         } finally {
@@ -1042,7 +1091,9 @@ class DvrManager(
         }
     }
 
-    private fun fetchHttp(urlStr: String): String? {
+    private fun fetchHttp(urlStr: String): String? = fetchHttpWithFinalUrl(urlStr)?.body
+
+    private fun fetchHttpWithFinalUrl(urlStr: String): HlsManifestUtils.HttpTextResponse? {
         var conn: HttpURLConnection? = null
         var currentUrl = urlStr
         var redirects = 0
@@ -1055,7 +1106,7 @@ class DvrManager(
                 conn.setRequestProperty("User-Agent", userAgent)
                 val workerBase = NetworkConfig.getWorkerBaseUrl(appContext).trimEnd('/')
                 val apiKey = NetworkConfig.getWorkerApiKey(appContext)
-                if (apiKey.isNotBlank() && workerBase.isNotBlank() && currentUrl.startsWith(workerBase)) {
+                if (apiKey.isNotBlank() && workerBase.isNotBlank() && NetworkConfig.isSameOrigin(currentUrl, workerBase)) {
                     conn.setRequestProperty("X-Vibe-Key", apiKey)
                 }
                 conn.instanceFollowRedirects = false
@@ -1068,7 +1119,7 @@ class DvrManager(
                 } else if (code in 200..299) {
                     val contentType = (conn.contentType ?: "").lowercase()
                     if (contentType.contains("video/") || contentType.contains("audio/") || contentType.contains("octet-stream")) {
-                        Log.w(TAG, "Refusing to buffer non-playlist stream ($contentType) in fetchHttp: $currentUrl")
+                        Log.w(TAG, "Refusing to buffer non-playlist stream ($contentType) in fetchHttp: ${currentUrl.substringBefore('?')}")
                         return null
                     }
                     val maxBytes = 2 * 1024 * 1024 // 2 MB manifest cap prevents OOM on unchunked MPEG-TS
@@ -1081,13 +1132,16 @@ class DvrManager(
                             if (read <= 0) break
                             total += read
                             if (total > maxBytes) {
-                                Log.w(TAG, "Manifest exceeded 2 MB cap, aborting: $currentUrl")
+                                Log.w(TAG, "Manifest exceeded 2 MB cap, aborting: ${currentUrl.substringBefore('?')}")
                                 return null
                             }
                             baos.write(buf, 0, read)
                         }
                     }
-                    return baos.toString(Charsets.UTF_8.name())
+                    return HlsManifestUtils.HttpTextResponse(
+                        finalUrl = currentUrl,
+                        body = HlsManifestUtils.stripBom(baos.toString(Charsets.UTF_8.name()))
+                    )
                 } else {
                     return null
                 }
@@ -1116,10 +1170,10 @@ class DvrManager(
         for (raw in lines) {
             val line = raw.trim()
             if (line.startsWith("#EXT-X-MEDIA:") && line.contains("TYPE=AUDIO")) {
-                val group = Regex("""GROUP-ID="([^"]+)"""").find(line)?.groupValues?.get(1) ?: continue
-                val uri = Regex("""URI="([^"]+)"""").find(line)?.groupValues?.get(1) ?: continue
-                val lang = Regex("""LANGUAGE="([^"]+)"""").find(line)?.groupValues?.get(1) ?: ""
-                val name = Regex("""NAME="([^"]+)"""").find(line)?.groupValues?.get(1) ?: "Audio"
+                val group = HlsManifestUtils.extractQuotedAttr(line, "GROUP-ID") ?: continue
+                val uri = HlsManifestUtils.extractQuotedAttr(line, "URI") ?: continue
+                val lang = HlsManifestUtils.extractQuotedAttr(line, "LANGUAGE") ?: ""
+                val name = HlsManifestUtils.extractQuotedAttr(line, "NAME") ?: "Audio"
                 val auto = line.contains("AUTOSELECT=YES", true) || line.contains("DEFAULT=YES", true)
                 audioGroups.getOrPut(group) { mutableListOf() }
                     .add(Triple(resolveUrl(masterUrl, uri), lang, auto to name))
@@ -1144,7 +1198,7 @@ class DvrManager(
                     val res = Regex("""RESOLUTION=(\d+)x(\d+)""").find(line)
                     val w = res?.groupValues?.get(1)?.toIntOrNull() ?: 0
                     val h = res?.groupValues?.get(2)?.toIntOrNull() ?: 0
-                    val aGroup = Regex("""AUDIO="([^"]+)"""").find(line)?.groupValues?.get(1)
+                    val aGroup = HlsManifestUtils.extractQuotedAttr(line, "AUDIO")
                     candidates.add(Cand(resolveUrl(masterUrl, nextUrl), bw, w, h, aGroup))
                 }
             }

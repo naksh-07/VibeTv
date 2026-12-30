@@ -161,6 +161,24 @@ class GestureOverlayView @JvmOverloads constructor(
         }, delayMs)
     }
 
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        super.onLayout(changed, left, top, right, bottom)
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q && width > 0 && height > 0) {
+            // Protect edge brightness/volume swipe zones from conflicting with system Back gesture
+            // (Android caps vertical exclusion to 200dp per edge).
+            val edgeW = dp(32).coerceAtMost(width / 5)
+            val maxH = dp(200).coerceAtMost(height)
+            val topY = (height - maxH) / 2
+            androidx.core.view.ViewCompat.setSystemGestureExclusionRects(
+                this,
+                listOf(
+                    android.graphics.Rect(0, topY, edgeW, topY + maxH),
+                    android.graphics.Rect(width - edgeW, topY, width, topY + maxH)
+                )
+            )
+        }
+    }
+
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
         hideHandler.removeCallbacksAndMessages(null)

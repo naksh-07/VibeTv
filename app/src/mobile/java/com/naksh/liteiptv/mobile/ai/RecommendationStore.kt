@@ -14,6 +14,7 @@ class RecommendationStore(private val context: Context) {
     companion object {
         private const val CURATION_FILE = "daily_ai_curation.json"
         private const val EPG_SNAPSHOT_FILE = "daily_epg_snapshot.json"
+        private val FILE_LOCK = Any()
     }
 
     fun saveCuration(curation: DailyAiCuration) {
@@ -76,8 +77,8 @@ class RecommendationStore(private val context: Context) {
         atomicWriteText(File(context.filesDir, CURATION_FILE), root.toString())
     }
 
-    private fun atomicWriteText(target: File, content: String) {
-        val tmp = File(target.parentFile, "${target.name}.tmp")
+    private fun atomicWriteText(target: File, content: String) = synchronized(FILE_LOCK) {
+        val tmp = File(target.parentFile, "${target.name}.${Thread.currentThread().id}.tmp")
         tmp.writeText(content, Charsets.UTF_8)
         if (!tmp.renameTo(target)) {
             target.writeText(content, Charsets.UTF_8)

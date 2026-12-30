@@ -51,8 +51,6 @@ class EpgRepository(context: Context? = null) {
 
     companion object {
         private const val TAG = "EpgRepository"
-        private const val EPG_NOW_NEXT_URL = "https://vibetv-backend.riyasaksena502.workers.dev/v1/epg/now-next"
-        private const val EPG_CATALOGUE_URL = "https://vibetv-backend.riyasaksena502.workers.dev/v1/epg/catalogue"
         private const val JIO_EPG_BASE_URL = "https://jiotv.data.cdn.jio.com/apis/v1.3/getepg/get"
         private const val DEFAULT_USER_AGENT = "Mozilla/5.0 (Linux; Android 15; VibeTV Mobile) AppleWebKit/537.36"
         private const val NETWORK_TIMEOUT_MS = 5000
@@ -103,7 +101,9 @@ class EpgRepository(context: Context? = null) {
             }
 
             if (conn.responseCode == 200) {
-                val responseBody = conn.inputStream.bufferedReader().use { it.readText() }
+                val responseBody = com.naksh.liteiptv.player.timeshift.HlsManifestUtils.stripBom(
+                    conn.inputStream.bufferedReader().use { it.readText() }
+                )
                 val root = JSONObject(responseBody)
 
                 val channelsObj = root.optJSONObject("channels")
@@ -146,20 +146,27 @@ class EpgRepository(context: Context? = null) {
             conn?.disconnect()
         }
 
-        // Direct-from-Device JioTV Live Sync:
-        // Indian broadcast channels query authentic live schedules directly from Jio CDN
-        try {
-            val jioRecords = syncJioCdnChannels(now)
-            if (jioRecords.isNotEmpty()) {
-                dbHelper?.upsertBatch(jioRecords)
-                for (record in jioRecords) {
-                    memoryCache[record.channelId] = recordToSchedule(record, now)
+        // Worker-first EPG: only hit JioTV directly if the Worker failed or missed a mapped Indian DTH channel
+        val syncedIds = recordsToUpsert.map { it.channelId }.toSet()
+        val needsJioFallback = !remoteSuccess || JIO_CHANNEL_MAP.keys.any { cid ->
+            cid !in syncedIds ||
+                recordsToUpsert.firstOrNull { it.channelId == cid }?.currentTitle
+                    ?.equals("Live Broadcast", ignoreCase = true) == true
+        }
+        if (needsJioFallback) {
+            try {
+                val jioRecords = syncJioCdnChannels(now)
+                if (jioRecords.isNotEmpty()) {
+                    dbHelper?.upsertBatch(jioRecords)
+                    for (record in jioRecords) {
+                        memoryCache[record.channelId] = recordToSchedule(record, now)
+                    }
+                    remoteSuccess = true
+                    Log.i(TAG, "Fallback synced ${jioRecords.size} authentic schedules directly from Jio CDN")
                 }
-                remoteSuccess = true
-                Log.i(TAG, "Successfully synced ${jioRecords.size} authentic schedules directly from Jio CDN")
+            } catch (e: Exception) {
+                Log.w(TAG, "Direct Jio fallback warning: ${e.message}")
             }
-        } catch (e: Exception) {
-            Log.w(TAG, "Direct Jio sync warning: ${e.message}")
         }
 
         if (remoteSuccess) {
@@ -177,18 +184,7 @@ class EpgRepository(context: Context? = null) {
             return@withContext true
         }
 
-        // 2. Try loading bundled fallback asset epg_now_next.json
-        val assetParsed = loadFromAssetFallback(now)
-        if (assetParsed.isNotEmpty()) {
-            dbHelper?.upsertBatch(assetParsed)
-            for (record in assetParsed) {
-                memoryCache[record.channelId] = recordToSchedule(record, now)
-            }
-            Log.i(TAG, "Loaded and cached ${assetParsed.size} schedules from asset fallback")
-            return@withContext true
-        }
-
-        // 3. Honest offline placeholder (zero fake static show titles)
+        // 2. Honest offline placeholder (zero fake static show titles; epg_now_next.json asset does not exist)
         val generated = generateHonestOfflineSchedules(now)
         if (generated.isNotEmpty()) {
             dbHelper?.upsertBatch(generated)
@@ -457,27 +453,6 @@ class EpgRepository(context: Context? = null) {
             current = current,
             next = next
         )
-    }
-
-    private fun loadFromAssetFallback(now: Long): List<ChannelEpgRecord> {
-        val context = appContext ?: return emptyList()
-        val list = mutableListOf<ChannelEpgRecord>()
-        try {
-            val inputStream = context.assets.open("epg_now_next.json")
-            val jsonStr = inputStream.bufferedReader().use { it.readText() }
-            val root = JSONObject(jsonStr)
-            val channelsObj = root.optJSONObject("channels")
-            if (channelsObj != null) {
-                val keys = channelsObj.keys()
-                while (keys.hasNext()) {
-                    val k = keys.next()
-                    val ch = channelsObj.optJSONObject(k) ?: continue
-                    val rec = parseChannelRecord(ch, k.toIntOrNull() ?: 0, now)
-                    if (rec != null) list.add(rec)
-                }
-            }
-        } catch (_: Exception) {}
-        return list
     }
 
     /**
@@ -870,7 +845,9 @@ class EpgRepository(context: Context? = null) {
             }
 
             if (conn.responseCode == 200) {
-                val body = conn.inputStream.bufferedReader().use { it.readText() }
+                val body = com.naksh.liteiptv.player.timeshift.HlsManifestUtils.stripBom(
+                    conn.inputStream.bufferedReader().use { it.readText() }
+                )
                 val root = JSONObject(body)
                 val catalogues = root.optJSONObject("catalogues") ?: return null
                 val chObj = catalogues.optJSONObject(channelId.toString())

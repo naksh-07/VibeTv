@@ -87,7 +87,7 @@ class NotificationPrefsManager(private val context: Context) {
             .apply()
     }
 
-    fun toggleNotifyChannel(channelId: Int): Boolean {
+    fun toggleNotifyChannel(channelId: Int): Boolean = synchronized(PREFS_LOCK) {
         val current = getNotifyChannelIds().toMutableSet()
         val nowEnabled = if (current.contains(channelId)) {
             current.remove(channelId)
@@ -97,7 +97,7 @@ class NotificationPrefsManager(private val context: Context) {
             true
         }
         setNotifyChannelIds(current)
-        return nowEnabled
+        nowEnabled
     }
 
     fun getFollowedShows(): Set<String> {
@@ -117,7 +117,7 @@ class NotificationPrefsManager(private val context: Context) {
         }
     }
 
-    fun toggleFollowShow(rawTitle: String): Boolean {
+    fun toggleFollowShow(rawTitle: String): Boolean = synchronized(PREFS_LOCK) {
         val key = normalizeSeriesKey(rawTitle)
         if (key.isBlank()) return false
         val current = prefs.getStringSet(KEY_FOLLOWED_SHOWS, emptySet())?.toMutableSet() ?: mutableSetOf()
@@ -128,18 +128,27 @@ class NotificationPrefsManager(private val context: Context) {
             current.add(key)
             true
         }
-        prefs.edit().putStringSet(KEY_FOLLOWED_SHOWS, current).apply()
-        return isNowFollowed
+        val editor = prefs.edit().putStringSet(KEY_FOLLOWED_SHOWS, current)
+        if (!isNowFollowed) {
+            val autoSet = prefs.getStringSet(KEY_AUTO_RECORD_SHOWS, emptySet())?.toMutableSet()
+            if (autoSet != null && autoSet.remove(key)) {
+                editor.putStringSet(KEY_AUTO_RECORD_SHOWS, autoSet)
+            }
+        }
+        editor.apply()
+        isNowFollowed
     }
 
-    fun removeFollowedShow(normalizedKey: String) {
-        val current = prefs.getStringSet(KEY_FOLLOWED_SHOWS, emptySet())?.toMutableSet() ?: return
-        current.remove(normalizedKey)
-        prefs.edit().putStringSet(KEY_FOLLOWED_SHOWS, current).apply()
-        // Also remove auto-record rule for the unfollowed series
-        val autoSet = prefs.getStringSet(KEY_AUTO_RECORD_SHOWS, emptySet())?.toMutableSet() ?: return
-        autoSet.remove(normalizedKey)
-        prefs.edit().putStringSet(KEY_AUTO_RECORD_SHOWS, autoSet).apply()
+    fun removeFollowedShow(normalizedKey: String) = synchronized(PREFS_LOCK) {
+        val current = prefs.getStringSet(KEY_FOLLOWED_SHOWS, emptySet())?.toMutableSet() ?: mutableSetOf()
+        val autoSet = prefs.getStringSet(KEY_AUTO_RECORD_SHOWS, emptySet())?.toMutableSet() ?: mutableSetOf()
+        val changedFollow = current.remove(normalizedKey)
+        val changedAuto = autoSet.remove(normalizedKey)
+        if (!changedFollow && !changedAuto) return@synchronized
+        val editor = prefs.edit()
+        if (changedFollow) editor.putStringSet(KEY_FOLLOWED_SHOWS, current)
+        if (changedAuto) editor.putStringSet(KEY_AUTO_RECORD_SHOWS, autoSet)
+        editor.apply()
     }
 
     fun getAutoRecordShows(): Set<String> {
@@ -151,7 +160,7 @@ class NotificationPrefsManager(private val context: Context) {
         return getAutoRecordShows().contains(series)
     }
 
-    fun toggleAutoRecordShow(rawTitle: String): Boolean {
+    fun toggleAutoRecordShow(rawTitle: String): Boolean = synchronized(PREFS_LOCK) {
         val key = normalizeSeriesKey(rawTitle)
         if (key.isBlank()) return false
         val follows = prefs.getStringSet(KEY_FOLLOWED_SHOWS, emptySet())?.toMutableSet() ?: mutableSetOf()
@@ -168,14 +177,14 @@ class NotificationPrefsManager(private val context: Context) {
             .putStringSet(KEY_FOLLOWED_SHOWS, follows)
             .putStringSet(KEY_AUTO_RECORD_SHOWS, autoSet)
             .apply()
-        return enabled
+        enabled
     }
 
     fun getManualSlotKeys(): Set<String> {
         return prefs.getStringSet(KEY_MANUAL_SLOT_KEYS, emptySet())?.toSet() ?: emptySet()
     }
 
-    fun toggleManualSlot(channelId: Int, startEpoch: Long): Boolean {
+    fun toggleManualSlot(channelId: Int, startEpoch: Long): Boolean = synchronized(PREFS_LOCK) {
         val key = "${channelId}_$startEpoch"
         val current = prefs.getStringSet(KEY_MANUAL_SLOT_KEYS, emptySet())?.toMutableSet() ?: mutableSetOf()
         val added = if (current.contains(key)) {
@@ -186,7 +195,7 @@ class NotificationPrefsManager(private val context: Context) {
             true
         }
         prefs.edit().putStringSet(KEY_MANUAL_SLOT_KEYS, current).apply()
-        return added
+        added
     }
 
     fun getTrackedAlarmIds(): Set<Int> {
@@ -198,3 +207,5 @@ class NotificationPrefsManager(private val context: Context) {
         prefs.edit().putStringSet(KEY_SCHEDULED_ALARM_IDS, ids.map { it.toString() }.toSet()).apply()
     }
 }
+
+private val PREFS_LOCK = Any()

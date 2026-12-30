@@ -13,8 +13,7 @@
     "source": "curated_baseline",
     "quality": "720p HD",
     "backupUrls": [
-      "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_nat_geo_wild_hd/index.m3u8",
-      "http://198.58.104.90:8989/natgeowild/index.m3u8"
+      "http://23.237.104.106:8080/USA_NAT_GEO_WILD/index.m3u8"
     ],
     "isHealthy": true,
     "rank_score": 100,
@@ -29,16 +28,16 @@
     "name": "Nat Geo HD",
     "category": "Science & Exploration",
     "description": "National Geographic HD (beIN ME English feed)",
-    "streamUrl": "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_nat_geographic_hd/index.m3u8",
+    "streamUrl": "http://23.237.104.106:8080/USA_NAT_GEO/index.m3u8",
     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Natgeologo.svg/960px-Natgeologo.svg.png",
-    "country": "QA",
+    "country": "US",
     "language": "eng",
     "target_lang": "English",
     "tvgId": "NatGeo.qa",
     "source": "curated_baseline",
     "quality": "720p HD",
     "backupUrls": [
-      "http://23.237.104.106:8080/USA_NAT_GEO/index.m3u8"
+      "http://138.121.15.230:9002/NAT-GEO/index.m3u8"
     ],
     "isHealthy": true,
     "rank_score": 95,
@@ -53,9 +52,9 @@
     "name": "Curiosity NOW",
     "category": "Knowledge & Discoveries",
     "description": "Curiosity NOW (Samsung UK FAST, EN/SV/NL subtitles)",
-    "streamUrl": "https://amg00170-amg00170c4-samsung-gb-4232.playouts.now.amagi.tv/playlist/amg00170-curiositystreamllcfast-curiositynowvtt-samsunggb/playlist.m3u8?ads.did=%7BPSID%7D&ads.dnt=%7BTARGETOPT%7D&ads.app_domain=%7BAPP_DOMAIN%7D&ads.app_name=%7BAPP_NAME%7D&ads.tc_string=%7BTC_STRING%7D&ads.coppa=0",
+    "streamUrl": "https://amg00170-amg00170c1-lg-us-3478.playouts.now.amagi.tv/playlist/amg00170-curiositystreamllcfast-curiositynow-lgus/playlist.m3u8",
     "logo": "https://i.imgur.com/gJ9eMaG.png",
-    "country": "GB",
+    "country": "US",
     "language": "eng",
     "target_lang": "English",
     "quality": "1080p",
@@ -64,9 +63,8 @@
     "is_subtitled_or_dual": true,
     "isSubtitled": true,
     "backupUrls": [
-      "https://jmp2.uk/stvp-GB1400001E4",
       "https://eafbca58.wurl.com/master/319dc4325e352117ff2ba16d22f2fb8968990c39/U2VsZWN0VFZfQ3VyaW9zaXR5Tk9XVVNfSExT/playlist.m3u8",
-      "https://amg00170-amg00170c1-lg-us-3478.playouts.now.amagi.tv/playlist/amg00170-curiositystreamllcfast-curiositynow-lgus/playlist.m3u8"
+      "https://jmp2.uk/stvp-GB1400001E4"
     ],
     "isHealthy": true,
     "rank_score": 90,
@@ -102,7 +100,7 @@
     "name": "Sony BBC Earth HD",
     "category": "Nature & Science",
     "description": "BBC Earth FAST (US English feed)",
-    "streamUrl": "https://d3u3pfhhvuad9k.cloudfront.net/playlist/amg00793-bbcstudios-bbcearta-lgus/playlist.m3u8",
+    "streamUrl": "https://amg00793-amg00793c6-vizio-us-2670.playouts.now.amagi.tv/playlist/amg00793-bbcstudios-bbcearthaall-vizious/playlist.m3u8",
     "logo": "https://i.imgur.com/XVUGLxa.png",
     "country": "US",
     "language": "eng",
@@ -110,9 +108,7 @@
     "tvgId": "USBD1700001RW",
     "quality": "1080p",
     "source": "deep2772_hindi_punjabi",
-    "backupUrls": [
-      "http://live.balajibroadband.com:3500/live/821.m3u8"
-    ],
+    "backupUrls": [],
     "isHealthy": true,
     "rank_score": 75,
     "popularity_tier": "TIER_1_ELITE",
@@ -152,16 +148,15 @@
     "name": "Animal Planet HD",
     "category": "Wildlife & Nature",
     "description": "Animal Planet HD (UK Sky English feed)",
-    "streamUrl": "http://85.237.89.70:9590/uk-s/Animal-Planet-HD/index.m3u8",
+    "streamUrl": "http://23.237.104.106:8080/USA_ANIMAL_PLANET/index.m3u8",
     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/2018_Animal_Planet_logo.svg/960px-2018_Animal_Planet_logo.svg.png",
-    "country": "GB",
+    "country": "US",
     "language": "eng",
     "target_lang": "English",
     "quality": "720p HD",
     "source": "gpcdn",
     "backupUrls": [
-      "http://edge02.cdn.omxx.net/live/ar/ae/osn/animal_planet_hd/index.m3u8",
-      "http://23.237.104.106:8080/USA_ANIMAL_PLANET/index.m3u8"
+      "http://85.237.89.70:9590/uk-s/Animal-Planet-HD/index.m3u8"
     ],
     "isHealthy": true,
     "rank_score": 92,
@@ -175,17 +170,16 @@
     "name": "Discovery HD",
     "category": "Science & Exploration",
     "description": "Discovery Channel HD (UK English feed)",
-    "streamUrl": "http://85.237.89.70:9590/uk-s/Discovery-Channel/index.m3u8",
+    "streamUrl": "http://45.251.32.131:8096/DISCOVERY_HD/index.m3u8",
     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/2019_Discovery_logo.svg/500px-2019_Discovery_logo.svg.png",
-    "country": "GB",
+    "country": "IN",
     "language": "eng",
     "target_lang": "English",
     "quality": "720p HD",
     "source": "gpcdn",
     "backupUrls": [
-      "http://85.237.89.159:3342/ar-s/Discovery-HD/index.m3u8",
-      "http://45.251.32.131:8096/DISCOVERY_HD/index.m3u8",
-      "http://45.251.32.131:8096/DISCOVERY_CHANNEL/index.m3u8"
+      "http://45.251.32.131:8096/DISCOVERY_CHANNEL/index.m3u8",
+      "http://85.237.89.70:9590/uk-s/Discovery-Channel/index.m3u8"
     ],
     "isHealthy": true,
     "rank_score": 93,
@@ -537,31 +531,6 @@
     ],
     "isHealthy": true,
     "rank_score": 94,
-    "popularity_tier": "TIER_1_ELITE",
-    "device_target": "mobile",
-    "isPriority": true,
-    "isHot": true,
-    "stream_preset": "elite_fast"
-  },
-  {
-    "id": 4611,
-    "name": "Epic Bharat",
-    "category": "History & Culture",
-    "description": "Indian heritage, culture, travel & history documentaries in Hindi",
-    "streamUrl": "https://sis-global.prod.samsungtv.plus/v1/tvpprd/sc-kyv3q9alw3j3c.m3u8?ads.device_did=%7BPSID%7D&ads.device_dnt=%7BTARGETOPT%7D&ads.app_domain=%7BAPP_DOMAIN%7D&ads.app_name=%7BAPP_NAME%7D&ads.ssai_vendor=SSSLIVE&ads.afsdk_params=%7BAFSDK_VALUE%7D&ads.privacy_values=%7BPRIVACY_VALUES%7D&ads.private1=%7BPRIVATE1%7D&ads.service_id=IN1700011V7",
-    "logo": "https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/IN1700011V7_20261208T044954SQUARE.png",
-    "country": "IN",
-    "language": "hin",
-    "target_lang": "Hindi",
-    "quality": "1080p",
-    "source": "samsung_fast",
-    "channel_id": "EpicBharat.in",
-    "tvgId": "IN1700011V7",
-    "backupUrls": [
-      "https://jmp2.uk/stvp-IN1700011V7"
-    ],
-    "isHealthy": true,
-    "rank_score": 93,
     "popularity_tier": "TIER_1_ELITE",
     "device_target": "mobile",
     "isPriority": true,

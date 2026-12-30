@@ -1,19 +1,16 @@
 #!/usr/bin/env python3
 """
-Syncs STRICT region-matched 24h EPG for VibeTV Mobile's 21 curated channels.
+Syncs STRICT region-matched 24h EPG for VibeTV's curated 35-channel catalog with a
+4-tier rolling fill engine so every channel always provides a full 24h timeline:
+  - Tier 1 (source="live",    estimated=False): Fresh real XMLTV / JioTV schedule
+  - Tier 2 (source="history", estimated=True):  7-day rolling real archive matched by IST weekday + hour
+  - Tier 3 (source="cycle",   estimated=True):  Cycle-stitch of recent real shows for that channel
+  - Tier 4 (source="seed",    estimated=True):  Curated fallback (ONLY when channel has 0 live + 0 history)
 
-Every single channel is mapped by exact stream origin / service_id (zero wrong-region JioTV/UK swaps,
-zero fake static lineups):
-  - Samsung TV Plus XMLTV (in, us, gb, at) -> byte-for-byte ads.service_id matches
-  - Pluto TV XMLTV (us, es)                -> exact Pluto channel UUID matches
-  - epgshare01 UK1 XMLTV                   -> exact UK Sky feed (Discovery.HD.uk)
-  - epgshare01 PLEX1 XMLTV                 -> exact global/US FAST feeds (Curiosity NOW, Bloomberg Originals)
-  - JioTV CDN API                          -> only Indian DTH stream (#506 Travelxp HD)
+Real Tier 1 shows are archived into dist/epg_history.json (7-day rolling, never polluted by estimated slots).
+Daily Top 5 highlights strictly exclude estimated slots.
 
-Channels whose current free stream has no live public XMLTV (beIN ME #127/#125, OSN ME #1503)
-are intentionally left unmapped so the app honestly displays "Live Broadcast" instead of lying.
-
-Outputs: dist/epg_live.json, dist/epg_highlights.json
+Outputs: dist/epg_live.json, dist/epg_history.json, dist/epg_highlights.json
 """
 import gzip
 import io
@@ -41,7 +38,8 @@ FALLBACK_XMLTV_FEEDS = [
     (
         "https://epgshare01.online/epgshare01/epg_ripper_IN4.xml.gz",
         {
-            "TRAVEL.XP.(SD).in": 506, # Travelxp IN (~15.4h, globally reachable)
+            "TRAVEL.XP.(SD).in": 506,     # Travelxp IN (~15.4h, globally reachable)
+            "DISCOVERY.CHANNEL.in": 844,  # Discovery IN fallback when HD World missing
         },
     ),
 ]
@@ -56,7 +54,6 @@ EXACT_XMLTV_FEEDS = [
             "IN8000186A": 2040,    # DocuBay (ads.service_id=IN8000186A)
             "INBD13000043W": 1276, # Animax (samsungin)
             "IN460000585": 4610,   # Wild Flix (WBD India FAST, samsungin)
-            "IN1700011V7": 4611,   # Epic Bharat (samsungin)
             "IN46000011Q": 4612,   # XXtreme Jobs (WBD India FAST, samsungin)
             "IN4600004HW": 4613,   # House of Crime (WBD India FAST, samsungin)
             "IN460000313": 4614,   # Foodie Hub (WBD India FAST, samsungin)
@@ -111,9 +108,20 @@ EXACT_XMLTV_FEEDS = [
     (
         "https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz",
         {
-            "NatGeoWild.HD.uk": 127,  # Nat Geo Wild HD UK (85.237.89.70:9590/uk-s/Nat-Geo-Wild-HD)
-            "Animal.Planet.uk": 1503, # Animal Planet HD UK (85.237.89.70:9590/uk-s/Animal-Planet-HD)
-            "Discovery.HD.uk": 844,   # Discovery Channel UK (85.237.89.70:9590/uk-s/Discovery-Channel)
+            "NatGeoWild.HD.uk": 127,                # Nat Geo Wild HD UK (85.237.89.70:9590/uk-s/Nat-Geo-Wild-HD)
+        },
+    ),
+    (
+        "https://epgshare01.online/epgshare01/epg_ripper_US2.xml.gz",
+        {
+            "National.Geographic.HD.us2": 125,      # Nat Geo HD (backup USA_NAT_GEO, 1.8 Mbps eng/spa primary)
+            "Animal.Planet.HD.us2": 1503,           # Animal Planet HD US (23.237.104.106/USA_ANIMAL_PLANET)
+        },
+    ),
+    (
+        "https://epgshare01.online/epgshare01/epg_ripper_IN4.xml.gz",
+        {
+            "DISCOVERY.HD.WORLD.in": 844,           # Discovery HD India (45.251.32.131:8096/DISCOVERY_HD)
         },
     ),
     (
@@ -125,10 +133,20 @@ EXACT_XMLTV_FEEDS = [
 ]
 
 
-def fetch_bytes(url, timeout=25):
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
-    with urllib.request.urlopen(req, timeout=timeout, context=CTX) as resp:
-        return resp.read()
+def fetch_bytes(url, timeout=30, retries=3):
+    last_err = None
+    for attempt in range(1, retries + 1):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
+            with urllib.request.urlopen(req, timeout=timeout, context=CTX) as resp:
+                return resp.read()
+        except Exception as ex:
+            last_err = ex
+            if attempt < retries:
+                wait_s = 2 ** attempt
+                print(f"[retry {attempt}/{retries}] {url} failed ({ex}); retrying in {wait_s}s...")
+                time.sleep(wait_s)
+    raise last_err
 
 
 def parse_xmltv_time(ts):
@@ -263,6 +281,252 @@ def format_ist(ms):
     return dt.strftime("%I:%M %p").lstrip("0")
 
 
+def ist_dow_hour(ms):
+    ist_sec = (ms / 1000.0) + (5.5 * 3600)
+    dt = datetime.fromtimestamp(ist_sec, tz=timezone.utc)
+    return dt.weekday(), dt.hour
+
+
+def load_json_file(path, default):
+    if not os.path.exists(path):
+        return default
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception as ex:
+        print(f"[json] WARN failed reading {path}: {ex}")
+        return default
+
+
+def update_epg_history(prev_history, live_channels, now_ms, retention_days=7, max_per_channel=250):
+    """Stores strictly genuine Tier 1 live shows into a compact 7-day rolling archive."""
+    cutoff_ms = now_ms - retention_days * 86400_000
+    history = {}
+    if isinstance(prev_history, dict):
+        src = prev_history.get("channels") if isinstance(prev_history.get("channels"), dict) else prev_history
+        for cid_str, entries in src.items():
+            if not isinstance(entries, list):
+                continue
+            kept = [e for e in entries if isinstance(e, dict) and (e.get("ts") or 0) >= cutoff_ms and e.get("title")]
+            if kept:
+                history[str(cid_str)] = kept
+
+    for cid_str, shows in live_channels.items():
+        if not isinstance(shows, list):
+            continue
+        bucket = history.setdefault(str(cid_str), [])
+        seen = {
+            (e.get("title", "").lower(), e.get("dow"), e.get("hour"), e.get("duration_min"))
+            for e in bucket
+        }
+        for sh in shows:
+            # Never pollute history archive with estimated slots!
+            if sh.get("estimated") or (sh.get("source") and sh.get("source") != "live"):
+                continue
+            st, en = sh.get("start") or 0, sh.get("end") or 0
+            title = sanitize_title(sh.get("title"))
+            if not st or not en or en <= st or title.lower() in ("live broadcast", "to be announced", "tba"):
+                continue
+            dur_min = max(15, min(240, round((en - st) / 60_000)))
+            dow, hour = ist_dow_hour(st)
+            key = (title.lower(), dow, hour, dur_min)
+            if key in seen:
+                continue
+            seen.add(key)
+            bucket.append({
+                "title": title,
+                "desc": (sh.get("desc") or "")[:180],
+                "duration_min": dur_min,
+                "dow": dow,
+                "hour": hour,
+                "ts": int(st),
+            })
+
+    # Keep newest entries bounded per channel
+    for cid_str in list(history.keys()):
+        history[cid_str].sort(key=lambda e: e.get("ts") or 0, reverse=True)
+        history[cid_str] = history[cid_str][:max_per_channel]
+
+    return {
+        "updated_at": now_ms,
+        "retention_days": retention_days,
+        "channels": history,
+    }
+
+
+def _normalize_live_shows(raw_shows):
+    """Sorts and removes tiny overlaps from Tier 1 live XMLTV shows."""
+    valid = []
+    for sh in raw_shows or []:
+        st, en = sh.get("start") or 0, sh.get("end") or 0
+        if not st or not en or en <= st:
+            continue
+        valid.append({
+            "title": sanitize_title(sh.get("title")),
+            "desc": (sh.get("desc") or "")[:180],
+            "start": int(st),
+            "end": int(en),
+            "source": "live",
+            "estimated": False,
+        })
+    valid.sort(key=lambda x: x["start"])
+    cleaned = []
+    for sh in valid:
+        if cleaned and sh["start"] < cleaned[-1]["end"]:
+            if sh["end"] <= cleaned[-1]["end"]:
+                continue
+            sh["start"] = cleaned[-1]["end"]
+        if sh["end"] > sh["start"]:
+            cleaned.append(sh)
+    return cleaned
+
+
+def _pick_history_entry(history_entries, target_dow, target_hour, last_title):
+    if not history_entries:
+        return None
+    is_weekend = target_dow >= 5
+    # Priority 1: exact IST weekday + hour
+    exact = [e for e in history_entries if e.get("dow") == target_dow and e.get("hour") == target_hour]
+    # Priority 2: same weekend/weekday type + hour
+    same_type = [e for e in history_entries if ((e.get("dow", 0) >= 5) == is_weekend) and e.get("hour") == target_hour]
+    # Priority 3: closest hour within ±2h
+    nearby = [
+        e for e in history_entries
+        if min(abs((e.get("hour") or 0) - target_hour), 24 - abs((e.get("hour") or 0) - target_hour)) <= 2
+    ]
+    for pool in (exact, same_type, nearby):
+        if not pool:
+            continue
+        non_repeat = [e for e in pool if (e.get("title") or "").lower() != last_title]
+        chosen_pool = non_repeat if non_repeat else pool
+        return chosen_pool[0]
+    return None
+
+
+def fill_24h_schedule(live_shows, history_entries, seed_entries, now_ms, horizon_hours=24):
+    """
+    Guarantees a gap-free >=24h schedule using the 4-tier priority:
+      1. Live exact XMLTV (estimated=False)
+      2. 7-day rolling history matched by IST weekday + hour (estimated=True, source="history")
+      3. Cycle-stitch of recent real shows (estimated=True, source="cycle")
+      4. Curated seed fallback ONLY when 0 live and 0 history exist (estimated=True, source="seed")
+    """
+    win_start = (now_ms // 3600_000) * 3600_000
+    win_end = win_start + horizon_hours * 3600_000
+    min_gap_ms = 5 * 60_000
+
+    live_norm = _normalize_live_shows(live_shows)
+    live_in_win = [s for s in live_norm if s["end"] > win_start and s["start"] < win_end]
+
+    # Build cycle pool from real live shows first, then history (never seeds unless both empty)
+    cycle_pool = [
+        {
+            "title": s["title"],
+            "desc": s.get("desc") or "",
+            "duration_min": max(15, min(240, round((s["end"] - s["start"]) / 60_000))),
+        }
+        for s in live_norm
+        if s["title"].lower() not in ("live broadcast", "to be announced", "tba")
+    ]
+    if not cycle_pool and history_entries:
+        cycle_pool = [
+            {
+                "title": e["title"],
+                "desc": e.get("desc") or "",
+                "duration_min": max(15, min(240, int(e.get("duration_min") or 30))),
+            }
+            for e in history_entries
+            if e.get("title")
+        ]
+
+    seed_pool = [
+        {
+            "title": sanitize_title(e.get("title")),
+            "desc": (e.get("desc") or "")[:180],
+            "duration_min": max(15, min(240, int(e.get("duration_min") or 60))),
+        }
+        for e in (seed_entries or [])
+        if e.get("title")
+    ]
+
+    gaps = []
+    cursor = win_start
+    for sh in live_in_win:
+        if sh["start"] - cursor >= min_gap_ms:
+            gaps.append((cursor, sh["start"]))
+        cursor = max(cursor, sh["end"])
+    if win_end - cursor >= min_gap_ms:
+        gaps.append((cursor, win_end))
+
+    filled = list(live_in_win)
+    cycle_idx = 0
+    seed_idx = 0
+    used_history = set()
+
+    for gap_start, gap_end in gaps:
+        t = gap_start
+        last_title = ""
+        # Pick previous show title if adjacent
+        prevs = [s for s in filled if s["end"] <= t]
+        if prevs:
+            prevs.sort(key=lambda x: x["end"])
+            last_title = prevs[-1]["title"].lower()
+
+        while gap_end - t >= min_gap_ms:
+            dow, hour = ist_dow_hour(t)
+            entry = None
+            source = None
+
+            # Tier 2: exact weekday/hour history match (avoiding immediate repeat of same history slot)
+            hist_pick = _pick_history_entry(history_entries, dow, hour, last_title)
+            if hist_pick and (hist_pick["title"], dow, hour) not in used_history:
+                entry = hist_pick
+                source = "history"
+                used_history.add((hist_pick["title"], dow, hour))
+            # Tier 3: cycle-stitch real shows
+            elif cycle_pool:
+                for _ in range(len(cycle_pool)):
+                    cand = cycle_pool[cycle_idx % len(cycle_pool)]
+                    cycle_idx += 1
+                    if len(cycle_pool) == 1 or cand["title"].lower() != last_title:
+                        entry = cand
+                        source = "cycle"
+                        break
+                if entry is None:
+                    entry = cycle_pool[0]
+                    source = "cycle"
+            # Tier 4: curated seed ONLY when channel has zero live + zero history
+            elif seed_pool:
+                entry = seed_pool[seed_idx % len(seed_pool)]
+                seed_idx += 1
+                source = "seed"
+            else:
+                break
+
+            dur_ms = max(15, min(240, int(entry.get("duration_min") or 30))) * 60_000
+            slot_end = min(gap_end, t + dur_ms)
+            # Absorb tiny <5m tail into this slot so timeline is seamless
+            if gap_end - slot_end < min_gap_ms:
+                slot_end = gap_end
+
+            filled.append({
+                "title": entry["title"],
+                "desc": (entry.get("desc") or "")[:180],
+                "start": int(t),
+                "end": int(slot_end),
+                "source": source,
+                "estimated": True,
+            })
+            last_title = entry["title"].lower()
+            t = slot_end
+
+    # Preserve any live shows outside the 24h window too (e.g. UK/US2 +30h ahead)
+    extra_future = [s for s in live_norm if s["start"] >= win_end]
+    result = filled + extra_future
+    result.sort(key=lambda x: x["start"])
+    return result
+
+
 def build_daily_top_5(channels, epg_channels):
     now_ms = int(time.time() * 1000)
     horizon_ms = now_ms + 24 * 3600_000
@@ -275,6 +539,9 @@ def build_daily_top_5(channels, epg_channels):
         if not ch:
             continue
         for sh in shows:
+            # STRICT: never promote estimated/projected slots into Daily Top 5!
+            if sh.get("estimated") or (sh.get("source") and sh.get("source") != "live"):
+                continue
             st, en = sh.get("start", 0), sh.get("end", 0)
             if en <= now_ms or st > horizon_ms:
                 continue
@@ -334,27 +601,42 @@ def build_daily_top_5(channels, epg_channels):
     }
 
 
+def load_canonical_channels():
+    for candidate in ("dist/master_catalog.json", "app/src/main/assets/channels.json"):
+        if os.path.exists(candidate):
+            with open(candidate, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, list) and len(data) > 0:
+                print(f"[catalog] Loaded {len(data)} canonical channels from {candidate}")
+                return data
+    raise FileNotFoundError("No canonical channel catalog found")
+
+
 def main():
-    with open("app/src/main/assets/channels.json", "r", encoding="utf-8") as f:
-        channels = json.load(f)
+    channels = load_canonical_channels()
 
     now_ms = int(time.time() * 1000)
     epg_channels = {}
+    feed_status = []
 
     # 1. Exact regional XMLTV feeds (SamsungTVPlus, PlutoTV, UK1, PLEX1)
     for url, id_map in EXACT_XMLTV_FEEDS:
         label = url.replace("https://i.mjh.nz/", "").replace("https://epgshare01.online/epgshare01/", "")
         try:
             res = fetch_exact_xmltv_feed(url, id_map, now_ms)
+            hit_count = 0
             for vid, shows in res.items():
                 if shows:
                     epg_channels[str(vid)] = shows
+                    hit_count += 1
                     live = next((s["title"] for s in shows if s["start"] <= now_ms < s["end"]), shows[0]["title"])
                     print(f"[{label}] #{vid:4d}: {len(shows):2d} shows | LIVE={live}")
+            feed_status.append((label, f"OK {hit_count}/{len(id_map)}"))
             missing_in_feed = [vid for vid in id_map.values() if str(vid) not in epg_channels]
             if missing_in_feed:
                 print(f"[{label}] WARN missing: {missing_in_feed}")
         except Exception as ex:
+            feed_status.append((label, f"FAILED ({ex})"))
             print(f"[{label}] ERR: {ex}")
 
     # 2. JioTV CDN ONLY for genuine Indian DTH stream (#506 Travelxp HD)
@@ -381,48 +663,103 @@ def main():
         except Exception as ex:
             print(f"[fallback {label}] ERR: {ex}")
 
-    # 3. Carry forward unexpired schedules ONLY for currently mapped channels (never revive unmapped wrong-region IDs)
+    # 3. Carry forward unexpired REAL (non-estimated) schedules ONLY for currently mapped channels
     allowed_ids = {str(vid) for _, id_map in EXACT_XMLTV_FEEDS for vid in id_map.values()}
     allowed_ids |= {str(vid) for vid in JIO_MAP.keys()}
     allowed_ids |= {str(vid) for _, id_map in FALLBACK_XMLTV_FEEDS for vid in id_map.values()}
     prev_path = os.path.join("dist", "epg_live.json")
-    if os.path.exists(prev_path):
-        try:
-            with open(prev_path, "r", encoding="utf-8") as f:
-                prev_channels = (json.load(f) or {}).get("channels") or {}
-            carried = []
-            for cid_str, prev_shows in prev_channels.items():
-                if cid_str not in allowed_ids or cid_str in epg_channels or not isinstance(prev_shows, list):
-                    continue
-                fresh = [s for s in prev_shows if (s.get("end") or 0) > now_ms]
-                if fresh:
-                    epg_channels[cid_str] = fresh
-                    carried.append(cid_str)
-            if carried:
-                print(f"[carry-forward] Preserved {len(carried)} unexpired channels from previous epg_live.json: {carried}")
-        except Exception as ex:
-            print(f"[carry-forward] WARN: {ex}")
+    prev_payload = load_json_file(prev_path, {})
+    prev_channels = prev_payload.get("channels") or {}
+    carried = []
+    for cid_str, prev_shows in prev_channels.items():
+        if cid_str not in allowed_ids or cid_str in epg_channels or not isinstance(prev_shows, list):
+            continue
+        fresh = [
+            s for s in prev_shows
+            if (s.get("end") or 0) > now_ms and not s.get("estimated") and s.get("source", "live") == "live"
+        ]
+        if fresh:
+            epg_channels[cid_str] = fresh
+            carried.append(cid_str)
+    if carried:
+        print(f"[carry-forward] Preserved {len(carried)} unexpired real channels from previous epg_live.json: {carried}")
+
+    # 4. Update 7-day rolling real archive (dist/epg_history.json) — strictly Tier 1 live shows only!
+    history_path = os.path.join("dist", "epg_history.json")
+    prev_history = load_json_file(history_path, {"channels": {}})
+    # Seed history bootstrap once from any real unexpired entries in previous epg_live.json if archive is empty
+    if not (prev_history.get("channels") or {}) and prev_channels:
+        bootstrap_live = {
+            cid_str: [s for s in shows if not s.get("estimated") and s.get("source", "live") == "live"]
+            for cid_str, shows in prev_channels.items()
+            if isinstance(shows, list)
+        }
+        prev_history = update_epg_history(prev_history, bootstrap_live, now_ms)
+    history_payload = update_epg_history(prev_history, epg_channels, now_ms)
+    history_channels = history_payload.get("channels") or {}
+
+    # 5. Load curated seed fallback (used ONLY when a channel has 0 live + 0 history)
+    seed_data = load_json_file(os.path.join("dist", "epg_seed.json"), {})
+    seed_channels = seed_data.get("channels") if isinstance(seed_data, dict) else {}
+
+    # 6. Multi-tier 24h fill for EVERY channel in the catalog
+    final_channels = {}
+    tier_counts = {"live_full": 0, "history_filled": 0, "cycle_filled": 0, "seed_filled": 0, "empty": 0}
+    for c in channels:
+        cid_str = str(c["id"])
+        live_raw = epg_channels.get(cid_str) or []
+        hist_entries = history_channels.get(cid_str) or []
+        seed_entries = seed_channels.get(cid_str) or []
+        filled = fill_24h_schedule(live_raw, hist_entries, seed_entries, now_ms, horizon_hours=24)
+        if filled:
+            final_channels[cid_str] = filled
+            sources = {s.get("source", "live") for s in filled}
+            if sources == {"live"}:
+                tier_counts["live_full"] += 1
+            elif "seed" in sources:
+                tier_counts["seed_filled"] += 1
+            elif "history" in sources:
+                tier_counts["history_filled"] += 1
+            else:
+                tier_counts["cycle_filled"] += 1
+        else:
+            tier_counts["empty"] += 1
 
     unmapped = [(c["id"], c["name"]) for c in channels if str(c["id"]) not in epg_channels]
-    print(f"\nHonest unmapped (no live exact-region XMLTV): {unmapped}")
+    print(f"\nChannels without fresh Tier 1 XMLTV this run (filled via Tiers 2-4): {unmapped}")
 
+    live_count = len(epg_channels)
     payload = {
         "generated_at": now_ms,
-        "total_live_mapped": len(epg_channels),
+        "total_live_mapped": live_count,
+        "total_24h_covered": len(final_channels),
         "total_catalog": len(channels),
-        "channels": epg_channels,
+        "channels": final_channels,
     }
 
     os.makedirs("dist", exist_ok=True)
     with open("dist/epg_live.json", "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False)
+    with open(history_path, "w", encoding="utf-8") as f:
+        json.dump(history_payload, f, ensure_ascii=False)
 
-    highlights = build_daily_top_5(channels, epg_channels)
+    # Daily Top 5 strictly uses verified live shows only!
+    highlights = build_daily_top_5(channels, final_channels)
     with open("dist/epg_highlights.json", "w", encoding="utf-8") as f:
         json.dump(highlights, f, indent=2, ensure_ascii=False)
 
-    print(f"\nSaved dist/epg_live.json: {len(epg_channels)}/{len(channels)} EXACT region-matched channels.")
-    print(f"Saved dist/epg_highlights.json: {len(highlights['daily_top_5'])} Daily Top 5 picks.")
+    print("\n=== Feed Health Summary ===")
+    for label, status in feed_status:
+        print(f"  - {label}: {status}")
+    print(f"\n=== 24h Coverage Breakdown ===")
+    print(f"  - Live-only 24h:   {tier_counts['live_full']}")
+    print(f"  - History-filled:  {tier_counts['history_filled']}")
+    print(f"  - Cycle-filled:    {tier_counts['cycle_filled']}")
+    print(f"  - Seed-filled:     {tier_counts['seed_filled']}")
+    print(f"  - Empty:           {tier_counts['empty']}")
+    print(f"\nSaved dist/epg_live.json: {len(final_channels)}/{len(channels)} channels @ 24h+ ({live_count} Tier 1 live).")
+    print(f"Saved dist/epg_history.json: {len(history_channels)} channels archived (7-day rolling).")
+    print(f"Saved dist/epg_highlights.json: {len(highlights['daily_top_5'])} Daily Top 5 live-only picks.")
 
 
 if __name__ == "__main__":

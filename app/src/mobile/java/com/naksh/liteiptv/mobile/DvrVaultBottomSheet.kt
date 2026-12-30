@@ -74,12 +74,17 @@ class DvrVaultBottomSheet(
                 } else {
                     DvrRecording.RETENTION_PINNED
                 }
-                dvrManager.setRetentionMode(rec.id, nextMode)
-                AppleUi.showBannerInDialog(
-                    this,
-                    if (nextMode == DvrRecording.RETENTION_PINNED) "Pinned in Library" else "Auto-cleans after 7 days"
-                )
-                refreshRecordings()
+                scope.launch(Dispatchers.IO) {
+                    dvrManager.setRetentionMode(rec.id, nextMode)
+                    withContext(Dispatchers.Main) {
+                        if (!isShowing) return@withContext
+                        AppleUi.showBannerInDialog(
+                            this@DvrVaultBottomSheet,
+                            if (nextMode == DvrRecording.RETENTION_PINNED) "Pinned in Library" else "Auto-cleans after 7 days"
+                        )
+                        refreshRecordings()
+                    }
+                }
             },
             onDelete = { rec ->
                 if (rec.id == dvrManager.activePlaybackRecordingId) {
@@ -122,9 +127,8 @@ class DvrVaultBottomSheet(
         val idsToCommit = pendingDeleteIds.toList()
         pendingDeleteIds.clear()
         if (idsToCommit.isNotEmpty()) {
-            kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
-                idsToCommit.forEach { dvrManager.deleteRecording(it) }
-            }
+            val mgr = dvrManager
+            com.naksh.liteiptv.mobile.dvr.DvrDeleteCommitter.commitAll(mgr, idsToCommit)
         }
         scope.cancel()
     }
@@ -135,6 +139,7 @@ class DvrVaultBottomSheet(
                 .sortedByDescending { it.startTimestampMs }
             val usedMb = dvrManager.getTotalUsedBytes() / (1024.0 * 1024.0)
             withContext(Dispatchers.Main) {
+                if (!isShowing) return@withContext
                 recordingsList = records.toMutableList()
                 adapter.submitList(records)
                 tvCount.text = String.format(Locale.US, "%d saved · %.0f MB", records.size, usedMb)
@@ -169,6 +174,13 @@ class DvrVaultBottomSheet(
                 override fun areContentsTheSame(o: Int, n: Int): Boolean {
                     val a = items[o]; val b = newItems[n]
                     return a.durationSeconds == b.durationSeconds &&
+                        a.fileSizeBytes == b.fileSizeBytes &&
+                        a.showTitle == b.showTitle &&
+                        a.channelName == b.channelName &&
+                        a.channelId == b.channelId &&
+                        a.startTimestampMs == b.startTimestampMs &&
+                        a.expiryTimestampMs == b.expiryTimestampMs &&
+                        a.directoryPath == b.directoryPath &&
                         a.retentionMode == b.retentionMode &&
                         a.watched == b.watched
                 }

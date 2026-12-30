@@ -340,6 +340,8 @@ class SettingsBottomSheet(
 
         btnManageAlerts.setOnClickListener {
             AppleUi.hapticTap(it)
+            val act = context as? android.app.Activity
+            if (act != null && (act.isFinishing || act.isDestroyed)) return@setOnClickListener
             if (!ShowNotificationScheduler.hasNotificationPermission(context)) {
                 onRequestNotificationPermission?.invoke()
             }

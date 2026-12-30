@@ -80,6 +80,7 @@ class AdaptiveStreamLoadControl(
     }
 
     override fun onPrepared(playerId: androidx.media3.exoplayer.analytics.PlayerId) {
+        // Media3 1.7.1 DefaultLoadControl tracks per-PlayerId state initialized in onPrepared()
         allControls.forEach { it.onPrepared(playerId) }
     }
 
@@ -88,7 +89,8 @@ class AdaptiveStreamLoadControl(
         trackGroups: TrackGroupArray,
         trackSelections: Array<out ExoTrackSelection?>
     ) {
-        getActive().onTracksSelected(parameters, trackGroups, trackSelections)
+        // Update all tier controls so mid-session StreamTier switches have fresh targetBufferBytes
+        allControls.forEach { it.onTracksSelected(parameters, trackGroups, trackSelections) }
     }
 
     override fun onStopped(playerId: androidx.media3.exoplayer.analytics.PlayerId) {

@@ -20,9 +20,19 @@ class BootCompletedReceiver : BroadcastReceiver() {
             action == Intent.ACTION_TIMEZONE_CHANGED ||
             action == AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED
         ) {
-            DailyCurationWorker.cancelScheduled(context)
-            ShowNotificationScheduler.rescheduleAllForToday(context)
-            ScheduledRecordStore(context).rescheduleAllPending()
+            val appCtx = context.applicationContext
+            val pendingResult = goAsync()
+            Thread {
+                try {
+                    DailyCurationWorker.cancelScheduled(appCtx)
+                    ShowNotificationScheduler.rescheduleAllForToday(appCtx)
+                    val store = ScheduledRecordStore(appCtx)
+                    store.recoverStaleRecordings()
+                    store.rescheduleAllPending()
+                } finally {
+                    pendingResult.finish()
+                }
+            }.apply { name = "VibeTV-BootReschedule"; isDaemon = true; start() }
         }
     }
 }

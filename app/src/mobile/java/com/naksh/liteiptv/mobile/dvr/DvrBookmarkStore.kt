@@ -61,6 +61,23 @@ object DvrBookmarkStore {
         save(context, recordingId, list)
     }
 
+    fun removeBookmarksForRecording(context: Context, recordingId: String) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .remove(recordingId)
+            .apply()
+    }
+
+    fun pruneOrphanBookmarks(context: Context, activeRecordingIds: Set<String>): Int {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val orphans = prefs.all.keys.filter { it !in activeRecordingIds }
+        if (orphans.isEmpty()) return 0
+        val editor = prefs.edit()
+        orphans.forEach { editor.remove(it) }
+        editor.apply()
+        return orphans.size
+    }
+
     private fun save(context: Context, recordingId: String, list: List<DvrBookmark>) {
         val arr = JSONArray()
         for (b in list) {

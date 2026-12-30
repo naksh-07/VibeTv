@@ -37,9 +37,14 @@ class CategoryChipAdapter(
         }
 
         val clickListener = View.OnClickListener {
-            selectedCategory = category
-            notifyDataSetChanged()
-            onCategoryClick(category)
+            if (selectedCategory != category) {
+                val prevIdx = categories.indexOf(selectedCategory)
+                val newIdx = holder.bindingAdapterPosition
+                selectedCategory = category
+                if (prevIdx >= 0) notifyItemChanged(prevIdx)
+                if (newIdx >= 0) notifyItemChanged(newIdx)
+                onCategoryClick(category)
+            }
         }
         holder.itemView.setOnClickListener(clickListener)
         holder.tvChip.setOnClickListener(clickListener)

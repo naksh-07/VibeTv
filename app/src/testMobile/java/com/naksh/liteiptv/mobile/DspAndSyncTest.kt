@@ -20,9 +20,11 @@ class DspAndSyncTest {
     @Test
     fun testSyncCodeGenerationAndNormalization() {
         val code = CloudSyncManager.generateCode()
-        assertEquals(6, code.length)
-        assertTrue(code.matches(Regex("^[A-Z0-9]{6}$")))
+        assertEquals(12, code.length)
+        assertTrue(code.matches(Regex("^[A-Z0-9]{12}$")))
+        // Legacy 6-char codes remain accepted for backward compatibility
         assertEquals("AB12CD", CloudSyncManager.normalizeCode(" ab12cd "))
+        assertEquals("AB12CD34EF56", CloudSyncManager.normalizeCode(" ab12cd34ef56 "))
         assertEquals("", CloudSyncManager.normalizeCode("12345"))
         assertEquals("", CloudSyncManager.normalizeCode("AB-12!"))
     }

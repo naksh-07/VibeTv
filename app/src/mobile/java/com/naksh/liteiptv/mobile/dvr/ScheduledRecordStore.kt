@@ -195,12 +195,17 @@ class ScheduledRecordStore(private val context: Context) {
         val notifyPrefs = NotificationPrefsManager(context)
         val autoRecordKeys = notifyPrefs.getAutoRecordShows()
         if (autoRecordKeys.isEmpty()) return 0
+        val pendingSchedules = synchronized(FILE_LOCK) { loadAll() }
+        val existingSlots = pendingSchedules
+            .filter { it.status == ScheduledRecording.STATUS_PENDING || it.status == ScheduledRecording.STATUS_RECORDING }
+            .mapTo(mutableSetOf()) { it.channelId to it.startEpoch }
         var added = 0
         for (bundle in snapshot) {
             for (slot in bundle.slots) {
                 if (slot.startEpoch <= nowMs + 60_000L) continue
                 if (NotificationPrefsManager.matchesFollowRule(slot.title, autoRecordKeys)) {
-                    if (!isSlotScheduled(bundle.channelId, slot.startEpoch)) {
+                    val key = bundle.channelId to slot.startEpoch
+                    if (existingSlots.add(key)) {
                         scheduleShow(
                             channelId = bundle.channelId,
                             channelName = bundle.channelName,
@@ -217,9 +222,51 @@ class ScheduledRecordStore(private val context: Context) {
         return added
     }
 
+    fun recoverStaleRecordings(): Int {
+        var recovered = 0
+        synchronized(FILE_LOCK) {
+            val all = loadAll()
+            val updated = all.map { item ->
+                if (item.status == ScheduledRecording.STATUS_RECORDING) {
+                    recovered++
+                    item.copy(status = ScheduledRecording.STATUS_FAILED)
+                } else {
+                    item
+                }
+            }
+            if (recovered > 0) {
+                saveAll(updated)
+                Log.w(TAG, "Recovered $recovered stale RECORDING schedule(s) to FAILED")
+            }
+        }
+        return recovered
+    }
+
+    fun cancelPendingFollowRules(showKey: String): Int {
+        val normKey = NotificationPrefsManager.normalizeSeriesKey(showKey)
+        if (normKey.isBlank()) return 0
+        val cancelledIds = mutableListOf<String>()
+        synchronized(FILE_LOCK) {
+            val all = loadAll()
+            val updated = all.map { item ->
+                if (shouldCancelFollowRule(item.source, item.status, item.showTitle, normKey)) {
+                    cancelledIds.add(item.id)
+                    item.copy(status = ScheduledRecording.STATUS_CANCELLED)
+                } else {
+                    item
+                }
+            }
+            if (cancelledIds.isNotEmpty()) {
+                saveAll(updated)
+            }
+        }
+        cancelledIds.forEach { cancelAlarm(it) }
+        return cancelledIds.size
+    }
+
     fun rescheduleAllPending(nowMs: Long = System.currentTimeMillis()) {
         for (item in loadAll()) {
-            if (item.status == ScheduledRecording.STATUS_PENDING && item.endEpoch > nowMs) {
+            if (shouldRearmPending(item.status, item.endEpoch, nowMs)) {
                 armAlarm(item)
             }
         }
@@ -240,13 +287,21 @@ class ScheduledRecordStore(private val context: Context) {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val triggerAt = maxOf(System.currentTimeMillis() + 5_000L, entry.startEpoch)
-        val canExact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || am.canScheduleExactAlarms()
+        val canExact = canScheduleExactAlarms()
         try {
             if (canExact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pi)
             else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pi)
-        } catch (_: SecurityException) {
-            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pi)
+        } catch (e: SecurityException) {
+            Log.w(TAG, "Exact alarm denied for ${entry.id}; falling back to inexact alarm", e)
+            runCatching { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pi) }
+        } catch (e: IllegalStateException) {
+            Log.w(TAG, "Failed scheduling alarm for ${entry.id}: ${e.message}")
         }
+    }
+
+    fun canScheduleExactAlarms(): Boolean {
+        val am = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return false
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.S || am.canScheduleExactAlarms()
     }
 
     private fun cancelAlarm(id: String) {
@@ -263,7 +318,7 @@ class ScheduledRecordStore(private val context: Context) {
         }
     }
 
-    private fun reqCodeFor(id: String): Int = 40000 + (id.hashCode() and 0x7FFF)
+    private fun reqCodeFor(id: String): Int = 40000 + (id.hashCode() and 0x3FFFFFFF)
 
     companion object {
         private const val TAG = "ScheduledRecordStore"
@@ -273,6 +328,23 @@ class ScheduledRecordStore(private val context: Context) {
         const val EXTRA_SHOW_TITLE = "extra_sched_title"
         const val EXTRA_START_EPOCH = "extra_sched_start"
         const val EXTRA_END_EPOCH = "extra_sched_end"
+
+        internal fun shouldRearmPending(status: String, endEpoch: Long, nowMs: Long): Boolean {
+            return status == ScheduledRecording.STATUS_PENDING && endEpoch > nowMs
+        }
+
+        internal fun shouldCancelFollowRule(
+            source: String,
+            status: String,
+            showTitle: String,
+            normalizedFollowKey: String
+        ): Boolean {
+            if (source != ScheduledRecording.SOURCE_FOLLOW || status != ScheduledRecording.STATUS_PENDING) {
+                return false
+            }
+            if (normalizedFollowKey.isBlank()) return false
+            return NotificationPrefsManager.matchesFollowRule(showTitle, setOf(normalizedFollowKey))
+        }
 
         fun canScheduleExactAlarms(context: Context): Boolean {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true

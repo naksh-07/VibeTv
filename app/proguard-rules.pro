@@ -10,6 +10,13 @@
 -keep class com.k2fsa.sherpa.onnx.** { *; }
 -dontwarn com.k2fsa.sherpa.onnx.**
 
+# Strip verbose/debug/info logs (including URL/diagnostic traces) in release builds
+-assumenosideeffects class android.util.Log {
+    public static int v(...);
+    public static int d(...);
+    public static int i(...);
+}
+
 # Don't warn on optional codecs/extensions
 -dontwarn androidx.media3.**
 -dontwarn org.checkerframework.**

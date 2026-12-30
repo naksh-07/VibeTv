@@ -59,7 +59,7 @@ class ShowReminderReceiver : BroadcastReceiver() {
         }
         val autoRecPi = PendingIntent.getBroadcast(
             context,
-            notifId + 1,
+            notifId xor 0x20000000,
             autoRecIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )

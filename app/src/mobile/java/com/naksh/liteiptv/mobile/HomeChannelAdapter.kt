@@ -150,7 +150,8 @@ class HomeChannelAdapter(
             currentTitle.equals("Upcoming Programme", ignoreCase = true) ||
             currentTitle.equals("Upcoming Program", ignoreCase = true) ||
             currentTitle.equals(channel.name, ignoreCase = true)
-        if (currentShow != null && !isGeneric) {
+        val isExpired = currentShow != null && currentShow.endEpoch > 0L && System.currentTimeMillis() >= currentShow.endEpoch
+        if (currentShow != null && !isGeneric && !isExpired) {
             holder.tvLiveShowTitle.text = currentTitle
             holder.tvLiveShowTitle.visibility = View.VISIBLE
             holder.pbLiveProgress.progress = currentShow.progress.coerceIn(0, 100)
@@ -276,8 +277,15 @@ class HomeChannelAdapter(
     fun updateChannels(newChannels: List<Channel>) = updateList(newChannels)
     fun updateSchedules(newSchedules: Map<Int, ChannelSchedule>) = setSchedules(newSchedules)
     fun updateLiveShowTitles(shows: Map<Int, String>) {
+        val changed = mutableListOf<Int>()
+        for (i in channels.indices) {
+            val id = channels[i].id
+            val oldVal = liveShowMap[id]
+            val newVal = shows[id]
+            if (oldVal != newVal) changed.add(i)
+        }
         liveShowMap.clear()
         liveShowMap.putAll(shows)
-        notifyDataSetChanged()
+        changed.forEach { notifyItemChanged(it) }
     }
 }

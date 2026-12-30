@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/llHomeRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -60,7 +61,7 @@
             android:contentDescription="24h TV Guide"
             android:padding="11dp"
             android:src="@drawable/ic_calendar_guide"
-            android:tint="?attr/vibeTextPrimary" />
+            app:tint="?attr/vibeTextPrimary" />
 
         <ImageView
             android:id="@+id/ivHomeSync"
@@ -71,7 +72,7 @@
             android:contentDescription="Sync Channels and EPG"
             android:padding="11dp"
             android:src="@drawable/ic_sync"
-            android:tint="?attr/vibeTextPrimary" />
+            app:tint="?attr/vibeTextPrimary" />
 
         <ImageView
             android:id="@+id/ivHomeSettings"
@@ -81,7 +82,7 @@
             android:contentDescription="Settings"
             android:padding="11dp"
             android:src="@drawable/ic_settings"
-            android:tint="?attr/vibeTextPrimary" />
+            app:tint="?attr/vibeTextPrimary" />
     </LinearLayout>
 
     <!-- 2. Pinned Apple-Style 3-Tab Segmented Control (ZERO vertical jump across tabs!) -->
@@ -155,7 +156,7 @@
             android:layout_height="18dp"
             android:contentDescription="Search"
             android:src="@drawable/ic_search"
-            android:tint="?attr/vibeTextTertiary" />
+            app:tint="?attr/vibeTextTertiary" />
 
         <EditText
             android:id="@+id/etHomeSearch"
@@ -181,7 +182,7 @@
             android:contentDescription="Clear search"
             android:padding="11dp"
             android:src="@drawable/ic_close"
-            android:tint="?attr/vibeTextSecondary"
+            app:tint="?attr/vibeTextSecondary"
             android:visibility="gone" />
     </LinearLayout>
 
@@ -287,7 +288,7 @@
                     android:alpha="0.6"
                     android:contentDescription="Empty"
                     android:src="@drawable/ic_star_outline"
-                    android:tint="?attr/vibeTextSecondary" />
+                    app:tint="?attr/vibeTextSecondary" />
 
                 <TextView
                     android:id="@+id/tvEmptyStateTitle"

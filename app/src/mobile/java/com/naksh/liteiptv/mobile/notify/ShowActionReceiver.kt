@@ -59,24 +59,32 @@ class ShowActionReceiver : BroadcastReceiver() {
                 mgr.notify((notifId + 5000).coerceAtLeast(100), fail)
             }
         } else {
-            ScheduledRecordStore(context).scheduleShow(
-                channelId = channelId,
-                channelName = channelName,
-                showTitle = showTitle,
-                startEpoch = startEpoch,
-                endEpoch = effectiveEnd,
-                source = ScheduledRecording.SOURCE_AI
-            )
-            DvrRecordingService.ensureChannel(context)
-            val confirm = NotificationCompat.Builder(context, DvrRecordingService.CHANNEL_ID_EVENTS)
-                .setSmallIcon(R.drawable.ic_stat_vibetv)
-                .setColor(ContextCompat.getColor(context, R.color.accent_green))
-                .setContentTitle("Auto-Record armed: $showTitle")
-                .setContentText("Will record $channelName to Watch Later automatically.")
-                .setAutoCancel(true)
-                .setPriority(NotificationCompat.PRIORITY_LOW)
-                .build()
-            mgr.notify((notifId + 5000).coerceAtLeast(100), confirm)
+            val appCtx = context.applicationContext
+            val pendingResult = goAsync()
+            Thread {
+                try {
+                    ScheduledRecordStore(appCtx).scheduleShow(
+                        channelId = channelId,
+                        channelName = channelName,
+                        showTitle = showTitle,
+                        startEpoch = startEpoch,
+                        endEpoch = effectiveEnd,
+                        source = ScheduledRecording.SOURCE_AI
+                    )
+                    DvrRecordingService.ensureChannel(appCtx)
+                    val confirm = NotificationCompat.Builder(appCtx, DvrRecordingService.CHANNEL_ID_EVENTS)
+                        .setSmallIcon(R.drawable.ic_stat_vibetv)
+                        .setColor(ContextCompat.getColor(appCtx, R.color.accent_green))
+                        .setContentTitle("Auto-Record armed: $showTitle")
+                        .setContentText("Will record $channelName to Watch Later automatically.")
+                        .setAutoCancel(true)
+                        .setPriority(NotificationCompat.PRIORITY_LOW)
+                        .build()
+                    mgr.notify((notifId xor 0x40000000).coerceAtLeast(100), confirm)
+                } finally {
+                    pendingResult.finish()
+                }
+            }.apply { name = "VibeTV-ShowAction"; isDaemon = true; start() }
         }
     }
 

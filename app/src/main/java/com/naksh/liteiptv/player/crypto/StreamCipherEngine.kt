@@ -39,19 +39,84 @@ class StreamCipherEngine(
         const val SEGMENT_IV_HEADER_SIZE = 16
         private val MAGIC_HEADER = byteArrayOf('V'.code.toByte(), 'T'.code.toByte(), 'C'.code.toByte(), '1'.code.toByte())
         const val FULL_HEADER_SIZE = 20 // 4-byte magic ("VTC1") + 16-byte random IV
+        private const val KEYSTORE_ALIAS = "vibetv_dvr_master_v1"
+        private const val PREF_KEY_LEGACY = "k_aes"
+        private const val PREF_KEY_WRAPPED = "k_aes_wrapped"
+        private val KEY_LOCK = Any()
     }
 
     fun generateRandomIv(): ByteArray = ByteArray(SEGMENT_IV_HEADER_SIZE).also { secureRandom.nextBytes(it) }
 
-    private fun getOrCreateSecretKey(context: Context): ByteArray {
+    private fun getOrCreateKeystoreMasterKey(): javax.crypto.SecretKey {
+        val ks = java.security.KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        (ks.getKey(KEYSTORE_ALIAS, null) as? javax.crypto.SecretKey)?.let { return it }
+        val gen = javax.crypto.KeyGenerator.getInstance(
+            android.security.keystore.KeyProperties.KEY_ALGORITHM_AES,
+            "AndroidKeyStore"
+        )
+        gen.init(
+            android.security.keystore.KeyGenParameterSpec.Builder(
+                KEYSTORE_ALIAS,
+                android.security.keystore.KeyProperties.PURPOSE_ENCRYPT or
+                    android.security.keystore.KeyProperties.PURPOSE_DECRYPT
+            )
+                .setBlockModes(android.security.keystore.KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(android.security.keystore.KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setKeySize(256)
+                .build()
+        )
+        return gen.generateKey()
+    }
+
+    private fun wrapWithKeystore(plainKey: ByteArray): String? = runCatching {
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.ENCRYPT_MODE, getOrCreateKeystoreMasterKey())
+        val ct = cipher.doFinal(plainKey)
+        val combined = ByteArray(1 + cipher.iv.size + ct.size)
+        combined[0] = cipher.iv.size.toByte()
+        System.arraycopy(cipher.iv, 0, combined, 1, cipher.iv.size)
+        System.arraycopy(ct, 0, combined, 1 + cipher.iv.size, ct.size)
+        android.util.Base64.encodeToString(combined, android.util.Base64.NO_WRAP)
+    }.getOrNull()
+
+    private fun unwrapWithKeystore(encoded: String): ByteArray? = runCatching {
+        val combined = android.util.Base64.decode(encoded, android.util.Base64.NO_WRAP)
+        val ivLen = combined[0].toInt() and 0xFF
+        val iv = combined.copyOfRange(1, 1 + ivLen)
+        val ct = combined.copyOfRange(1 + ivLen, combined.size)
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.DECRYPT_MODE, getOrCreateKeystoreMasterKey(), javax.crypto.spec.GCMParameterSpec(128, iv))
+        val plain = cipher.doFinal(ct)
+        if (plain.size == 16) plain else null
+    }.getOrNull()
+
+    private fun getOrCreateSecretKey(context: Context): ByteArray = synchronized(KEY_LOCK) {
         val prefs = context.getSharedPreferences("liteiptv_sec_vault", Context.MODE_PRIVATE)
-        val existingHex = prefs.getString("k_aes", null)
+        val wrapped = prefs.getString(PREF_KEY_WRAPPED, null)
+        if (!wrapped.isNullOrBlank()) {
+            unwrapWithKeystore(wrapped)?.let { return it }
+        }
+        val existingHex = prefs.getString(PREF_KEY_LEGACY, null)
         if (existingHex != null && existingHex.length == 32) {
-            return hexToBytes(existingHex)
+            val legacyBytes = hexToBytes(existingHex)
+            // One-time migration: wrap legacy plaintext key with Android Keystore & delete plaintext
+            wrapWithKeystore(legacyBytes)?.let { enc ->
+                prefs.edit().putString(PREF_KEY_WRAPPED, enc).remove(PREF_KEY_LEGACY).commit()
+            }
+            return legacyBytes
         }
         val randomBytes = ByteArray(16)
         SecureRandom().nextBytes(randomBytes)
-        prefs.edit().putString("k_aes", bytesToHex(randomBytes)).apply()
+        val editor = prefs.edit()
+        val enc = wrapWithKeystore(randomBytes)
+        if (enc != null) {
+            editor.putString(PREF_KEY_WRAPPED, enc).remove(PREF_KEY_LEGACY)
+        } else {
+            // Fallback only if Keystore is unavailable (e.g. broken emulator TEE)
+            editor.putString(PREF_KEY_LEGACY, bytesToHex(randomBytes))
+        }
+        // commit() once on initial key generation guarantees key is persisted before encrypting any segment
+        editor.commit()
         return randomBytes
     }
 

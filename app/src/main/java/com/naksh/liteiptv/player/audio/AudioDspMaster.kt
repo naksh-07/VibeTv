@@ -28,24 +28,23 @@ class AudioDspMaster {
         private const val TAG = "AudioDspMaster"
     }
 
+    private val lock = Any()
     private var dynamicsProcessing: DynamicsProcessing? = null
     private var currentSessionId: Int = -1
 
     @Volatile
     var mode: DspMode = DspMode.DIALOGUE
         set(value) {
-            if (field == value) return
-            field = value
-            val sid = currentSessionId
-            if (sid > 0) {
-                if (value == DspMode.OFF) {
-                    try {
-                        dynamicsProcessing?.enabled = false
-                    } catch (t: Throwable) {
-                        Log.w(TAG, "Failed to disable DSP: ${t.message}")
+            synchronized(lock) {
+                if (field == value) return
+                field = value
+                val sid = currentSessionId
+                if (sid > 0) {
+                    if (value == DspMode.OFF) {
+                        releaseLocked(preserveSessionId = true)
+                    } else {
+                        reconfigureLocked(sid)
                     }
-                } else {
-                    reconfigure(sid)
                 }
             }
         }
@@ -60,23 +59,25 @@ class AudioDspMaster {
             }
         }
 
-    fun attach(audioSessionId: Int) {
+    fun attach(audioSessionId: Int) = synchronized(lock) {
         if (audioSessionId <= 0 || audioSessionId == currentSessionId) {
             return
         }
-        reconfigure(audioSessionId)
+        reconfigureLocked(audioSessionId)
     }
 
-    private fun reconfigure(audioSessionId: Int) {
+    private fun reconfigureLocked(audioSessionId: Int) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
             currentSessionId = audioSessionId
             Log.d(TAG, "DynamicsProcessing requires API 28+ (Current: ${Build.VERSION.SDK_INT})")
             return
         }
 
-        release()
-        currentSessionId = audioSessionId
-        if (mode == DspMode.OFF) return
+        releaseLocked(preserveSessionId = false)
+        if (mode == DspMode.OFF) {
+            currentSessionId = audioSessionId
+            return
+        }
 
         try {
             val isNight = mode == DspMode.NIGHT
@@ -98,7 +99,7 @@ class AudioDspMaster {
                 if (isNight) {
                     config.setPreEqBandByChannelIndex(ch, 0, DynamicsProcessing.EqBand(true, 90f, -4.5f))
                     config.setPreEqBandByChannelIndex(ch, 1, DynamicsProcessing.EqBand(true, 320f, 0.5f))
-                    config.setPreEqBandByChannelIndex(ch, 2, DynamicsProcessing.EqBand(true, 2400f, 4.5f))
+                    config.setPreEqBandByChannelIndex(ch, 2, DynamicsProcessing.EqBand(true, 2400f, 2.5f))
                     config.setPreEqBandByChannelIndex(ch, 3, DynamicsProcessing.EqBand(true, 6800f, 0.5f))
                     config.setMbcBandByChannelIndex(
                         ch,
@@ -140,14 +141,20 @@ class AudioDspMaster {
             val dp = DynamicsProcessing(0, audioSessionId, config)
             dp.enabled = true
             dynamicsProcessing = dp
+            currentSessionId = audioSessionId
             Log.i(TAG, "AudioDspMaster attached session=$audioSessionId mode=${mode.key}")
         } catch (t: Throwable) {
             Log.w(TAG, "Failed to configure DynamicsProcessing on session $audioSessionId: ${t.message}")
             dynamicsProcessing = null
+            currentSessionId = -1
         }
     }
 
-    fun release() {
+    fun release() = synchronized(lock) {
+        releaseLocked(preserveSessionId = false)
+    }
+
+    private fun releaseLocked(preserveSessionId: Boolean) {
         try {
             dynamicsProcessing?.enabled = false
             dynamicsProcessing?.release()
@@ -155,7 +162,9 @@ class AudioDspMaster {
             Log.w(TAG, "Error releasing DynamicsProcessing: ${t.message}")
         } finally {
             dynamicsProcessing = null
-            currentSessionId = -1
+            if (!preserveSessionId) {
+                currentSessionId = -1
+            }
         }
     }
 }

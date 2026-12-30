@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <!-- Legacy HTTP-only IPTV origins present in assets/channels.json -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">198.58.104.90</domain>
+        <domain includeSubdomains="false">23.237.104.106</domain>
+        <domain includeSubdomains="false">45.251.32.131</domain>
+        <domain includeSubdomains="false">85.237.89.159</domain>
+        <domain includeSubdomains="false">85.237.89.70</domain>
+        <domain includeSubdomains="false">edge02.cdn.omxx.net</domain>
+        <domain includeSubdomains="false">live.balajibroadband.com</domain>
+    </domain-config>
+</network-security-config>

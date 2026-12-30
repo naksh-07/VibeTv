@@ -58,6 +58,9 @@ class EpgCatalogueBottomSheet(
     private lateinit var rvChannels: RecyclerView
     private lateinit var rvShows: RecyclerView
     private lateinit var pbLoading: ProgressBar
+    private lateinit var llEmpty: View
+    private lateinit var btnRetry: android.widget.Button
+    private var lastRequestedChannel: Channel? = null
 
     private lateinit var catalogueAdapter: EpgCatalogueAdapter
     private lateinit var tabAdapter: ChannelTabAdapter
@@ -85,8 +88,14 @@ class EpgCatalogueBottomSheet(
         rvChannels = view.findViewById(R.id.rvCatalogueChannels)
         rvShows = view.findViewById(R.id.rvCatalogueShows)
         pbLoading = view.findViewById(R.id.pbCatalogueLoading)
+        llEmpty = view.findViewById(R.id.llCatalogueEmpty)
+        btnRetry = view.findViewById(R.id.btnCatalogueRetry)
 
         btnClose.setOnClickListener { dismiss() }
+        btnRetry.setOnClickListener {
+            com.naksh.liteiptv.mobile.ui.AppleUi.hapticTap(it)
+            lastRequestedChannel?.let { ch -> loadCatalogue(ch) }
+        }
 
         // Setup Channel Tabs
         tabAdapter = ChannelTabAdapter(allChannels, selectedChannelId) { channel ->
@@ -99,8 +108,20 @@ class EpgCatalogueBottomSheet(
 
         // Setup Shows List
         notifyPrefs = NotificationPrefsManager(context)
-        cachedCuration = RecommendationStore(context).loadCuration()
-        refreshScheduledCache()
+        // Hydrate cached curation and scheduled slots off the Main thread (VTV-014)
+        dialogScope.launch(Dispatchers.IO) {
+            val curation = RecommendationStore(context).loadCuration()
+            val schedIds = com.naksh.liteiptv.mobile.dvr.ScheduledRecordStore(context)
+                .getUpcoming()
+                .map { it.id }
+                .toSet()
+            withContext(Dispatchers.Main) {
+                if (!isShowing) return@withContext
+                cachedCuration = curation
+                scheduledSlotIds = schedIds
+                catalogueAdapter.notifyItemRangeChanged(0, catalogueAdapter.itemCount)
+            }
+        }
 
         catalogueAdapter = EpgCatalogueAdapter(
             shows = emptyList(),
@@ -130,9 +151,12 @@ class EpgCatalogueBottomSheet(
             onToggleFollowClick = { show ->
                 val nowFollowed = notifyPrefs.toggleFollowShow(show.title)
                 dialogScope.launch(Dispatchers.IO) {
+                    if (!nowFollowed) {
+                        com.naksh.liteiptv.mobile.dvr.ScheduledRecordStore(context).cancelPendingFollowRules(show.title)
+                    }
                     ShowNotificationScheduler.rescheduleAllForToday(context)
                 }
-                catalogueAdapter.notifyDataSetChanged()
+                catalogueAdapter.notifyItemRangeChanged(0, catalogueAdapter.itemCount)
                 val hasPerm = ShowNotificationScheduler.hasNotificationPermission(context)
                 if (nowFollowed && !hasPerm) {
                     com.naksh.liteiptv.mobile.ui.AppleUi.showBannerInDialog(
@@ -156,37 +180,44 @@ class EpgCatalogueBottomSheet(
             onToggleScheduleClick = { show ->
                 val ch = allChannels.find { it.id == selectedChannelId }
                 if (ch != null) {
-                    val schedStore = com.naksh.liteiptv.mobile.dvr.ScheduledRecordStore(context)
                     val slotKey = "${selectedChannelId}_${show.startEpoch}"
-                    if (scheduledSlotIds.contains(slotKey)) {
-                        schedStore.cancel(slotKey)
-                        refreshScheduledCache()
-                        com.naksh.liteiptv.mobile.ui.AppleUi.showBannerInDialog(this, "Auto-record cancelled")
-                    } else {
-                        schedStore.scheduleShow(
-                            channelId = ch.id,
-                            channelName = ch.name,
-                            showTitle = show.title,
-                            startEpoch = show.startEpoch,
-                            endEpoch = show.endEpoch,
-                            source = com.naksh.liteiptv.mobile.dvr.ScheduledRecording.SOURCE_MANUAL
-                        )
-                        refreshScheduledCache()
-                        val exactOk = com.naksh.liteiptv.mobile.dvr.ScheduledRecordStore.canScheduleExactAlarms(context)
-                        if (!exactOk) {
-                            com.naksh.liteiptv.mobile.ui.AppleUi.showBannerInDialog(
-                                this,
-                                "Scheduled \"${show.title}\" · allow Exact Alarms for on-time start",
-                                actionLabel = "Allow",
-                                durationMs = 4500L
-                            ) {
-                                com.naksh.liteiptv.mobile.dvr.ScheduledRecordStore.openExactAlarmSettings(context)
-                            }
+                    val wasScheduled = scheduledSlotIds.contains(slotKey)
+                    dialogScope.launch(Dispatchers.IO) {
+                        val schedStore = com.naksh.liteiptv.mobile.dvr.ScheduledRecordStore(context)
+                        if (wasScheduled) {
+                            schedStore.cancel(slotKey)
                         } else {
-                            com.naksh.liteiptv.mobile.ui.AppleUi.showBannerInDialog(this, "Auto-record set for \"${show.title}\"")
+                            schedStore.scheduleShow(
+                                channelId = ch.id,
+                                channelName = ch.name,
+                                showTitle = show.title,
+                                startEpoch = show.startEpoch,
+                                endEpoch = show.endEpoch,
+                                source = com.naksh.liteiptv.mobile.dvr.ScheduledRecording.SOURCE_MANUAL
+                            )
+                        }
+                        val updatedIds = schedStore.getUpcoming().map { it.id }.toSet()
+                        val exactOk = schedStore.canScheduleExactAlarms()
+                        withContext(Dispatchers.Main) {
+                            if (!isShowing) return@withContext
+                            scheduledSlotIds = updatedIds
+                            catalogueAdapter.notifyItemRangeChanged(0, catalogueAdapter.itemCount)
+                            if (wasScheduled) {
+                                com.naksh.liteiptv.mobile.ui.AppleUi.showBannerInDialog(this@EpgCatalogueBottomSheet, "Auto-record cancelled")
+                            } else if (!exactOk) {
+                                com.naksh.liteiptv.mobile.ui.AppleUi.showBannerInDialog(
+                                    this@EpgCatalogueBottomSheet,
+                                    "Scheduled \"${show.title}\" · allow Exact Alarms for on-time start",
+                                    actionLabel = "Allow",
+                                    durationMs = 4500L
+                                ) {
+                                    com.naksh.liteiptv.mobile.dvr.ScheduledRecordStore.openExactAlarmSettings(context)
+                                }
+                            } else {
+                                com.naksh.liteiptv.mobile.ui.AppleUi.showBannerInDialog(this@EpgCatalogueBottomSheet, "Auto-record set for \"${show.title}\"")
+                            }
                         }
                     }
-                    catalogueAdapter.notifyDataSetChanged()
                 }
             },
             onShowClick = { _ ->
@@ -221,8 +252,10 @@ class EpgCatalogueBottomSheet(
     }
 
     private fun loadCatalogue(channel: Channel) {
+        lastRequestedChannel = channel
         tvSubtitle.text = "${channel.name} • ${channel.category}"
         pbLoading.visibility = View.VISIBLE
+        llEmpty.visibility = View.GONE
         catalogueAdapter.updateShows(emptyList())
 
         loadJob?.cancel()
@@ -233,6 +266,7 @@ class EpgCatalogueBottomSheet(
 
             pbLoading.visibility = View.GONE
             if (catalogue != null && catalogue.shows.isNotEmpty()) {
+                llEmpty.visibility = View.GONE
                 catalogueAdapter.updateShows(catalogue.shows)
                 val liveIndex = catalogueAdapter.getLivePosition()
                 if (liveIndex != -1) {
@@ -244,6 +278,8 @@ class EpgCatalogueBottomSheet(
                         )
                     }
                 }
+            } else {
+                llEmpty.visibility = View.VISIBLE
             }
         }
     }
@@ -309,8 +345,10 @@ class EpgCatalogueBottomSheet(
             } else {
                 holder.root.setBackgroundResource(R.drawable.bg_chip_unselected_light)
                 holder.tvName.setTextColor(com.naksh.liteiptv.mobile.ui.AppleUi.resolveColor(holder.itemView.context, R.attr.vibeTextSecondary))
-                holder.ivLogo.background = null
-                holder.ivLogo.setPadding(0, 0, 0, 0)
+                // Preserve dark backing tile on unselected chips so white-ink channel logos stay legible in Light Mode
+                holder.ivLogo.setBackgroundResource(R.drawable.bg_logo_container)
+                val pad = com.naksh.liteiptv.mobile.ui.AppleUi.dp(holder.itemView.context, 3)
+                holder.ivLogo.setPadding(pad, pad, pad, pad)
             }
 
             holder.root.setOnClickListener {

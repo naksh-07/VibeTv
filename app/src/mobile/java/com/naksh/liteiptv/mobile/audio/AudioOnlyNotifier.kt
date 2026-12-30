@@ -42,9 +42,8 @@ object AudioOnlyNotifier {
         }
     }
 
-    fun show(context: Context, title: String, subtitle: String, isPlaying: Boolean) {
+    fun buildNotification(context: Context, title: String, subtitle: String, isPlaying: Boolean) = run {
         ensureChannel(context)
-        val mgr = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val openIntent = Intent(context, MobilePlayerActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
@@ -62,7 +61,7 @@ object AudioOnlyNotifier {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val notif = NotificationCompat.Builder(context, CHANNEL_ID)
+        NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_audio_track)
             .setContentTitle(title)
             .setContentText("Audio Only · $subtitle")
@@ -77,10 +76,14 @@ object AudioOnlyNotifier {
             .addAction(R.drawable.ic_close, "Stop", stopPi)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .build()
-        runCatching { mgr.notify(NOTIF_ID, notif) }
+    }
+
+    fun show(context: Context, title: String, subtitle: String, isPlaying: Boolean) {
+        AudioOnlyPlaybackService.startOrUpdate(context, title, subtitle, isPlaying)
     }
 
     fun cancel(context: Context) {
+        AudioOnlyPlaybackService.stop(context)
         val mgr = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         runCatching { mgr.cancel(NOTIF_ID) }
     }

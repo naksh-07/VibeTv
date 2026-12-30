@@ -1,0 +1,36 @@
+{
+  "description": "Tier 4 fallback schedule used ONLY when a channel has 0 live XMLTV and 0 rolling history entries.",
+  "channels": {
+    "125": [
+      { "title": "Drain the Oceans", "desc": "Underwater archaeology reveals sunken mysteries.", "duration_min": 60 },
+      { "title": "Air Crash Investigation", "desc": "Forensic aviation investigations around the world.", "duration_min": 60 },
+      { "title": "Science of Stupid", "desc": "Physics and humor explain viral mishaps.", "duration_min": 30 },
+      { "title": "Lost Treasures of Egypt", "desc": "Archaeologists excavate ancient tombs along the Nile.", "duration_min": 60 }
+    ],
+    "127": [
+      { "title": "Yukon Vet", "desc": "Dr. Michelle Oakley treats wildlife across the Yukon.", "duration_min": 60 },
+      { "title": "Savage Kingdom", "desc": "Predators battle for dominance on the African savanna.", "duration_min": 60 },
+      { "title": "Heartland Docs, DVM", "desc": "Veterinarians care for animals in rural Nebraska.", "duration_min": 60 }
+    ],
+    "2282": [
+      { "title": "Curiosity Science Spotlight", "desc": "Deep-dive documentary exploring science and history.", "duration_min": 60 },
+      { "title": "Engineering Frontiers", "desc": "Breakthroughs shaping modern infrastructure and tech.", "duration_min": 60 },
+      { "title": "World History Uncovered", "desc": "Archival storytelling across pivotal eras.", "duration_min": 60 }
+    ],
+    "480": [
+      { "title": "Seasonal Wonderlands", "desc": "How nature transforms across dramatic seasonal shifts.", "duration_min": 60 },
+      { "title": "Hidden India", "desc": "Wild landscapes and rare species across India.", "duration_min": 60 },
+      { "title": "Planet Earth Classics", "desc": "BBC natural history cinematography from Earth's biomes.", "duration_min": 60 }
+    ],
+    "844": [
+      { "title": "Gold Rush", "desc": "Miners risk everything searching for gold.", "duration_min": 60 },
+      { "title": "Man vs. Wild", "desc": "Survival skills tested across extreme terrain.", "duration_min": 60 },
+      { "title": "How It's Made", "desc": "Inside factories revealing everyday manufacturing.", "duration_min": 30 }
+    ],
+    "1503": [
+      { "title": "The Zoo", "desc": "Behind the scenes with keepers and rare wildlife.", "duration_min": 60 },
+      { "title": "Crikey! It's the Irwins", "desc": "Wildlife conservation at Australia Zoo.", "duration_min": 60 },
+      { "title": "I Was Prey", "desc": "First-hand accounts of dramatic wildlife encounters.", "duration_min": 60 }
+    ]
+  }
+}

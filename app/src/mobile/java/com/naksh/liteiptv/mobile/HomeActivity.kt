@@ -134,7 +134,7 @@ class HomeActivity : AppCompatActivity() {
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (granted) {
-            ShowNotificationScheduler.rescheduleAllForToday(this)
+            lifecycleScope.launch(Dispatchers.IO) { ShowNotificationScheduler.rescheduleAllForToday(applicationContext) }
             AppleUi.showBanner(this, "5-min show alerts enabled")
         } else {
             AppleUi.showBanner(this, "Notifications off — enable anytime in Android Settings")
@@ -193,6 +193,9 @@ class HomeActivity : AppCompatActivity() {
         syncChannelsFromCloud(showBanner = false)
         NetworkConfig.clearLegacyLocalAiPrefs(this)
         DailyCurationWorker.cancelScheduled(this)
+        lifecycleScope.launch(Dispatchers.IO) {
+            scheduledStore.recoverStaleRecordings()
+        }
         refreshDailyDataIfNeeded()
     }
 
@@ -206,10 +209,27 @@ class HomeActivity : AppCompatActivity() {
 
     private var cachedCuration: com.naksh.liteiptv.mobile.ai.DailyAiCuration? = null
     private var cachedScheduledIds: Set<String> = emptySet()
+    private var cachedEpgSnapshot: List<com.naksh.liteiptv.mobile.ai.ChannelEpgBundle> = emptyList()
+    private var activeDialog: android.app.Dialog? = null
+
+    private fun showDialogGuarded(dialog: android.app.Dialog) {
+        if (isFinishing || isDestroyed || activeDialog?.isShowing == true) return
+        activeDialog = dialog
+        dialog.setOnDismissListener { if (activeDialog === dialog) activeDialog = null }
+        dialog.show()
+    }
 
     private fun refreshCachedCurationAndSchedules() {
-        cachedCuration = recommendationStore.loadCuration()
-        cachedScheduledIds = scheduledStore.getUpcoming().map { it.id }.toSet()
+        lifecycleScope.launch(Dispatchers.IO) {
+            val curation = recommendationStore.loadCuration()
+            val schedIds = scheduledStore.getUpcoming().map { it.id }.toSet()
+            val snap = recommendationStore.loadEpgSnapshot()
+            withContext(Dispatchers.Main) {
+                cachedCuration = curation
+                cachedScheduledIds = schedIds
+                cachedEpgSnapshot = snap
+            }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -295,7 +315,7 @@ class HomeActivity : AppCompatActivity() {
                 val isFav = favoritesManager.toggleFavorite(ch.id)
                 channelAdapter.refreshChannel(ch.id)
                 updateLiveFilterChips()
-                ShowNotificationScheduler.rescheduleAllForToday(this)
+                lifecycleScope.launch(Dispatchers.IO) { ShowNotificationScheduler.rescheduleAllForToday(applicationContext) }
                 if (activeFilter == "favorites") filterChannels()
                 AppleUi.showBanner(
                     this,
@@ -417,9 +437,11 @@ class HomeActivity : AppCompatActivity() {
         btnLibraryManageChannels.setOnClickListener {
             AppleUi.hapticTap(it)
             requestNotificationPermissionIfNeeded()
-            NotificationChannelsBottomSheet(this, allChannels) {
-                renderLibraryTab()
-            }.show()
+            showDialogGuarded(
+                NotificationChannelsBottomSheet(this, allChannels) {
+                    renderLibraryTab()
+                }
+            )
         }
 
         etHomeSearch.addTextChangedListener(object : TextWatcher {
@@ -561,19 +583,26 @@ class HomeActivity : AppCompatActivity() {
                 !t.equals("Live Broadcast", true) &&
                 !t.startsWith("Upcoming Program", true)
         }
+        val isFreshLive: (com.naksh.liteiptv.data.model.EpgShow?) -> Boolean = { show ->
+            show != null &&
+                isRealTitle(show.title) &&
+                (show.endEpoch == 0L || show.endEpoch > nowMs)
+        }
         val liveFav = allChannels.firstOrNull { ch ->
-            ch.id in favIds && isRealTitle(schedules[ch.id]?.current?.title)
+            ch.id in favIds && isFreshLive(schedules[ch.id]?.current)
         } ?: allChannels.firstOrNull { ch ->
-            isRealTitle(schedules[ch.id]?.current?.title)
+            isFreshLive(schedules[ch.id]?.current)
+        } ?: allChannels.firstOrNull { ch ->
+            ch.id in favIds
         } ?: allChannels.firstOrNull()
 
         if (liveFav != null) {
-            val show = schedules[liveFav.id]?.current?.title
-            val realShow = isRealTitle(show)
+            val cur = schedules[liveFav.id]?.current
+            val realShow = isFreshLive(cur)
             val windDown = isWindDownTime()
             pickOneChannelId = liveFav.id
             tvPickOneLabel.text = if (windDown) "CALM EVENING PICK" else "DON'T SCROLL — JUST WATCH"
-            tvPickOneTitle.text = if (realShow) show else liveFav.name
+            tvPickOneTitle.text = if (cur != null && realShow) cur.title else liveFav.name
             tvPickOneSub.text = if (realShow) {
                 "${liveFav.name} · live right now"
             } else {
@@ -815,7 +844,7 @@ class HomeActivity : AppCompatActivity() {
             llChannelPicksList.addView(buildQuietNote("Star 4–6 channels in Live to focus picks here."))
             return
         }
-        val snapshotById = recommendationStore.loadEpgSnapshot().associateBy { it.channelId }
+        val snapshotById = cachedEpgSnapshot.associateBy { it.channelId }
         val q = searchQuery.lowercase()
         val isReal: (String?) -> Boolean = { t ->
             !t.isNullOrBlank() &&
@@ -825,7 +854,8 @@ class HomeActivity : AppCompatActivity() {
         var shown = 0
         for (ch in targetChannels) {
             val live = latestSchedules[ch.id]?.current
-            val pick = if (live != null && isReal(live.title) &&
+            val isLiveFresh = live != null && (live.endEpoch == 0L || live.endEpoch > nowMs)
+            val pick = if (isLiveFresh && live != null && isReal(live.title) &&
                 NotificationPrefsManager.normalizeSeriesKey(live.title) !in dismissed &&
                 (q.isEmpty() || ch.name.lowercase().contains(q) || live.title.lowercase().contains(q))
             ) {
@@ -986,17 +1016,25 @@ class HomeActivity : AppCompatActivity() {
             actionsRow.addView(makeActionChip(if (isReminded) "Alert On" else "Remind 5m", primary = !isReminded) {
                 requestNotificationPermissionIfNeeded()
                 val added = notifyPrefs.toggleManualSlot(channelId, startEpoch)
-                ShowNotificationScheduler.rescheduleAllForToday(this@HomeActivity)
+                lifecycleScope.launch(Dispatchers.IO) { ShowNotificationScheduler.rescheduleAllForToday(applicationContext) }
                 AppleUi.showBanner(this@HomeActivity, if (added) "Alert set 5m before \"$title\"" else "Reminder removed")
                 renderTodayPicksTab()
             })
 
             actionsRow.addView(makeActionChip(if (isScheduled) "Scheduled" else "Auto-Rec", primary = false, activeGreen = isScheduled) {
                 if (isScheduled) {
-                    scheduledStore.cancel(slotKey)
+                    cachedScheduledIds = cachedScheduledIds - slotKey
+                    lifecycleScope.launch(Dispatchers.IO) {
+                        scheduledStore.cancel(slotKey)
+                        withContext(Dispatchers.Main) { renderTodayPicksTab() }
+                    }
                     AppleUi.showBanner(this@HomeActivity, "Auto-record cancelled")
                 } else {
-                    scheduledStore.scheduleShow(channelId, channelName, title, startEpoch, endEpoch, source)
+                    cachedScheduledIds = cachedScheduledIds + slotKey
+                    lifecycleScope.launch(Dispatchers.IO) {
+                        scheduledStore.scheduleShow(channelId, channelName, title, startEpoch, endEpoch, source)
+                        withContext(Dispatchers.Main) { renderTodayPicksTab() }
+                    }
                     if (!ScheduledRecordStore.canScheduleExactAlarms(this@HomeActivity)) {
                         AppleUi.showBanner(this@HomeActivity, "Scheduled · allow Exact Alarms for on-time start", "Allow", 4500L) {
                             ScheduledRecordStore.openExactAlarmSettings(this@HomeActivity)
@@ -1013,7 +1051,12 @@ class HomeActivity : AppCompatActivity() {
         actionsRow.addView(makeActionChip(if (followed) "Following" else "Follow", primary = false, activeAmber = followed) {
             requestNotificationPermissionIfNeeded()
             val nowOn = notifyPrefs.toggleFollowShow(title)
-            ShowNotificationScheduler.rescheduleAllForToday(this@HomeActivity)
+            lifecycleScope.launch(Dispatchers.IO) {
+                if (!nowOn) {
+                    scheduledStore.cancelPendingFollowRules(title)
+                }
+                ShowNotificationScheduler.rescheduleAllForToday(applicationContext)
+            }
             AppleUi.showBanner(this@HomeActivity, if (nowOn) "Following \"$title\"" else "Unfollowed \"$title\"")
             renderTodayPicksTab()
         })
@@ -1240,12 +1283,16 @@ class HomeActivity : AppCompatActivity() {
         })
         card.addView(col)
         card.addView(makeActionChip("Cancel", primary = false) {
-            scheduledStore.cancel(item.id)
             if (item.status == ScheduledRecording.STATUS_RECORDING) {
                 DvrRecordingService.stop(this@HomeActivity)
             }
-            AppleUi.showBanner(this@HomeActivity, "Cancelled \"${item.showTitle}\"")
-            renderLibraryTab()
+            lifecycleScope.launch(Dispatchers.IO) {
+                scheduledStore.cancel(item.id)
+                withContext(Dispatchers.Main) {
+                    AppleUi.showBanner(this@HomeActivity, "Cancelled \"${item.showTitle}\"")
+                    renderLibraryTab()
+                }
+            }
         })
         return card
     }
@@ -1291,8 +1338,11 @@ class HomeActivity : AppCompatActivity() {
         })
         card.addView(makeActionChip("Remove", primary = false) {
             notifyPrefs.removeFollowedShow(showKey)
-            ShowNotificationScheduler.rescheduleAllForToday(this@HomeActivity)
-            renderLibraryTab()
+            lifecycleScope.launch(Dispatchers.IO) {
+                scheduledStore.cancelPendingFollowRules(showKey)
+                ShowNotificationScheduler.rescheduleAllForToday(applicationContext)
+                withContext(Dispatchers.Main) { renderLibraryTab() }
+            }
         })
         return card
     }
@@ -1357,9 +1407,7 @@ class HomeActivity : AppCompatActivity() {
         pendingDeleteIds.clear()
         if (idsToCommit.isNotEmpty()) {
             val dvr = VibeDvrEngine.getDvrManager(applicationContext)
-            kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
-                idsToCommit.forEach { dvr.deleteRecording(it) }
-            }
+            com.naksh.liteiptv.mobile.dvr.DvrDeleteCommitter.commitAll(dvr, idsToCommit)
         }
         findViewById<View>(R.id.llHomeRoot)?.let { ViewCompat.setOnApplyWindowInsetsListener(it, null) }
     }
@@ -1391,28 +1439,30 @@ class HomeActivity : AppCompatActivity() {
     }
 
     private fun showSettingsSheet() {
-        SettingsBottomSheet(
-            context = this,
-            allChannels = allChannels,
-            onRequestNotificationPermission = { requestNotificationPermissionIfNeeded() },
-            onAiCuratedUpdated = { if (activeTab == TAB_TODAY) renderTodayPicksTab() },
-            onSettingsDismissed = {
-                if (activeTab == TAB_LIBRARY) renderLibraryTab()
-                if (activeTab == TAB_TODAY) renderTodayPicksTab()
-            },
-            onSaveAndSync = {
-                swipeHomeRefresh.isRefreshing = true
-                syncChannelsFromCloud(showBanner = true)
-            },
-            onClearCache = {
-                allChannels = repository.clearCacheAndReload()
-                updateLiveFilterChips()
-                filterChannels()
-                AppleUi.showBanner(this, "Cache cleared · syncing fresh list")
-                swipeHomeRefresh.isRefreshing = true
-                syncChannelsFromCloud(showBanner = true)
-            }
-        ).show()
+        showDialogGuarded(
+            SettingsBottomSheet(
+                context = this,
+                allChannels = allChannels,
+                onRequestNotificationPermission = { requestNotificationPermissionIfNeeded() },
+                onAiCuratedUpdated = { if (activeTab == TAB_TODAY) renderTodayPicksTab() },
+                onSettingsDismissed = {
+                    if (activeTab == TAB_LIBRARY) renderLibraryTab()
+                    if (activeTab == TAB_TODAY) renderTodayPicksTab()
+                },
+                onSaveAndSync = {
+                    swipeHomeRefresh.isRefreshing = true
+                    syncChannelsFromCloud(showBanner = true)
+                },
+                onClearCache = {
+                    allChannels = repository.clearCacheAndReload()
+                    updateLiveFilterChips()
+                    filterChannels()
+                    AppleUi.showBanner(this, "Cache cleared · syncing fresh list")
+                    swipeHomeRefresh.isRefreshing = true
+                    syncChannelsFromCloud(showBanner = true)
+                }
+            )
+        )
     }
 
     private fun requestNotificationPermissionIfNeeded() {
@@ -1453,12 +1503,14 @@ class HomeActivity : AppCompatActivity() {
                 !title.isNullOrBlank() && !title.equals("Live Broadcast", true)
             }?.id ?: allChannels.first().id
         }
-        EpgCatalogueBottomSheet(
-            context = this,
-            allChannels = allChannels,
-            selectedChannelId = targetId,
-            epgRepository = epgRepository,
-            onChannelTuneRequested = { ch -> openPlayer(ch.id) }
-        ).show()
+        showDialogGuarded(
+            EpgCatalogueBottomSheet(
+                context = this,
+                allChannels = allChannels,
+                selectedChannelId = targetId,
+                epgRepository = epgRepository,
+                onChannelTuneRequested = { ch -> openPlayer(ch.id) }
+            )
+        )
     }
 }

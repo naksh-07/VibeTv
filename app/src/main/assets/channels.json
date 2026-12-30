@@ -544,31 +544,6 @@
     "stream_preset": "elite_fast"
   },
   {
-    "id": 4611,
-    "name": "Epic Bharat",
-    "category": "History & Culture",
-    "description": "Indian heritage, culture, travel & history documentaries in Hindi",
-    "streamUrl": "https://sis-global.prod.samsungtv.plus/v1/tvpprd/sc-kyv3q9alw3j3c.m3u8?ads.device_did=%7BPSID%7D&ads.device_dnt=%7BTARGETOPT%7D&ads.app_domain=%7BAPP_DOMAIN%7D&ads.app_name=%7BAPP_NAME%7D&ads.ssai_vendor=SSSLIVE&ads.afsdk_params=%7BAFSDK_VALUE%7D&ads.privacy_values=%7BPRIVACY_VALUES%7D&ads.private1=%7BPRIVATE1%7D&ads.service_id=IN1700011V7",
-    "logo": "https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/IN1700011V7_20261208T044954SQUARE.png",
-    "country": "IN",
-    "language": "hin",
-    "target_lang": "Hindi",
-    "quality": "1080p",
-    "source": "samsung_fast",
-    "channel_id": "EpicBharat.in",
-    "tvgId": "IN1700011V7",
-    "backupUrls": [
-      "https://jmp2.uk/stvp-IN1700011V7"
-    ],
-    "isHealthy": true,
-    "rank_score": 93,
-    "popularity_tier": "TIER_1_ELITE",
-    "device_target": "mobile",
-    "isPriority": true,
-    "isHot": true,
-    "stream_preset": "elite_fast"
-  },
-  {
     "id": 4612,
     "name": "XXtreme Jobs",
     "category": "Knowledge & Discoveries",

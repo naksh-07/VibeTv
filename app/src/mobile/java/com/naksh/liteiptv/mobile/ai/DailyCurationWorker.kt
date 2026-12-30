@@ -58,6 +58,11 @@ object DailyCurationOrchestrator {
             } ?: return null
 
             val curation = parseCloudflareHighlights(body, nowMs) ?: return null
+            // Preserve previously cached valid curation if the Worker returned empty/expired picks
+            if (curation.dailyTop5.isEmpty()) {
+                Log.w(TAG, "Cloudflare highlights returned 0 active picks; keeping existing cache")
+                return RecommendationStore(appCtx).loadCuration()
+            }
             RecommendationStore(appCtx).saveCuration(curation)
             val timeStr = IstScheduleCalculator.formatTimeIst(curation.generatedAtMs)
             val count = curation.dailyTop5.size
@@ -122,13 +127,21 @@ object DailyCurationOrchestrator {
         }
 
         val picks = mutableListOf<AiTopPick>()
+        val seenSlots = mutableSetOf<String>()
+        val seenTitles = mutableSetOf<String>()
         for (i in 0 until arr.length()) {
             val item = arr.optJSONObject(i) ?: continue
             val end = item.optLong("end", 0L)
             if (end in 1L..nowMs) continue
             val title = DailyEpgCollector.sanitizeTitle(item.optString("title", ""))
             if (title.isBlank() || title.equals("Live Broadcast", ignoreCase = true)) continue
+            val channelId = item.optInt("channel_id", 0)
             val start = item.optLong("start", 0L)
+            val slotKey = if (start > 0L) "${channelId}_$start" else ""
+            val titleKey = "${channelId}_${title.lowercase()}"
+            if ((slotKey.isNotEmpty() && !seenSlots.add(slotKey)) || !seenTitles.add(titleKey)) {
+                continue
+            }
             val startStr = item.optString("start_time_str", "").trim().ifBlank {
                 if (start > 0L) IstScheduleCalculator.formatTimeIst(start) else ""
             }
@@ -139,7 +152,7 @@ object DailyCurationOrchestrator {
             picks.add(
                 AiTopPick(
                     rank = picks.size + 1,
-                    channelId = item.optInt("channel_id", 0),
+                    channelId = channelId,
                     channelName = channelName,
                     title = title,
                     startEpoch = start,

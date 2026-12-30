@@ -122,11 +122,13 @@ class TimeshiftRecorder(
         recordJob = scope.launch {
             try {
                 oldJob?.join()
+            } catch (ce: kotlinx.coroutines.CancellationException) {
+                throw ce
             } catch (_: Exception) {}
             if (sessionToken.get() != myToken || !isActive || !isCapturing.get()) return@launch
 
             clearStorageSync()
-            Log.d(TAG, "Starting anchored timeshift capture (session=$myToken, liveOffsetMs=$anchorLiveOffsetMs) for $streamUrl")
+            Log.d(TAG, "Starting anchored timeshift capture (session=$myToken, liveOffsetMs=$anchorLiveOffsetMs) for ${streamUrl.substringBefore('?')}")
             var resolvedMediaUrl = streamUrl
             var resolvedAudioUrl: String? = null
             var isResolved = false
@@ -141,7 +143,12 @@ class TimeshiftRecorder(
 
             while (isActive && isCapturing.get() && sessionToken.get() == myToken) {
                 try {
-                    val manifestText = fetchHttpText(resolvedMediaUrl)
+                    val manifestResp = fetchHttpTextWithFinalUrl(resolvedMediaUrl)
+                    val manifestText = manifestResp?.body
+                    if (manifestResp != null) {
+                        // Preserve post-redirect base URL so relative HLS segment URIs resolve cleanly
+                        resolvedMediaUrl = manifestResp.finalUrl
+                    }
                     if (manifestText == null || !manifestText.contains("#EXTM3U")) {
                         delay(2500)
                         continue
@@ -286,6 +293,8 @@ class TimeshiftRecorder(
                     onProgressUpdate?.invoke(totalDuration, recordedSegments.size)
 
                     delay((targetDuration * 500L).coerceIn(1500L, 4000L))
+                } catch (ce: kotlinx.coroutines.CancellationException) {
+                    throw ce
                 } catch (e: Exception) {
                     Log.w(TAG, "Timeshift capture loop warning: ${e.message}")
                     delay(2500)
@@ -392,6 +401,14 @@ class TimeshiftRecorder(
                 totalDuration -= oldest.durationSeconds
             }
         }
+        // Clean up any orphaned .tmp files left behind by interrupted atomic writes
+        try {
+            timeshiftDir.listFiles()?.forEach { f ->
+                if (f.isFile && f.name.endsWith(".tmp")) {
+                    f.delete()
+                }
+            }
+        } catch (_: Exception) {}
     }
 
     fun generateTimeshiftPlaylist(targetDuration: Int) {
@@ -432,10 +449,12 @@ class TimeshiftRecorder(
 
         if (audioReady) {
             writeAtomic(videoPlaylistFile, videoText)
+            val safeName = HlsManifestUtils.sanitizeAttributeValue(audioName).ifBlank { "Audio" }
+            val safeLang = HlsManifestUtils.sanitizeAttributeValue(audioLang).ifBlank { "eng" }
             val master = buildString {
                 append("#EXTM3U\n#EXT-X-VERSION:3\n")
-                append("#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"aud\",NAME=\"").append(audioName)
-                append("\",LANGUAGE=\"").append(audioLang)
+                append("#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"aud\",NAME=\"").append(safeName)
+                append("\",LANGUAGE=\"").append(safeLang)
                 append("\",DEFAULT=YES,AUTOSELECT=YES,URI=\"").append(audioPlaylistFile.name).append("\"\n")
                 append("#EXT-X-STREAM-INF:BANDWIDTH=4500000,AUDIO=\"aud\"\n")
                 append(videoPlaylistFile.name).append("\n")
@@ -470,7 +489,7 @@ class TimeshiftRecorder(
             conn.readTimeout = readMs
             conn.setRequestProperty("User-Agent", userAgent)
             conn.setRequestProperty("Accept", "*/*")
-            if (apiKey.isNotBlank() && workerBase.isNotBlank() && currentUrl.startsWith(workerBase)) {
+            if (apiKey.isNotBlank() && workerBase.isNotBlank() && NetworkConfig.isSameOrigin(currentUrl, workerBase)) {
                 conn.setRequestProperty("X-Vibe-Key", apiKey)
             }
             conn.instanceFollowRedirects = false
@@ -535,11 +554,14 @@ class TimeshiftRecorder(
         }
     }
 
-    private fun fetchHttpText(urlStr: String): String? {
+    private fun fetchHttpText(urlStr: String): String? = fetchHttpTextWithFinalUrl(urlStr)?.body
+
+    private fun fetchHttpTextWithFinalUrl(urlStr: String): HlsManifestUtils.HttpTextResponse? {
         var conn: HttpURLConnection? = null
         return try {
             conn = openConnectionFollowingRedirects(urlStr, 4000, 4000) ?: return null
             if (conn.responseCode !in 200..299) return null
+            val finalUrl = conn.url?.toString()?.takeIf { it.isNotBlank() } ?: urlStr
             val ct = (conn.contentType ?: "").lowercase()
             if (ct.contains("video/") || ct.contains("audio/") || ct.contains("octet-stream")) {
                 Log.w(TAG, "Refusing non-HLS stream ($ct) in timeshift")
@@ -558,7 +580,10 @@ class TimeshiftRecorder(
                     baos.write(buf, 0, read)
                 }
             }
-            baos.toString(Charsets.UTF_8.name())
+            HlsManifestUtils.HttpTextResponse(
+                finalUrl = finalUrl,
+                body = HlsManifestUtils.stripBom(baos.toString(Charsets.UTF_8.name()))
+            )
         } catch (_: Exception) {
             null
         } finally {
@@ -590,17 +615,23 @@ class TimeshiftRecorder(
         val params = line.substringAfter("#EXT-X-KEY:").trim()
         val method = Regex("""METHOD=([^,]+)""").find(params)?.groupValues?.get(1)?.trim() ?: return null
         if (method.equals("NONE", ignoreCase = true)) return HlsKeyInfo("NONE", null, null)
-        val rawUri = Regex("""URI="([^"]+)"""").find(params)?.groupValues?.get(1) ?: return null
+        val rawUri = HlsManifestUtils.extractQuotedAttr(params, "URI") ?: return null
         val ivHex = Regex("""IV=([^,]+)""").find(params)?.groupValues?.get(1)?.trim()
         return HlsKeyInfo(method, resolveRelativeUrl(baseUrl, rawUri), ivHex)
     }
 
-    private fun hexToBytes(hex: String): ByteArray {
+    private fun hexToBytes(hex: String): ByteArray? {
         val cleanHex = if (hex.startsWith("0x", true)) hex.substring(2) else hex
+        if (cleanHex.isEmpty() || cleanHex.length > 32) return null
         val padded = cleanHex.padStart(32, '0')
-        return ByteArray(16) { i ->
-            ((Character.digit(padded[i * 2], 16) shl 4) + Character.digit(padded[i * 2 + 1], 16)).toByte()
+        val bytes = ByteArray(16)
+        for (i in 0 until 16) {
+            val hi = Character.digit(padded[i * 2], 16)
+            val lo = Character.digit(padded[i * 2 + 1], 16)
+            if (hi == -1 || lo == -1) return null
+            bytes[i] = ((hi shl 4) + lo).toByte()
         }
+        return bytes
     }
 
     private fun sequenceToIv(seq: Long): ByteArray {
@@ -627,10 +658,10 @@ class TimeshiftRecorder(
         for (raw in lines) {
             val line = raw.trim()
             if (line.startsWith("#EXT-X-MEDIA:") && line.contains("TYPE=AUDIO")) {
-                val group = Regex("""GROUP-ID="([^"]+)"""").find(line)?.groupValues?.get(1) ?: continue
-                val uri = Regex("""URI="([^"]+)"""").find(line)?.groupValues?.get(1) ?: continue
-                val lang = Regex("""LANGUAGE="([^"]+)"""").find(line)?.groupValues?.get(1) ?: ""
-                val name = Regex("""NAME="([^"]+)"""").find(line)?.groupValues?.get(1) ?: "Audio"
+                val group = HlsManifestUtils.extractQuotedAttr(line, "GROUP-ID") ?: continue
+                val uri = HlsManifestUtils.extractQuotedAttr(line, "URI") ?: continue
+                val lang = HlsManifestUtils.extractQuotedAttr(line, "LANGUAGE") ?: ""
+                val name = HlsManifestUtils.extractQuotedAttr(line, "NAME") ?: "Audio"
                 val auto = line.contains("AUTOSELECT=YES", true) || line.contains("DEFAULT=YES", true)
                 audioGroups.getOrPut(group) { mutableListOf() }
                     .add(Triple(resolveRelativeUrl(masterUrl, uri), lang, auto to name))
@@ -655,7 +686,7 @@ class TimeshiftRecorder(
                     val res = Regex("""RESOLUTION=(\d+)x(\d+)""").find(line)
                     val w = res?.groupValues?.get(1)?.toIntOrNull() ?: 0
                     val h = res?.groupValues?.get(2)?.toIntOrNull() ?: 0
-                    val aGroup = Regex("""AUDIO="([^"]+)"""").find(line)?.groupValues?.get(1)
+                    val aGroup = HlsManifestUtils.extractQuotedAttr(line, "AUDIO")
                     candidates.add(Cand(resolveRelativeUrl(masterUrl, nextUrl), bw, w, h, aGroup))
                 }
             }

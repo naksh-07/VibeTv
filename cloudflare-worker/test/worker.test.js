@@ -27,7 +27,7 @@ test("OPTIONS /v1/channels returns 204 with preflight CORS headers", async () =>
 
   assert.equal(res.status, 204);
   assert.equal(res.headers.get("access-control-allow-origin"), "*");
-  assert.equal(res.headers.get("access-control-allow-methods"), "GET, HEAD, OPTIONS");
+  assert.equal(res.headers.get("access-control-allow-methods"), "GET, POST, PUT, HEAD, OPTIONS");
 });
 
 test("GET /v1/channels injects HOT_CHANNELS at the top of playlist and merges upstream", async () => {
@@ -256,7 +256,7 @@ https://live.akamaized.net/segment3.ts`;
   }
 });
 
-test("GET /v1/epg/now-next returns 200 with proper JSON structure and covers 21 curated elite channels", async () => {
+test("GET /v1/epg/now-next returns 200 with proper JSON structure and covers all curated channels", async () => {
   const req = new Request("https://worker.local/v1/epg/now-next", { method: "GET" });
   const res = await worker.fetch(req, {}, {});
 
@@ -268,7 +268,7 @@ test("GET /v1/epg/now-next returns 200 with proper JSON structure and covers 21 
   const data = await res.json();
   assert.ok(typeof data.updated_at === "number");
   assert.ok(data.updated_at > 0);
-  assert.equal(data.total_channels, 36);
+  assert.equal(data.total_channels, 35);
   assert.ok(data.channels && typeof data.channels === "object");
 
   // Verify priority channel exists: Nat Geo Wild HD (127)
@@ -406,7 +406,7 @@ test("GET /v1/epg/now-next merges live JioTV CDN EPG when available and falls ba
     assert.equal(travelxp.current.progress, 25); // 15 mins into 60 mins = 25%
 
     // 2. All 13 channels must still have valid rolling schedules (100% coverage)
-    assert.equal(data.total_channels, 36);
+    assert.equal(data.total_channels, 35);
     const natgeo = data.channels["125"];
     assert.ok(natgeo && natgeo.current && natgeo.current.title);
 
@@ -417,14 +417,14 @@ test("GET /v1/epg/now-next merges live JioTV CDN EPG when available and falls ba
   }
 });
 
-test("GET /v1/epg/now-next provides rolling schedules with 100% coverage across all 21 channels", async () => {
+test("GET /v1/epg/now-next provides rolling schedules with 100% coverage across all curated channels", async () => {
   const req = new Request("https://worker.local/v1/epg/now-next", { method: "GET" });
   const res = await worker.fetch(req, {}, {});
 
   assert.equal(res.status, 200);
   const data = await res.json();
 
-  assert.equal(data.total_channels, 36);
+  assert.equal(data.total_channels, 35);
   const expectedIds = ["127", "125", "2282", "1506", "480", "506", "1503", "844", "121"];
   for (const id of expectedIds) {
     const ch = data.channels[id];
@@ -504,7 +504,7 @@ test("Curated catalog integrity: 21 channels verified for categories, languages,
   const channelsPath = path.resolve(testDir, "../src/fallback_channels.json");
   const channels = JSON.parse(fs.readFileSync(channelsPath, "utf8"));
 
-  assert.equal(channels.length, 36, "Catalog must contain exactly 36 curated elite live channels");
+  assert.equal(channels.length, 35, "Catalog must contain exactly 35 curated elite live channels");
 
   const allowedPresets = new Set(["dth_satellite", "elite_fast", "relay_managed", "cable_jugaad"]);
   const allowedLanguages = new Set(["hin", "eng", "jpn", "spa"]);
@@ -754,6 +754,165 @@ test("AI highlights: ?refresh=1 enforces VIBE_API_KEY auth", async () => {
   assert.equal(resBadKey.status, 401);
 });
 
+test("Canonical catalog parity: fallback_channels.json has 35 channels and excludes #4611", async () => {
+  const { readFileSync } = await import("node:fs");
+  const fb = JSON.parse(readFileSync(new URL("../src/fallback_channels.json", import.meta.url), "utf8"));
+  assert.equal(fb.length, 35);
+  assert.equal(fb.some(c => c.id === 4611), false);
+});
 
+test("GET /v1/epg/now-next and /v1/epg/catalogue use dynamic UPSTREAM_CHANNELS_URL", async () => {
+  const now = Date.now();
+  const mockCatalog = [
+    { id: 7777, name: "Dynamic Test Channel", category: "Science", language: "eng", streamUrl: "https://example.com/live.m3u8" }
+  ];
+  const mockEpgLive = {
+    channels: {
+      "7777": [
+        { title: "Quantum Frontier", desc: "Space physics", start: now - 600000, end: now + 3000000 }
+      ]
+    }
+  };
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    const s = String(url);
+    if (s.includes("dynamic-catalog.test")) {
+      return new Response(JSON.stringify(mockCatalog), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    if (s.includes("epg_live.json")) {
+      return new Response(JSON.stringify(mockEpgLive), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    return new Response("Not Found", { status: 404 });
+  };
+  try {
+    const env = { UPSTREAM_CHANNELS_URL: "https://dynamic-catalog.test/master_catalog.json" };
+    const nnRes = await worker.fetch(new Request("https://worker.local/v1/epg/now-next"), env, {});
+    assert.equal(nnRes.status, 200);
+    const nn = await nnRes.json();
+    assert.equal(nn.total_channels, 1);
+    assert.equal(nn.channels["7777"].current.title, "Quantum Frontier");
 
+    const catRes = await worker.fetch(new Request("https://worker.local/v1/epg/catalogue?channel_id=7777"), env, {});
+    assert.equal(catRes.status, 200);
+    const cat = await catRes.json();
+    assert.equal(cat.catalogues["7777"].name, "Dynamic Test Channel");
+    assert.equal(cat.catalogues["7777"].shows[0].title, "Quantum Frontier");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
 
+test("loadCanonicalChannels falls back to bundled 35 channels when upstream fails or returns empty", async () => {
+  const { loadCanonicalChannels } = await import("../src/index.js");
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response("[]", { status: 200, headers: { "Content-Type": "application/json" } });
+  try {
+    const fallback = await loadCanonicalChannels({ UPSTREAM_CHANNELS_URL: "https://broken.test/catalog.json" }, {});
+    assert.equal(fallback.length, 35);
+    assert.equal(fallback.some(c => c.id === 4611), false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("/v1/sync validates code, enforces VIBE_API_KEY, rejects >16KB, and sanitizes dismissedShows", async () => {
+  const store = new Map();
+  const kv = {
+    get: async (k) => store.get(k) ?? null,
+    put: async (k, v) => { store.set(k, v); }
+  };
+  const env = { HIGHLIGHTS_KV: kv, VIBE_API_KEY: "secret-sync-key" };
+
+  // 1. Invalid code -> 400
+  const badCode = await worker.fetch(new Request("https://worker.local/v1/sync?code=BAD", {
+    method: "GET",
+    headers: { "X-Vibe-Key": "secret-sync-key" }
+  }), env, {});
+  assert.equal(badCode.status, 400);
+
+  // 2. Missing API key -> 401
+  const unauth = await worker.fetch(new Request("https://worker.local/v1/sync?code=ABCD1234EFGH", {
+    method: "GET"
+  }), env, {});
+  assert.equal(unauth.status, 401);
+
+  // 3. Oversized payload -> 413
+  const big = await worker.fetch(new Request("https://worker.local/v1/sync?code=ABCD1234EFGH", {
+    method: "POST",
+    headers: { "X-Vibe-Key": "secret-sync-key", "Content-Type": "application/json" },
+    body: JSON.stringify({ pad: "x".repeat(17000) })
+  }), env, {});
+  assert.equal(big.status, 413);
+
+  // 4. Valid POST sanitizes dismissedShows & blocks prototype/array/non-numeric entries
+  const postRes = await worker.fetch(new Request("https://worker.local/v1/sync?code=ABCD1234EFGH", {
+    method: "POST",
+    headers: { "X-Vibe-Key": "secret-sync-key", "Content-Type": "application/json" },
+    body: JSON.stringify({
+      favorites: [127, -1, "bad", 506],
+      followedShows: ["Planet Earth"],
+      dismissedShows: {
+        valid_show: 1735000000000,
+        bad_str: "nope",
+        neg: -5,
+        ["__proto__"]: 999
+      }
+    })
+  }), env, {});
+  assert.equal(postRes.status, 200);
+
+  const getRes = await worker.fetch(new Request("https://worker.local/v1/sync?code=ABCD1234EFGH", {
+    method: "GET",
+    headers: { "X-Vibe-Key": "secret-sync-key" }
+  }), env, {});
+  assert.equal(getRes.status, 200);
+  const pulled = await getRes.json();
+  assert.deepEqual(pulled.favorites, [127, 506]);
+  assert.deepEqual(pulled.dismissedShows, { valid_show: 1735000000000 });
+});
+
+test("handleProxy rejects query ?key= and blocks IPv4-mapped IPv6 / hex / octal SSRF targets", async () => {
+  const env = { VIBE_API_KEY: "proxy-secret" };
+
+  const qKey = await worker.fetch(
+    new Request("https://worker.local/v1/proxy?url=https://jmp2.uk/test.m3u8&key=proxy-secret"),
+    env,
+    {}
+  );
+  assert.equal(qKey.status, 401);
+
+  for (const ssrf of [
+    "http://[::ffff:127.0.0.1]/admin",
+    "http://0x7f000001/admin",
+    "http://0177.0.0.1/admin",
+    "http://2130706433/admin"
+  ]) {
+    const res = await worker.fetch(
+      new Request(`https://worker.local/v1/proxy?url=${encodeURIComponent(ssrf)}`, {
+        headers: { "X-Vibe-Key": "proxy-secret" }
+      }),
+      env,
+      {}
+    );
+    assert.equal(res.status, 403, `Expected 403 for ${ssrf}`);
+  }
+});
+
+test("fetchGitHubLiveEpg handles malformed cached JSON without timeoutId ReferenceError", async () => {
+  const { fetchGitHubLiveEpg } = await import("../src/index.js");
+  const prevCaches = globalThis.caches;
+  globalThis.caches = {
+    default: {
+      match: async () => ({
+        ok: true,
+        json: async () => ({ get channels() { throw new Error("corrupt cache"); } })
+      })
+    }
+  };
+  try {
+    const res = await fetchGitHubLiveEpg({}, Date.now());
+    assert.equal(res, null);
+  } finally {
+    globalThis.caches = prevCaches;
+  }
+});

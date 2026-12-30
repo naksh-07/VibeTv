@@ -37,12 +37,59 @@ object NetworkConfig {
         return if (!raw.isNullOrBlank()) raw.trimEnd('/') else DEFAULT_WORKER_URL
     }
 
-    fun setWorkerBaseUrl(context: Context, url: String) {
+    /**
+     * Strict same-origin check (scheme + host + effective port) so `X-Vibe-Key`
+     * can never leak to spoofed prefix domains like `https://worker.dev.evil.com/...`.
+     */
+    fun isSameOrigin(targetUrl: String, baseUrl: String): Boolean {
+        if (targetUrl.isBlank() || baseUrl.isBlank()) return false
+        return try {
+            val target = java.net.URI(targetUrl)
+            val base = java.net.URI(baseUrl)
+            val tScheme = target.scheme?.lowercase() ?: return false
+            val bScheme = base.scheme?.lowercase() ?: return false
+            val tHost = target.host?.lowercase() ?: return false
+            val bHost = base.host?.lowercase() ?: return false
+            val tPort = if (target.port != -1) target.port else if (tScheme == "https") 443 else 80
+            val bPort = if (base.port != -1) base.port else if (bScheme == "https") 443 else 80
+            tScheme == bScheme && tHost == bHost && tPort == bPort
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    /**
+     * Returns true only when the device has an active network with INTERNET capability
+     * (ignores VoLTE-only IMS bearers that have no IP route or DNS).
+     */
+    fun hasActiveInternet(context: Context?): Boolean {
+        val cm = context?.getSystemService(Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager
+            ?: return true // fail-open if ConnectivityManager is unavailable in unit tests
+        val network = cm.activeNetwork ?: return false
+        val caps = cm.getNetworkCapabilities(network) ?: return false
+        return caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
+    }
+
+    fun setWorkerBaseUrl(context: Context, url: String): Boolean {
         val cleaned = url.trim().trimEnd('/')
+        if (cleaned.isNotEmpty() && !isValidWorkerBaseUrl(cleaned)) {
+            return false
+        }
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
             .putString(KEY_WORKER_URL, cleaned)
             .apply()
+        return true
+    }
+
+    /** Only HTTPS URLs with a non-empty host are accepted for worker overrides. */
+    fun isValidWorkerBaseUrl(url: String): Boolean {
+        return try {
+            val uri = java.net.URI(url.trim())
+            uri.scheme?.equals("https", ignoreCase = true) == true && !uri.host.isNullOrBlank()
+        } catch (_: Exception) {
+            false
+        }
     }
 
     fun getCustomPlaylistUrl(context: Context?): String {
@@ -163,29 +210,42 @@ object NetworkConfig {
             .apply()
     }
 
+    internal fun normalizeDismissedShowMap(raw: String, nowMs: Long): Pair<Map<String, Long>, Boolean> {
+        val obj = org.json.JSONObject(raw)
+        val kept = linkedMapOf<String, Long>()
+        val keys = obj.keys()
+        var changed = false
+        while (keys.hasNext()) {
+            val rawKey = keys.next()
+            val normKey = rawKey.trim().lowercase()
+            val exp = obj.optLong(rawKey, 0L)
+            if (normKey.isBlank() || exp <= nowMs) {
+                changed = true
+                continue
+            }
+            if (normKey != rawKey) changed = true
+            val prev = kept[normKey]
+            if (prev == null) {
+                kept[normKey] = exp
+            } else {
+                changed = true
+                kept[normKey] = maxOf(prev, exp)
+            }
+        }
+        return kept to changed
+    }
+
     fun getDismissedShowKeys(context: Context?, nowMs: Long = System.currentTimeMillis()): Set<String> {
         val prefs = context?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) ?: return emptySet()
         val raw = prefs.getString(KEY_DISMISSED_SHOWS_JSON, null) ?: return emptySet()
         return try {
-            val obj = org.json.JSONObject(raw)
-            val kept = mutableSetOf<String>()
-            val cleaned = org.json.JSONObject()
-            val keys = obj.keys()
-            var changed = false
-            while (keys.hasNext()) {
-                val k = keys.next()
-                val exp = obj.optLong(k, 0L)
-                if (exp > nowMs) {
-                    kept.add(k)
-                    cleaned.put(k, exp)
-                } else {
-                    changed = true
-                }
-            }
+            val (kept, changed) = normalizeDismissedShowMap(raw, nowMs)
             if (changed) {
+                val cleaned = org.json.JSONObject()
+                for ((k, v) in kept) cleaned.put(k, v)
                 prefs.edit().putString(KEY_DISMISSED_SHOWS_JSON, cleaned.toString()).apply()
             }
-            kept
+            kept.keys
         } catch (_: Exception) {
             emptySet()
         }
@@ -304,9 +364,19 @@ object NetworkConfig {
     }
 
     fun replaceDismissedShowsJson(context: Context, obj: org.json.JSONObject) {
+        val cleaned = org.json.JSONObject()
+        val keys = obj.keys()
+        while (keys.hasNext()) {
+            val rawKey = keys.next()
+            val normKey = rawKey.trim().lowercase()
+            val exp = obj.optLong(rawKey, 0L)
+            if (normKey.isBlank() || exp <= 0L) continue
+            val prev = cleaned.optLong(normKey, 0L)
+            cleaned.put(normKey, maxOf(prev, exp))
+        }
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
-            .putString(KEY_DISMISSED_SHOWS_JSON, obj.toString())
+            .putString(KEY_DISMISSED_SHOWS_JSON, cleaned.toString())
             .apply()
     }
 

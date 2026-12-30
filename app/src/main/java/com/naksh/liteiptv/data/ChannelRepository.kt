@@ -23,7 +23,7 @@ class ChannelRepository(private val context: Context) {
         private const val KEY_LAST_CHANNEL_ID = "key_last_channel_id"
         private const val KEY_LAST_SYNC_TIME = "key_last_sync_time"
         private const val KEY_CATALOG_VERSION = "key_catalog_version"
-        private const val CURRENT_CATALOG_VERSION = 31
+        private const val CURRENT_CATALOG_VERSION = 32
         private const val CACHE_FILE_NAME = "channels_cache.json"
 
         // All active curated channels (formerly clamped to 13, now dynamic Edge-First)
@@ -60,7 +60,7 @@ class ChannelRepository(private val context: Context) {
         // 1. Try disk cache first if valid
         if (cacheFile.exists() && cacheFile.length() > 0) {
             try {
-                val jsonStr = cacheFile.readText()
+                val jsonStr = com.naksh.liteiptv.player.timeshift.HlsManifestUtils.stripBom(cacheFile.readText())
                 val parsed = parseChannelsJson(jsonStr)
                 if (parsed.isNotEmpty()) {
                     channels.clear()
@@ -77,13 +77,13 @@ class ChannelRepository(private val context: Context) {
         // 2. Fallback to bundled pristine asset
         try {
             context.assets.open("channels.json").use { inputStream ->
-                val jsonStr = inputStream.bufferedReader().use { it.readText() }
+                val jsonStr = com.naksh.liteiptv.player.timeshift.HlsManifestUtils.stripBom(inputStream.bufferedReader().use { it.readText() })
                 val parsed = parseChannelsJson(jsonStr)
                 channels.clear()
                 channels.addAll(parsed)
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            android.util.Log.w("ChannelRepository", "Failed loading bundled channels.json: ${e.message}")
         }
 
         return channels
@@ -148,7 +148,7 @@ class ChannelRepository(private val context: Context) {
     /**
      * Background remote playlist sync:
      * Queries custom playlist URL (if configured), or Cloudflare Worker /v1/channels (plus fallback raw Github url).
-     * Validates (min 35 channels on curated sync to prevent truncation while allowing dead-channel pruning)
+     * Validates (min [MIN_CURATED_CATALOG_SIZE] channels on curated sync to prevent truncation while allowing dead-channel pruning)
      * and persists to disk cache atomically.
      */
     suspend fun syncRemoteChannels(
@@ -175,13 +175,15 @@ class ChannelRepository(private val context: Context) {
                     readTimeout = 8000
                     setRequestProperty("User-Agent", NetworkConfig.USER_AGENT)
                     setRequestProperty("Accept", "application/json, audio/x-mpegurl, */*")
-                    if (apiKey.isNotBlank() && endpoint.startsWith(resolvedWorker)) {
+                    if (apiKey.isNotBlank() && NetworkConfig.isSameOrigin(endpoint, resolvedWorker)) {
                         setRequestProperty("X-Vibe-Key", apiKey)
                     }
                 }
 
                 if (conn.responseCode == HttpURLConnection.HTTP_OK) {
-                    val rawBody = conn.inputStream.bufferedReader().use { it.readText() }
+                    val rawBody = com.naksh.liteiptv.player.timeshift.HlsManifestUtils.stripBom(
+                        conn.inputStream.bufferedReader().use { it.readText() }
+                    )
                     val isCustomEndpoint = (customUrl.isNotBlank() && endpoint == customUrl)
                     val trimmed = rawBody.trimStart()
                     val parsed = if (trimmed.startsWith("#EXTM3U")) {
@@ -205,7 +207,10 @@ class ChannelRepository(private val context: Context) {
                         val cacheFile = File(context.filesDir, CACHE_FILE_NAME)
                         val tmpFile = File(context.filesDir, "$CACHE_FILE_NAME.tmp")
                         tmpFile.writeText(cachePayload)
-                        tmpFile.renameTo(cacheFile)
+                        if (!tmpFile.renameTo(cacheFile)) {
+                            cacheFile.writeText(cachePayload)
+                            tmpFile.delete()
+                        }
 
                         // Update in-memory state
                         channels.clear()
@@ -269,7 +274,7 @@ class ChannelRepository(private val context: Context) {
         var idCounter = 1
 
         while (reader.readLine().also { line = it } != null) {
-            val l = line!!.trim()
+            val l = line?.trim() ?: continue
             if (l.startsWith("#EXTINF:")) {
                 val commaIdx = l.lastIndexOf(',')
                 val name = if (commaIdx != -1) l.substring(commaIdx + 1).trim() else ""
@@ -325,7 +330,7 @@ class ChannelRepository(private val context: Context) {
         var idCounter = 1
 
         while (reader.readLine().also { line = it } != null) {
-            val l = line!!.trim()
+            val l = line?.trim() ?: continue
             if (l.startsWith("#EXTINF:")) {
                 val commaIdx = l.lastIndexOf(',')
                 val name = if (commaIdx != -1) l.substring(commaIdx + 1).trim() else ""
