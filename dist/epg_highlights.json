@@ -1,18 +1,7 @@
 {
-  "generated_at": 1798631523461,
+  "generated_at": 1798658963840,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
-    {
-      "channel_id": 121,
-      "channel_name": "History TV18 HD",
-      "language": "hin",
-      "title": "A Taste of Travel",
-      "desc": "While Alana explores a market in Vienna, Scotty tastes one of Broome's signature dishes.",
-      "reason": "PBS natural history documentary",
-      "start": 1798633800000,
-      "end": 1798635300000,
-      "start_time_str": "6:00 PM"
-    },
     {
       "channel_id": 2515,
       "channel_name": "Top Gear",
@@ -20,42 +9,53 @@
       "title": "Top Gear",
       "desc": "Desde deslizarse por las pistas de carreras en superdeportivos relucientes hasta comprar una vieja chatarra para un plácido viaje por carret",
       "reason": "Classic automotive road trips",
-      "start": 1798634631000,
-      "end": 1798636431000,
-      "start_time_str": "6:13 PM"
+      "start": 1798685031000,
+      "end": 1798686831000,
+      "start_time_str": "8:13 AM"
     },
     {
-      "channel_id": 2000,
-      "channel_name": "Epic TV",
+      "channel_id": 121,
+      "channel_name": "History TV18 HD",
       "language": "hin",
-      "title": "RAJA RASOI AUR ANDAAZ ANOKHA",
-      "desc": "After the resounding success of the first two seasons, EPIC Channel presents a revamped avatar of its Raja Rasoi series. EPIC Channel’s Raja",
-      "reason": "Indian royal culinary history",
-      "start": 1798639209000,
-      "end": 1798640968000,
-      "start_time_str": "7:30 PM"
+      "title": "Forged in Fire",
+      "desc": "Four smiths are challenged to forge a chef's knife which is then tested by an expert.",
+      "reason": "Master bladesmith competition",
+      "start": 1798695900000,
+      "end": 1798698600000,
+      "start_time_str": "11:15 AM"
+    },
+    {
+      "channel_id": 4502,
+      "channel_name": "WaterBear",
+      "language": "eng",
+      "title": "O'Shea's Big Adventure",
+      "desc": "The tiny South Atlantic outcrop of Queimada Grande is a Lost World, cut off from the rest of nature.",
+      "reason": "PBS natural history documentary",
+      "start": 1798721827000,
+      "end": 1798723612000,
+      "start_time_str": "6:27 PM"
+    },
+    {
+      "channel_id": 3050,
+      "channel_name": "DUST",
+      "language": "eng",
+      "title": "Weird or What? With William Shatner: Freaks of Nature",
+      "desc": "Three mysterious freaks of nature: On the East Coast of Canada, a small community is devastated by an earth-shattering 'boom'  swallowing sh",
+      "reason": "PBS natural history documentary",
+      "start": 1798723140000,
+      "end": 1798726740000,
+      "start_time_str": "6:49 PM"
     },
     {
       "channel_id": 844,
       "channel_name": "Discovery HD",
       "language": "eng",
       "title": "How It's Made",
-      "desc": "Find out how horseshoes, dishwashers, graphite fly rods and frozen pizzas are all made, as more everyday items are put under the microscope.",
+      "desc": "Find out how motorbikes, clay pipes, drumsticks and whistles are all made, as more everyday items are put under the microscope.",
       "reason": "Satisfying engineering deep-dive",
-      "start": 1798642800000,
-      "end": 1798644600000,
+      "start": 1798729200000,
+      "end": 1798731000000,
       "start_time_str": "8:30 PM"
-    },
-    {
-      "channel_id": 4624,
-      "channel_name": "INWONDER",
-      "language": "eng",
-      "title": "Wonder S1 - \"Natures games\"",
-      "desc": "In this episode we learn about Carrion flowers, also called stink or corpse flower. The cuckoo hability to misdirect predators to find nests",
-      "reason": "PBS natural history documentary",
-      "start": 1798648692000,
-      "end": 1798650990000,
-      "start_time_str": "10:08 PM"
     }
   ]
 }
