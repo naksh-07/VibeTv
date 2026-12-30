@@ -1,29 +1,7 @@
 {
-  "generated_at": 1798578759606,
+  "generated_at": 1798598508777,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
-    {
-      "channel_id": 2515,
-      "channel_name": "Top Gear",
-      "language": "eng",
-      "title": "Top Gear",
-      "desc": "Desde deslizarse por las pistas de carreras en superdeportivos relucientes hasta comprar una vieja chatarra para un plácido viaje por carret",
-      "reason": "Classic automotive road trips",
-      "start": 1798598631000,
-      "end": 1798600431000,
-      "start_time_str": "8:13 AM"
-    },
-    {
-      "channel_id": 2000,
-      "channel_name": "Epic TV",
-      "language": "hin",
-      "title": "RAJA RASOI AUR ANDAAZ ANOKHA",
-      "desc": "After the resounding success of the first two seasons, EPIC Channel presents a revamped avatar of its Raja Rasoi series. EPIC Channel’s Raja",
-      "reason": "Indian royal culinary history",
-      "start": 1798599592000,
-      "end": 1798601351000,
-      "start_time_str": "8:29 AM"
-    },
     {
       "channel_id": 480,
       "channel_name": "Sony BBC Earth HD",
@@ -50,12 +28,34 @@
       "channel_id": 121,
       "channel_name": "History TV18 HD",
       "language": "hin",
-      "title": "Forged in Fire",
-      "desc": "Bladesmiths forge signature blades from discarded metal and recreate a legendary weapon.",
-      "reason": "Master bladesmith competition",
-      "start": 1798609500000,
-      "end": 1798612200000,
-      "start_time_str": "11:15 AM"
+      "title": "A Taste of Travel",
+      "desc": "While Alana explores a market in Vienna, Scotty tastes one of Broome's signature dishes.",
+      "reason": "PBS natural history documentary",
+      "start": 1798633800000,
+      "end": 1798635300000,
+      "start_time_str": "6:00 PM"
+    },
+    {
+      "channel_id": 2515,
+      "channel_name": "Top Gear",
+      "language": "eng",
+      "title": "Top Gear",
+      "desc": "Desde deslizarse por las pistas de carreras en superdeportivos relucientes hasta comprar una vieja chatarra para un plácido viaje por carret",
+      "reason": "Classic automotive road trips",
+      "start": 1798634631000,
+      "end": 1798636431000,
+      "start_time_str": "6:13 PM"
+    },
+    {
+      "channel_id": 2000,
+      "channel_name": "Epic TV",
+      "language": "hin",
+      "title": "RAJA RASOI AUR ANDAAZ ANOKHA",
+      "desc": "After the resounding success of the first two seasons, EPIC Channel presents a revamped avatar of its Raja Rasoi series. EPIC Channel’s Raja",
+      "reason": "Indian royal culinary history",
+      "start": 1798639209000,
+      "end": 1798640968000,
+      "start_time_str": "7:30 PM"
     }
   ]
 }
