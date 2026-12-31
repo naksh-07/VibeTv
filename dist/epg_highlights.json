@@ -1,17 +1,17 @@
 {
-  "generated_at": 1798709034085,
+  "generated_at": 1798739613086,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
     {
-      "channel_id": 121,
-      "channel_name": "History TV18 HD",
-      "language": "hin",
-      "title": "Forged in Fire",
-      "desc": "The elite members gather at Texarkana's Bill Moran School, a blade smithing institution.",
-      "reason": "Master bladesmith competition",
-      "start": 1798712100000,
-      "end": 1798714800000,
-      "start_time_str": "3:45 PM"
+      "channel_id": 4502,
+      "channel_name": "WaterBear",
+      "language": "eng",
+      "title": "Escape to Nature S01E03",
+      "desc": "Short Description",
+      "reason": "PBS natural history documentary",
+      "start": 1798740422000,
+      "end": 1798741402000,
+      "start_time_str": "11:37 PM"
     },
     {
       "channel_id": 2515,
@@ -20,42 +20,42 @@
       "title": "Top Gear",
       "desc": "Desde deslizarse por las pistas de carreras en superdeportivos relucientes hasta comprar una vieja chatarra para un plácido viaje por carret",
       "reason": "Classic automotive road trips",
-      "start": 1798721031000,
-      "end": 1798722831000,
-      "start_time_str": "6:13 PM"
+      "start": 1798740831000,
+      "end": 1798742631000,
+      "start_time_str": "11:43 PM"
     },
     {
-      "channel_id": 4502,
-      "channel_name": "WaterBear",
+      "channel_id": 4623,
+      "channel_name": "Brave Wilderness",
       "language": "eng",
-      "title": "O'Shea's Big Adventure",
-      "desc": "The tiny South Atlantic outcrop of Queimada Grande is a Lost World, cut off from the rest of nature.",
+      "title": "Electric Eel Shocks Me Again... and",
+      "desc": "Mark returns to the electric eel—and gets shocked again and again. This episode highlights electricity in nature and its incredible uses.5",
       "reason": "PBS natural history documentary",
-      "start": 1798721827000,
-      "end": 1798723612000,
-      "start_time_str": "6:27 PM"
+      "start": 1798772752000,
+      "end": 1798774391000,
+      "start_time_str": "8:35 AM"
     },
     {
-      "channel_id": 3050,
-      "channel_name": "DUST",
+      "channel_id": 3565,
+      "channel_name": "NOVA / PBS",
       "language": "eng",
-      "title": "Weird or What? With William Shatner: Freaks of Nature",
-      "desc": "Three mysterious freaks of nature: On the East Coast of Canada, a small community is devastated by an earth-shattering 'boom'  swallowing sh",
+      "title": "Wild Way of the Vikings",
+      "desc": "Experience the natural world through the eyes of the Vikings. From NATURE.",
       "reason": "PBS natural history documentary",
-      "start": 1798723140000,
-      "end": 1798726740000,
-      "start_time_str": "6:49 PM"
+      "start": 1798781341000,
+      "end": 1798785016000,
+      "start_time_str": "10:59 AM"
     },
     {
-      "channel_id": 844,
-      "channel_name": "Discovery HD",
-      "language": "eng",
-      "title": "How It's Made",
-      "desc": "Find out how motorbikes, clay pipes, drumsticks and whistles are all made, as more everyday items are put under the microscope.",
-      "reason": "Satisfying engineering deep-dive",
-      "start": 1798729200000,
-      "end": 1798731000000,
-      "start_time_str": "8:30 PM"
+      "channel_id": 121,
+      "channel_name": "History TV18 HD",
+      "language": "hin",
+      "title": "Forged in Fire",
+      "desc": "Two skilled smiths head to their forges to recreate one of history's most iconic sabres.",
+      "reason": "Master bladesmith competition",
+      "start": 1798782300000,
+      "end": 1798785000000,
+      "start_time_str": "11:15 AM"
     }
   ]
 }
