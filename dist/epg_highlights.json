@@ -1,5 +1,5 @@
 {
-  "generated_at": 1798760103563,
+  "generated_at": 1798786231114,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
     {
@@ -9,20 +9,9 @@
       "title": "Top Gear",
       "desc": "Desde deslizarse por las pistas de carreras en superdeportivos relucientes hasta comprar una vieja chatarra para un plácido viaje por carret",
       "reason": "Classic automotive road trips",
-      "start": 1798771431000,
-      "end": 1798773231000,
-      "start_time_str": "8:13 AM"
-    },
-    {
-      "channel_id": 4623,
-      "channel_name": "Brave Wilderness",
-      "language": "eng",
-      "title": "Electric Eel Shocks Me Again... and",
-      "desc": "Mark returns to the electric eel—and gets shocked again and again. This episode highlights electricity in nature and its incredible uses.5",
-      "reason": "PBS natural history documentary",
-      "start": 1798772752000,
-      "end": 1798774391000,
-      "start_time_str": "8:35 AM"
+      "start": 1798807431000,
+      "end": 1798809231000,
+      "start_time_str": "6:13 PM"
     },
     {
       "channel_id": 3565,
@@ -31,31 +20,42 @@
       "title": "Wild Way of the Vikings",
       "desc": "Experience the natural world through the eyes of the Vikings. From NATURE.",
       "reason": "PBS natural history documentary",
-      "start": 1798781341000,
-      "end": 1798785016000,
-      "start_time_str": "10:59 AM"
+      "start": 1798810792000,
+      "end": 1798814467000,
+      "start_time_str": "7:09 PM"
     },
     {
-      "channel_id": 121,
-      "channel_name": "History TV18 HD",
-      "language": "hin",
-      "title": "Forged in Fire",
-      "desc": "Two skilled smiths head to their forges to recreate one of history's most iconic sabres.",
-      "reason": "Master bladesmith competition",
-      "start": 1798782300000,
-      "end": 1798785000000,
-      "start_time_str": "11:15 AM"
+      "channel_id": 1506,
+      "channel_name": "Bloomberg Originals",
+      "language": "eng",
+      "title": "An Optimist's Guide to the Planet",
+      "desc": "From transforming concrete into a carbon sink to mining nickel from genetically enhanced plants, we meet the bold inventors preserving and a",
+      "reason": "PBS natural history documentary",
+      "start": 1798812000000,
+      "end": 1798815600000,
+      "start_time_str": "7:30 PM"
     },
     {
       "channel_id": 844,
       "channel_name": "Discovery HD",
       "language": "eng",
-      "title": "How Do They Do It?",
-      "desc": "How do they mine precious opals beneath one of the hottest deserts on earth? How do they build breath-taking stunt planes and how do they ma",
-      "reason": "Engineering behind everyday tech",
-      "start": 1798783200000,
-      "end": 1798785000000,
-      "start_time_str": "11:30 AM"
+      "title": "How It's Made",
+      "desc": "More everyday items are put under the microscope as we discover how they are made, including magnets, cooked ham, silver-plated teapots and ",
+      "reason": "Satisfying engineering deep-dive",
+      "start": 1798815600000,
+      "end": 1798817400000,
+      "start_time_str": "8:30 PM"
+    },
+    {
+      "channel_id": 4623,
+      "channel_name": "Brave Wilderness",
+      "language": "eng",
+      "title": "Giant Crocodile Found Could You Ou",
+      "desc": "A massive crocodile emerges—can a human really outrun it? Coyote pits human reflexes against one of nature’s top aquatic predators.A venom",
+      "reason": "PBS natural history documentary",
+      "start": 1798818346000,
+      "end": 1798819963000,
+      "start_time_str": "9:15 PM"
     }
   ]
 }
