@@ -1,5 +1,5 @@
 {
-  "generated_at": 1798846510497,
+  "generated_at": 1798869999480,
   "timezone": "Asia/Kolkata",
   "daily_top_5": [
     {
@@ -9,20 +9,9 @@
       "title": "Top Gear",
       "desc": "Desde deslizarse por las pistas de carreras en superdeportivos relucientes hasta comprar una vieja chatarra para un plácido viaje por carret",
       "reason": "Classic automotive road trips",
-      "start": 1798857831000,
-      "end": 1798859631000,
-      "start_time_str": "8:13 AM"
-    },
-    {
-      "channel_id": 3565,
-      "channel_name": "NOVA / PBS",
-      "language": "eng",
-      "title": "Born in the Rockies - Born in the Rockies: First Steps",
-      "desc": "From early spring to late summer, follow new animal mothers raising a family. From Nature.",
-      "reason": "PBS natural history documentary",
-      "start": 1798858588000,
-      "end": 1798862256000,
-      "start_time_str": "8:26 AM"
+      "start": 1798893831000,
+      "end": 1798895631000,
+      "start_time_str": "6:13 PM"
     },
     {
       "channel_id": 2000,
@@ -31,31 +20,42 @@
       "title": "RAJA RASOI AUR ANDAAZ ANOKHA",
       "desc": "After the resounding success of the first two seasons, EPIC Channel presents a revamped avatar of its Raja Rasoi series. EPIC Channel’s Raja",
       "reason": "Indian royal culinary history",
-      "start": 1798862412000,
-      "end": 1798866014000,
-      "start_time_str": "9:30 AM"
+      "start": 1798902016000,
+      "end": 1798903790000,
+      "start_time_str": "8:30 PM"
     },
     {
-      "channel_id": 121,
-      "channel_name": "History TV18 HD",
-      "language": "hin",
-      "title": "Forged in Fire",
-      "desc": "The elite members gather at Texarkana's Bill Moran School, a blade smithing institution.",
-      "reason": "Master bladesmith competition",
-      "start": 1798868700000,
-      "end": 1798871400000,
-      "start_time_str": "11:15 AM"
-    },
-    {
-      "channel_id": 4610,
-      "channel_name": "Wild Flix",
-      "language": "hin",
-      "title": "Meet the Orangutans: Feeding Time",
-      "desc": "Lumi and Kacy are missing  a former sanctuary resident tries to beg food from humans at an area nature reserve restaurant.",
+      "channel_id": 4623,
+      "channel_name": "Brave Wilderness",
+      "language": "eng",
+      "title": "Mantis Shrimp Punch Test!",
+      "desc": "The mantis shrimp packs the fastest punch in nature. Coyote shows how its explosive strike can shatter shells—and maybe more.Maggots vs fe",
       "reason": "PBS natural history documentary",
-      "start": 1798869000000,
-      "end": 1798870620000,
-      "start_time_str": "11:20 AM"
+      "start": 1798906429000,
+      "end": 1798908024000,
+      "start_time_str": "9:43 PM"
+    },
+    {
+      "channel_id": 3533,
+      "channel_name": "WildEarth Live",
+      "language": "eng",
+      "title": "Escape to Nature",
+      "desc": "Slow down and immerse yourself in nature with beautiful wildlife footage and sounds.",
+      "reason": "PBS natural history documentary",
+      "start": 1798909200000,
+      "end": 1798911000000,
+      "start_time_str": "10:30 PM"
+    },
+    {
+      "channel_id": 1503,
+      "channel_name": "Animal Planet HD",
+      "language": "eng",
+      "title": "Treehouse Masters: Nature's Super HQ",
+      "desc": "Pete and NTS build a five-platform 'nature headquarters' for the For-Mar Nature Preserve in Michigan, helping a community still reeling from",
+      "reason": "PBS natural history documentary",
+      "start": 1798909200000,
+      "end": 1798912800000,
+      "start_time_str": "10:30 PM"
     }
   ]
 }
